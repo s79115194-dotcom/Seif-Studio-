@@ -781,18 +781,27 @@
 
   <div id="admin-panel" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-white rounded-3xl border border-slate-200 shadow-2xl p-5 sm:p-7 space-y-6 my-auto text-right">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-3.5 sticky top-0 bg-white z-10">
-        <div>
-          <h3 class="text-lg sm:text-xl font-extrabold text-[#182230]">لوحة تحكم Seif Studio</h3>
-          <p class="text-xs text-[#526071]">تعديل النصوص والأسعار ورقم الواتساب وإدارة الطلبات (مربوطة بـ Firebase)</p>
+      <div class="rounded-2xl bg-gradient-to-l from-[#2563eb] to-[#1d4ed8] px-4 py-3.5 sticky top-0 z-10 shadow-lg space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-base sm:text-xl font-extrabold text-white">لوحة تحكم Seif Studio</h3>
+          <button
+            type="button"
+            id="adm-clear-orders-btn"
+            class="cursor-pointer px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/40 text-xs font-bold transition-colors shrink-0"
+          >
+            مسح كل الطلبات
+          </button>
         </div>
-        <button
-          type="button"
-          id="close-admin-panel-btn"
-          class="cursor-pointer px-3.5 py-1.5 rounded-xl bg-[#f1f4f8] hover:bg-slate-200 text-xs font-bold text-[#182230]"
-        >
-          إغلاق ✕
-        </button>
+        <div class="flex items-end justify-between gap-2">
+          <p class="text-[11px] text-blue-100 leading-relaxed">تعديل النصوص والأسعار ورقم الواتساب وإدارة الطلبات (مربوطة بـ Firebase)</p>
+          <button
+            type="button"
+            id="close-admin-panel-btn"
+            class="cursor-pointer px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/40 text-xs font-bold transition-colors shrink-0"
+          >
+            إغلاق ✕
+          </button>
+        </div>
       </div>
 
       <div class="space-y-3">
@@ -913,13 +922,6 @@
       <div class="space-y-3 border-t border-slate-200 pt-4">
         <div class="flex items-center justify-between">
           <h4 id="adm-orders-heading" class="text-sm font-extrabold text-[#2563eb]">4. إدارة الطلبات المسجلة (للأدمن فقط)</h4>
-          <button
-            type="button"
-            id="adm-clear-orders-btn"
-            class="cursor-pointer px-3 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition-colors"
-          >
-            مسح كل الطلبات
-          </button>
         </div>
         <div id="adm-orders-list" class="space-y-2"></div>
       </div>
@@ -1636,62 +1638,7 @@
             { id: 'song', name: t.addonLabels.song.name, desc: t.addonLabels.song.desc, price: 50 },
             { id: 'rsvp', name: t.addonLabels.rsvp.name, desc: t.addonLabels.rsvp.desc, price: 50 }
           ],
-          showcaseItems: [
-            {
-              id: 'w-1',
-              category: 'wedding',
-              categoryLabel: t.catLabels.wedding,
-              title: currentLang === 'en' ? 'Calm Classic' : 'كلاسيك هادي',
-              couple: currentLang === 'en' ? 'Karim & Salma' : 'كريم & سلمى',
-              date: currentLang === 'en' ? 'Sunday • Dec 20, 2026' : 'الأحد • 20 ديسمبر 2026',
-              venue: currentLang === 'en' ? 'Lotus Hall — Al Massa Hotel' : 'قاعة اللوتس — فندق الماسة'
-            },
-            {
-              id: 'e-1',
-              category: 'engagement',
-              categoryLabel: t.catLabels.engagement,
-              title: currentLang === 'en' ? 'Sweet Beginning' : 'بداية حلوة',
-              couple: currentLang === 'en' ? 'Youssef & Mariam' : 'يوسف & مريم',
-              date: currentLang === 'en' ? 'Friday • Feb 5, 2027' : 'الجمعة • 5 فبراير 2027',
-              venue: currentLang === 'en' ? 'Jasmine Villa — Sheikh Zayed' : 'فيلا الياسمين — الشيخ زايد'
-            },
-            {
-              id: 'k-1',
-              category: 'katb-kitab',
-              categoryLabel: t.catLabels['katb-kitab'],
-              title: currentLang === 'en' ? 'Blessed Start' : 'على بركة الله',
-              couple: currentLang === 'en' ? 'Ibrahim & Farah' : 'إبراهيم & فرح',
-              date: currentLang === 'en' ? 'Friday • Mar 12, 2027' : 'الجمعة • 12 مارس 2027',
-              venue: currentLang === 'en' ? 'Al-Rahman Mosque — Nasr City' : 'مسجد الرحمن — مدينة نصر'
-            },
-            {
-              id: 'b-1',
-              category: 'birthday',
-              categoryLabel: t.catLabels.birthday,
-              title: currentLang === 'en' ? 'Happy Celebration' : 'احتفال مميز',
-              couple: currentLang === 'en' ? 'Lina — 18th Birthday' : 'لينا • عيد ميلاد سعيد',
-              date: currentLang === 'en' ? 'Saturday • Apr 3, 2027' : 'السبت • 3 أبريل 2027',
-              venue: currentLang === 'en' ? 'Sunset Lounge — Maadi' : 'صن سيت لاونج — المعادي'
-            },
-            {
-              id: 'bb-1',
-              category: 'baby-shower',
-              categoryLabel: t.catLabels['baby-shower'],
-              title: currentLang === 'en' ? 'Welcome Little One' : 'نور الدنيا',
-              couple: currentLang === 'en' ? 'Baby Zain — Welcome' : 'سبوع بيبي زين',
-              date: currentLang === 'en' ? 'Friday • Apr 16, 2027' : 'الجمعة • 16 أبريل 2027',
-              venue: currentLang === 'en' ? 'Family Home — Dokki' : 'منزل العائلة — الدقي'
-            },
-            {
-              id: 'o-1',
-              category: 'other-events',
-              categoryLabel: t.catLabels['other-events'],
-              title: currentLang === 'en' ? 'Special Gathering' : 'لمة ومناسبة خاصة',
-              couple: currentLang === 'en' ? 'Graduation & Family Party' : 'حفل تخرج وتجمع عائلي',
-              date: currentLang === 'en' ? 'Thursday • May 6, 2027' : 'الخميس • 6 مايو 2027',
-              venue: currentLang === 'en' ? 'Crystal Hall — Heliopolis' : 'قاعة كريستال — مصر الجديدة'
-            }
-          ],
+          showcaseItems: [],
           orders: []
         };
       }
@@ -1725,7 +1672,7 @@
         });
 
         const mergedShowcase = Array.isArray(parsed.showcaseItems)
-          ? parsed.showcaseItems.map((item) => {
+          ? parsed.showcaseItems.filter((item) => item && String(item.id || '').startsWith('custom-')).map((item) => {
               const safeCat = CONFIG.ALLOWED_CATEGORIES.includes(item.category) ? item.category : 'other-events';
               const defItem = base.showcaseItems.find((d) => d.id === item.id);
               const isCustom = String(item.id || '').startsWith('custom-');
@@ -2273,7 +2220,7 @@
           : state.showcaseItems.filter((item) => item.category === activeCategory);
 
         if (filtered.length === 0) {
-          grid.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-[#526071]">${escapeHtml(t.noModelsInCat)}</div>`;
+          grid.innerHTML = '';
           return;
         }
 
@@ -2326,13 +2273,13 @@
             const sType = btn.getAttribute('data-order-service-type') || t.optOther;
             const calc = getCurrentBuilderCalculation();
 
-            openOrderModal({
-              serviceType: sType,
-              packageLabel: calc.packageLabel,
-              addonsLabel: calc.addonsLabel,
-              totalPrice: calc.totalPrice,
-              notes: found ? `${found.title} (${found.couple})` : ''
+            addItemToCart({
+              kind: 'builder',
+              label: found ? `${calc.packageLabel} — ${found.title}` : calc.packageLabel,
+              price: SecurityModule.safeNonNegativeInt(calc.totalPrice, state.basePrice),
+              serviceType: sType
             });
+            showScreen('cart');
           });
         });
       }
@@ -2512,15 +2459,16 @@
         }
 
         const waPref = getWaAppPref();
-        const waBtn = (v, label) => `<button type="button" data-wa-pref="${v}" class="wa-pref-btn cursor-pointer px-2.5 py-1 rounded-lg border font-bold ${waPref === v ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-[#182230] border-slate-200'}">${label}</button>`;
-        const waPrefBar = `<div class="rounded-xl bg-white p-3 border border-slate-200 text-xs flex items-center justify-between gap-2"><span class="font-bold text-[#182230]">زرار واتساب يفتح:</span><div class="flex items-center gap-2">${waBtn('regular', 'واتساب عادي')}${waBtn('business', 'واتساب بيزنس')}</div></div>`;
+        const waBtn = (v, label) => `<button type="button" data-wa-pref="${v}" class="wa-pref-btn cursor-pointer px-3 py-1 rounded-md font-bold transition-colors ${waPref === v ? 'bg-emerald-600 text-white shadow-sm' : 'text-[#526071] hover:text-[#182230]'}">${label}</button>`;
+        const waPrefBar = `<div class="rounded-2xl soft-card p-3 text-xs flex items-center justify-between gap-2 flex-wrap"><span class="font-bold text-[#182230]">زرار واتساب يفتح:</span><div class="flex items-center gap-1 rounded-lg bg-slate-100 p-1">${waBtn('regular', 'واتساب عادي')}${waBtn('business', 'واتساب بيزنس')}</div></div>`;
         admListEl.innerHTML = waPrefBar + state.orders.map((ord) => {
           const waHref = buildClientWhatsAppUrl(ord);
           return `
-            <div class="rounded-xl bg-[#f6f7f9] p-3.5 border border-slate-200 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="rounded-2xl soft-card p-4 text-xs space-y-2">
               <div class="space-y-0.5">
                 <div class="flex items-center flex-wrap gap-1.5">
                   <span class="px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-[#2563eb] font-cinzel font-bold text-[11px] tracking-wide">${escapeHtml(ord.id || 'SS-0000')}</span>
+                  ${ord.delivered ? '<span class="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-[11px]">تم التسليم ✓</span>' : ''}
                   <span class="font-extrabold text-[#182230]">${escapeHtml(ord.clientName)}</span>
                   <span class="text-[#526071]"> (${escapeHtml(ord.phone)}) • ${escapeHtml(ord.serviceType)}</span>
                 </div>
@@ -2531,8 +2479,10 @@
                 ${ord.eventDate ? `<div class="text-[#526071]"><strong class="text-[#182230]">${escapeHtml(t.orderDateCaption)}</strong> ${escapeHtml(ord.eventDate)}</div>` : ''}
                 ${ord.notes ? `<div class="text-[#526071]"><strong class="text-[#182230]">${escapeHtml(t.orderNotesCaption)}</strong> ${escapeHtml(ord.notes)}</div>` : ''}
               </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="font-extrabold text-[#2563eb]">${escapeHtml(formatPriceAmount(ord.totalPrice, state.basePrice))} ${escapeHtml(t.currency)}</span>
+              <div class="border-t border-slate-100"></div>
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="font-extrabold text-sm text-[#2563eb]">${escapeHtml(formatPriceAmount(ord.totalPrice, state.basePrice))} ${escapeHtml(t.currency)}</span>
+                <div class="flex items-center gap-2 flex-wrap">
                 <a
                   href="${escapeHtml(isMobileDevice() ? buildClientWhatsAppAppUrl(ord) : waHref)}"
                   ${isMobileDevice() ? '' : 'target="_blank" rel="noopener noreferrer"'}
@@ -2551,11 +2501,19 @@
                 </button>
                 <button
                   type="button"
+                  data-deliver-order="${escapeHtml(ord.id)}"
+                  class="deliver-order-btn cursor-pointer px-2.5 py-1 rounded-lg font-bold ${ord.delivered ? 'bg-white hover:bg-slate-50 text-[#526071] border border-slate-200' : 'bg-blue-50 hover:bg-blue-100 text-[#2563eb] border border-blue-200'}"
+                >
+                  ${ord.delivered ? 'إلغاء التسليم' : 'تم التسليم'}
+                </button>
+                <button
+                  type="button"
                   data-delete-order="${escapeHtml(ord.id)}"
                   class="delete-order-btn cursor-pointer px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 font-bold"
                 >
                   حذف
                 </button>
+                </div>
               </div>
             </div>
           `;
@@ -2587,6 +2545,29 @@
             if (!phone) { showToast('مفيش رقم للنسخ'); return; }
             const ok = await copyTextSafe(phone);
             showToast(ok ? 'تم نسخ الرقم: ' + phone : 'مقدرتش أنسخ، الرقم: ' + phone);
+          });
+        });
+
+        admListEl.querySelectorAll('.deliver-order-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            if (!isUserAuthorizedAdmin()) return;
+            const orderId = btn.getAttribute('data-deliver-order');
+            const target = state.orders.find((o) => o.id === orderId);
+            if (!target) return;
+            const newVal = !target.delivered;
+            target.delivered = newVal;
+            renderAdminOrders();
+            if (target._key) {
+              try {
+                const tk = await getAdminToken();
+                await fetch(`${CONFIG.FIREBASE_DB_URL}/orders/${encodeURIComponent(target._key)}.json?auth=${encodeURIComponent(tk)}`, {
+                  method: 'PATCH',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ delivered: newVal })
+                });
+              } catch (_) {}
+            }
+            showToast(newVal ? 'تم تعليم الطلب كمُسلَّم ✓' : 'اتشالت علامة التسليم');
           });
         });
 
@@ -2725,44 +2706,18 @@
         });
       }
 
-      document.getElementById('nav-order-btn').addEventListener('click', () => {
-        const calc = getCurrentBuilderCalculation();
-        openOrderModal({
-          serviceType: t.optWedding,
-          packageLabel: calc.packageLabel,
-          addonsLabel: calc.addonsLabel,
-          totalPrice: calc.totalPrice
-        });
-      });
+      document.getElementById('nav-order-btn').addEventListener('click', addBuilderToCartAndGo);
 
-      document.getElementById('builder-order-btn').addEventListener('click', () => {
-        const calc = getCurrentBuilderCalculation();
-        openOrderModal({
-          serviceType: t.optWedding,
-          packageLabel: calc.packageLabel,
-          addonsLabel: calc.addonsLabel,
-          totalPrice: calc.totalPrice
-        });
-      });
+      document.getElementById('builder-order-btn').addEventListener('click', addBuilderToCartAndGo);
 
       document.getElementById('order-project-website-btn').addEventListener('click', () => {
-        openOrderModal({
-          serviceType: t.optProjects,
-          packageLabel: state.projectWebsiteTitle,
-          addonsLabel: t.noAddons,
-          totalPrice: SecurityModule.safeNonNegativeInt(state.projectWebsitePrice, 2000),
-          notes: ''
-        });
+        addToCart('project');
+        showScreen('cart');
       });
 
       document.getElementById('order-app-btn').addEventListener('click', () => {
-        openOrderModal({
-          serviceType: t.optApp,
-          packageLabel: state.appServiceTitle,
-          addonsLabel: t.noAddons,
-          totalPrice: SecurityModule.safeNonNegativeInt(state.appServicePrice, 3500),
-          notes: ''
-        });
+        addToCart('app');
+        showScreen('cart');
       });
 
       document.getElementById('close-order-modal-btn').addEventListener('click', closeOrderModal);
@@ -3211,15 +3166,7 @@
         });
       });
 
-      document.getElementById('hero-order-now-btn').addEventListener('click', () => {
-        const calc = getCurrentBuilderCalculation();
-        openOrderModal({
-          serviceType: t.optWedding,
-          packageLabel: calc.packageLabel,
-          addonsLabel: calc.addonsLabel,
-          totalPrice: calc.totalPrice
-        });
-      });
+      document.getElementById('hero-order-now-btn').addEventListener('click', addBuilderToCartAndGo);
 
       // ----- Cart -----
       const CART_KEY = 'seif_studio_cart_v1';
@@ -3254,6 +3201,24 @@
         updateCartBadge();
         showToast(t.toastAddedToCart);
         if (!appScreens.cart.classList.contains('hidden')) renderCart();
+      }
+
+      function addItemToCart(item) {
+        cartItems.push(item);
+        saveCart();
+        updateCartBadge();
+        showToast(t.toastAddedToCart);
+      }
+
+      function builderCartItem() {
+        const calc = getCurrentBuilderCalculation();
+        const addonsPart = calc.addonsLabel && calc.addonsLabel !== t.noAddons ? ` — ${calc.addonsLabel}` : '';
+        return { kind: 'builder', label: `${calc.packageLabel}${addonsPart}`, price: SecurityModule.safeNonNegativeInt(calc.totalPrice, state.basePrice), serviceType: t.optWedding };
+      }
+
+      function addBuilderToCartAndGo() {
+        addItemToCart(builderCartItem());
+        showScreen('cart');
       }
 
       document.querySelectorAll('[data-cart-add]').forEach((btn) => {
