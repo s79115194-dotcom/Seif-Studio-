@@ -83,6 +83,72 @@
       -webkit-touch-callout: none;
       touch-action: manipulation;
     }
+
+    body {
+      padding-bottom: 82px;
+    }
+
+    #bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 9000;
+      background: #ffffff;
+      border-top: 1px solid var(--border-soft);
+      box-shadow: 0 -6px 24px -12px rgba(24, 34, 48, 0.12);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .bottom-nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 8px 2px 6px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-family: inherit;
+    }
+
+    .bottom-nav-btn .bn-icon {
+      font-size: 18px;
+      line-height: 1.1;
+      position: relative;
+    }
+
+    .bottom-nav-btn.nav-active {
+      color: var(--accent-blue);
+    }
+
+    #cart-badge.hidden {
+      display: none !important;
+    }
+
+    #cart-badge {
+      position: absolute;
+      top: -6px;
+      inset-inline-start: 11px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .app-screen {
+      min-height: 60vh;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#f6f7f9] text-[#182230] selection:bg-[#2563eb] selection:text-white">
@@ -132,9 +198,10 @@
     </div>
   </header>
 
+  <div id="main-content">
   <section id="top" class="max-w-6xl mx-auto w-full px-4 sm:px-6 pt-8 pb-8">
-    <div class="rounded-3xl soft-card p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-      <div class="lg:col-span-7 space-y-4">
+    <div class="rounded-3xl soft-card p-6 sm:p-10 space-y-5">
+      <div class="space-y-4">
         <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-xs font-bold text-[#2563eb]">
           <span class="w-2 h-2 rounded-full bg-[#2563eb]"></span>
           <span id="hero-badge-text">شغالين أونلاين • تصميم لكل المناسبات ومواقع وبرامج</span>
@@ -148,69 +215,56 @@
           اختار النموذج اللي يعجبك لأي مناسبة، ظبط الباقة والإضافات على مزاجك من الباقة الأساسية أو خد باقة VIP كاملة، واطلب في ثواني والطلب يوصلك على الموقع وعلى الواتساب على طول.
         </p>
 
-        <div class="flex flex-wrap items-center gap-3 pt-1">
-          <a
-            id="hero-cta-builder"
-            href="#package-builder"
-            class="px-6 py-3 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-sm font-bold transition-colors"
-          >
-            ظبط باقتك دلوقتي
-          </a>
-          <a
-            id="hero-cta-samples"
-            href="#invitations-showcase"
-            class="px-5 py-3 rounded-xl bg-[#f1f4f8] hover:bg-slate-200 text-[#182230] border border-slate-200 text-sm font-bold transition-colors"
-          >
-            شوف النماذج
-          </a>
-        </div>
-
-        <div class="pt-3 flex flex-wrap items-center gap-2.5 text-xs text-[#182230]">
-          <span class="px-3.5 py-1.5 rounded-xl bg-[#f1f4f8] border border-slate-200 font-bold inline-flex items-center gap-1.5">
-            <span><span id="hero-base-label">الباقة الأساسية</span>: <span id="hero-base-price" class="text-[#2563eb]">500</span> <span id="currency-hero-1">جنيه</span></span>
-            <button type="button" data-offer-kind="base" class="limited-offer-btn cursor-pointer px-2 py-0.5 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold transition-colors">عرض لفترة محدودة</button>
-          </span>
-          <span class="px-3.5 py-1.5 rounded-xl bg-[#f1f4f8] border border-slate-200 font-bold inline-flex items-center gap-1.5">
-            <span><span id="hero-vip-label">باقة VIP</span>: <span id="hero-vip-price" class="text-[#2563eb]">800</span> <span id="currency-hero-2">جنيه</span></span>
-            <button type="button" data-offer-kind="vip" class="limited-offer-btn cursor-pointer px-2 py-0.5 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold transition-colors">عرض لفترة محدودة</button>
-          </span>
-          <span class="px-3.5 py-1.5 rounded-xl bg-[#f1f4f8] border border-slate-200 font-bold inline-flex items-center gap-1.5">
-            <span><span id="hero-project-label">ويب سايت المشاريع</span>: <span id="hero-project-price" class="text-[#2563eb]">2000</span> <span id="currency-hero-3">جنيه</span></span>
-            <button type="button" data-offer-kind="project" class="limited-offer-btn cursor-pointer px-2 py-0.5 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold transition-colors">عرض لفترة محدودة</button>
-          </span>
-          <span class="px-3.5 py-1.5 rounded-xl bg-[#f1f4f8] border border-slate-200 font-bold inline-flex items-center gap-1.5">
-            <span><span id="hero-app-label">عمل برنامج</span>: <span id="hero-app-price" class="text-[#2563eb]">3500</span> <span id="currency-hero-4">جنيه</span></span>
-            <button type="button" data-offer-kind="app" class="limited-offer-btn cursor-pointer px-2 py-0.5 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold transition-colors">عرض لفترة محدودة</button>
-          </span>
-        </div>
+        <button
+          type="button"
+          id="hero-order-now-btn"
+          class="cursor-pointer w-full py-3.5 px-5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-sm font-extrabold transition-colors"
+        >
+          اطلب دلوقتي
+        </button>
       </div>
 
-      <div class="lg:col-span-5">
-        <div class="rounded-2xl bg-[#f6f7f9] border border-slate-200 p-5 space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-            <span class="font-cinzel text-[11px] tracking-[0.2em] text-[#526071] uppercase">SAMPLE CARD</span>
-            <span id="sample-card-badge" class="px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[#2563eb] text-xs font-bold">فرح</span>
-          </div>
+      <div id="home-services-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <button type="button" data-scroll-target="invitations-showcase" class="service-nav-card cursor-pointer rounded-2xl bg-[#f6f7f9] hover:bg-blue-50 border border-slate-200 hover:border-blue-300 p-4 flex flex-col items-center gap-2 transition-colors">
+          <span class="text-2xl">💌</span>
+          <span class="text-xs sm:text-sm font-extrabold text-[#182230]" id="svc-invitations-label">الدعوات</span>
+        </button>
+        <button type="button" data-scroll-target="package-builder" class="service-nav-card cursor-pointer rounded-2xl bg-[#f6f7f9] hover:bg-blue-50 border border-slate-200 hover:border-blue-300 p-4 flex flex-col items-center gap-2 transition-colors">
+          <span class="text-2xl">🎁</span>
+          <span class="text-xs sm:text-sm font-extrabold text-[#182230]" id="svc-builder-label">ظبط باقتك</span>
+        </button>
+        <button type="button" data-scroll-target="projects-website" class="service-nav-card cursor-pointer rounded-2xl bg-[#f6f7f9] hover:bg-blue-50 border border-slate-200 hover:border-blue-300 p-4 flex flex-col items-center gap-2 transition-colors">
+          <span class="text-2xl">🌐</span>
+          <span class="text-xs sm:text-sm font-extrabold text-[#182230]" id="svc-projects-label">ويب سايت المشاريع</span>
+        </button>
+        <button type="button" data-scroll-target="apps-service" class="service-nav-card cursor-pointer rounded-2xl bg-[#f6f7f9] hover:bg-blue-50 border border-slate-200 hover:border-blue-300 p-4 flex flex-col items-center gap-2 transition-colors">
+          <span class="text-2xl">📱</span>
+          <span class="text-xs sm:text-sm font-extrabold text-[#182230]" id="svc-apps-label">عمل برنامج</span>
+        </button>
+      </div>
 
-          <div class="rounded-2xl bg-white border border-slate-200 p-6 text-center space-y-2">
-            <p id="sample-card-basmala" class="font-amiri text-lg text-[#182230] font-bold">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</p>
-            <p class="font-cinzel text-[10px] tracking-[0.25em] text-[#526071] uppercase">SAVE THE DATE</p>
-            <div id="sample-card-couple" class="font-amiri text-3xl text-[#182230] font-bold py-1">كريم &amp; سلمى</div>
-            <p id="sample-card-date" class="text-xs font-bold text-[#2563eb]">الأحد • 20 ديسمبر 2026</p>
-            <p id="sample-card-venue" class="text-xs text-[#526071]">قاعة اللوتس — فندق الماسة</p>
-          </div>
+      <div class="flex flex-wrap items-center gap-2.5 text-xs text-[#182230]">
+        <span class="px-3.5 py-1.5 rounded-xl bg-[#f1f4f8] border border-slate-200 font-bold inline-flex items-center gap-1.5">
+          <span><span id="hero-base-label">الباقة الأساسية</span>: <span id="hero-base-price" class="text-[#2563eb]">500</span> <span id="currency-hero-1">جنيه</span></span>
+          <button type="button" data-offer-kind="base" class="limited-offer-btn cursor-pointer px-2 py-0.5 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold transition-colors">عرض لفترة محدودة</button>
+        </span>
+        <span class="px-3.5 py-1.5 rounded-xl bg-[#f1f4f8] border border-slate-200 font-bold inline-flex items-center gap-1.5">
+          <span><span id="hero-vip-label">باقة VIP</span>: <span id="hero-vip-price" class="text-[#2563eb]">800</span> <span id="currency-hero-2">جنيه</span></span>
+          <button type="button" data-offer-kind="vip" class="limited-offer-btn cursor-pointer px-2 py-0.5 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold transition-colors">عرض لفترة محدودة</button>
+        </span>
+        <span class="px-3.5 py-1.5 rounded-xl bg-[#f1f4f8] border border-slate-200 font-bold inline-flex items-center gap-1.5">
+          <span><span id="hero-project-label">ويب سايت المشاريع</span>: <span id="hero-project-price" class="text-[#2563eb]">2000</span> <span id="currency-hero-3">جنيه</span></span>
+          <button type="button" data-offer-kind="project" class="limited-offer-btn cursor-pointer px-2 py-0.5 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold transition-colors">عرض لفترة محدودة</button>
+        </span>
+        <span class="px-3.5 py-1.5 rounded-xl bg-[#f1f4f8] border border-slate-200 font-bold inline-flex items-center gap-1.5">
+          <span><span id="hero-app-label">عمل برنامج</span>: <span id="hero-app-price" class="text-[#2563eb]">3500</span> <span id="currency-hero-4">جنيه</span></span>
+          <button type="button" data-offer-kind="app" class="limited-offer-btn cursor-pointer px-2 py-0.5 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold transition-colors">عرض لفترة محدودة</button>
+        </span>
+      </div>
 
-          <div class="flex items-center justify-between text-xs text-[#526071] bg-white rounded-xl px-3.5 py-2.5 border border-slate-200 gap-2">
-            <span id="hero-revision-short">أول تعديل ببلاش، وأي تعديل بعده بـ 50 جنيه</span>
-            <button
-              type="button"
-              id="hero-quick-order-btn"
-              class="cursor-pointer font-bold text-[#2563eb] hover:underline shrink-0"
-            >
-              اطلب زيها
-            </button>
-          </div>
-        </div>
+      <div class="flex items-center gap-2 text-xs font-bold text-[#526071] bg-[#f1f4f8] border border-slate-200 rounded-xl px-3.5 py-2.5">
+        <span>🚚</span>
+        <span id="delivery-line-text">التسليم: من ٣٠ دقيقة لحد ساعة ونص حسب الطلب</span>
       </div>
     </div>
   </section>
@@ -528,6 +582,7 @@
       <div id="footer-revision">أول تعديل ببلاش • أي تعديل بعده بـ 50 جنيه</div>
     </div>
   </footer>
+  </div>
 
   <div id="limited-offer-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="w-full max-w-sm bg-white rounded-3xl border border-slate-200 shadow-2xl p-6 text-center space-y-4">
@@ -889,6 +944,142 @@
     </div>
   </div>
 
+  <div id="screen-offers" class="app-screen hidden max-w-6xl mx-auto w-full px-4 sm:px-6 pt-8 pb-8 space-y-5">
+    <div class="space-y-1">
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-[#182230]" id="offers-heading">العروض</h2>
+      <p class="text-sm text-[#526071]" id="offers-intro">اختار الباقة اللي تناسبك وضيفها للعربة</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="rounded-2xl soft-card p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-extrabold text-base text-[#182230]" id="off-base-name">الباقة الأساسية</h3>
+          <button type="button" data-offer-kind="base" class="limited-offer-btn cursor-pointer px-2 py-0.5 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold transition-colors">عرض لفترة محدودة</button>
+        </div>
+        <p class="text-xs text-[#526071]" id="off-base-desc">دعوة جاهزة لأي مناسبة وتقدر تزود عليها إضافات</p>
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xl font-extrabold text-[#2563eb]"><span id="off-base-price">500</span> <span id="currency-off-base" class="text-xs font-bold text-[#526071]">جنيه</span></div>
+          <button type="button" data-cart-add="base" class="cursor-pointer px-4 py-2 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-extrabold transition-colors">ضيفها للعربة</button>
+        </div>
+      </div>
+
+      <div class="rounded-2xl soft-card p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-extrabold text-base text-[#182230]" id="off-vip-name">باقة VIP</h3>
+          <button type="button" data-offer-kind="vip" class="limited-offer-btn cursor-pointer px-2 py-0.5 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold transition-colors">عرض لفترة محدودة</button>
+        </div>
+        <p class="text-xs text-[#526071]" id="off-vip-desc">كل الإضافات داخلة في الباقة من غير ما تختار حاجة</p>
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xl font-extrabold text-[#2563eb]"><span id="off-vip-price">800</span> <span id="currency-off-vip" class="text-xs font-bold text-[#526071]">جنيه</span></div>
+          <button type="button" data-cart-add="vip" class="cursor-pointer px-4 py-2 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-extrabold transition-colors">ضيفها للعربة</button>
+        </div>
+      </div>
+
+      <div class="rounded-2xl soft-card p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-extrabold text-base text-[#182230]" id="off-project-name">ويب سايت المشاريع المتكامل</h3>
+          <button type="button" data-offer-kind="project" class="limited-offer-btn cursor-pointer px-2 py-0.5 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold transition-colors">عرض لفترة محدودة</button>
+        </div>
+        <p class="text-xs text-[#526071]" id="off-project-desc">موقع يعرض شغل مشروعك</p>
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xl font-extrabold text-[#2563eb]"><span id="off-project-price">2000</span> <span id="currency-off-project" class="text-xs font-bold text-[#526071]">جنيه</span></div>
+          <button type="button" data-cart-add="project" class="cursor-pointer px-4 py-2 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-extrabold transition-colors">ضيفها للعربة</button>
+        </div>
+      </div>
+
+      <div class="rounded-2xl soft-card p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-extrabold text-base text-[#182230]" id="off-app-name">عمل برنامج خاص</h3>
+          <button type="button" data-offer-kind="app" class="limited-offer-btn cursor-pointer px-2 py-0.5 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold transition-colors">عرض لفترة محدودة</button>
+        </div>
+        <p class="text-xs text-[#526071]" id="off-app-desc">برنامج مخصوص حسب طلبك</p>
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xl font-extrabold text-[#2563eb]"><span id="off-app-price">3500</span> <span id="currency-off-app" class="text-xs font-bold text-[#526071]">جنيه</span></div>
+          <button type="button" data-cart-add="app" class="cursor-pointer px-4 py-2 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-extrabold transition-colors">ضيفها للعربة</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-cart" class="app-screen hidden max-w-6xl mx-auto w-full px-4 sm:px-6 pt-8 pb-8 space-y-5">
+    <div class="space-y-1">
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-[#182230]" id="cart-heading">العربة</h2>
+    </div>
+
+    <div id="cart-empty" class="rounded-2xl soft-card p-6 text-center text-sm text-[#526071]">العربة فاضية — ضيف باقة من العروض الأول</div>
+
+    <div id="cart-items" class="space-y-3"></div>
+
+    <div id="cart-footer" class="hidden rounded-2xl soft-card p-5 space-y-4">
+      <div class="flex items-center justify-between text-sm">
+        <span class="font-extrabold text-[#182230]" id="cart-total-label">الإجمالي:</span>
+        <span class="text-xl font-extrabold text-[#2563eb]"><span id="cart-total-price">0</span> <span id="currency-cart" class="text-xs font-bold text-[#526071]">جنيه</span></span>
+      </div>
+      <button type="button" id="cart-checkout-btn" class="cursor-pointer w-full py-3.5 px-5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-sm font-extrabold transition-colors">إتمام الطلب</button>
+      <button type="button" id="cart-clear-btn" class="cursor-pointer w-full py-2.5 px-4 rounded-xl bg-[#f1f4f8] hover:bg-slate-200 text-[#182230] border border-slate-200 text-xs font-bold transition-colors">تفريغ العربة</button>
+    </div>
+  </div>
+
+  <div id="screen-account" class="app-screen hidden max-w-6xl mx-auto w-full px-4 sm:px-6 pt-8 pb-8 space-y-5">
+    <div class="space-y-1">
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-[#182230]" id="account-heading">الحساب</h2>
+    </div>
+
+    <div id="account-signed-out" class="rounded-2xl soft-card p-6 space-y-4 text-center">
+      <p class="text-sm text-[#526071] leading-relaxed" id="account-signed-out-desc">سجّل دخولك بحساب جوجل عشان تشوف طلباتك وتتابعها</p>
+      <button type="button" id="account-login-btn" class="cursor-pointer inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl bg-white hover:bg-slate-50 text-[#182230] border border-slate-300 text-sm font-extrabold transition-colors shadow-sm">
+        <svg viewBox="0 0 48 48" class="w-4 h-4 shrink-0"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.2 6.1 29.4 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.2 6.1 29.4 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg>
+        <span id="account-login-label">تسجيل الدخول بجوجل</span>
+      </button>
+      <p id="account-auth-error" class="hidden text-xs font-bold text-rose-600 leading-relaxed"></p>
+    </div>
+
+    <div id="account-signed-in" class="hidden space-y-5">
+      <div class="rounded-2xl soft-card p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="font-extrabold text-base text-[#182230]" id="account-greeting">أهلاً بيك</div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-bold text-[#526071]">
+            <svg viewBox="0 0 48 48" class="w-4 h-4 shrink-0"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.2 6.1 29.4 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.2 6.1 29.4 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg>
+            <span id="account-google-pill">حساب جوجل</span>
+          </span>
+        </div>
+        <div class="text-xs text-[#526071]" dir="ltr" style="text-align:start" id="account-email"></div>
+      </div>
+
+      <div class="space-y-3">
+        <h3 class="text-sm font-extrabold text-[#2563eb]" id="my-orders-title">طلباتي</h3>
+        <div id="account-orders-list" class="space-y-2"></div>
+      </div>
+
+      <button type="button" id="account-logout-btn" class="cursor-pointer px-4 py-2 rounded-xl bg-[#f1f4f8] hover:bg-slate-200 text-[#182230] border border-slate-200 text-xs font-bold transition-colors">تسجيل الخروج</button>
+    </div>
+  </div>
+
+  <nav id="bottom-nav" aria-label="التنقل السفلي">
+    <div class="max-w-6xl mx-auto grid grid-cols-5">
+      <button type="button" class="bottom-nav-btn nav-active" data-nav-screen="home">
+        <span class="bn-icon">🏠</span>
+        <span class="bn-label" id="bn-home-label">الرئيسية</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-nav-screen="sections">
+        <span class="bn-icon">💌</span>
+        <span class="bn-label" id="bn-sections-label">الأقسام</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-nav-screen="offers">
+        <span class="bn-icon">🎁</span>
+        <span class="bn-label" id="bn-offers-label">العروض</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-nav-screen="cart">
+        <span class="bn-icon">🛒<span id="cart-badge" class="hidden">0</span></span>
+        <span class="bn-label" id="bn-cart-label">العربة</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-nav-screen="account">
+        <span class="bn-icon">👤</span>
+        <span class="bn-label" id="bn-account-label">الحساب</span>
+      </button>
+    </div>
+  </nav>
+
   <div id="toast-banner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[10000] pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
     <div id="toast-message" class="bg-[#182230] text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-full shadow-lg whitespace-nowrap"></div>
   </div>
@@ -1080,6 +1271,35 @@
           offersHiddenBtn: 'عرض لفترة محدودة مخفي عن العميل (اضغط لإظهاره)',
           toastOffersShown: 'عرض لفترة محدودة ظاهر للعميل الآن',
           toastOffersHidden: 'تم إخفاء عرض لفترة محدودة عن العميل',
+          navHome: 'الرئيسية',
+          navSections: 'الأقسام',
+          navOffers: 'العروض',
+          navCart: 'العربة',
+          navAccount: 'الحساب',
+          deliveryLine: 'التسليم: من ٣٠ دقيقة لحد ساعة ونص حسب الطلب',
+          offersHeading: 'العروض',
+          offersIntro: 'اختار الباقة اللي تناسبك وضيفها للعربة',
+          addToCart: 'ضيفها للعربة',
+          offersBaseDesc: 'دعوة جاهزة لأي مناسبة وتقدر تزود عليها إضافات',
+          offersVipDesc: 'كل الإضافات داخلة في الباقة من غير ما تختار حاجة',
+          offerWebsiteDesc: 'موقع يعرض شغل مشروعك',
+          offerAppDesc: 'برنامج مخصوص حسب طلبك',
+          cartHeading: 'العربة',
+          cartEmpty: 'العربة فاضية — ضيف باقة من العروض الأول',
+          cartTotalLabel: 'الإجمالي:',
+          cartCheckoutBtn: 'إتمام الطلب',
+          cartClearBtn: 'تفريغ العربة',
+          toastAddedToCart: 'اتضافت للعربة ✓',
+          accountHeading: 'الحساب',
+          accountSignedOutDesc: 'سجّل دخولك بحساب جوجل عشان تشوف طلباتك وتتابعها',
+          accountLoginBtn: 'تسجيل الدخول بجوجل',
+          accountGreeting: 'أهلاً بيك يا ',
+          accountGooglePill: 'حساب جوجل',
+          myOrdersTitle: 'طلباتي',
+          noOrdersYet: 'لسه مفيش طلبات مسجلة من الجهاز ده',
+          orderStatusRegistered: 'تم التسجيل ✓',
+          logoutBtn: 'تسجيل الخروج',
+          accountLoginFailed: 'تعذر تسجيل الدخول بجوجل دلوقتي. جرب تاني كمان شوية.',
           addonLabels: {
             countdown: { name: 'عداد الوقت', desc: 'عداد تنازلي لموعد المناسبة' },
             greetings: { name: 'رسائل التهاني', desc: 'قسم لإرسال واستقبال تهاني المدعوين' },
@@ -1272,6 +1492,35 @@
           offersHiddenBtn: 'Limited-Time Offer Hidden from Client (Click to Show)',
           toastOffersShown: 'Limited-time offer is now visible to clients',
           toastOffersHidden: 'Limited-time offer is now hidden from clients',
+          navHome: 'Home',
+          navSections: 'Categories',
+          navOffers: 'Offers',
+          navCart: 'Cart',
+          navAccount: 'Account',
+          deliveryLine: 'Delivery: 30 minutes to 1.5 hours depending on your request',
+          offersHeading: 'Offers',
+          offersIntro: 'Pick the package that suits you and add it to the cart',
+          addToCart: 'Add to cart',
+          offersBaseDesc: 'A ready invitation for any occasion, with optional add-ons',
+          offersVipDesc: 'All add-ons included, nothing else to pick',
+          offerWebsiteDesc: 'A website that shows your project work',
+          offerAppDesc: 'A custom program built for your request',
+          cartHeading: 'Cart',
+          cartEmpty: 'Your cart is empty — add a package from Offers first',
+          cartTotalLabel: 'Total:',
+          cartCheckoutBtn: 'Checkout',
+          cartClearBtn: 'Empty cart',
+          toastAddedToCart: 'Added to cart ✓',
+          accountHeading: 'Account',
+          accountSignedOutDesc: 'Sign in with your Google account to see and track your orders',
+          accountLoginBtn: 'Sign in with Google',
+          accountGreeting: 'Welcome, ',
+          accountGooglePill: 'Google Account',
+          myOrdersTitle: 'My Orders',
+          noOrdersYet: 'No orders saved from this device yet',
+          orderStatusRegistered: 'Registered ✓',
+          logoutBtn: 'Sign out',
+          accountLoginFailed: 'Google sign-in is not available right now. Please try again shortly.',
           addonLabels: {
             countdown: { name: 'Countdown Timer', desc: 'Live countdown timer to your event' },
             greetings: { name: 'Guest Greetings', desc: 'Section for guests to send congratulation notes' },
@@ -1775,8 +2024,40 @@
         document.getElementById('nav-apps-link').textContent = t.navApps;
         document.getElementById('nav-order-btn').textContent = t.orderNow;
 
-        document.getElementById('hero-cta-builder').textContent = t.ctaBuilder;
-        document.getElementById('hero-cta-samples').textContent = t.ctaSamples;
+        document.getElementById('hero-order-now-btn').textContent = t.orderNow;
+        document.getElementById('svc-invitations-label').textContent = t.navInvitations;
+        document.getElementById('svc-builder-label').textContent = t.navBuilder;
+        document.getElementById('svc-projects-label').textContent = t.navProjects;
+        document.getElementById('svc-apps-label').textContent = t.navApps;
+        document.getElementById('delivery-line-text').textContent = t.deliveryLine;
+        document.getElementById('bn-home-label').textContent = t.navHome;
+        document.getElementById('bn-sections-label').textContent = t.navSections;
+        document.getElementById('bn-offers-label').textContent = t.navOffers;
+        document.getElementById('bn-cart-label').textContent = t.navCart;
+        document.getElementById('bn-account-label').textContent = t.navAccount;
+        document.getElementById('offers-heading').textContent = t.offersHeading;
+        document.getElementById('offers-intro').textContent = t.offersIntro;
+        document.getElementById('off-base-desc').textContent = t.offersBaseDesc;
+        document.getElementById('off-vip-desc').textContent = t.offersVipDesc;
+        document.getElementById('off-project-desc').textContent = t.offerWebsiteDesc;
+        document.getElementById('off-app-desc').textContent = t.offerAppDesc;
+        document.getElementById('currency-off-base').textContent = t.currency;
+        document.getElementById('currency-off-vip').textContent = t.currency;
+        document.getElementById('currency-off-project').textContent = t.currency;
+        document.getElementById('currency-off-app').textContent = t.currency;
+        document.querySelectorAll('[data-cart-add]').forEach((b) => { b.textContent = t.addToCart; });
+        document.getElementById('cart-heading').textContent = t.cartHeading;
+        document.getElementById('cart-empty').textContent = t.cartEmpty;
+        document.getElementById('cart-total-label').textContent = t.cartTotalLabel;
+        document.getElementById('currency-cart').textContent = t.currency;
+        document.getElementById('cart-checkout-btn').textContent = t.cartCheckoutBtn;
+        document.getElementById('cart-clear-btn').textContent = t.cartClearBtn;
+        document.getElementById('account-heading').textContent = t.accountHeading;
+        document.getElementById('account-signed-out-desc').textContent = t.accountSignedOutDesc;
+        document.getElementById('account-login-label').textContent = t.accountLoginBtn;
+        document.getElementById('account-google-pill').textContent = t.accountGooglePill;
+        document.getElementById('my-orders-title').textContent = t.myOrdersTitle;
+        document.getElementById('account-logout-btn').textContent = t.logoutBtn;
         document.getElementById('hero-base-label').textContent = t.heroBaseLabel;
         document.getElementById('hero-vip-label').textContent = t.heroVipLabel;
         document.getElementById('hero-project-label').textContent = t.heroProjectLabel;
@@ -1786,12 +2067,6 @@
         document.getElementById('currency-hero-3').textContent = t.currency;
         document.getElementById('currency-hero-4').textContent = t.currency;
 
-        document.getElementById('sample-card-badge').textContent = t.sampleBadge;
-        document.getElementById('sample-card-basmala').textContent = t.sampleBasmala;
-        document.getElementById('sample-card-couple').textContent = t.sampleCouple;
-        document.getElementById('sample-card-date').textContent = t.sampleDate;
-        document.getElementById('sample-card-venue').textContent = t.sampleVenue;
-        document.getElementById('hero-quick-order-btn').textContent = t.quickOrder;
 
         document.getElementById('showcase-kicker').textContent = t.showcaseKicker;
         document.getElementById('showcase-heading').textContent = t.showcaseHeading;
@@ -1923,12 +2198,19 @@
         document.getElementById('hero-title-text').textContent = state.heroTitle;
         document.getElementById('hero-subtitle-text').textContent = state.heroSubtitle;
         document.getElementById('revision-rule-text').textContent = state.revisionRule;
-        document.getElementById('hero-revision-short').textContent = state.revisionRule;
 
         document.getElementById('hero-base-price').textContent = formatPriceAmount(state.basePrice, 500);
         document.getElementById('hero-vip-price').textContent = formatPriceAmount(state.vipPrice, 800);
         document.getElementById('hero-project-price').textContent = formatPriceAmount(state.projectWebsitePrice, 2000);
         document.getElementById('hero-app-price').textContent = formatPriceAmount(state.appServicePrice, 3500);
+        document.getElementById('off-base-name').textContent = state.basePackageName;
+        document.getElementById('off-vip-name').textContent = state.vipPackageName;
+        document.getElementById('off-project-name').textContent = state.projectWebsiteTitle;
+        document.getElementById('off-app-name').textContent = state.appServiceTitle;
+        document.getElementById('off-base-price').textContent = formatPriceAmount(state.basePrice, 500);
+        document.getElementById('off-vip-price').textContent = formatPriceAmount(state.vipPrice, 800);
+        document.getElementById('off-project-price').textContent = formatPriceAmount(state.projectWebsitePrice, 2000);
+        document.getElementById('off-app-price').textContent = formatPriceAmount(state.appServicePrice, 3500);
 
         document.getElementById('builder-subtitle').innerHTML =
           `${escapeHtml(t.builderSubtitlePrefix)}<strong id="base-pkg-name-inline" class="text-[#182230]">${escapeHtml(state.basePackageName)}</strong>${escapeHtml(t.builderSubtitleSuffix)}`;
@@ -2237,7 +2519,8 @@
           return `
             <div class="rounded-xl bg-[#f6f7f9] p-3.5 border border-slate-200 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div class="space-y-0.5">
-                <div>
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-[#2563eb] font-cinzel font-bold text-[11px] tracking-wide">${escapeHtml(ord.id || 'SS-0000')}</span>
                   <span class="font-extrabold text-[#182230]">${escapeHtml(ord.clientName)}</span>
                   <span class="text-[#526071]"> (${escapeHtml(ord.phone)}) • ${escapeHtml(ord.serviceType)}</span>
                 </div>
@@ -2452,16 +2735,6 @@
         });
       });
 
-      document.getElementById('hero-quick-order-btn').addEventListener('click', () => {
-        const calc = getCurrentBuilderCalculation();
-        openOrderModal({
-          serviceType: t.optWedding,
-          packageLabel: calc.packageLabel,
-          addonsLabel: calc.addonsLabel,
-          totalPrice: calc.totalPrice
-        });
-      });
-
       document.getElementById('builder-order-btn').addEventListener('click', () => {
         const calc = getCurrentBuilderCalculation();
         openOrderModal({
@@ -2562,6 +2835,13 @@
         orderForm.classList.add('hidden');
         orderSuccessPanel.classList.remove('hidden');
         showToast(t.toastOrderSent);
+        saveMyOrder({ code: orderCode, pkg: draftOrder.packageLabel, total: safeTotal, date: eventDate, status: 'registered' });
+        if (cartCheckoutPending) {
+          cartItems = [];
+          saveCart();
+          updateCartBadge();
+          cartCheckoutPending = false;
+        }
       });
 
       document.getElementById('apply-vip-btn').addEventListener('click', () => {
@@ -2877,6 +3157,250 @@
         applyLimitedOfferVisibility();
         renderAdminShowcase();
         renderAdminOrders();
+        renderCart();
+        updateCartBadge();
+        renderAccount(fbAuth ? fbAuth.currentUser : null);
+      }
+
+
+      // ===== Bottom nav, app screens, cart, customer account (Nov 30 2026) =====
+      const mainContent = document.getElementById('main-content');
+      const appScreens = {
+        offers: document.getElementById('screen-offers'),
+        cart: document.getElementById('screen-cart'),
+        account: document.getElementById('screen-account')
+      };
+      let activeNav = 'home';
+      let cartCheckoutPending = false;
+
+      function updateBottomNav() {
+        document.querySelectorAll('.bottom-nav-btn').forEach((b) => {
+          b.classList.toggle('nav-active', b.getAttribute('data-nav-screen') === activeNav);
+        });
+      }
+
+      function showScreen(name) {
+        activeNav = name;
+        const isHomeContent = name === 'home' || name === 'sections';
+        if (mainContent) mainContent.classList.toggle('hidden', !isHomeContent);
+        Object.keys(appScreens).forEach((k) => {
+          if (appScreens[k]) appScreens[k].classList.toggle('hidden', k !== name);
+        });
+        updateBottomNav();
+        if (name === 'cart') renderCart();
+        if (name === 'account') renderAccount(fbAuth ? fbAuth.currentUser : null);
+        if (name === 'sections') {
+          const target = document.getElementById('invitations-showcase');
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      document.querySelectorAll('.bottom-nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          showScreen(btn.getAttribute('data-nav-screen') || 'home');
+        });
+      });
+
+      document.querySelectorAll('.service-nav-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const targetId = card.getAttribute('data-scroll-target') || '';
+          const target = document.getElementById(targetId);
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      document.getElementById('hero-order-now-btn').addEventListener('click', () => {
+        const calc = getCurrentBuilderCalculation();
+        openOrderModal({
+          serviceType: t.optWedding,
+          packageLabel: calc.packageLabel,
+          addonsLabel: calc.addonsLabel,
+          totalPrice: calc.totalPrice
+        });
+      });
+
+      // ----- Cart -----
+      const CART_KEY = 'seif_studio_cart_v1';
+      const MY_ORDERS_KEY = 'seif_studio_my_orders_v1';
+      let cartItems = [];
+      try { cartItems = JSON.parse(localStorage.getItem(CART_KEY) || '[]'); } catch (_) { cartItems = []; }
+      if (!Array.isArray(cartItems)) cartItems = [];
+
+      function saveCart() {
+        try { localStorage.setItem(CART_KEY, JSON.stringify(cartItems)); } catch (_) {}
+      }
+
+      function updateCartBadge() {
+        const badge = document.getElementById('cart-badge');
+        if (!badge) return;
+        badge.textContent = String(cartItems.length);
+        badge.classList.toggle('hidden', cartItems.length === 0);
+      }
+
+      const CART_KIND_BUILDERS = {
+        base: () => ({ kind: 'base', label: state.basePackageName, price: SecurityModule.safeNonNegativeInt(state.basePrice, 500), serviceType: t.optWedding }),
+        vip: () => ({ kind: 'vip', label: state.vipPackageName, price: SecurityModule.safeNonNegativeInt(state.vipPrice, 800), serviceType: t.optWedding }),
+        project: () => ({ kind: 'project', label: state.projectWebsiteTitle, price: SecurityModule.safeNonNegativeInt(state.projectWebsitePrice, 2000), serviceType: t.optProjects }),
+        app: () => ({ kind: 'app', label: state.appServiceTitle, price: SecurityModule.safeNonNegativeInt(state.appServicePrice, 3500), serviceType: t.optApp })
+      };
+
+      function addToCart(kind) {
+        const builder = CART_KIND_BUILDERS[kind];
+        if (!builder) return;
+        cartItems.push(builder());
+        saveCart();
+        updateCartBadge();
+        showToast(t.toastAddedToCart);
+        if (!appScreens.cart.classList.contains('hidden')) renderCart();
+      }
+
+      document.querySelectorAll('[data-cart-add]').forEach((btn) => {
+        btn.addEventListener('click', () => addToCart(btn.getAttribute('data-cart-add')));
+      });
+
+      function cartTotal() {
+        return cartItems.reduce((acc, item) => acc + SecurityModule.safeNonNegativeInt(item.price, 0), 0);
+      }
+
+      function renderCart() {
+        const list = document.getElementById('cart-items');
+        const emptyEl = document.getElementById('cart-empty');
+        const footer = document.getElementById('cart-footer');
+        if (!list || !emptyEl || !footer) return;
+        emptyEl.textContent = t.cartEmpty;
+        emptyEl.classList.toggle('hidden', cartItems.length > 0);
+        footer.classList.toggle('hidden', cartItems.length === 0);
+        document.getElementById('cart-total-price').textContent = formatPriceAmount(cartTotal(), 0);
+        list.innerHTML = cartItems.map((item, idx) => `
+          <div class="rounded-2xl soft-card p-4 flex items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <div class="text-sm font-extrabold text-[#182230]">${escapeHtml(item.label)}</div>
+              <div class="text-xs font-bold text-[#2563eb]">${escapeHtml(formatPriceAmount(item.price, 0))} ${escapeHtml(t.currency)}</div>
+            </div>
+            <button type="button" data-cart-remove="${idx}" class="cursor-pointer px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 text-xs font-bold">حذف</button>
+          </div>
+        `).join('');
+        list.querySelectorAll('[data-cart-remove]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.getAttribute('data-cart-remove'), 10);
+            if (Number.isFinite(idx)) {
+              cartItems.splice(idx, 1);
+              saveCart();
+              updateCartBadge();
+              renderCart();
+            }
+          });
+        });
+      }
+
+      document.getElementById('cart-clear-btn').addEventListener('click', () => {
+        cartItems = [];
+        saveCart();
+        updateCartBadge();
+        renderCart();
+      });
+
+      document.getElementById('cart-checkout-btn').addEventListener('click', () => {
+        if (cartItems.length === 0) return;
+        const kinds = Array.from(new Set(cartItems.map((i) => i.kind)));
+        const singleKind = kinds.length === 1 ? kinds[0] : '';
+        const serviceType = singleKind === 'project' ? t.optProjects
+          : singleKind === 'app' ? t.optApp
+          : t.optWedding;
+        openOrderModal({
+          serviceType,
+          packageLabel: cartItems[0].label,
+          addonsLabel: t.noAddons,
+          totalPrice: cartTotal()
+        });
+        const joiner = currentLang === 'en' ? ' + ' : ' + ';
+        draftOrder.packageLabel = cartItems.map((i) => i.label).join(joiner);
+        draftOrder.addonsLabel = t.noAddons;
+        draftOrder.totalPrice = cartTotal();
+        refreshModalOrderSummary();
+        cartCheckoutPending = true;
+      });
+
+      // ----- Customer account (Google sign-in) -----
+      function loadMyOrders() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(MY_ORDERS_KEY) || '[]');
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) { return []; }
+      }
+
+      function saveMyOrder(rec) {
+        const arr = loadMyOrders();
+        arr.unshift(rec);
+        try { localStorage.setItem(MY_ORDERS_KEY, JSON.stringify(arr.slice(0, 50))); } catch (_) {}
+      }
+
+      function renderAccount(user) {
+        const signedOut = document.getElementById('account-signed-out');
+        const signedIn = document.getElementById('account-signed-in');
+        if (!signedOut || !signedIn) return;
+        const errEl = document.getElementById('account-auth-error');
+        if (user) {
+          signedOut.classList.add('hidden');
+          signedIn.classList.remove('hidden');
+          const name = SecurityModule.cleanText(user.displayName || (user.email || '').split('@')[0], 80);
+          document.getElementById('account-greeting').textContent = t.accountGreeting + (name || '');
+          document.getElementById('account-email').textContent = user.email || '';
+          const myOrders = loadMyOrders();
+          const listEl = document.getElementById('account-orders-list');
+          if (myOrders.length === 0) {
+            listEl.innerHTML = `<div class="text-xs text-[#526071] bg-white rounded-xl p-4 border border-slate-200 text-center">${escapeHtml(t.noOrdersYet)}</div>`;
+          } else {
+            listEl.innerHTML = myOrders.map((ord) => `
+              <div class="rounded-xl bg-white px-3.5 py-3 border border-slate-200 text-xs flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-[#2563eb] font-cinzel font-bold text-[11px] tracking-wide">${escapeHtml(ord.code)}</span>
+                  <span class="font-extrabold text-[#182230]">${escapeHtml(ord.pkg)}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-[#182230]">${escapeHtml(formatPriceAmount(ord.total, 0))} ${escapeHtml(t.currency)}</span>
+                  <span class="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold">${escapeHtml(t.orderStatusRegistered)}</span>
+                </div>
+              </div>
+            `).join('');
+          }
+        } else {
+          signedIn.classList.add('hidden');
+          signedOut.classList.remove('hidden');
+          if (errEl) errEl.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('account-login-btn').addEventListener('click', async () => {
+        const errEl = document.getElementById('account-auth-error');
+        if (errEl) errEl.classList.add('hidden');
+        if (!fbAuth) {
+          if (errEl) {
+            errEl.textContent = t.accountLoginFailed;
+            errEl.classList.remove('hidden');
+          }
+          return;
+        }
+        try {
+          await fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+        } catch (_) {
+          if (errEl) {
+            errEl.textContent = t.accountLoginFailed;
+            errEl.classList.remove('hidden');
+          }
+        }
+      });
+
+      document.getElementById('account-logout-btn').addEventListener('click', async () => {
+        try { if (fbAuth) await fbAuth.signOut(); } catch (_) {}
+      });
+
+      if (fbAuth) {
+        fbAuth.onAuthStateChanged((user) => {
+          renderAccount(user);
+        });
       }
 
       renderAll();
