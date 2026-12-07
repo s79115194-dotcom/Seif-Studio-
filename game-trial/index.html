@@ -1208,6 +1208,47 @@ body:has(#screen-play.active) #toast-host { top: 74px; bottom: auto; }
 
 .game-card.soon { opacity: .75; filter: grayscale(.35); pointer-events: none; }
 
+/* ===== ألعاب التجميع (كونكان والهاند) ===== */
+.pcard.joker {
+  background: linear-gradient(150deg, #fff8e6, #ffe9f3 55%, #eae2ff);
+  color: var(--violet-800);
+}
+.pcard.joker .pc-face { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.pcard.joker .jk-star { font-size: 22px; color: var(--pink-600); line-height: 1; }
+.pcard.joker .jk-word { font-size: 9px; font-weight: 800; letter-spacing: .5px; color: var(--violet-700); }
+.pcard.joker .pc-rank { color: var(--pink-600); }
+
+.meld-board {
+  display: grid; gap: 5px;
+  max-height: 148px; overflow-y: auto;
+  background: rgba(255, 255, 255, .78);
+  border: 1px solid var(--line); border-radius: 16px;
+  padding: 7px 8px;
+}
+.meld-row { display: grid; gap: 3px; padding: 4px 6px; border-radius: 11px; }
+.meld-row.turn { background: var(--mint-100); }
+.meld-who { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+.meld-who .av { font-size: 14px; }
+.meld-cards { display: flex; gap: 7px; flex-wrap: wrap; min-height: 34px; align-items: center; }
+.meld-group { display: inline-flex; }
+.meld-group .pcard { margin-left: -16px; }
+.meld-group .pcard:first-child { margin-left: 0; }
+
+.pile-row { display: flex; gap: 12px; justify-content: center; align-items: stretch; margin: 8px 0 4px; }
+.pile {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  background: #fff; border: 1px solid var(--line); border-radius: 15px;
+  padding: 7px 12px; cursor: pointer; box-shadow: var(--shadow-sm);
+}
+.pile:disabled { opacity: .5; cursor: default; }
+.pile .pile-n { font-size: 11px; font-weight: 800; color: var(--muted); }
+.pile .pile-empty {
+  width: 52px; height: 82px; border-radius: 8px;
+  border: 1.5px dashed var(--violet-200);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; color: var(--muted);
+}
+
 </style>
 </head>
 <body>
@@ -1871,15 +1912,82 @@ const GAMES = {
       'مش مسموح تعدّل إجابتك بعد ما تسلّمها.'
     ],
     settings: {}
+  },
+  konkan: {
+    id: 'konkan',
+    name: 'كونكان',
+    icon: '🃏',
+    cls: 'g2',
+    cat: 'ألعاب الكوتشينة المصرية',
+    min: 2, max: 4,
+    duration: '15–30 دقيقة',
+    short: 'اسحب ونزّل مجموعات وتسلسلات، وأول واحد إيده تفضى يقفل وياخد نقاط الباقي.',
+    howTo: [
+      'بنوزّع ١٣ ورقة لكل لاعب، وبنقلب ورقة واحدة على المرمي.',
+      'في دورك بتسحب ورقة: إما من الكومة اللي في النص، أو الورقة اللي على المرمي.',
+      'بعد ما تسحب، تقدر تنزّل مجموعة على الطاولة: ٣ أو ٤ أوراق بنفس القيمة، أو تسلسل من ٣ أوراق وأكتر من نفس الشكل وأرقام ورا بعض.',
+      'الجوكر بينزل مكان أي ورقة ناقصة، في المجموعة أو في التسلسل.',
+      'في آخر دورك لازم ترمي ورقة واحدة على المرمي. مش مسموح تخلص دورك من غير رمي.',
+      'اللي يفضى إيده (بعد ما ينزّل مجموعة واحدة على الأقل) يقفل الجولة.',
+      'الحساب: كل ورقة في إيد الخصوم لها قيمة، واللي قفل بياخد مجموعهم. الجوكر ١٥، الآس ١١، الصور ١٠، والباقي رقمه.',
+      'أول واحد يوصل لهدف النقاط بيكسب.'
+    ],
+    guide: {
+      goal: 'تتخلص من كل أوراقك قبل الباقي، وتاخد نقاط الأوراق اللي فضلت في إيدهم.',
+      players: 'من ٢ لـ ٤ لاعبين، كل واحد بيلعب لنفسه.',
+      turn: [
+        'بتسحب ورقة واحدة: من الكومة أو من المرمي.',
+        'تنزّل مجموعة لو عندك: ٣ أوراق بنفس القيمة، أو تسلسل من نفس الشكل وأرقام ورا بعض.',
+        'الجوكر بيقف مكان أي ورقة ناقصة.',
+        'بعدها لازم ترمي ورقة واحدة على المرمي، وبكده دورك يخلص.'
+      ],
+      example: 'مثال: معاك ٧♠ و٧♥ و٧♦؟ انزلهم مجموعة. ومعاك ٥♣ و٦♣ و٧♣؟ ده تسلسل ينزل كمان.',
+      scoring: 'اللي يقفل بياخد مجموع قيم أوراق الباقي: الجوكر ١٥، الآس ١١، الصور ١٠، والباقي رقمه. أول واحد يوصل الهدف بيكسب.'
+    },
+    settings: { target: 151, cards: 13, jokers: 2, openMin: 0 }
+  },
+  hand: {
+    id: 'hand',
+    name: 'الهاند',
+    icon: '✋',
+    cls: 'g1',
+    cat: 'ألعاب الكوتشينة المصرية',
+    min: 2, max: 4,
+    duration: '15–30 دقيقة',
+    short: 'نفس فكرة التجميع، بس ممنوع تنزّل حاجة قبل ما تفتح إيدك بعدد نقاط.',
+    howTo: [
+      'بنوزّع ١٠ أوراق لكل لاعب، وبنقلب ورقة على المرمي.',
+      'في دورك بتسحب ورقة من الكومة أو من المرمي.',
+      'قبل ما تنزّل أي مجموعة، لازم «تفتح إيدك»: تنزّل مجموعة قيمتها ٥١ نقطة أو أكتر في مرة واحدة.',
+      'بعد الفتح، تقدر تنزّل أي مجموعات صحيحة (٣ أوراق نفس القيمة أو تسلسل من نفس الشكل).',
+      'الجوكر بيقف مكان أي ورقة ناقصة.',
+      'في آخر دورك لازم ترمي ورقة واحدة على المرمي.',
+      'اللي يفضى إيده وهو فاتح يقفل الجولة، وبياخد مجموع قيم أوراق الباقي.',
+      'الجوكر ١٥، الآس ١١، الصور ١٠، والباقي رقمه. أول واحد يوصل الهدف بيكسب.'
+    ],
+    guide: {
+      goal: 'تفتح إيدك، وبعدها تفضّي أوراقك وتاخد نقاط اللي فضل في إيد الباقي.',
+      players: 'من ٢ لـ ٤ لاعبين، كل واحد بيلعب لنفسه.',
+      turn: [
+        'بتسحب ورقة واحدة من الكومة أو من المرمي.',
+        'لو لسه ما فتحتش، لازم تنزّل مجموعة قيمتها ٥١ نقطة أو أكتر في مرة واحدة عشان تفتح.',
+        'بعد الفتح، أي مجموعة صحيحة تنزل: ٣ أوراق نفس القيمة أو تسلسل من نفس الشكل.',
+        'وفي آخر دورك ترمي ورقة واحدة على المرمي.'
+      ],
+      example: 'مثال: معاك ١٠♥ و١٠♠ و١٠♦ و١٠♣؟ دي ٤٠ نقطة، مش كفاية للفتح. لو ضفت عليها جوكر تبقى ٥٥ وتفتح بيهم.',
+      scoring: 'اللي يقفل بياخد مجموع قيم أوراق الباقي: الجوكر ١٥، الآس ١١، الصور ١٠، والباقي رقمه.'
+    },
+    settings: { target: 151, cards: 10, jokers: 2, openMin: 51 }
   }
 };
 
 const COMING_SOON = [
   { name: 'كونكان', icon: '🃏' },
+  { name: 'الهاند', icon: '✋' },
   { name: 'تريكس', icon: '🎴' },
+  { name: 'تريكس كومبلكس', icon: '🧩' },
   { name: 'البلوت', icon: '🂡' },
   { name: '٤٠٠', icon: '💯' },
-  { name: 'الهاند', icon: '✋' },
   { name: 'الليخة', icon: '🌀' },
   { name: 'كوت بو', icon: '🥅' },
   { name: 'الطرنيب السوري', icon: '🇸🇾' }
@@ -2238,7 +2346,7 @@ async function createFirebaseBackend() {
   const db = getDatabase(app);
 
   const cred = await new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('AUTH_TIMEOUT')), 12000);
+    const timer = setTimeout(() => reject(new Error('AUTH_TIMEOUT')), 3000);
     const unsub = onAuthStateChanged(auth, user => {
       if (user) { clearTimeout(timer); unsub(); resolve(user); }
     });
@@ -3065,6 +3173,7 @@ function activePlayerId() {
 /* ------------------------------ إنشاء غرفة ------------------------------ */
 
 async function createRoom({ gameId, name, expected, mode }) {
+  if (!S.db && S.dbReady) await S.dbReady;
   if (!S.db) throw new Error('NO_DB');
   if (!S.online) {
     // الغرف على الجهاز المحلي مسموحة (بدون سيرفر) لكن اللعب مع أجهزة تانية لأ
@@ -3105,6 +3214,8 @@ function defaultMatchSettings(gameId) {
   if (gameId === 'hokm') return { target: 7 };
   if (gameId === 'tarneeb41') return { target: 41, noTrump: true };
   if (gameId === 'basra') return { mode: 'egyptian', target: 101 };
+  if (gameId === 'konkan') return { target: 151, cards: 13, jokers: 2, openMin: 0 };
+  if (gameId === 'hand') return { target: 151, cards: 10, jokers: 2, openMin: 51 };
   if (gameId === 'autobis') return { categories: AUTOBIS_DEFAULT_CATEGORIES.slice(), seconds: 90, rounds: 3, pointsUnique: 10, pointsDup: 5 };
   return {};
 }
@@ -3112,6 +3223,7 @@ function defaultMatchSettings(gameId) {
 /* ------------------------------ دخول غرفة ------------------------------ */
 
 async function enterRoom(code) {
+  if (!S.db && S.dbReady) await S.dbReady;
   detachRoom();
   S.room = { code, meta: null, players: {}, state: null, devices: {}, answers: {}, submitted: {}, scores: {}, history: {}, hands: {} };
   S.seenRev = -1;
@@ -3383,6 +3495,21 @@ function renderMatchSettings(meta) {
         <div class="tiny muted mt-12">الحساب: البصرة (٢♣) ١٠ · كل آس ١ · أكثر ورق ٧ · أكثر ديناري ٧</div>
       </div>`;
   }
+  if (gid === 'konkan' || gid === 'hand') {
+    const opts = (arr, key) => arr.map(v => `<button class="opt ${String(st[key]) === String(v) ? 'on' : ''}" data-setting="${key}" data-value="${v}">${arD(v)}</button>`).join('');
+    return `<div class="section-title"><h3>إعدادات الجولة</h3></div>
+      <div class="card">
+        <div class="bold mb-8">هدف النقاط</div>
+        <div class="opt-row">${opts([101, 151, 201], 'target')}</div>
+        <div class="bold mb-8 mt-16">أوراق كل لاعب</div>
+        <div class="opt-row">${opts([7, 10, 13], 'cards')}</div>
+        <div class="bold mb-8 mt-16">جوكر</div>
+        <div class="opt-row">${opts([0, 2], 'jokers')}</div>
+        ${gid === 'hand' ? `<div class="bold mb-8 mt-16">الفتح</div>
+        <div class="opt-row">${opts([31, 51], 'openMin')}</div>` : ''}
+        <div class="tiny muted mt-12">اللي يقفل الجولة بياخد مجموع قيم أوراق الباقي: الجوكر ١٥ · الآس ١١ · الصور ١٠ · والباقي رقمه.</div>
+      </div>`;
+  }
   if (gid === 'tarneeb41') {
     return `<div class="section-title"><h3>إعدادات الجولة</h3></div>
       <div class="card">
@@ -3567,6 +3694,11 @@ async function leaveRoom() {
   }
   try { await S.db.update(updates); } catch (e) { console.warn(e); }
   detachRoom();
+  stopAutobisTicker();
+  S.gate = null;
+  S.gateResolve = null;
+  const ov = $('#pass-overlay');
+  if (ov) ov.classList.remove('open');
   S.room = null;
   S.localPlayers = [];
   S.activePlayerId = null;
@@ -3583,12 +3715,14 @@ async function startMatch() {
   if (players.length > g.max) { toast(`${g.name} بتاخد ${arD(g.max)} لاعبين بالكتير`, 'err'); return; }
   const btn = $('[data-act="start"]');
   if (btn) { btn.disabled = true; btn.textContent = 'بنجهز...'; }
+  stopAutobisTicker();
   try {
     if (g.id === 'shayeb') await startShayeb(players);
     else if (g.id === 'basra') await startBasra(players);
     else if (g.id === 'autobis') await startAutobis(players);
     else if (TRICK_GAMES[g.id]) await startTrickGame(g.id, players);
     else if (SHED_GAMES[g.id]) await startShedGame(g.id, players);
+    else if (MELD_GAMES[g.id]) await startMeldGame(g.id, players);
     show('play', { replace: true });
   } catch (e) {
     console.error(e);
@@ -3725,28 +3859,33 @@ async function resetRoom() {
 /* ------------------------------ بوابة تمرير الجهاز ------------------------------ */
 
 function openGate(playerId, kind) {
-  return new Promise(resolve => {
-    const p = playerById(playerId);
-    const overlay = $('#pass-overlay');
-    const many = myPlayers().length > 1;
-    if (!many && kind !== 'secret') { resolve(); return; }
-    $('#pass-avatar').textContent = (p && p.avatar) || avatarFor(p && p.name);
-    $('#pass-name').textContent = (p && p.name) || 'اللاعب';
-    $('#pass-title').textContent = kind === 'secret' ? 'المعلومات السرية' : 'مرر الجهاز';
-    $('#pass-sub').textContent = kind === 'secret'
-      ? 'دوس تحت عشان تشوف أوراقك لوحدك. متخليش حد يبص.'
-      : 'دوق الجهاز لصاحبك، واللي بعده ميبصش.';
-    $('#pass-btn').textContent = 'أنا جاهز';
-    overlay.classList.add('open');
-    S.gate = { playerId, kind, resolve };
-    $('#pass-btn').onclick = () => {
-      overlay.classList.remove('open');
-      vibrate(20);
-      const g = S.gate;
-      S.gate = null;
-      if (g) g.resolve();
-    };
-  });
+  const many = myPlayers().length > 1;
+  if (!many && kind !== 'secret') return Promise.resolve();
+  /* لو نفس البوابة مفتوحة بالفعل، منعملش واحدة تانية — بنرجّع نفس الوعد */
+  if (S.gate && S.gate.playerId === playerId && S.gate.kind === kind && S.gate.promise) return S.gate.promise;
+  const p = playerById(playerId);
+  const overlay = $('#pass-overlay');
+  $('#pass-avatar').textContent = (p && p.avatar) || avatarFor(p && p.name);
+  $('#pass-name').textContent = (p && p.name) || 'اللاعب';
+  $('#pass-title').textContent = kind === 'secret' ? 'المعلومات السرية' : 'مرر الجهاز';
+  $('#pass-sub').textContent = kind === 'secret'
+    ? 'دوس تحت عشان تشوف أوراقك لوحدك. متخليش حد يبص.'
+    : 'دوق الجهاز لصاحبك، واللي بعده ميبصش.';
+  $('#pass-btn').textContent = 'أنا جاهز';
+  overlay.classList.add('open');
+  const promise = new Promise(resolve => { S.gateResolve = resolve; });
+  S.gate = {
+    playerId, kind, promise,
+    resolve() { const r = S.gateResolve; S.gateResolve = null; if (r) r(); }
+  };
+  $('#pass-btn').onclick = () => {
+    overlay.classList.remove('open');
+    vibrate(20);
+    const g = S.gate;
+    S.gate = null;
+    if (g) g.resolve();
+  };
+  return promise;
 }
 
 function closeGate() {
@@ -3836,6 +3975,13 @@ function courtSVG(rank, suit, red) {
 
 function cardHTML(id, opts) {
   opts = opts || {};
+  if (isJoker(id)) {
+    return `<div class="pcard joker ${opts.cls || ''} ${opts.small ? 'sm' : ''}" ${opts.attrs || ''} data-card="${id}">
+      <div class="pc-corner tl"><span class="pc-rank">★</span></div>
+      <div class="pc-face"><span class="jk-star">★</span><span class="jk-word">جوكر</span></div>
+      <div class="pc-corner br"><span class="pc-rank">★</span></div>
+    </div>`;
+  }
   const c = parseCard(id);
   if (!c) return '';
   const red = isRed(c);
@@ -3855,7 +4001,7 @@ function cardHTML(id, opts) {
 }
 
 /* ظهر الورقة — كل لعبة ليها نقش مختلف */
-const CARD_BACK_VARIANTS = { shayeb: 1, basra: 2, tarneeb: 3, estimation: 4, autobis: 1 };
+const CARD_BACK_VARIANTS = { shayeb: 1, basra: 2, tarneeb: 3, estimation: 4, autobis: 1, konkan: 2, hand: 3 };
 
 function cardBackVariant() {
   const g = S.room && S.room.meta && S.room.meta.gameId;
@@ -3890,6 +4036,7 @@ function renderPlay() {
   if (gid === 'basra' && st.phase === 'roundEnd') { renderBasraRoundEnd(node); return; }
   if (TRICK_GAMES[gid]) { renderTrick(node); return; }
   if (SHED_GAMES[gid]) { renderShed(node); return; }
+  if (MELD_GAMES[gid]) { renderMeld(node); return; }
   if (gid === 'shayeb') renderShayeb(node);
   else if (gid === 'basra') renderBasra(node);
   else if (gid === 'autobis') renderAutobis(node);
@@ -4484,9 +4631,8 @@ async function startAutobis(players) {
     [`rooms/${code}/state`]: {
       rev: rev + 1, phase: 'playing', round: 1, gameId: 'autobis', turnPlayerId: null,
       pub: {
-        letter, categories: cats, seconds,
-        endsAt: nowMs() + seconds * 1000,
-        roundPhase: 'writing',
+        letter, categories: cats,
+        roundPhase: 'writing', stoppedBy: null,
         rounds: settings.rounds || 3
       },
       msg: null
@@ -4499,19 +4645,32 @@ async function startAutobis(players) {
   const upd = {};
   players.forEach(p => { upd[`rooms/${code}/players/${p.id}/score`] = 0; });
   await S.db.update(upd);
-  startAutobisTicker();
 }
 
 let autobisTicker = null;
+function stopAutobisTicker() {
+  if (autobisTicker) { clearInterval(autobisTicker); autobisTicker = null; }
+}
+/* المؤقّت بيحدّث الرقم بس — مش بيعيد رسم الشاشة كل ثانية
+   (إعادة الرسم كل ثانية كانت بتمسح اللي اللاعب بيكتبه وبتفتح بوابة تمرير جديدة) */
 function startAutobisTicker() {
-  if (autobisTicker) clearInterval(autobisTicker);
+  stopAutobisTicker();
   autobisTicker = setInterval(() => {
-    if (!S.room || S.room.meta.gameId !== 'autobis' || !S.room.state) return;
+    if (!S.room || !S.room.meta || S.room.meta.gameId !== 'autobis' || !S.room.state) { stopAutobisTicker(); return; }
     const pub = S.room.state.pub || {};
     if (pub.roundPhase !== 'writing') return;
     const left = (pub.endsAt || 0) - nowMs();
-    if (left <= 0 && isHost()) autobisCloseRound();
-    if (S.screen === 'play') renderAutobis($('#screen-play'));
+    if (left <= 0) {
+      if (isHost()) autobisCloseRound();
+      return;
+    }
+    if (S.screen === 'play') {
+      const el = $('#ab-timer');
+      if (el) {
+        el.textContent = fmtTime(left);
+        el.classList.toggle('low', left < 15000);
+      }
+    }
   }, 1000);
 }
 
@@ -4548,29 +4707,28 @@ function renderAutobis(node) {
   if (roundPhase === 'writing') {
     if (me && !autobisSubmitted(round, me.id)) {
       const mine = answersAll[me.id] || {};
+      const draft = (S.abDraft && S.abDraft[round]) || {};
       body = `
         <div class="card center mb-12">
           <div class="tiny muted">الحرف</div>
           <div class="letter-display">${esc(pub.letter || '')}</div>
-          <div class="timer-ring ${left < 15000 ? 'low' : ''}" id="ab-timer">${fmtTime(left)}</div>
         </div>
         <div class="cat-grid">
           ${cats.map((c, i) => `
             <div class="cat-field">
               <label>${esc(c)}</label>
               <input class="input" data-cat-input="${i}" maxlength="30" autocomplete="off"
-                     value="${esc(mine[i] || '')}" placeholder="${esc(pub.letter || '')}...">
+                     value="${esc(draft[i] != null ? draft[i] : (mine[i] || ''))}" placeholder="${esc(pub.letter || '')}...">
             </div>`).join('')}
         </div>
-        <button class="btn btn-primary btn-lg btn-block mt-16" data-act="submit">خلصت ✋</button>
-        <div class="tiny muted center mt-8">مش هتقدر تعدّل بعد ما تسلّم</div>
+        <button class="btn btn-primary btn-lg btn-block mt-16" data-act="submit">أتوبيس كومبليت! 🚌</button>
+        <div class="tiny muted center mt-8">أول واحد يدوس الزرار ده بيوقف الجولة للكل — والباقي ما يقدرش يكتب بعدها</div>
       `;
     } else {
       body = `
         <div class="empty">
           <div class="em-ico">⏳</div>
           ${me ? 'سلّمت إجاباتك. مستنيين الباقي...' : 'مستنيين دورك على الجهاز ده'}
-          <div class="mt-12"><span class="timer-ring ${left < 15000 ? 'low' : ''}" id="ab-timer">${fmtTime(left)}</span></div>
         </div>`;
     }
   } else if (roundPhase === 'review' || roundPhase === 'done') {
@@ -4622,10 +4780,30 @@ function renderAutobis(node) {
     </div>
   `;
 
+  /* بنحفظ اللي بيتكتب أول بأول، عشان لو حد تاني وقف الجولة إجاباتك تتحسب */
+  let abSaveTimer = null;
+  node.oninput = e => {
+    const inp = e.target.closest('[data-cat-input]');
+    if (!inp || !S.room) return;
+    const i = parseInt(inp.dataset.catInput, 10);
+    const v = inp.value.trim().slice(0, 30);
+    const meNow = myPlayers().find(p => p.id === S.activePlayerId);
+    const r = S.room.state.round || 1;
+    S.abDraft = S.abDraft || {};
+    S.abDraft[r] = S.abDraft[r] || {};
+    S.abDraft[r][i] = v;
+    if (!meNow) return;
+    clearTimeout(abSaveTimer);
+    abSaveTimer = setTimeout(() => {
+      if (!S.room) return;
+      S.db.update({ [`rooms/${S.room.code}/answers/${r}/${meNow.id}/${i}`]: v || null }).catch(() => { });
+    }, 400);
+  };
+
   node.onclick = async e => {
     const act = e.target.closest('[data-act]');
     if (act) {
-      if (act.dataset.act === 'submit') await autobisSubmit(me);
+      if (act.dataset.act === 'submit') await autobisStopRound(me);
       if (act.dataset.act === 'score') await autobisScore(round);
       if (act.dataset.act === 'nextround') await autobisNextRound(round);
     }
@@ -4642,13 +4820,13 @@ function renderAutobis(node) {
   };
 }
 
-async function autobisSubmit(me) {
+async function autobisStopRound(me) {
   if (!me) return;
-  const code = S.room.code;
   const st = S.room.state;
-  const round = st.round || 1;
   const pub = st.pub || {};
-  if ((pub.endsAt || 0) < nowMs()) { toast('الوقت خلص', 'err'); return; }
+  if (pub.roundPhase && pub.roundPhase !== 'writing') return;
+  const code = S.room.code;
+  const round = st.round || 1;
   const upd = {};
   $$('[data-cat-input]').forEach(inp => {
     const i = parseInt(inp.dataset.catInput, 10);
@@ -4656,13 +4834,14 @@ async function autobisSubmit(me) {
     upd[`rooms/${code}/answers/${round}/${me.id}/${i}`] = v || null;
   });
   upd[`rooms/${code}/submitted/${round}/${me.id}`] = true;
+  const nextPub = Object.assign({}, pub, { roundPhase: 'review', stoppedBy: me.id });
+  upd[`rooms/${code}/state/pub`] = nextPub;
+  upd[`rooms/${code}/state/rev`] = (st.rev || 0) + 1;
   await S.db.update(upd);
   S.activePlayerId = null;
-  toast('تم تسليم إجاباتك', 'ok');
-  // لو الكل سلّم → المضيف يقفل الجولة
-  const players = allPlayers();
-  const allDone = players.every(p => (p.id === me.id) || autobisSubmitted(round, p.id));
-  if (allDone && isHost()) await autobisCloseRound();
+  if (S.abDraft) S.abDraft[round] = null;
+  toast('وقفت الجولة! الإجابات اتقفلت', 'ok');
+  renderPlay();
 }
 
 async function autobisCloseRound() {
@@ -5528,6 +5707,433 @@ function renderShed(node) {
 
 
 /* ==========================================================================
+   ألعاب التجميع: كونكان والهاند
+   المنطق نقي هنا، والواجهة تحته بتستخدمه.
+   الفكرة: تسحب ورقة، وتنزّل مجموعات (٣ أوراق نفس القيمة أو تسلسل من نفس
+   الشكل)، وترمي ورقة في الآخر. اللي إيده تفضى بيقفل الجولة.
+   ========================================================================== */
+
+const MELD_GAMES = {
+  konkan: {
+    id: 'konkan', name: 'كونكان', seatsMin: 2, seatsMax: 4,
+    cardsDefault: 13, jokersDefault: 2, openMinDefault: 0, targetDefault: 151
+  },
+  hand: {
+    id: 'hand', name: 'الهاند', seatsMin: 2, seatsMax: 4,
+    cardsDefault: 10, jokersDefault: 2, openMinDefault: 51, targetDefault: 151
+  }
+};
+
+/* ------------------------------ منطق خالص ------------------------------ */
+
+function isJoker(id) { return typeof id === 'string' && id.slice(0, 2) === 'JK'; }
+
+/* قيمة الورقة في الحساب: الجوكر ١٥، الآس ١١، الصور ١٠، والباقي رقمه */
+function meldCardValue(id) {
+  if (isJoker(id)) return 15;
+  const c = parseCard(id);
+  if (!c) return 0;
+  if (c.r === 1) return 11;
+  if (c.r >= 11) return 10;
+  return c.r;
+}
+
+function meldHandValue(ids) {
+  return (ids || []).reduce((s, id) => s + meldCardValue(id), 0);
+}
+
+/* هل الأوراق دي مجموعة صحيحة؟
+   مجموعة: من ٣ لـ ٤ أوراق بنفس القيمة (الجوكر بيكمل).
+   تسلسل: من ٣ أوراق وأكتر بنفس الشكل وأرقام ورا بعض (الجوكر بيكمل الفراغ). */
+function meldCheck(ids) {
+  if (!ids || ids.length < 3) return null;
+  const real = [];
+  let jokers = 0;
+  for (const id of ids) {
+    if (isJoker(id)) { jokers++; continue; }
+    const c = parseCard(id);
+    if (!c) return null;
+    real.push(c);
+  }
+  if (real.length < 2) return null;
+
+  if (ids.length <= 4 && real.every(c => c.r === real[0].r)) {
+    return { type: 'set', size: ids.length, pts: meldHandValue(ids), cards: ids.slice() };
+  }
+
+  if (real.every(c => c.s === real[0].s)) {
+    const rs = real.map(c => c.r);
+    if (new Set(rs).size !== rs.length) return null;
+    if (meldRunFits(rs, ids.length) || (rs.indexOf(1) >= 0 && meldRunFits(rs.map(r => (r === 1 ? 14 : r)), ids.length))) {
+      return { type: 'run', size: ids.length, pts: meldHandValue(ids), cards: ids.slice() };
+    }
+  }
+  return null;
+}
+
+/* هل الأرقام دي تتحط في تسلسل طوله len؟ الجوكر بيكمل الفراغ أو يمدد من الطرفين */
+function meldRunFits(rs, len) {
+  const lo = Math.min.apply(null, rs), hi = Math.max.apply(null, rs);
+  const span = hi - lo + 1;
+  if (span > len) return false;
+  const startMin = Math.max(1, hi - len + 1);
+  const startMax = Math.min(lo, 15 - len);
+  return startMin <= startMax;
+}
+
+function meldDeck(jokers) {
+  const deck = makeDeck().map(c => c.id);
+  for (let i = 1; i <= jokers; i++) deck.push('JK' + i);
+  return deck;
+}
+
+function meldSettings(gameId) {
+  const st = (S.room && S.room.meta && S.room.meta.settings) || {};
+  const cfg = MELD_GAMES[gameId] || MELD_GAMES.konkan;
+  const num = (v, d) => (v == null || v === '' ? d : Number(v));
+  return {
+    cards: num(st.cards, cfg.cardsDefault),
+    jokers: num(st.jokers, cfg.jokersDefault),
+    openMin: num(st.openMin, cfg.openMinDefault),
+    target: num(st.target, cfg.targetDefault)
+  };
+}
+
+function meldNextSeat(n, seat) { return (seat + 1) % n; }
+
+/* ------------------------------ بدء الجولة ------------------------------ */
+
+async function startMeldGame(gid, players) {
+  return meldDealRound(players, 1, true);
+}
+
+async function meldDealRound(players, roundNo, resetScores) {
+  const code = S.room.code;
+  const gid = S.room.meta.gameId;
+  const cfg = meldSettings(gid);
+  const deck = shuffle(meldDeck(cfg.jokers), cryptoRng());
+  const hands = {};
+  players.forEach(p => { hands[p.id] = []; });
+  let i = 0;
+  for (let k = 0; k < cfg.cards; k++) {
+    for (const p of players) hands[p.id].push(deck[i++]);
+  }
+  const disc = [deck[i++].id];
+  const rest = deck.slice(i);
+  const rev0 = (S.room.state && S.room.state.rev) || 0;
+
+  const upd = {};
+  upd[`rooms/${code}/meta/startedAt`] = (S.room.meta && S.room.meta.startedAt) || nowMs();
+  upd[`rooms/${code}/meta/status`] = 'playing';
+  upd[`rooms/${code}/state`] = {
+    rev: rev0 + 1,
+    phase: 'playing',
+    round: roundNo,
+    gameId: gid,
+    turnPlayerId: players[0].id,
+    pub: {
+      kind: 'meld', game: gid, phase: 'draw', turn: 0, round: roundNo,
+      deck: rest, disc: disc, melds: {}, opened: {}, closedBy: null, drew: null
+    }
+  };
+  players.forEach((p, idx) => {
+    const h = {};
+    hands[p.id].forEach(id => { h[id] = true; });
+    upd[`rooms/${code}/hands/${p.id}`] = h;
+    upd[`rooms/${code}/players/${p.id}/cardCount`] = hands[p.id].length;
+    upd[`rooms/${code}/players/${p.id}/hv`] = meldHandValue(hands[p.id]);
+    upd[`rooms/${code}/players/${p.id}/seat`] = idx;
+    upd[`rooms/${code}/players/${p.id}/out`] = false;
+    if (resetScores) upd[`rooms/${code}/players/${p.id}/score`] = 0;
+  });
+  await S.db.update(upd);
+}
+
+/* ------------------------------ الحركات ------------------------------ */
+
+async function meldDraw(source) {
+  const st = S.room.state, pub = st && st.pub;
+  if (!pub || pub.kind !== 'meld' || pub.phase !== 'draw') return;
+  const players = allPlayers();
+  const me = players[pub.turn];
+  if (!me || !myPlayers().some(x => x.id === me.id)) return;
+  const hand = (S.room.hands && S.room.hands[me.id]) || {};
+  const next = JSON.parse(JSON.stringify(pub));
+
+  let card = null;
+  if (source === 'disc') {
+    if (!next.disc || !next.disc.length) { toast('المرمي فاضي، اسحب من الكومة', 'err'); return; }
+    card = next.disc.pop();
+  } else {
+    if (!next.deck || !next.deck.length) {
+      if (!next.disc || next.disc.length <= 1) { toast('الورق خلص ومفيش جولة تانية', 'err'); return; }
+      const top = next.disc[next.disc.length - 1];
+      next.deck = shuffle(next.disc.slice(0, -1), cryptoRng());
+      next.disc = [top];
+    }
+    card = next.deck.shift();
+  }
+  next.phase = 'act';
+  next.drew = source;
+
+  const code = S.room.code;
+  const ids = Object.keys(hand).concat([card]);
+  const upd = {};
+  upd[`rooms/${code}/hands/${me.id}/${card}`] = true;
+  upd[`rooms/${code}/players/${me.id}/cardCount`] = ids.length;
+  upd[`rooms/${code}/players/${me.id}/hv`] = meldHandValue(ids);
+  upd[`rooms/${code}/state/pub`] = next;
+  upd[`rooms/${code}/state/rev`] = (st.rev || 0) + 1;
+  await S.db.update(upd);
+}
+
+async function meldLay(ids) {
+  const st = S.room.state, pub = st && st.pub;
+  if (!pub || pub.kind !== 'meld' || pub.phase !== 'act') { toast('اسحب ورقة الأول', 'err'); return; }
+  const players = allPlayers();
+  const me = players[pub.turn];
+  if (!me || !myPlayers().some(x => x.id === me.id)) return;
+  const hand = (S.room.hands && S.room.hands[me.id]) || {};
+  if (!ids || !ids.length || ids.some(id => !hand[id])) return;
+  const meld = meldCheck(ids);
+  if (!meld) {
+    toast('المجموعة دي مش مظبوطة: ٣ أوراق نفس القيمة، أو تسلسل من نفس الشكل', 'err');
+    return;
+  }
+  const cfg = meldSettings(pub.game);
+  const opened = !!(pub.opened && pub.opened[me.id]);
+  if (!opened && cfg.openMin > 0 && meld.pts < cfg.openMin) {
+    toast(`الفتح محتاج ${arD(cfg.openMin)} نقطة على الأقل، والمجموعة دي ${arD(meld.pts)}`, 'err');
+    return;
+  }
+
+  const code = S.room.code;
+  const next = JSON.parse(JSON.stringify(pub));
+  next.melds = next.melds || {};
+  next.melds[me.id] = (next.melds[me.id] || []).concat([meld]);
+  next.opened = next.opened || {};
+  next.opened[me.id] = true;
+
+  const left = Object.keys(hand).filter(id => ids.indexOf(id) < 0);
+  const upd = {};
+  ids.forEach(id => { upd[`rooms/${code}/hands/${me.id}/${id}`] = null; });
+  upd[`rooms/${code}/players/${me.id}/cardCount`] = left.length;
+  upd[`rooms/${code}/players/${me.id}/hv`] = meldHandValue(left);
+  upd[`rooms/${code}/state/pub`] = next;
+  upd[`rooms/${code}/state/rev`] = (st.rev || 0) + 1;
+  await S.db.update(upd);
+}
+
+async function meldDiscard(cardId) {
+  const st = S.room.state, pub = st && st.pub;
+  if (!pub || pub.kind !== 'meld' || pub.phase !== 'act') { toast('اسحب ورقة الأول', 'err'); return; }
+  const players = allPlayers();
+  const me = players[pub.turn];
+  if (!me || !myPlayers().some(x => x.id === me.id)) return;
+  const hand = (S.room.hands && S.room.hands[me.id]) || {};
+  if (!hand[cardId]) return;
+
+  const code = S.room.code;
+  const next = JSON.parse(JSON.stringify(pub));
+  next.disc = (next.disc || []).concat([cardId]);
+  const left = Object.keys(hand).filter(id => id !== cardId);
+  const upd = {};
+  upd[`rooms/${code}/hands/${me.id}/${cardId}`] = null;
+  upd[`rooms/${code}/players/${me.id}/cardCount`] = left.length;
+  upd[`rooms/${code}/players/${me.id}/hv`] = meldHandValue(left);
+  next.drew = null;
+
+  /* قفل الجولة: إيد اللاعب فضيت وهو فاتح */
+  if (!left.length && next.opened && next.opened[me.id]) {
+    next.phase = 'roundEnd';
+    next.closedBy = me.id;
+    const cfg = meldSettings(pub.game);
+    const total = players.reduce((s, p) => s + (p.id === me.id ? 0 : (p.hv || 0)), 0);
+    const myScore = (me.score || 0) + total;
+    upd[`rooms/${code}/players/${me.id}/score`] = myScore;
+    next.roundTotal = total;
+    const done = myScore >= cfg.target;
+    if (done) {
+      next.phase = 'finished';
+      upd[`rooms/${code}/state/phase`] = 'finished';
+      upd[`rooms/${code}/state/turnPlayerId`] = null;
+    }
+    upd[`rooms/${code}/state/pub`] = next;
+    upd[`rooms/${code}/state/rev`] = (st.rev || 0) + 1;
+    await S.db.update(upd);
+    if (done && isHost()) {
+      await publishResults({
+        winnerIds: [me.id],
+        loserIds: players.filter(p => p.id !== me.id).map(p => p.id),
+        matchId: `${pub.game}_${S.room.meta.startedAt}`
+      });
+    }
+    return;
+  }
+
+  next.phase = 'draw';
+  next.turn = meldNextSeat(players.length, pub.turn);
+  upd[`rooms/${code}/state/pub`] = next;
+  upd[`rooms/${code}/state/rev`] = (st.rev || 0) + 1;
+  upd[`rooms/${code}/state/turnPlayerId`] = players[next.turn].id;
+  await S.db.update(upd);
+}
+
+async function meldNextRound() {
+  if (!isHost()) return;
+  const st = S.room.state;
+  const pub = st && st.pub;
+  if (!pub || pub.kind !== 'meld') return;
+  const players = allPlayers();
+  const roundNo = ((st.round) || 1) + 1;
+  const rotated = players.slice(1).concat([players[0]]);
+  await meldDealRound(rotated, roundNo, false);
+}
+
+/* ------------------------------ الواجهة ------------------------------ */
+
+function meldSeatOf(players, id) {
+  for (let i = 0; i < players.length; i++) if (players[i].id === id) return i;
+  return -1;
+}
+
+function renderMeld(node) {
+  const st = S.room.state;
+  const pub = st && st.pub;
+  if (!pub) { node.innerHTML = '<div class="empty">بنجهز الطاولة...</div>'; return; }
+  const players = allPlayers();
+  const cfg = meldSettings(pub.game);
+
+  if (pub.phase === 'roundEnd' || pub.phase === 'finished') {
+    renderMeldRoundEnd(node, pub, players, cfg);
+    return;
+  }
+
+  const turnP = players[pub.turn];
+  const mineTurn = !!turnP && myPlayers().some(p => p.id === turnP.id);
+  if (mineTurn && S.activePlayerId !== turnP.id) {
+    openGate(turnP.id, 'turn').then(() => { S.activePlayerId = turnP.id; S.meldSel = []; renderPlay(); });
+  }
+  if (!mineTurn && S.activePlayerId) { S.activePlayerId = null; S.meldSel = []; }
+  const showHand = mineTurn && S.activePlayerId === turnP.id;
+
+  const handSeat = mineTurn ? pub.turn : meldSeatOf(players, (myPlayers()[0] || {}).id);
+  const owner = players[handSeat] || null;
+  const hand = owner ? ((S.room.hands || {})[owner.id] || {}) : {};
+  const ids = sortCards(Object.keys(hand));
+  const sel = (S.meldSel || []).filter(id => hand[id]);
+  const meld = sel.length >= 3 ? meldCheck(sel) : null;
+  const opened = !!(pub.opened && owner && pub.opened[owner.id]);
+  const needOpen = cfg.openMin > 0 && !opened;
+
+  const meldRows = players.map((p, i) => {
+    const ms = (pub.melds && pub.melds[p.id]) || [];
+    const isOpen = !!(pub.opened && pub.opened[p.id]);
+    return `<div class="meld-row ${pub.turn === i ? 'turn' : ''}">
+      <div class="meld-who">
+        <span class="av">${esc(p.avatar || avatarFor(p.name))}</span>
+        <span>${esc(p.name)}${myPlayers().some(x => x.id === p.id) ? ' <span class="tiny muted">(جهازك)</span>' : ''}</span>
+        <span class="tiny muted">${isOpen ? 'فاتح' : cardsLabel(p.cardCount || 0)}</span>
+      </div>
+      <div class="meld-cards">${ms.length
+        ? ms.map(m => `<span class="meld-group">${m.cards.map(id => cardHTML(id, { small: true })).join('')}</span>`).join('')
+        : '<span class="tiny muted">لسه ما نزّلش حاجة</span>'}</div>
+    </div>`;
+  }).join('');
+
+  const top = (pub.disc && pub.disc.length) ? pub.disc[pub.disc.length - 1] : null;
+  const canDraw = showHand && pub.phase === 'draw';
+  const canAct = showHand && pub.phase === 'act';
+
+  node.innerHTML = `<div class="play-flex">
+    <div class="table-strip">
+      <span class="ts">${esc(gameName(pub.game))}</span>
+      <span class="ts mint">الجولة ${arD(pub.round || 1)}</span>
+      <span class="ts">لـ ${arD(cfg.target)} نقطة</span>
+      ${needOpen ? `<span class="ts">الفتح ${arD(cfg.openMin)} نقطة</span>` : ''}
+      <button class="ts" data-act="guide" style="border:0;cursor:pointer">؟ إزاي نلعب</button>
+    </div>
+
+    <div class="meld-board">${meldRows}</div>
+
+    <div class="pile-row">
+      <button class="pile" data-act="draw-deck" ${canDraw ? '' : 'disabled'}>
+        ${cardBackHTML({ small: true })}
+        <span class="pile-n">الكومة · ${arD((pub.deck || []).length)}</span>
+      </button>
+      <button class="pile" data-act="draw-disc" ${canDraw && top ? '' : 'disabled'}>
+        ${top ? cardHTML(top, { small: true }) : '<span class="pile-empty">المرمي</span>'}
+        <span class="pile-n">المرمي</span>
+      </button>
+    </div>
+
+    ${mineTurn ? `<div class="row-between" style="margin:6px 0 2px">
+        <span class="chip mint">دورك انت!</span>
+        <span class="tiny muted">${pub.phase === 'draw' ? 'اسحب ورقة من الكومة أو من المرمي' : (meld ? `مجموعة ${meld.type === 'set' ? 'نفس القيمة' : 'تسلسل'} · ${arD(meld.pts)} نقطة` : 'اختار ٣ أوراق أو أكتر')}</span>
+      </div>` : `<div class="turn-banner"><span class="tb-avatar">${turnP ? esc(turnP.avatar || avatarFor(turnP.name)) : '⏳'}</span><div>دور ${esc((turnP || {}).name || '...')}</div></div>`}
+
+    ${showHand ? `
+      <div class="hand fan big">
+        ${ids.map(id => cardHTML(id, { small: true, cls: sel.indexOf(id) >= 0 ? 'selected' : '', attrs: `data-pick="${id}"` })).join('')}
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">
+        <button class="btn btn-primary" data-act="lay" ${canAct && meld ? '' : 'disabled'}>انزل المجموعة</button>
+        <button class="btn btn-ghost" data-act="discard" ${canAct && sel.length === 1 ? '' : 'disabled'}>ارمِ المختارة</button>
+      </div>` : ''}
+  </div>`;
+
+  node.onclick = async (e) => {
+    const pick = e.target.closest('[data-pick]');
+    if (pick) {
+      const id = pick.dataset.pick;
+      S.meldSel = (S.meldSel || []).indexOf(id) >= 0
+        ? S.meldSel.filter(x => x !== id)
+        : (S.meldSel || []).concat([id]);
+      renderPlay();
+      return;
+    }
+    const act = e.target.closest('[data-act]');
+    if (!act || act.disabled) return;
+    const a = act.dataset.act;
+    if (a === 'draw-deck') await meldDraw('deck');
+    if (a === 'draw-disc') await meldDraw('disc');
+    if (a === 'lay') { await meldLay(S.meldSel || []); S.meldSel = []; renderPlay(); }
+    if (a === 'discard') { await meldDiscard((S.meldSel || [])[0]); S.meldSel = []; renderPlay(); }
+  };
+}
+
+function renderMeldRoundEnd(node, pub, players, cfg) {
+  const closer = players.find(p => p.id === pub.closedBy);
+  const done = pub.phase === 'finished';
+  const rows = players.slice().sort((a, b) => (b.score || 0) - (a.score || 0)).map(p =>
+    `<div class="list-row">
+      <div class="avatar">${esc(p.avatar || avatarFor(p.name))}</div>
+      <div class="lr-main"><div class="lr-title">${esc(p.name)}</div>
+        <div class="lr-sub">${p.id === pub.closedBy ? 'قفل الجولة' : cardsLabel(p.cardCount || 0)}</div></div>
+      <span class="bold" style="color:var(--violet-700)">${arD(p.score || 0)}</span>
+    </div>`).join('');
+
+  node.innerHTML = `<div class="content-pad">
+    <div class="section-title"><h3>${done ? 'خلصت اللعبة' : 'الجولة خلصت'}</h3></div>
+    <div class="card">
+      <div class="bold mb-8">${esc((closer || {}).name || 'حد')} قفل الجولة</div>
+      <div class="muted small">خد ${arD(pub.roundTotal || 0)} نقطة من الأوراق اللي فضلت في إيد الباقي.</div>
+      <div class="list mt-12">${rows}</div>
+    </div>
+    ${done
+      ? `<div class="muted small mt-12">أول واحد يوصل ${arD(cfg.target)} نقطة يكسب.</div>`
+      : `<button class="btn btn-primary mt-12" data-act="next-round" ${isHost() ? '' : 'disabled'}>الجولة الجاية</button>`}
+  </div>`;
+
+  node.onclick = async (e) => {
+    const act = e.target.closest('[data-act]');
+    if (!act || act.disabled) return;
+    if (act.dataset.act === 'next-round') await meldNextRound();
+  };
+}
+
+
+/* ==========================================================================
    الجزء الرابع: الإقلاع، الأصوات، حالة الاتصال
    ========================================================================== */
 
@@ -5604,8 +6210,17 @@ async function initBackend() {
     setOnlineState(S.online);
     return;
   }
+  if (location.protocol === 'file:') {
+    S.db = createLocalBackend('file');
+    S.backendKind = 'local';
+    setOnlineState(false);
+    return;
+  }
   try {
-    const b = await createFirebaseBackend();
+    const b = await Promise.race([
+      createFirebaseBackend(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('AUTH_TIMEOUT')), 2500))
+    ]);
     S.db = b;
     S.backendKind = 'firebase';
     setOnlineState(true);
@@ -5678,14 +6293,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   applySettings();
   wireChrome();
   $('#btn-start').onclick = () => { sfx('win'); enterApp(); };
-  initBackend();
+  S.dbReady = initBackend();
   /* خطاف للاختبارات بس — بيشتغل وقت ما يكون باك-إند الاختبار مركّب */
   if (window.__SG_TEST_BACKEND__) {
     window.__SG_DEBUG__ = {
       room: () => S.room,
       pub: () => (S.room && S.room.state ? S.room.state.pub : null),
       card: (id, o) => cardHTML(id, o),
-      back: (o) => cardBackHTML(o)
+      back: (o) => cardBackHTML(o),
+      meld: (ids) => meldCheck(ids)
     };
   }
   // لو المباراة كانت شغالة واتعمل refresh، منرجعش تلقائيًا — بس بنسأل
