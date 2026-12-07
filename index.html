@@ -3793,8 +3793,7 @@
     setBusy(true);
 
     var payload = {
-      message: msg,
-      history: history.slice(-10, -1) // كل حاجة ما عدا الرسالة الأخيرة
+      messages: history.slice(-10)
     };
 
     fetch(WORKER_URL, {
@@ -3806,11 +3805,16 @@
         if (!res.ok) throw new Error("bad status " + res.status);
         return res.text();
       })
-      .then(function (reply) {
-        var clean = (reply || "").trim();
+      .then(function (body) {
+        var clean = (body || "").trim();
         if (!clean) throw new Error("empty");
-        addBubble(clean, "bot");
-        history.push({ role: "assistant", content: clean });
+        var reply = clean;
+        try {
+          var data = JSON.parse(clean);
+          if (data && typeof data.reply === "string" && data.reply.trim()) reply = data.reply.trim();
+        } catch (e) {}
+        addBubble(reply, "bot");
+        history.push({ role: "assistant", content: reply });
         saveHistory();
       })
       .catch(function () {
