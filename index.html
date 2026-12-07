@@ -2479,16 +2479,11 @@
 
       // ====================== أسئلة محتاجة رد ======================
       let adminQuestions = [];
+      const QUESTION_MARKER = 'سؤال محتاج رد';
 
       function questionSnippet(text, max) {
         const s = String(text || '').replace(/\s+/g, ' ').trim();
         return s.length > max ? `${s.slice(0, max)}…` : s;
-      }
-
-      function buildQuestionWhatsAppUrl(item) {
-        const phone = SecurityModule.sanitizePhoneDigits(item.phone) || '';
-        const msg = encodeURIComponent(`أهلاً، بخصوص سؤالك على موقع ${state.brandName}: ${questionSnippet(item.question, 120)}`);
-        return phone ? `https://wa.me/${phone}?text=${msg}` : '';
       }
 
       async function fetchQuestionsAsAdmin() {
@@ -2496,14 +2491,24 @@
           if (!isUserAuthorizedAdmin()) return false;
           const token = await getAdminToken();
           if (!token) return false;
-          const res = await fetch(`${CONFIG.FIREBASE_DB_URL}/questions.json?auth=${encodeURIComponent(token)}`, { cache: 'no-store' });
+          const res = await fetch(`${CONFIG.FIREBASE_DB_URL}/orders.json?auth=${encodeURIComponent(token)}`, { cache: 'no-store' });
           if (!res.ok) return false;
           const data = await res.json();
           const list = data && typeof data === 'object'
             ? Object.keys(data).map((k) => ({ ...data[k], _key: k }))
             : [];
-          list.sort((a, b) => (Number(b.askedAt) || 0) - (Number(a.askedAt) || 0));
-          adminQuestions = list;
+          adminQuestions = list
+            .filter((o) => o.serviceType === QUESTION_MARKER)
+            .map((o) => ({
+              _key: o._key,
+              question: o.notes || '',
+              transcript: o.address || '',
+              askedAt: Number(o.createdTs) || 0,
+              askedAtText: o.createdAt || '',
+              answer: o.answer || '',
+              answeredAt: o.answeredAt || 0
+            }))
+            .sort((a, b) => b.askedAt - a.askedAt);
           return true;
         } catch (_) { return false; }
       }
@@ -2536,27 +2541,17 @@
                 <button type="button" id="adm-questions-empty-continue" class="cursor-pointer px-4 py-2 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-extrabold transition-colors">كمّل للوحة التحكم</button>
               </div>`;
           } else {
-            listEl.innerHTML = open.map((q) => {
-              const waHref = buildQuestionWhatsAppUrl(q);
-              const phone = SecurityModule.sanitizePhoneDigits(q.phone) || '';
-              return `
+            listEl.innerHTML = open.map((q) => `
                 <div class="rounded-2xl soft-card p-4 text-xs space-y-2.5" data-question-card="${escapeHtml(q._key)}">
                   <div class="font-extrabold text-sm text-[#182230] whitespace-pre-line">${escapeHtml(q.question)}</div>
-                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[#526071]">
-                    <span>🕒 ${escapeHtml(q.askedAtText || '')}</span>
-                    ${phone ? `<span dir="ltr">📞 ${escapeHtml(phone)}</span>` : '<span>📞 مفيش رقم</span>'}
-                  </div>
+                  <div class="text-[#526071]">🕒 ${escapeHtml(q.askedAtText || '')}</div>
                   <details class="rounded-xl bg-[#f6f7f9] border border-slate-200 px-3 py-2">
                     <summary class="cursor-pointer font-bold text-[#182230]">المحادثة</summary>
                     <div class="mt-2 text-[#526071] whitespace-pre-wrap leading-relaxed">${escapeHtml(q.transcript || '')}</div>
                   </details>
                   <textarea data-question-answer="${escapeHtml(q._key)}" rows="3" placeholder="اكتب الرد هنا..." class="w-full rounded-xl bg-[#f6f7f9] border border-slate-200 px-3 py-2 text-xs text-[#182230] resize-none focus:outline-none focus:border-[#2563eb]"></textarea>
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <button type="button" data-question-save="${escapeHtml(q._key)}" class="cursor-pointer px-3.5 py-1.5 rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-extrabold transition-colors">حفظ الرد</button>
-                    ${waHref ? `<a href="${escapeHtml(waHref)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">واتساب</a>` : ''}
-                  </div>
-                </div>`;
-            }).join('');
+                  <button type="button" data-question-save="${escapeHtml(q._key)}" class="cursor-pointer px-3.5 py-1.5 rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-extrabold transition-colors">حفظ الرد</button>
+                </div>`).join('');
           }
         }
 
@@ -2593,10 +2588,19 @@
 
         try {
           const tk = await getAdminToken();
-          await fetch(`${CONFIG.FIREBASE_DB_URL}/questions/${encodeURIComponent(key)}.json?auth=${encodeURIComponent(tk)}`, {
+          await fetch(`${CONFIG.FIREBASE_DB_URL}/orders/${encodeURIComponent(key)}.json?auth=${encodeURIComponent(tk)}`, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ answer, answeredAt })
+            body: JSON.stringify({ answer, answeredAt, answeredAtText })
+          });
+        } catch (_) {}
+
+        try {
+          const tk2 = await getAdminToken();
+          await fetch(`${CONFIG.FIREBASE_DB_URL}/studioPublic/qa/${encodeURIComponent(key)}.json?auth=${encodeURIComponent(tk2)}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ answer, answeredAt, answeredAtText })
           });
         } catch (_) {}
 
@@ -2647,7 +2651,9 @@
           return;
         }
 
-        if (state.orders.length === 0) {
+        const visibleOrders = state.orders.filter((o) => o.serviceType !== QUESTION_MARKER);
+
+        if (visibleOrders.length === 0) {
           admListEl.innerHTML = '<div class="text-xs text-[#526071] bg-[#f6f7f9] rounded-xl p-3 border border-slate-200">لا توجد طلبات حالياً.</div>';
           return;
         }
@@ -2655,7 +2661,7 @@
         const waPref = getWaAppPref();
         const waBtn = (v, label) => `<button type="button" data-wa-pref="${v}" class="wa-pref-btn cursor-pointer px-3 py-1 rounded-md font-bold transition-colors ${waPref === v ? 'bg-emerald-600 text-white shadow-sm' : 'text-[#526071] hover:text-[#182230]'}">${label}</button>`;
         const waPrefBar = `<div class="rounded-2xl soft-card p-3 text-xs flex items-center justify-between gap-2 flex-wrap"><span class="font-bold text-[#182230]">زرار واتساب يفتح:</span><div class="flex items-center gap-1 rounded-lg bg-slate-100 p-1">${waBtn('regular', 'واتساب عادي')}${waBtn('business', 'واتساب بيزنس')}</div></div>`;
-        admListEl.innerHTML = waPrefBar + state.orders.map((ord) => {
+        admListEl.innerHTML = waPrefBar + visibleOrders.map((ord) => {
           const waHref = buildClientWhatsAppUrl(ord);
           return `
             <div class="rounded-2xl soft-card p-4 text-xs space-y-2">
@@ -3955,16 +3961,19 @@
   var FIREBASE_DB_URL = "https://seif-studio-5de07-default-rtdb.firebaseio.com";
   var WEB3FORMS_KEY = "3fa23500-7de5-458e-9207-7db918821755";
   var UNSAFE_MARKERS = ["مش متأكد", "معلش، مش قادر أرد"];
+  var QUESTION_MARKER = "سؤال محتاج رد";
 
-  var pendingQuestionKey = "";
-  var pendingQuestionText = "";
-  var phonePrompted = false;
+  var pendingQuestionIds = [];
+  var answerTimer = null;
 
   try {
-    phonePrompted = sessionStorage.getItem("ss_phone_prompted") === "1";
-    pendingQuestionKey = sessionStorage.getItem("ss_q_key") || "";
-    pendingQuestionText = sessionStorage.getItem("ss_q_text") || "";
-  } catch (e) {}
+    var savedQids = sessionStorage.getItem("ss_pending_qids");
+    if (savedQids) pendingQuestionIds = JSON.parse(savedQids) || [];
+  } catch (e) { pendingQuestionIds = []; }
+
+  function savePendingIds() {
+    try { sessionStorage.setItem("ss_pending_qids", JSON.stringify(pendingQuestionIds.slice(-10))); } catch (e) {}
+  }
 
   function cairoTimeText(ms) {
     try {
@@ -4000,25 +4009,24 @@
     return s.length > 40 ? s.slice(0, 40) : s;
   }
 
-  function sendQuestionEmail(question, askedAtText, transcript, phone) {
+  function sendQuestionEmail(question, askedAtText, transcript) {
     try {
-      var subject = "سؤال محتاج رد: " + shortQuestion(question) + (phone ? " - " + phone : "");
       fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
           access_key: WEB3FORMS_KEY,
-          subject: subject,
+          subject: "سؤال محتاج رد: " + shortQuestion(question),
           from_name: "Seif Studio",
           "السؤال": question,
           "وقت السؤال": askedAtText,
-          "المحادثة": transcript,
-          "رقم العميل": phone || "لسه مفيش"
+          "المحادثة": transcript
         })
       }).catch(function () {});
     } catch (e) {}
   }
 
+  // السؤال بيتسجل في نفس مسار الطلبات (Firebase) اللي شغال، والرد بيرجع من studioPublic
   function recordQuestion(questionText) {
     try {
       var askedAt = Date.now();
@@ -4027,15 +4035,22 @@
       var question = String(questionText || "").slice(0, 500);
 
       try {
-        fetch(FIREBASE_DB_URL + "/questions.json", {
+        fetch(FIREBASE_DB_URL + "/orders.json", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            question: question,
-            askedAt: askedAt,
-            askedAtText: askedAtText,
-            transcript: transcript,
-            phone: ""
+            id: "Q-" + String(askedAt).slice(-6),
+            clientName: "سؤال من الشات",
+            phone: "-",
+            serviceType: QUESTION_MARKER,
+            address: transcript.slice(0, 600),
+            eventDate: "",
+            packageLabel: "-",
+            addonsLabel: "-",
+            totalPrice: 0,
+            notes: question,
+            createdAt: askedAtText,
+            createdTs: askedAt
           })
         })
           .then(function (res) {
@@ -4044,47 +4059,58 @@
           })
           .then(function (data) {
             if (data && data.name) {
-              pendingQuestionKey = data.name;
-              pendingQuestionText = question;
-              try {
-                sessionStorage.setItem("ss_q_key", pendingQuestionKey);
-                sessionStorage.setItem("ss_q_text", pendingQuestionText);
-              } catch (e) {}
+              pendingQuestionIds.push(data.name);
+              savePendingIds();
+              startAnswerPolling();
             }
           })
           .catch(function () {});
       } catch (e) {}
 
-      sendQuestionEmail(question, askedAtText, transcript, "");
+      sendQuestionEmail(question, askedAtText, transcript);
     } catch (e) {}
   }
 
-  function capturePhoneNumber(msg) {
+  function startAnswerPolling() {
+    if (!pendingQuestionIds.length) return;
+    if (!answerTimer) answerTimer = setInterval(checkForAnswers, 10000);
+    checkForAnswers();
+  }
+
+  function checkForAnswers() {
+    if (!pendingQuestionIds.length) {
+      if (answerTimer) { clearInterval(answerTimer); answerTimer = null; }
+      return;
+    }
     try {
-      if (!pendingQuestionKey) return;
-      var digits = String(msg || "").replace(/[^0-9]/g, "");
-      if (digits.length < 7 || digits.length > 15) return;
-
-      var qKey = pendingQuestionKey;
-      var qText = pendingQuestionText;
-      pendingQuestionKey = "";
-      pendingQuestionText = "";
-      try {
-        sessionStorage.removeItem("ss_q_key");
-        sessionStorage.removeItem("ss_q_text");
-      } catch (e) {}
-
-      try {
-        fetch(FIREBASE_DB_URL + "/questions/" + encodeURIComponent(qKey) + ".json", {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ phone: digits })
-        }).catch(function () {});
-      } catch (e) {}
-
-      sendQuestionEmail(qText, cairoTimeText(Date.now()), buildTranscript(), digits);
+      fetch(FIREBASE_DB_URL + "/studioPublic.json?t=" + Date.now(), { cache: "no-store" })
+        .then(function (res) {
+          if (!res.ok) return null;
+          return res.json();
+        })
+        .then(function (data) {
+          var qa = data && data.qa;
+          if (!qa) return;
+          pendingQuestionIds.slice().forEach(function (qid) {
+            var entry = qa[qid];
+            if (!entry || !entry.answer) return;
+            var replyText = "سيف: " + entry.answer;
+            addBubble(replyText, "bot");
+            history.push({ role: "assistant", content: replyText });
+            saveHistory();
+            pendingQuestionIds = pendingQuestionIds.filter(function (x) { return x !== qid; });
+            savePendingIds();
+          });
+          if (!pendingQuestionIds.length && answerTimer) {
+            clearInterval(answerTimer);
+            answerTimer = null;
+          }
+        })
+        .catch(function () {});
     } catch (e) {}
   }
+
+  startAnswerPolling();
 
   // ====================== رسم الرسايل ======================
   function addBubble(text, who) {
@@ -4156,7 +4182,6 @@
     saveHistory();
     input.value = "";
     setBusy(true);
-    capturePhoneNumber(msg);
 
     // بنبعت تعليمات ثابتة (رسالتين مش ظاهرين للعميل) + آخر 8 رسايل من المحادثة = 10 رسايل
     var recent = history.slice(-8);
@@ -4192,11 +4217,6 @@
         saveHistory();
         if (isUnsureReply(reply)) {
           recordQuestion(msg);
-          if (!phonePrompted) {
-            phonePrompted = true;
-            try { sessionStorage.setItem("ss_phone_prompted", "1"); } catch (e) {}
-            addBubble("سيب رقمك هنا وأنا أوصله لسيف", "bot");
-          }
         }
       })
       .catch(function () {
