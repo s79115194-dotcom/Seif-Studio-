@@ -2769,24 +2769,30 @@
         } catch (_) {}
 
         try {
+          const notifyName = clientName.length > 24 ? `${clientName.slice(0, 23)}…` : clientName;
+          const notifyPkgRaw = String(draftOrder.packageLabel || '');
+          const notifyPkg = notifyPkgRaw.length > 28 ? `${notifyPkgRaw.slice(0, 27)}…` : notifyPkgRaw;
+          const notifyTime = new Date().toLocaleString('en-GB', { timeZone: 'Africa/Cairo', dateStyle: 'short', timeStyle: 'short' });
+          let notifySubject = `طلب جديد: ${notifyName} - ${notifyPkg} - ${safeTotal} جنيه - ${orderCode}`;
+          if (notifySubject.length > 90) notifySubject = `${notifySubject.slice(0, 89)}…`;
           fetch('https://api.web3forms.com/submit', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
             body: JSON.stringify({
               access_key: '3fa23500-7de5-458e-9207-7db918821755',
-              subject: `طلب جديد من Seif Studio - ${orderCode}`,
+              subject: notifySubject,
               from_name: 'Seif Studio',
-              'order code': orderCode,
-              'customer name': clientName,
-              'phone': phone,
-              'service type': serviceType,
-              'package': draftOrder.packageLabel,
-              'add-ons': draftOrder.addonsLabel,
-              'total': `${safeTotal} ${t.currency}`,
-              'event date': eventDate,
-              'address': address,
-              'notes': notes,
-              createdTs: Date.now()
+              'كود الطلب': orderCode,
+              'اسم العميل': clientName,
+              'رقم التليفون': phone,
+              'نوع المناسبة/الخدمة': serviceType,
+              'الباقة': draftOrder.packageLabel,
+              'الإضافات': draftOrder.addonsLabel,
+              'الإجمالي': `${safeTotal} ${t.currency}`,
+              'تاريخ المناسبة': eventDate,
+              'العنوان': address,
+              'ملاحظات': notes,
+              'وقت الطلب': notifyTime
             })
           }).catch(() => {});
         } catch (_) {}
