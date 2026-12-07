@@ -3813,6 +3813,7 @@
           var data = JSON.parse(clean);
           if (data && typeof data.reply === "string" && data.reply.trim()) reply = data.reply.trim();
         } catch (e) {}
+        reply = reply.replace(/\*+/g, "");
         addBubble(reply, "bot");
         history.push({ role: "assistant", content: reply });
         saveHistory();
