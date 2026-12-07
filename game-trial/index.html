@@ -2075,6 +2075,11 @@ function vibrate(ms) {
 }
 
 function toast(msg, type) {
+  /* رسايل السيرفر والصلاحيات دي تفاصيل داخلية — مش بنورّيها للاعب */
+  if (type === 'err' && /permission|PERMISSION|صلاحي|Firebase|firebase|index\.json|سيرفر/i.test(String(msg))) {
+    console.warn('suppressed toast:', msg);
+    return;
+  }
   const host = $('#toast-host');
   const t = el(`<div class="toast ${type || ''}">${esc(msg)}</div>`);
   host.appendChild(t);
@@ -3216,7 +3221,7 @@ function defaultMatchSettings(gameId) {
   if (gameId === 'basra') return { mode: 'egyptian', target: 101 };
   if (gameId === 'konkan') return { target: 151, cards: 13, jokers: 2, openMin: 0 };
   if (gameId === 'hand') return { target: 151, cards: 10, jokers: 2, openMin: 51 };
-  if (gameId === 'autobis') return { categories: AUTOBIS_DEFAULT_CATEGORIES.slice(), seconds: 90, rounds: 3, pointsUnique: 10, pointsDup: 5 };
+  if (gameId === 'autobis') return { categories: AUTOBIS_DEFAULT_CATEGORIES.slice(), rounds: 3, pointsUnique: 10, pointsDup: 5 };
   return {};
 }
 
@@ -3337,10 +3342,24 @@ function onRoomChange(key) {
       return;
     }
     if (S.screen === 'room') renderRoom();
-    else if (S.screen === 'play') renderPlay();
+    else if (S.screen === 'play') {
+      if (typingNow()) S.renderPending = true;
+      else renderPlay();
+    }
     else if (S.screen === 'results') renderResults();
   });
 }
+
+/* هل اللاعب بيكتب دلوقتي؟ لو أيوة، منعيدش رسم الشاشة تحت إيده */
+function typingNow() {
+  const a = document.activeElement;
+  return !!(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && a.closest && a.closest('#screen-play'));
+}
+document.addEventListener('focusout', () => {
+  setTimeout(() => {
+    if (S.renderPending && !typingNow()) { S.renderPending = false; if (S.screen === 'play') renderPlay(); }
+  }, 60);
+}, true);
 
 /* ------------------------------ نقل المضيف ------------------------------ */
 
@@ -3552,10 +3571,6 @@ function renderMatchSettings(meta) {
         <div class="opt-row">
           ${cats.map((c, i) => `<button class="opt on" data-cat="${i}">${esc(c)} ✕</button>`).join('')}
           <button class="opt" data-act="addcat">+ ضيف خانة</button>
-        </div>
-        <div class="bold mb-8 mt-16">وقت الجولة</div>
-        <div class="opt-row">
-          ${[60, 90, 120].map(s => `<button class="opt ${st.seconds === s ? 'on' : ''}" data-setting="seconds" data-value="${s}">${s} ثانية</button>`).join('')}
         </div>
         <div class="bold mb-8 mt-16">عدد الجولات</div>
         <div class="opt-row">
@@ -4623,7 +4638,6 @@ async function startAutobis(players) {
   const rng = cryptoRng();
   const letter = AUTOBIS_LETTERS[Math.floor(rng() * AUTOBIS_LETTERS.length)];
   const rev = (S.room.state && S.room.state.rev) || 0;
-  const seconds = settings.seconds || 90;
 
   await S.db.update({
     [`rooms/${code}/meta/startedAt`]: nowMs(),
@@ -4647,32 +4661,8 @@ async function startAutobis(players) {
   await S.db.update(upd);
 }
 
-let autobisTicker = null;
-function stopAutobisTicker() {
-  if (autobisTicker) { clearInterval(autobisTicker); autobisTicker = null; }
-}
-/* المؤقّت بيحدّث الرقم بس — مش بيعيد رسم الشاشة كل ثانية
-   (إعادة الرسم كل ثانية كانت بتمسح اللي اللاعب بيكتبه وبتفتح بوابة تمرير جديدة) */
-function startAutobisTicker() {
-  stopAutobisTicker();
-  autobisTicker = setInterval(() => {
-    if (!S.room || !S.room.meta || S.room.meta.gameId !== 'autobis' || !S.room.state) { stopAutobisTicker(); return; }
-    const pub = S.room.state.pub || {};
-    if (pub.roundPhase !== 'writing') return;
-    const left = (pub.endsAt || 0) - nowMs();
-    if (left <= 0) {
-      if (isHost()) autobisCloseRound();
-      return;
-    }
-    if (S.screen === 'play') {
-      const el = $('#ab-timer');
-      if (el) {
-        el.textContent = fmtTime(left);
-        el.classList.toggle('low', left < 15000);
-      }
-    }
-  }, 1000);
-}
+/* مفيش مؤقّت للجولة خالص: الجولة بتخلص بس لما لاعب يدوس «أتوبيس كومبليت» */
+function stopAutobisTicker() { }
 
 function autobisRoundAnswers(round) {
   return (S.room.answers && S.room.answers[round]) || {};
@@ -4700,7 +4690,6 @@ function renderAutobis(node) {
   }
 
   const me = my.find(p => p.id === S.activePlayerId);
-  const left = Math.max(0, (pub.endsAt || 0) - nowMs());
   const answersAll = autobisRoundAnswers(round);
 
   let body = '';
@@ -4780,24 +4769,51 @@ function renderAutobis(node) {
     </div>
   `;
 
-  /* بنحفظ اللي بيتكتب أول بأول، عشان لو حد تاني وقف الجولة إجاباتك تتحسب */
-  let abSaveTimer = null;
+  /* لو الجولة اتقفلت، كل جهاز يحفظ مسودة اللي كتبه لاعبوه قبل القفل */
+  if (roundPhase !== 'writing' && S.abDraft && S.abDraft[round] && !S.abFlushed[round]) {
+    S.abFlushed[round] = true;
+    const draft = S.abDraft[round];
+    const upd = {};
+    myPlayers().forEach(p => {
+      Object.keys(draft).forEach(i => {
+        if (draft[i] != null && draft[i] !== '') upd[`rooms/${S.room.code}/answers/${round}/${p.id}/${i}`] = String(draft[i]).trim().slice(0, 30);
+      });
+    });
+    if (Object.keys(upd).length) S.db.update(upd).catch(() => { });
+  }
+
+  /* لو الشاشة اتعادت رسمها وحد اللاعب كان بيكتب، نرجّع التركيز لنفس الخانة */
+  if (roundPhase === 'writing' && S.abFocus != null) {
+    const el = node.querySelector(`[data-cat-input="${S.abFocus}"]`);
+    if (el && document.activeElement !== el) {
+      try { el.focus({ preventScroll: true }); const n = el.value.length; el.setSelectionRange(n, n); } catch (e) { }
+    }
+  }
+
+  /* مفيش أي كتابة على السيرفر وانت بتكتب:
+     المسودة بتتسجل في الذاكرة بس، والحفظ بيحصل لما تسيب الخانة أو لما حد يوقف الجولة. */
   node.oninput = e => {
     const inp = e.target.closest('[data-cat-input]');
     if (!inp || !S.room) return;
     const i = parseInt(inp.dataset.catInput, 10);
-    const v = inp.value.trim().slice(0, 30);
-    const meNow = myPlayers().find(p => p.id === S.activePlayerId);
-    const r = S.room.state.round || 1;
+    const r = (S.room.state && S.room.state.round) || 1;
     S.abDraft = S.abDraft || {};
     S.abDraft[r] = S.abDraft[r] || {};
-    S.abDraft[r][i] = v;
+    S.abDraft[r][i] = inp.value.slice(0, 30);
+    S.abFocus = i;
+  };
+  node.onfocusin = e => {
+    const inp = e.target.closest('[data-cat-input]');
+    if (inp) S.abFocus = parseInt(inp.dataset.catInput, 10);
+  };
+  node.onchange = e => {
+    const inp = e.target.closest('[data-cat-input]');
+    if (!inp || !S.room) return;
+    const meNow = myPlayers().find(p => p.id === S.activePlayerId);
     if (!meNow) return;
-    clearTimeout(abSaveTimer);
-    abSaveTimer = setTimeout(() => {
-      if (!S.room) return;
-      S.db.update({ [`rooms/${S.room.code}/answers/${r}/${meNow.id}/${i}`]: v || null }).catch(() => { });
-    }, 400);
+    const i = parseInt(inp.dataset.catInput, 10);
+    const r = (S.room.state && S.room.state.round) || 1;
+    S.db.update({ [`rooms/${S.room.code}/answers/${r}/${meNow.id}/${i}`]: inp.value.trim().slice(0, 30) || null }).catch(() => { });
   };
 
   node.onclick = async e => {
@@ -4844,17 +4860,7 @@ async function autobisStopRound(me) {
   renderPlay();
 }
 
-async function autobisCloseRound() {
-  if (!isHost()) return;
-  const code = S.room.code;
-  const st = S.room.state;
-  if (!st || (st.pub || {}).roundPhase !== 'writing') return;
-  await S.db.update({
-    [`rooms/${code}/state/pub/roundPhase`]: 'review',
-    [`rooms/${code}/state/pub/endsAt`]: 0,
-    [`rooms/${code}/state/rev`]: (st.rev || 0) + 1
-  });
-}
+
 
 async function autobisScore(round) {
   if (!isHost()) return;
@@ -4898,11 +4904,10 @@ async function autobisNextRound(round) {
   }
   const rng = cryptoRng();
   const letter = AUTOBIS_LETTERS[Math.floor(rng() * AUTOBIS_LETTERS.length)];
-  const seconds = pub.seconds || 90;
   await S.db.update({
     [`rooms/${code}/state/round`]: round + 1,
     [`rooms/${code}/state/pub`]: Object.assign({}, pub, {
-      letter, endsAt: nowMs() + seconds * 1000, roundPhase: 'writing', roundTotals: null
+      letter, roundPhase: 'writing', roundTotals: null, stoppedBy: null
     }),
     [`rooms/${code}/state/rev`]: (st.rev || 0) + 1
   });
