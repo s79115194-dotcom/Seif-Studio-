@@ -2768,6 +2768,29 @@
           });
         } catch (_) {}
 
+        try {
+          fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              access_key: '3fa23500-7de5-458e-9207-7db918821755',
+              subject: `طلب جديد من Seif Studio - ${orderCode}`,
+              from_name: 'Seif Studio',
+              'order code': orderCode,
+              'customer name': clientName,
+              'phone': phone,
+              'service type': serviceType,
+              'package': draftOrder.packageLabel,
+              'add-ons': draftOrder.addonsLabel,
+              'total': `${safeTotal} ${t.currency}`,
+              'event date': eventDate,
+              'address': address,
+              'notes': notes,
+              createdTs: Date.now()
+            })
+          }).catch(() => {});
+        } catch (_) {}
+
         document.getElementById('saved-order-code').textContent = orderCode;
         const summaryBox = document.getElementById('order-summary-box');
         summaryBox.innerHTML = '';
