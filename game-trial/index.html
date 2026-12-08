@@ -2797,11 +2797,12 @@ const GAMES = {
     guide: {
       goal: 'تبني أقوى تشكيلة بمزاد على اللاعيبة، ومجموع تقييمات تشكيلتك هو اللي بيحدد الفايز.',
       players: 'من ٢ لـ ٦ لاعبين، وكل واحد بميزانية ١٠٠ مليون.',
+      dealIcon: '🃏',
       deal: 'الكروت بتطلع واحد واحد: كل كارت لاعب بالاسم والنادي والمركز والتقييم، ومعاكم ٣٠ ثانية لكل كارت.',
-      turn: ['الكل بيزايد على الكارت في نفس الوقت، وأعلى تزايد لما الوقت يخلص بياخد اللاعب ويدفع من ميزانيته.',
-        'اللي ما كسبش المزايدة بياخد لاعب خفي ببلاش في نفس المركز، وتقييمه بيتكشف بعد المزايدة.'],
-      scoring: 'مفيش نقاط في النص: النتيجة النهائية مجموع تقييمات لاعيبة تشكيلتك.',
-      end: 'لما كل مراكز التشكيلة تتملى، اللي مجموع تقييماته أعلى يكسب.',
+      turn: ['الكل بيزايد على الكارت في نفس الوقت، واللي زايد أكتر لما الوقت يخلص هو اللي بياخد الكارت ويدفع تمنه من ميزانيته.',
+        'الباقيين اللي ما كسبوش المزايدة بياخدوا لاعب خفي ببلاش في نفس المركز، وتقييمه بيتكشف بعد المزايدة. ولو محدش زايد على الكارت خالص، الكارت بيطلع من غير بيع ومحدش بياخد حاجة، والمركز بتاعه بيفضل فاضي.'],
+      scoring: 'مفيش نقاط في النص: مجموع تقييمات لاعيبة تشكيلتك هو اللي بيتقارن في آخر المباراة.',
+      end: 'المباراة بتخلص لما كروت التشكيلة تخلص (٥ كروت في الكلاسيك و١١ في برو ماكس)، واللي مجموع تقييمات لاعيبه أعلى يكسب.',
       example: 'لو كارت مهاجم بتقييم ٩٠ واتزايد عليه لحد ٤٠ مليون، اللي كسبه بيدفع ٤٠ من الـ١٠٠، والباقي بياخدوا مهاجم خفي ببلاش.',
     },
     id: 'auction',
@@ -2810,17 +2811,17 @@ const GAMES = {
     cls: 'g1',
     cat: 'ألعاب المجموعات والتحديات العائلية',
     min: 2, max: 6,
-    duration: 'من ٥ لـ ١٠ دقايق',
+    duration: 'من ٣ لـ ٧ دقايق',
     short: 'ميزانية ١٠٠ مليون وكارت لاعب كل ٣٠ ثانية: زايد أو سيبه، واللي يخسر بياخد لاعب خفي.',
     howTo: [
-      'المضيف بيختار المود: كلاسيك ٥ لاعيبة (حارس، مدافع، ٢ وسط، مهاجم) أو برو ماكس ١١ لاعب.',
+      'المضيف بيختار المود: كلاسيك ٥ لاعبين (حارس، مدافع، ٢ وسط، مهاجم) أو برو ماكس ١١ لاعب.',
       'كل واحد بيبدأ بميزانية ١٠٠ مليون.',
       'بيطلع كارت لاعب واحد في المرة: الاسم والنادي والمركز والتقييم.',
-      'معاكم ٣٠ ثانية لكل كارت — زايدوا عليه، والتزايد بمليون في المرة.',
+      'معاكم ٣٠ ثانية لكل كارت — زايدوا عليه. التزايد بيتحسب بالمليون فوق أعلى تزايد: +١ أو +٥ أو +١٠.',
       'مينفعش تزايد أكتر من اللي فاضل من ميزانيتك.',
-      'أعلى تزايد لما الوقت يخلص بياخد اللاعب ويدفع تمنه من ميزانيته.',
-      'الباقي بياخدوا لاعب خفي مجاني في نفس المركز، وتقييمه بيتكشف بعد المزايدة.',
-      'لما مراكز التشكيلة تتملى، اللي مجموع تقييمات لاعيبه أعلى هو اللي يكسب.'
+      'اللي زايد أكتر لما الوقت يخلص هو اللي بياخد الكارت ويدفع تمنه من ميزانيته.',
+      'الباقيين اللي ما كسبوش بياخدوا لاعب خفي مجاني في نفس المركز، وتقييمه بيتكشف بعد المزايدة. ولو محدش زايد، الكارت بيطلع من غير بيع والمركز بيفضل فاضي.',
+      'المباراة بتخلص لما كروت التشكيلة تخلص، واللي مجموع تقييمات لاعيبه أعلى هو اللي يكسب.'
     ],
     settings: {}
   },
@@ -3631,6 +3632,7 @@ function guideSettingsLine(g) {
   if (g.id === 'kataflam') return '١٠ أسئلة، ٢٥ ثانية للسؤال، ومن غير إعدادات تانية.';
   if (g.id === 'myside') return '٢ لاعبين بالظبط، ٧٢ لاعب في الجريد، ومن غير وقت.';
   if (g.id === 'whoami') return 'اسم مشهور على جبهة كل لاعب، من غير وقت. الماتش بيخلص لما كل اللاعبين يعرفوا أسماءهم، وأول واحد عرف هو الكسبان.';
+  if (g.id === 'auction') return 'المضيف بيختار المود، وكل واحد بيبدأ بميزانية ١٠٠ مليون، و٣٠ ثانية لكل كارت. مفيش إعدادات تانية في الغرفة.';
   return '٥٢ ورقة، والسحب مع عقارب الساعة.';
 }
 
@@ -3650,7 +3652,7 @@ function guideHTML(g) {
   return `<div class="guide">
     ${row('🎯', 'الهدف', esc(gd.goal || g.short || ''))}
     ${row('👥', 'عدد اللاعبين', esc(gd.players || ''))}
-    ${gd.deal ? (qGame ? row('❓', 'الأسئلة', esc(gd.deal)) : row('🂠', 'التوزيع', esc(gd.deal))) : ''}
+    ${gd.deal ? (qGame ? row('❓', 'الأسئلة', esc(gd.deal)) : row(gd.dealIcon || '🃏', 'التوزيع', esc(gd.deal))) : ''}
     ${row('🔁', 'الدور بيمشي إزاي', turn)}
     ${gd.take ? row('🤏', 'إزاي تاخد أو تنزل', esc(gd.take)) : ''}
     ${exTxt ? row('💡', 'مثال', esc(exTxt)) : ''}
@@ -3746,7 +3748,7 @@ function renderCreate() {
       ? 'غرفة أونلاين: هيتعمل كود تبعته لأصحابك، وكل واحد يفتح اللعبة على جهازه.'
       : (g.min === g.max
         ? `لعب على الجهاز ده: ${arD(g.min)} لاعبين على نفس الشاشة.`
-        : `لعب على الجهاز ده: كل اللاعبين هيشاركوا نفس الشاشة (من ${arD(g.min)} لـ${arD(g.max)} لاعب).`)}</div>
+        : `لعب على الجهاز ده: كل اللاعبين هيشاركوا نفس الشاشة (من ${arD(g.min)} لـ ${arD(g.max)} لاعب).`)}</div>
     </div>
 
     <div class="field">
@@ -5123,6 +5125,8 @@ async function leaveRoom(opts) {
   }
   const code = S.room.code;
   const uid = S.db.uid;
+  const leavingIds = myPlayers().map(p => p.id);
+  const midAuction = !!(S.room.meta && S.room.meta.gameId === 'auction' && S.room.meta.status === 'playing');
   const updates = {};
   myPlayers().forEach(p => { updates[`rooms/${code}/players/${p.id}`] = null; });
   updates[`rooms/${code}/devices/${uid}`] = null;
@@ -5132,6 +5136,10 @@ async function leaveRoom(opts) {
     if (others.length) updates[`rooms/${code}/meta/hostUid`] = others[0][0];
   }
   try { await S.db.update(updates); } catch (e) { console.warn(e); }
+  /* خروج وسط ماتش المزاد: بيتشال هو وتشكيلته من النتيجة، واللي فضل بيتسجل كسبان */
+  if (midAuction) {
+    try { await auctionAfterLeave(leavingIds); } catch (e) { console.warn(e); }
+  }
   detachRoom();
   stopAutobisTicker();
   S.gate = null;
@@ -5335,7 +5343,7 @@ function renderResults() {
     <div class="panel center" style="background:linear-gradient(160deg,${mineWin ? '#fff6d6, #fff' : '#efe9fe, #fff'})">
       <div style="font-size:52px">${headIcon}</div>
       <h2>${esc(headTxt)}</h2>
-      <p class="muted small">${nobodyScored ? 'خلصت المباراة من غير أي نقط' : esc(gameName(entry.gameId))}</p>
+      <p class="muted small">${nobodyScored ? (entry.gameId === 'auction' ? 'خلصت المباراة من غير أي تقييم' : 'خلصت المباراة من غير أي نقط') : esc(gameName(entry.gameId))}</p>
     </div>
 
     ${(() => {
@@ -5380,10 +5388,26 @@ function renderResults() {
             <div class="bold">${esc(p.name)}${(!scoreless && tied[ranks[i]] > 1) ? ' <span class="tie-pill">تعادل</span>' : ''}</div>
             <div class="tiny muted">${entry.gameId === 'shayeb' ? (p.win ? 'فوز' : 'عليه العقاب 🎯') : (entry.gameId === 'wink' ? (p.win ? 'كسب مع اللاعبين' : 'كان القاتل') : (entry.gameId === 'act' ? (teamDraw ? 'تعادل' : (p.win ? 'فريق كسبان' : 'فريق خسران')) : (p.win ? 'فوز' : 'خسران')))}</div>
           </div>
-          ${(entry.gameId === 'shayeb' || entry.gameId === 'wink' || entry.gameId === 'act') ? '' : `<div class="score-chip"><b>${arD(p.score)}</b> <span>نقطة</span></div>`}
+          ${(entry.gameId === 'shayeb' || entry.gameId === 'wink' || entry.gameId === 'act') ? '' : `<div class="score-chip"><b>${arD(p.score)}</b> <span>${entry.gameId === 'auction' ? 'تقييم' : 'نقطة'}</span></div>`}
         </div>`).join('');
       })()}
     </div>
+    ${(() => {
+      const ap = (entry.gameId === 'auction' && S.room && S.room.state && S.room.state.pub) ? S.room.state.pub : null;
+      const mode = ap && AUCTION_MODES[ap.mode];
+      if (!mode) return '';
+      const rows = [];
+      entry.players.forEach(p => {
+        const sq = (ap.squads || {})[p.id] || [];
+        const have = {};
+        sq.forEach(x => { have[x.p] = (have[x.p] || 0) + 1; });
+        const miss = [];
+        mode.slots.forEach(pos => { if (have[pos]) have[pos] -= 1; else miss.push(AUCTION_POS[pos] || pos); });
+        if (miss.length) rows.push(`${esc(p.name)}: ${arD(miss.length)} مركز فاضي (${esc(miss.join('، '))})`);
+      });
+      if (!rows.length) return '';
+      return `<div class="card mt-12"><div class="bold mb-8">مراكز فاضية</div>${rows.map(r => `<div class="tiny muted" style="margin-top:4px">${r}</div>`).join('')}</div>`;
+    })()}
     ${otherWinners.length && entry.gameId === 'shayeb' ? `<div class="center mt-8"><span class="chip mint bold">كسب: ${esc(otherWinners.join('، '))}</span></div>` : ''}
     ${entry.gameId === 'shayeb' ? '<div class="tiny muted center mt-8">اللي معاه الشايب هو اللي خسر.</div>' : ''}
 
@@ -5760,7 +5784,7 @@ function renderShayeb(node) {
       <div class="mt-12 steal-block">
         <div class="bold mb-8">اختار ورقة من إيد ${esc(fromP ? fromP.name : '...')}</div>
         ${handCount(hand) ? (stealCache.fromId === fromId && stealCache.ids.length
-        ? `<div class="steal-row">${stealCache.ids.map((id, i) => `<button class="steal-card" data-steal-i="${i}" aria-label="اختار ورقة">🂠</button>`).join('')}</div>`
+        ? `<div class="steal-row">${stealCache.ids.map((id, i) => `<button class="steal-card" data-steal-i="${i}" aria-label="اختار ورقة">🃏</button>`).join('')}</div>`
         : `<div class="tiny muted center">بنجهز أوراقه...</div>`)
         : `<div class="tiny muted center">إيدك فاضية — انت بره الجولة</div>`}
         <div class="tiny muted center mt-8">أوراقه مقلوبة. المس ورقة تنقلب وتاخدها.</div>
@@ -8211,7 +8235,7 @@ function renderWar(node) {
     return `<div class="war-col">
       <div class="tiny muted">${esc(p.name)}${mine.includes(p.id) ? ' (جهازك)' : ''}</div>
       <div class="war-count">${arD(n)} ورقة</div>
-      <div class="war-card">${card ? cardHTML(card) : '<div class="war-back">🂠</div>'}</div>
+      <div class="war-card">${card ? cardHTML(card) : '<div class="war-back">🃏</div>'}</div>
     </div>`;
   };
 
@@ -11946,7 +11970,7 @@ const AUCTION_PLAYERS = [
   { n: 'تيبو كورتوا', c: 'ريال مدريد', p: 'GK', r: 89 },
   { n: 'أليسون بيكر', c: 'ليفربول', p: 'GK', r: 88 },
   { n: 'جيانلويجي دوناروما', c: 'باريس سان جيرمان', p: 'GK', r: 87 },
-  { n: 'إيمليانو مارتينيز', c: 'أستون فيلا', p: 'GK', r: 86 },
+  { n: 'إميليانو مارتينيز', c: 'أستون فيلا', p: 'GK', r: 86 },
   { n: 'ياسين بونو', c: 'الهلال', p: 'GK', r: 85 },
   { n: 'ميكي مينان', c: 'ميلان', p: 'GK', r: 85 },
   { n: 'دافيد رايا', c: 'أرسنال', p: 'GK', r: 84 },
@@ -12018,6 +12042,54 @@ const AUCTION_HIDDEN = {
 
 let auctionTick = null;
 
+/* كروت الماتش: المضيف هو اللي بيولّدها وبتفضل على جهازه هو بس.
+   الكارت الحالي بس هو اللي بينزل في الحالة المشتركة، وقت ما الجولة تبدأ —
+   فمفيش جهاز بيشوف كارت قبل وقته، ومفيش كروت جاية بتتبعت للغرفة خالص. */
+const AUCTION_DECKS = {};
+const AUCTION_DECK_PREFIX = 'sg_auction_deck_';
+
+function auctionDeckKey() {
+  return AUCTION_DECK_PREFIX + ((S.room && S.room.code) || '');
+}
+
+function auctionDeckSave(deck) {
+  const key = auctionDeckKey();
+  AUCTION_DECKS[key] = deck;
+  writeLS(key, deck);
+}
+
+function auctionDeckLoad() {
+  const key = auctionDeckKey();
+  if (Array.isArray(AUCTION_DECKS[key])) return AUCTION_DECKS[key];
+  const saved = readLS(key, null);
+  if (Array.isArray(saved) && saved.length) { AUCTION_DECKS[key] = saved; return saved; }
+  return null;
+}
+
+function auctionDeckClear() {
+  const key = auctionDeckKey();
+  delete AUCTION_DECKS[key];
+  try { localStorage.removeItem(key); } catch (e) { }
+}
+
+/* العدّاد والتزايد بيتحسبوا على وقت السيرفر، مش على ساعة الموبايل */
+function auctionNow() {
+  const db = S.db;
+  if (db && typeof db.serverNow === 'function') {
+    try { return db.serverNow(); } catch (e) { }
+  }
+  return nowMs();
+}
+
+/* عدد كروت الماتش (بيتبعت رقم، مش الكروت نفسها) */
+function auctionTotal(pub) {
+  if (!pub) return 0;
+  if (pub.deckSize) return pub.deckSize;
+  if (Array.isArray(pub.deck) && pub.deck.length) return pub.deck.length;
+  const m = AUCTION_MODES[pub.mode];
+  return m ? m.slots.length : 0;
+}
+
 function auctionPub() {
   const p = S.room && S.room.state && S.room.state.pub;
   return (p && p.kind === 'party' && p.game === 'auction') ? p : null;
@@ -12043,9 +12115,32 @@ function auctionHiddenPick(pos, used, skipName) {
   return { n: pick.n, c: pick.c, p: pos, r: 68 + Math.floor(rng() * 17) };
 }
 
+/* كارت الجولة الجاية من كروت المضيف. لو الكروت ضاعت (المضيف اتغير أو الصفحة
+   اتعملت refresh) بنبني كروت المراكز اللي فاضلة من غير ما نكرر لاعب اتشترى. */
+function auctionCardAt(pub, idx) {
+  const mode = AUCTION_MODES[pub.mode];
+  if (!mode) return null;
+  let deck = auctionDeckLoad();
+  if (!deck || deck.length !== mode.slots.length) {
+    const used = {};
+    Object.values(pub.squads || {}).forEach(sq => (sq || []).forEach(x => { if (x && x.n) used[x.n] = true; }));
+    const rng = cryptoRng();
+    deck = mode.slots.map((pos, i) => {
+      if (i < idx) return null;
+      const pool = AUCTION_PLAYERS.filter(x => x.p === pos && !used[x.n]);
+      const pick = pool[Math.floor(rng() * pool.length)] || AUCTION_PLAYERS.filter(x => x.p === pos)[0];
+      used[pick.n] = true;
+      return { n: pick.n, c: pick.c, p: pick.p, r: pick.r };
+    });
+    auctionDeckSave(deck);
+  }
+  return deck[idx] || null;
+}
+
 async function startAuction(players) {
   const code = S.room.code;
   auctionTick = null;
+  auctionDeckClear();
   const upd = {};
   players.forEach(p => { upd[`rooms/${code}/players/${p.id}/score`] = 0; });
   upd[`rooms/${code}/meta/startedAt`] = nowMs();
@@ -12053,7 +12148,7 @@ async function startAuction(players) {
     rev: 1, phase: 'playing', gameId: 'auction', round: 1, turnPlayerId: null,
     pub: {
       kind: 'party', game: 'auction', phase: 'mode', roundPhase: 'mode',
-      mode: null, deck: [], roundIdx: 0, card: null, deadline: null,
+      mode: null, deckSize: 0, roundIdx: 0, card: null, deadline: null,
       top: null, budgets: {}, squads: {}, last: null, totals: null
     }
   };
@@ -12071,17 +12166,21 @@ async function auctionStartMode(mode) {
   const deck = auctionDeck(m.slots);
   const budgets = {}, squads = {};
   players.forEach(p => { budgets[p.id] = AUCTION_BUDGET; squads[p.id] = []; });
-  const next = JSON.parse(JSON.stringify(pub));
-  next.phase = 'bid'; next.roundPhase = 'bid';
-  next.mode = mode;
-  next.deck = deck; next.roundIdx = 0; next.card = deck[0];
-  next.deadline = nowMs() + AUCTION_MS;
-  next.top = null; next.budgets = budgets; next.squads = squads; next.last = null;
-  await S.db.update({
-    [`rooms/${code}/state/pub`]: next,
-    [`rooms/${code}/state/round`]: 1,
-    [`rooms/${code}/state/rev`]: (S.room.state.rev || 0) + 1
+  /* transaction على حالة الغرفة: الكارت الأول بس هو اللي بينزل، والباقي على جهاز المضيف */
+  const res = await sgTx(`rooms/${code}/state`, (cur) => {
+    if (!cur || !cur.pub || cur.pub.game !== 'auction' || cur.pub.phase !== 'mode') return undefined;
+    const p = cur.pub;
+    p.phase = 'bid'; p.roundPhase = 'bid';
+    p.mode = mode;
+    p.deckSize = deck.length; p.roundIdx = 0; p.card = deck[0];
+    p.deadline = auctionNow() + AUCTION_MS;
+    p.top = null; p.budgets = budgets; p.squads = squads; p.last = null;
+    delete p.deck;
+    cur.round = 1;
+    cur.rev = (cur.rev || 0) + 1;
+    return cur;
   });
+  if (res.committed) auctionDeckSave(deck);
 }
 
 async function auctionBid(pid, amount) {
@@ -12093,58 +12192,85 @@ async function auctionBid(pid, amount) {
   if (amount > budget) { toast('المبلغ ده أكتر من اللي فاضل من ميزانيتك', 'err'); return; }
   if (amount <= ((pub.top && pub.top.amt) || 0)) return;
   if (!sgLock('auction:bid:' + pid, 400)) return;
-  /* نقرا الحالة الطازة عشان لو حد زايد في نفس اللحظة ما نغطيش على تزاييده */
-  let base = pub;
+  if (pub.deadline && auctionNow() >= pub.deadline) { toast('الوقت خلص على الكارت ده', 'err'); return; }
+  const code = S.room.code;
+  let why = '';
+  /* كل تزايد بيتكتب جوه transaction على حالة الغرفة: تزايد جهازين في نفس اللحظة
+     بيتنفذ واحد ورا التاني، فمفيش تزايد بيمسح تزايد الجهاز التاني */
+  let res;
   try {
-    const fresh = await S.db.get(`rooms/${S.room.code}/state/pub`);
-    if (fresh && fresh.game === 'auction' && fresh.phase === 'bid' && fresh.roundIdx === pub.roundIdx) base = fresh;
-  } catch (e) { }
-  const cur = (base.top && base.top.amt) || 0;
-  if (amount <= cur) { toast('حد زايد قبلك بلحظة — زايد تاني', 'err'); return; }
-  if (amount > ((base.budgets || {})[pid] || 0)) { toast('ميزانيتك ما تكفيش التزايد ده', 'err'); return; }
-  if (base.top && base.top.pid === pid) return;
-  const next = JSON.parse(JSON.stringify(base));
-  next.top = { pid, amt: amount, at: nowMs() };
-  await S.db.update({
-    [`rooms/${S.room.code}/state/pub`]: next,
-    [`rooms/${S.room.code}/state/rev`]: (S.room.state.rev || 0) + 1
-  });
+    res = await sgTx(`rooms/${code}/state`, (cur) => {
+      if (!cur || !cur.pub || cur.pub.game !== 'auction' || cur.pub.phase !== 'bid' || !cur.pub.card) { why = 'closed'; return undefined; }
+      const p = cur.pub;
+      if (!p.deadline || auctionNow() >= p.deadline) { why = 'timeup'; return undefined; }
+      const curTop = (p.top && p.top.amt) || 0;
+      if (p.top && p.top.pid === pid) { why = 'lead'; return undefined; }
+      if (amount <= curTop) { why = 'late'; return undefined; }
+      if (amount > ((p.budgets || {})[pid] || 0)) { why = 'budget'; return undefined; }
+      p.top = { pid, amt: amount, at: auctionNow() };
+      cur.rev = (cur.rev || 0) + 1;
+      return cur;
+    });
+  } catch (e) {
+    toast('التزايد مش وصل — جرّب تاني', 'err');
+    return;
+  }
+  if (res.committed) return;
+  if (why === 'timeup') toast('الوقت خلص على الكارت ده', 'err');
+  else if (why === 'late') toast('حد زايد قبلك بلحظة — زايد تاني', 'err');
+  else if (why === 'budget') toast('ميزانيتك ما تكفيش التزايد ده', 'err');
 }
 
 async function auctionClose() {
   const pub = auctionPub();
   if (!pub || pub.phase !== 'bid' || !isHost()) return;
-  if (nowMs() < (pub.deadline || 0)) return;
+  if (auctionNow() < (pub.deadline || 0)) return;
   if (!sgLock('auction:close:' + (pub.roundIdx || 0), 2000)) return;
   const code = S.room.code;
-  const players = allPlayers();
-  const next = JSON.parse(JSON.stringify(pub));
-  const card = pub.card;
-  const top = pub.top;
-  next.budgets = next.budgets || {};
-  next.squads = next.squads || {};
-  players.forEach(p => { if (!next.squads[p.id]) next.squads[p.id] = []; });
-  if (top && top.pid && next.squads[top.pid]) {
-    const price = Math.min(top.amt, next.budgets[top.pid] || 0);
-    next.budgets[top.pid] = (next.budgets[top.pid] || 0) - price;
-    next.squads[top.pid].push({ n: card.n, c: card.c, p: card.p, r: card.r, price });
-    const hidden = {};
-    const usedNames = {};
-    players.forEach(p => {
-      if (p.id === top.pid) return;
-      const h = auctionHiddenPick(card.p, usedNames, card.n);
-      usedNames[h.n] = true;
-      next.squads[p.id].push({ n: h.n, c: h.c, p: h.p, r: h.r, hidden: true });
-      hidden[p.id] = h;
-    });
-    next.last = { winner: top.pid, price, card, hidden, unsold: false };
-  } else {
-    next.last = { winner: null, price: 0, card, hidden: {}, unsold: true };
-  }
-  next.phase = 'reveal'; next.roundPhase = 'reveal'; next.deadline = null;
-  await S.db.update({
-    [`rooms/${code}/state/pub`]: next,
-    [`rooms/${code}/state/rev`]: (S.room.state.rev || 0) + 1
+  /* قايمة اللاعبين الحالية من السيرفر: اللي خرج من الغرفة مش بيدخل الحساب */
+  let players = allPlayers();
+  try {
+    const snap = await S.db.get(`rooms/${code}/players`);
+    if (snap && typeof snap === 'object') players = Object.values(snap).sort((a, b) => (a.seat || 0) - (b.seat || 0));
+  } catch (e) { }
+  /* القفل كله جوه transaction: قفل الكارت وتزايد جهاز في نفس اللحظة ما بيتلخبطوش */
+  await sgTx(`rooms/${code}/state`, (cur) => {
+    if (!cur || !cur.pub || cur.pub.game !== 'auction' || cur.pub.phase !== 'bid') return undefined;
+    const p = cur.pub;
+    if (auctionNow() < (p.deadline || 0)) return undefined;
+    if (!p.card) return undefined;
+    p.budgets = p.budgets || {};
+    p.squads = p.squads || {};
+    players.forEach(x => { if (!p.squads[x.id]) p.squads[x.id] = []; });
+    const card = p.card;
+    const top = p.top;
+    /* التزايد بيتحسب بس لو صاحبه لسه في الغرفة. كارت محدش زايد عليه فعلاً
+       بيفضل من غير بيع، ومركزه بيفضل فاضي — مفيش لاعب خفي بدال اللي محدش زايد عليه */
+    const bidder = (top && top.pid && p.squads[top.pid] && players.some(x => x.id === top.pid)) ? top : null;
+    if (bidder) {
+      const price = Math.min(bidder.amt, p.budgets[bidder.pid] || 0);
+      p.budgets[bidder.pid] = (p.budgets[bidder.pid] || 0) - price;
+      p.squads[bidder.pid].push({ n: card.n, c: card.c, p: card.p, r: card.r, price });
+      const hidden = {};
+      /* منع تكرار اللاعب الخفي على مستوى الماتش كله، مش الكارت بس */
+      const usedNames = {};
+      Object.values(p.squads || {}).forEach(sq => (sq || []).forEach(x => { if (x && x.n) usedNames[x.n] = true; }));
+      if (card && card.n) usedNames[card.n] = true;
+      players.forEach(x => {
+        if (x.id === bidder.pid) return;
+        const h = auctionHiddenPick(card.p, usedNames, card.n);
+        usedNames[h.n] = true;
+        p.squads[x.id].push({ n: h.n, c: h.c, p: h.p, r: h.r, hidden: true });
+        hidden[x.id] = h;
+      });
+      p.last = { winner: bidder.pid, price, card, hidden, unsold: false };
+    } else {
+      p.top = null;
+      p.last = { winner: null, price: 0, card, hidden: {}, unsold: true };
+    }
+    p.phase = 'reveal'; p.roundPhase = 'reveal'; p.deadline = null;
+    cur.rev = (cur.rev || 0) + 1;
+    return cur;
   });
 }
 
@@ -12153,17 +12279,21 @@ async function auctionNext() {
   if (!pub || pub.phase !== 'reveal' || !isHost()) return;
   const code = S.room.code;
   const idx = (pub.roundIdx || 0) + 1;
-  if (idx >= (pub.deck || []).length) { await auctionFinish(pub); return; }
+  if (idx >= auctionTotal(pub)) { await auctionFinish(pub); return; }
   if (!sgLock('auction:next:' + idx, 800)) return;
-  const next = JSON.parse(JSON.stringify(pub));
-  next.phase = 'bid'; next.roundPhase = 'bid';
-  next.roundIdx = idx; next.card = next.deck[idx];
-  next.deadline = nowMs() + AUCTION_MS;
-  next.top = null; next.last = null;
-  await S.db.update({
-    [`rooms/${code}/state/pub`]: next,
-    [`rooms/${code}/state/round`]: idx + 1,
-    [`rooms/${code}/state/rev`]: (S.room.state.rev || 0) + 1
+  const card = auctionCardAt(pub, idx);
+  if (!card) { toast('مش عارف أطلع الكارت اللي بعده', 'err'); return; }
+  await sgTx(`rooms/${code}/state`, (cur) => {
+    if (!cur || !cur.pub || cur.pub.game !== 'auction' || cur.pub.phase !== 'reveal') return undefined;
+    const p = cur.pub;
+    p.phase = 'bid'; p.roundPhase = 'bid';
+    p.roundIdx = idx; p.card = card;
+    p.deadline = auctionNow() + AUCTION_MS;
+    p.top = null; p.last = null;
+    delete p.deck;
+    cur.round = idx + 1;
+    cur.rev = (cur.rev || 0) + 1;
+    return cur;
   });
 }
 
@@ -12172,6 +12302,7 @@ async function auctionFinish(basePub) {
   if (!pub || pub.phase === 'done') return;
   const code = S.room.code;
   const players = allPlayers();
+  auctionDeckClear();
   const next = JSON.parse(JSON.stringify(pub));
   next.phase = 'done'; next.roundPhase = 'done'; next.deadline = null;
   const totals = {};
@@ -12200,18 +12331,75 @@ async function auctionFinish(basePub) {
   });
 }
 
-/* المضيف هو اللي بيقفل الكارت لما الـ٣٠ ثانية تخلص */
+/* لاعب خرج وسط الماتش: بنشيله هو وتشكيلته من حالة المزاد، ولو فضل لاعب واحد
+   بس الماتش بيخلص لصالحه هو وبيتسجل كسبان، واللي خرج بيتشال من النتيجة. */
+async function auctionAfterLeave(leaverIds) {
+  if (!S.room) return;
+  const ids = (leaverIds || []).slice();
+  if (!ids.length) return;
+  const code = S.room.code;
+  const rest = allPlayers().filter(p => ids.indexOf(p.id) < 0);
+  await sgTx(`rooms/${code}/state`, (cur) => {
+    if (!cur || !cur.pub || cur.pub.game !== 'auction') return undefined;
+    const p = cur.pub;
+    ids.forEach(id => {
+      if (p.budgets) delete p.budgets[id];
+      if (p.squads) delete p.squads[id];
+      if (p.totals) delete p.totals[id];
+    });
+    if (p.top && ids.indexOf(p.top.pid) >= 0) p.top = null;
+    if (p.last && p.last.hidden) ids.forEach(id => { delete p.last.hidden[id]; });
+    if (p.last && ids.indexOf(p.last.winner) >= 0) {
+      p.last = { winner: null, price: 0, card: p.last.card, hidden: {}, unsold: true };
+    }
+    if (rest.length <= 1) { p.phase = 'done'; p.roundPhase = 'done'; p.deadline = null; }
+    cur.rev = (cur.rev || 0) + 1;
+    if (rest.length <= 1) cur.phase = 'finished';
+    return cur;
+  });
+  if (rest.length === 0) return;
+  if (rest.length > 1) return;
+  await auctionForfeitWrite(rest, ids);
+}
+
+/* نتيجة الانسحاب: اللي فضل كسبان، واللي خرج مش في النتيجة خالص */
+async function auctionForfeitWrite(rest, leaverIds) {
+  const code = S.room.code;
+  const matchId = `auction_${S.room.meta.startedAt}`;
+  if (S.room.history && S.room.history[matchId]) return;
+  const pub = auctionPub() || {};
+  const squads = pub.squads || {};
+  const rows = rest.map(p => ({
+    id: p.id, name: p.name,
+    score: ((squads[p.id] || []).reduce((t, x) => t + (x.r || 0), 0))
+  }));
+  const upd = {
+    [`rooms/${code}/history/${matchId}`]: {
+      matchId, gameId: 'auction', at: auctionNow(),
+      players: rows.map(r => ({ id: r.id, name: r.name, score: r.score, win: true })),
+      winnerIds: rows.map(r => r.id),
+      loserIds: leaverIds.slice(),
+      order: [], forfeit: true
+    },
+    [`rooms/${code}/meta/status`]: 'finished',
+    [`rooms/${code}/meta/finishedAt`]: auctionNow()
+  };
+  rows.forEach(r => { upd[`rooms/${code}/players/${r.id}/score`] = r.score; });
+  await S.db.update(upd);
+}
+
+/* المضيف هو اللي بيقفل الكارت لما الـ٣٠ ثانية تخلص (على وقت السيرفر) */
 setInterval(() => {
   try {
     const pub = auctionPub();
     if (!pub || pub.phase !== 'bid' || !isHost()) return;
-    if (pub.deadline && nowMs() > pub.deadline) auctionClose();
+    if (pub.deadline && auctionNow() > pub.deadline) auctionClose();
   } catch (e) { }
 }, 1000);
 
 function auctionClock(pub) {
   if (!pub.deadline) return '—';
-  const left = Math.max(0, Math.round((pub.deadline - nowMs()) / 1000));
+  const left = Math.max(0, Math.round((pub.deadline - auctionNow()) / 1000));
   const m = Math.floor(left / 60), sec = left % 60;
   return `${arD(m)}:${sec < 10 ? '٠' + arD(sec) : arD(sec)}`;
 }
@@ -12231,7 +12419,7 @@ function auctionSquadHTML(pub, players, opts) {
         <div class="bold">${esc(p.name)} ${mine ? '<span class="tiny muted">(جهازك)</span>' : ''}</div>
         <div class="row" style="gap:6px">
           ${budget === undefined ? '' : `<span class="chip">${arD(budget)} مليون</span>`}
-          <span class="chip mint">${arD(total)}</span>
+          <span class="chip mint">تقييم ${arD(total)}</span>
         </div>
       </div>
       ${rows || '<div class="tiny muted mt-8">لسه من غير لاعيبة</div>'}
@@ -12260,7 +12448,7 @@ function renderAuction(node) {
         <div class="bold">اختار مود المزاد</div>
         <div class="tiny muted mt-8">كل واحد بيبدأ بـ ${arD(AUCTION_BUDGET)} مليون.</div>
         <div class="row" style="gap:8px;margin-top:12px">
-          <button class="btn btn-primary grow" data-mode="classic">كلاسيك — ${arD(5)} لاعيبة</button>
+          <button class="btn btn-primary grow" data-mode="classic">كلاسيك — ${arD(5)} لاعبين</button>
           <button class="btn btn-mint grow" data-mode="promax">برو ماكس — ${arD(11)} لاعب</button>
         </div>
         <div class="tiny muted mt-8">كلاسيك: حارس، مدافع، ٢ وسط، مهاجم. برو ماكس: تشكيلة كاملة ١١ لاعب.</div>
@@ -12286,7 +12474,7 @@ function renderAuction(node) {
       const btns = [1, 5, 10].map(inc => {
         const amt = cur + inc;
         const ok = !lead && amt <= budget;
-        return `<button class="btn ${inc === 1 ? 'btn-primary' : 'btn-ghost'} btn-sm" data-bid="${p.id}" data-amt="${amt}" title="زايد ${arD(inc)} مليون" ${ok ? '' : 'disabled'}>${arD(inc)}</button>`;
+        return `<button class="btn ${inc === 1 ? 'btn-primary' : 'btn-ghost'} btn-sm" data-bid="${p.id}" data-amt="${amt}" title="+${arD(inc)} مليون فوق أعلى تزايد" ${ok ? '' : 'disabled'}>+${arD(inc)}</button>`;
       }).join('');
       return `<div class="row-between" style="gap:6px;margin-bottom:6px">
         <div class="small">${esc(p.name)} <span class="tiny muted">${arD(budget)} مليون</span>${lead ? ' <span class="chip mint" style="font-size:11px">إنت الأعلى</span>' : ''}</div>
@@ -12295,7 +12483,7 @@ function renderAuction(node) {
     const others = players.filter(p => !mine.some(m => m.id === p.id));
     node.innerHTML = `${head}
       <div class="card center">
-        <div class="tiny muted">كارت ${arD((pub.roundIdx || 0) + 1)} من ${arD((pub.deck || []).length)}</div>
+        <div class="tiny muted">كارت ${arD((pub.roundIdx || 0) + 1)} من ${arD(auctionTotal(pub))}</div>
         <div class="bold" style="font-size:26px;margin-top:6px">${esc(card.n)}</div>
         <div class="small muted">${esc(card.c)}</div>
         <div class="row center" style="justify-content:center;gap:8px;margin-top:10px">
@@ -12304,11 +12492,14 @@ function renderAuction(node) {
         </div>
       </div>
       <div class="card">
-        <div class="row-between"><div class="bold">أعلى تزايد</div><div class="chip bold" id="auc-clock">—</div></div>
-        <div class="bold mt-8" style="font-size:20px">${top ? `${esc(nameOf(top.pid))} — ${arD(top.amt)} مليون` : 'لسه محدش زايد'}</div>
-        <div class="tiny muted mt-8">${top ? 'اللي عليه أعلى تزايد لما الـ٣٠ ثانية تخلص بياخده.' : 'افتح التزايد، أو سيبه لحد ما الوقت يخلص.'}</div>
+        <div class="row-between"><div class="bold">الوقت الباقي للكارت</div><div class="chip bold" id="auc-clock">—</div></div>
       </div>
-      ${mine.length ? `<div class="card"><div class="bold mb-8">زايد بـ (بالمليون)</div>${myRows}</div>` : ''}
+      <div class="card">
+        <div class="bold">أعلى تزايد</div>
+        <div class="bold mt-8" style="font-size:20px">${top ? `${esc(nameOf(top.pid))} — ${arD(top.amt)} مليون` : 'لسه محدش زايد'}</div>
+        <div class="tiny muted mt-8">${top ? 'اللي زايد أكتر لما الوقت يخلص هو اللي بياخد الكارت ويدفع تمنه من ميزانيته.' : 'زايد على الكارت، أو سيبه — لو محدش زايد، الكارت بيطلع من غير بيع.'}</div>
+      </div>
+      ${mine.length ? `<div class="card"><div class="bold mb-8">التزايد — بالمليون فوق أعلى تزايد</div>${myRows}</div>` : ''}
       ${others.length ? `<div class="card"><div class="tiny muted">الباقي</div>${others.map(p => `<div class="row-between tiny" style="margin-top:4px"><span>${esc(p.name)}</span><span>${arD((pub.budgets || {})[p.id] || 0)} مليون</span></div>`).join('')}</div>` : ''}
       ${auctionSquadHTML(pub, players)}</div>`;
     const clock = node.querySelector('#auc-clock');
@@ -12331,7 +12522,7 @@ function renderAuction(node) {
       const h = last.hidden[pid];
       return `<div class="row-between tiny" style="margin-top:4px"><span>${esc(nameOf(pid))} خد ${esc(h.n)} <span class="muted">(${esc(h.c)})</span></span><b>${arD(h.r)}</b></div>`;
     }).join('');
-    const lastIdx = (pub.roundIdx || 0) + 1 >= (pub.deck || []).length;
+    const lastIdx = (pub.roundIdx || 0) + 1 >= auctionTotal(pub);
     node.innerHTML = `${head}
       <div class="card center">
         <div class="tiny muted">${esc(card.n)} — ${esc(card.c)} · ${AUCTION_POS[card.p] || ''} · تقييم ${arD(card.r)}</div>
