@@ -4304,7 +4304,7 @@ function renderShayeb(node) {
       <div class="mt-12 steal-block">
         <div class="bold mb-8">اختار ورقة من إيد ${esc(fromP ? fromP.name : '...')}</div>
         ${handCount(hand) ? (stealCache.fromId === fromId && stealCache.ids.length
-        ? `<div class="steal-row">${stealCache.ids.map(id => `<button class="steal-card" data-steal="${esc(id)}" aria-label="اختار ورقة">🂠</button>`).join('')}</div>`
+        ? `<div class="steal-row">${stealCache.ids.map((id, i) => `<button class="steal-card" data-steal-i="${i}" aria-label="اختار ورقة">🂠</button>`).join('')}</div>`
         : `<div class="tiny muted center">بنجهز أوراقه...</div>`)
         : `<div class="tiny muted center">إيدك فاضية — انت بره الجولة</div>`}
         <div class="tiny muted center mt-8">أوراقه مقلوبة. المس ورقة تنقلب وتاخدها.</div>
@@ -4336,15 +4336,17 @@ function renderShayeb(node) {
   `;
 
   node.onclick = async e => {
-    const cardBtn = e.target.closest('[data-steal]');
+    const cardBtn = e.target.closest('[data-steal-i]');
     if (cardBtn) {
       if (cardBtn.dataset.busy) return;
       cardBtn.dataset.busy = '1';
+      /* الورقة نفسها مش مكتوبة في الصفحة — بنجيبها من الكاش بالترتيب */
+      const chosen = stealCache.ids[Number(cardBtn.dataset.stealI)];
       /* نقلب الورقة ونوريها للاعب قبل ما الدور ينتقل */
       cardBtn.classList.add('flipped');
-      cardBtn.innerHTML = cardHTML(cardBtn.dataset.steal);
+      cardBtn.innerHTML = cardHTML(chosen);
       await new Promise(r => setTimeout(r, 900));
-      await shayebDraw(turn, fromId, cardBtn.dataset.steal);
+      await shayebDraw(turn, fromId, chosen);
       return;
     }
     const b = e.target.closest('[data-act="draw"]');
@@ -4412,9 +4414,10 @@ async function shayebDraw(meId, fromId, chosenId) {
     players.forEach(p => { upd[`rooms/${code}/players/${p.id}/out`] = p.out; });
 
     const myName = (playerById(meId) || {}).name || 'لاعب';
+    /* الرسالة اللي بتتزامن مع الكل مابتقولش اسم الورقة — الساحب بس هو اللي شافها */
     const msg = res.paired
-      ? `${myName} سحب ${cardName(drawn)} من ${(playerById(fromId) || {}).name || 'الجار'} وطابق زوج ورماه 🎉`
-      : `${myName} سحب ${cardName(drawn)} من ${(playerById(fromId) || {}).name || 'الجار'}`;
+      ? `${myName} سحب ورقة من ${(playerById(fromId) || {}).name || 'الجار'} وطابق زوج ورماه 🎉`
+      : `${myName} سحب ورقة من ${(playerById(fromId) || {}).name || 'الجار'}`;
 
     upd[`rooms/${code}/state`] = {
       rev: rev + 2,
