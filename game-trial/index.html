@@ -65,6 +65,7 @@
   --r-pill: 999px;
 
   --pad: 18px;
+  --nav-h: 68px;
   --maxw: 760px;
 
   --ease: cubic-bezier(.22, .9, .3, 1);
@@ -305,7 +306,7 @@ body.dark .topbar { background: rgba(28, 19, 48, .9); }
   width: 100%;
   max-width: var(--maxw);
   margin: 0 auto;
-  padding: 18px var(--pad) calc(28px + env(safe-area-inset-bottom));
+  padding: 18px var(--pad) calc(var(--nav-h) + 20px + env(safe-area-inset-bottom));
 }
 
 .screen { display: none; animation: fadeUp .32s var(--ease) both; }
@@ -514,6 +515,28 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
   background: var(--mint-100);
   color: #067a55;
 }
+.game-card .gc-mode {
+  align-self: flex-start;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  background: var(--violet-100);
+  color: var(--violet-600);
+}
+.mode-note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  border: 1px dashed var(--line);
+  background: var(--card);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.6;
+}
 .game-card.g1 .gc-ico { background: var(--pink-100); }
 .game-card.g2 .gc-ico { background: var(--mint-100); }
 .game-card.g3 .gc-ico { background: var(--yellow-100); }
@@ -705,7 +728,7 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
 
 #toast-host {
   position: fixed;
-  left: 50%; bottom: 92px;
+  left: 50%; bottom: calc(var(--nav-h) + 22px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
   z-index: 90;
   display: flex; flex-direction: column; gap: 8px;
@@ -1889,15 +1912,17 @@ const GAMES = {
       goal: 'تجيب إجابات صحيحة وفريدة أكتر من الباقي.',
       players: 'من ٢ لـ ٦ لاعبين، كل واحد بيكتب لوحده.',
       turn: [
-        'بنطلع حرف عشوائي، والمؤقت بيبدأ.',
+        'بنطلع حرف عشوائي، وكل واحد يبدأ يكتب على تليفونه.',
         'كل واحد بيكتب كلمة لكل خانة بتبدأ بالحرف: ولد، بنت، بلد، حيوان...',
         'مينفعش تعدّل إجابتك بعد ما تسلّمها.',
-        'الجولة بتخلص لما الوقت يخلص أو كل اللاعبين يسلّموا.'
+        'أول واحد يضغط «أتوبيس كومبليت» بيقفل الجولة للكل، واللي لسه بيكتب بيتحفظ اللي كتبه.'
       ],
       example: 'مثال: الحرف «ب»؟ ولد: باسم، بنت: بسنت، بلد: بلجيكا.',
       scoring: 'إجابة صحيحة ولوحدك = ١٠، صحيحة ومكررة مع لاعب تاني = ٥، غلط أو فاضية = صفر.'
     },
     id: 'autobis',
+    /* أونلاين بس: الكل بيكتب في نفس اللحظة، وأول واحد يخلص بيقفل الجولة */
+    mode: 'online',
     name: 'أتوبيس كومبليت',
     icon: '🚌',
     cls: 'g3',
@@ -1906,10 +1931,10 @@ const GAMES = {
     duration: '10–20 دقيقة',
     short: 'حرف عشوائي وخانات: ولد، بنت، بلد... اللي يكتب إجابة فريدة ياخد ١٠.',
     howTo: [
-      'بنختار حرف عشوائي، والمؤقت بيبدأ.',
-      'كل لاعب بيكتب إجابة لكل خانة بتبدأ بالحرف ده.',
-      'تقدر تضغط «خلصت» قبل الوقت لو خلصت إجاباتك.',
-      'الجولة بتخلص لما الوقت يخلص أو كل اللاعبين يخلصوا.',
+      'اللعبة دي أونلاين بس: كل واحد بيلعب على تليفونه في نفس اللحظة.',
+      'بنختار حرف عشوائي، وكل لاعب يبدأ يكتب إجابة لكل خانة بتبدأ بالحرف ده.',
+      'كل واحد بيضغط «أتوبيس كومبليت» لما يخلص.',
+      'أول واحد يضغط بيقفل الجولة للكل، وكل اللي اتكتب بيتحفظ زي ما هو.',
       'بنعرض الإجابات ونتأكد منها، وبعدها بنحسب النقاط.',
       'إجابة صحيحة وفريدة = ١٠ نقاط، صحيحة ومكررة مع لاعب تاني = ٥، غلط أو فاضية = ٠.',
       'مش مسموح تعدّل إجابتك بعد ما تسلّمها.'
@@ -1995,6 +2020,16 @@ const COMING_SOON = [
   { name: 'كوت بو', icon: '🥅' },
   { name: 'الطرنيب السوري', icon: '🇸🇾' }
 ];
+
+
+/* وضع اللعب: 'any' = ينفع على جهاز واحد بالتمرير، 'online' = أونلاين بس */
+function isOnlineOnly(id) {
+  const g = GAMES[id];
+  return !!(g && g.mode === 'online');
+}
+function localGames() {
+  return GAME_ORDER.filter(id => !isOnlineOnly(id));
+}
 
 const GAME_ORDER = ['shayeb', 'basra', 'tarneeb', 'estimation', 'raes', 'hokm', 'tarneeb41', 'autobis'];
 
@@ -2551,6 +2586,7 @@ function gameCardHTML(g) {
       <span class="gc-ico">${g.icon}</span>
       <h4>${esc(g.name)}</h4>
       <span class="gc-meta"><bdi>${esc(g.duration)}</bdi></span>
+      ${g.mode === 'online' ? '<span class="gc-mode">🌐 أونلاين بس</span>' : ''}
     </button>`;
 }
 
@@ -2587,6 +2623,7 @@ function renderLibrary() {
       ${COMING_SOON.map(g => `<div class="game-card soon">
         <div class="gc-ico" style="opacity:.55">${g.icon}</div>
         <div class="gc-name" style="opacity:.7">${esc(g.name)}</div>
+        ${g.mode === 'online' ? '<span class="gc-mode">🌐 أونلاين بس</span>' : ''}
         <span class="chip gray">قريبًا</span>
       </div>`).join('')}
     </div>
@@ -2614,7 +2651,7 @@ function guideSettingsLine(g) {
   if (g.id === 'tarneeb41') return `الهدف ${arD(st.target)} نقطة، ولو الفريق فشل بيتخصم نص الطلب.`;
   if (g.id === 'hokm') return 'أول فريق يجيب ٧ لمسات بيكسب الجولة، وأول فريق يجيب ٧ جولات بيكسب.';
   if (g.id === 'basra') return `القواعد ${st.mode === 'classic' ? 'الكلاسيكية' : 'المصرية'}، والهدف ${arD(st.target)} نقطة.`;
-  if (g.id === 'autobis') return `${arD(st.seconds)} ثانية للجولة، و${arD(st.rounds)} جولات.`;
+  if (g.id === 'autobis') return `${arD(st.rounds)} جولات، ومن غير وقت — أول واحد يضغط «أتوبيس كومبليت» بيقفل الجولة.`;
   return '٤٩ ورقة، والسحب مع عقارب الساعة.';
 }
 
@@ -2664,9 +2701,11 @@ function renderDetails() {
     <div class="section-title"><h3>يلا نلعب</h3></div>
     <div style="display:grid;gap:10px">
       <button class="btn btn-primary btn-lg btn-block" data-act="room">اعمل غرفة باللعبة دي</button>
-      <button class="btn btn-mint btn-lg btn-block" data-act="local">العب على الجهاز ده</button>
+      ${g.mode === 'online'
+      ? `<div class="mode-note"><span>🌐</span><div>اللعبة دي أونلاين بس — كل واحد بيلعب على تليفونه في نفس الوقت، فمش بتنفع على جهاز واحد بالتمرير.</div></div>`
+      : `<button class="btn btn-mint btn-lg btn-block" data-act="local">العب على الجهاز ده</button>`}
     </div>
-    <div class="mt-16 center tiny muted">عدد اللاعبين على الجهاز الواحد: من ١ لـ ٦</div>
+    <div class="mt-16 center tiny muted">${g.mode === 'online' ? 'اللعب على جهاز واحد متاح في باقي الألعاب.' : 'عدد اللاعبين على الجهاز الواحد: من ١ لـ ٦'}</div>
   `;
   node.onclick = e => {
     const b = e.target.closest('[data-act]');
@@ -2682,9 +2721,12 @@ const createDraft = { gameId: 'shayeb', roomName: '', playerCount: 3, mode: 'onl
 
 function renderCreate() {
   const node = $('#screen-create');
-  const g = GAMES[createDraft.gameId];
   const mode = S.createMode || createDraft.mode;
   createDraft.mode = mode;
+  /* على الجهاز الواحد الألعاب الأونلاين بس مش بتظهر خالص */
+  const gameList = mode === 'local' ? localGames() : GAME_ORDER.slice();
+  if (!gameList.includes(createDraft.gameId)) createDraft.gameId = gameList[0];
+  const g = GAMES[createDraft.gameId];
   const maxP = g.max;
   node.innerHTML = `
     <div class="banner ${mode === 'online' ? 'info' : 'ok'}">
@@ -2697,7 +2739,7 @@ function renderCreate() {
     <div class="field">
       <label>اللعبة</label>
       <div class="opt-row">
-        ${GAME_ORDER.map(id => `
+        ${gameList.map(id => `
           <button class="opt ${createDraft.gameId === id ? 'on' : ''}" data-game="${id}">
             ${GAMES[id].icon} ${esc(GAMES[id].name)}
           </button>`).join('')}
@@ -2742,6 +2784,10 @@ function renderCreate() {
 
 async function startCreateRoom() {
   const g = GAMES[createDraft.gameId];
+  if (createDraft.mode === 'local' && g.mode === 'online') {
+    toast('اللعبة دي أونلاين بس — كل واحد لازم يلعب على تليفونه. اعمل غرفة أونلاين.', 'err');
+    return;
+  }
   if (!ST.profile.name) {
     const n = await promptBox('اسمك إيه؟', 'اكتب اسمك اللي هيظهر للاعبين', '', 'اسمك');
     if (!n) return;
@@ -2752,6 +2798,9 @@ async function startCreateRoom() {
   }
   const btn = $('[data-act="go"]');
   if (btn) { btn.disabled = true; btn.textContent = 'بيجهز الغرفة...'; }
+  /* غرفة «العب على الجهاز ده» بتتعمل على باك-إند محلي، مش على السيرفر */
+  const roomDb = backendForRoom(createDraft.mode);
+  S.db = roomDb;
   let code = null;
   try {
     code = await createRoom({
@@ -2769,7 +2818,7 @@ async function startCreateRoom() {
     return;
   }
   try {
-    await enterRoom(code);
+    await enterRoom(code, { db: roomDb });
   } catch (err) {
     console.error('[create] enterRoom failed for ' + code + ':', (err && (err.code || err.message)) || err, err);
     toast('الغرفة اتعملت بس مش عارف أدخلها. جرب تدخل بالكود ' + code, 'err');
@@ -3183,6 +3232,15 @@ function isMyTurn() {
   return !!t && myPlayers().some(p => p.id === t);
 }
 
+/* اللاعب اللي المفروض يلعب على الجهاز ده. لو البوابة اتعدّت خلاص والقيمة قديمة،
+   بنصلّحها بدل ما الحركة تموت في صمت. */
+function claimActive(meId) {
+  if (!isMyTurn()) return false;
+  if (!meId) return false;
+  if (S.activePlayerId !== meId) S.activePlayerId = meId;
+  return true;
+}
+
 function activePlayerId() {
   return S.room && S.room.state ? S.room.state.turnPlayerId : null;
 }
@@ -3192,6 +3250,12 @@ function activePlayerId() {
 async function createRoom({ gameId, name, expected, mode }) {
   if (!S.db && S.dbReady) await S.dbReady;
   if (!S.db) throw new Error('NO_DB');
+  /* حارس: لعبة أونلاين بس مش بتتعمل في وضع الجهاز الواحد */
+  if ((mode || 'online') === 'local' && isOnlineOnly(gameId)) {
+    const e = new Error('ONLINE_ONLY');
+    e.code = 'ONLINE_ONLY';
+    throw e;
+  }
   if (!S.online) {
     // الغرف على الجهاز المحلي مسموحة (بدون سيرفر) لكن اللعب مع أجهزة تانية لأ
   }
@@ -3240,8 +3304,11 @@ function defaultMatchSettings(gameId) {
 
 /* ------------------------------ دخول غرفة ------------------------------ */
 
-async function enterRoom(code) {
+async function enterRoom(code, opts) {
   if (!S.db && S.dbReady) await S.dbReady;
+  /* الانضمام بكود بيستخدم باك-إند الجهاز (سيرفر أو محلي)، إلا لو الغرفة محلية */
+  const db = (opts && opts.db) || S.deviceDb || S.db;
+  if (db) S.db = db;
   detachRoom();
   S.room = { code, meta: null, players: {}, state: null, devices: {}, answers: {}, submitted: {}, scores: {}, history: {}, hands: {} };
   S.seenRev = -1;
@@ -3450,7 +3517,7 @@ function renderRoom() {
             <div class="lr-title">${esc(p.name)} ${isHostPlayer ? '<span class="chip yellow tiny">المضيف</span>' : ''}</div>
             <div class="lr-sub">${mine ? 'على الجهاز ده' : 'جهاز تاني'}${p.cardCount ? ` · ${cardsLabel(p.cardCount)}` : ''}</div>
           </div>
-          ${host && !mine ? `<button class="btn btn-sm btn-ghost" data-remove="${p.id}">إزالة</button>` : ''}
+          ${host && !isHostPlayer && meta.status !== 'playing' ? `<button class="btn btn-sm btn-ghost" data-remove="${p.id}">إزالة</button>` : ''}
         </div>`;
   }).join('')}
     </div>
@@ -3730,6 +3797,8 @@ async function leaveRoom() {
   S.room = null;
   S.localPlayers = [];
   S.activePlayerId = null;
+  /* نرجع لباك-إند الجهاز بعد ما نسيب غرفة محلية */
+  if (S.deviceDb) S.db = S.deviceDb;
   show('home', { replace: true });
 }
 
@@ -3738,6 +3807,11 @@ async function leaveRoom() {
 async function startMatch() {
   if (!isHost()) return;
   const g = GAMES[S.room.meta.gameId];
+  /* حارس: غرفة على جهاز واحد + لعبة أونلاين بس (حالة قديمة أو لينك قديم) */
+  if (S.room.meta.mode === 'local' && g.mode === 'online') {
+    toast('اللعبة دي أونلاين بس، مش بتنفع على جهاز واحد. اعمل غرفة أونلاين.', 'err');
+    return;
+  }
   const players = allPlayers();
   if (players.length < g.min) { toast(`محتاجين ${arD(g.min)} لاعبين على الأقل`, 'err'); return; }
   if (players.length > g.max) { toast(`${g.name} بتاخد ${arD(g.max)} لاعبين بالكتير`, 'err'); return; }
@@ -3863,6 +3937,7 @@ async function leaveRoomSilent() {
   detachRoom();
   S.room = null;
   S.localPlayers = [];
+  if (S.deviceDb) S.db = S.deviceDb;
 }
 
 async function resetRoom() {
@@ -4142,11 +4217,12 @@ function renderShayeb(node) {
   const activeIds = players.filter(p => !p.out).map(p => p.id);
 
   if (mineTurn && S.activePlayerId !== turn) {
-    openGate(turn, 'turn').then(() => { S.activePlayerId = turn; renderPlay(); });
+    S.activePlayerId = turn;
+    if (!S.gate) openGate(turn, 'turn').then(() => renderPlay());
   }
   if (!mineTurn && S.activePlayerId) S.activePlayerId = null;
 
-  const showHand = mineTurn && S.activePlayerId === turn;
+  const showHand = mineTurn && S.activePlayerId === turn && !S.gate;
   const fromId = shayebNext(players, turn);
   const fromP = playerById(fromId);
   const hand = (S.room.hands && S.room.hands[turn]) || {};
@@ -4200,7 +4276,7 @@ function renderShayeb(node) {
 }
 
 async function shayebDraw(meId, fromId) {
-  if (!isMyTurn() || S.activePlayerId !== meId) return;
+  if (!claimActive(meId)) { toast('مش دورك دلوقتي', 'err'); return; }
   if (!fromId || fromId === meId) { toast('مفيش حد تسحب منه', 'err'); return; }
   const code = S.room.code;
   const rev = S.room.state.rev || 0;
@@ -4445,7 +4521,8 @@ function renderBasra(node) {
 }
 
 async function basraPlay(meId, cardId, takeIds) {
-  if (!isMyTurn() || !cardId || S.activePlayerId !== meId) return;
+  if (!cardId) return;
+  if (!claimActive(meId)) { toast('مش دورك دلوقتي', 'err'); return; }
   const code = S.room.code;
   const st = S.room.state;
   const pub = st.pub || {};
@@ -6030,10 +6107,12 @@ function renderMeld(node) {
   const turnP = players[pub.turn];
   const mineTurn = !!turnP && myPlayers().some(p => p.id === turnP.id);
   if (mineTurn && S.activePlayerId !== turnP.id) {
-    openGate(turnP.id, 'turn').then(() => { S.activePlayerId = turnP.id; S.meldSel = []; renderPlay(); });
+    S.activePlayerId = turnP.id;
+    S.meldSel = [];
+    if (!S.gate) openGate(turnP.id, 'turn').then(() => renderPlay());
   }
   if (!mineTurn && S.activePlayerId) { S.activePlayerId = null; S.meldSel = []; }
-  const showHand = mineTurn && S.activePlayerId === turnP.id;
+  const showHand = mineTurn && S.activePlayerId === turnP.id && !S.gate;
 
   const handSeat = mineTurn ? pub.turn : meldSeatOf(players, (myPlayers()[0] || {}).id);
   const owner = players[handSeat] || null;
@@ -6201,20 +6280,51 @@ function setOnlineState(isOnline, reason) {
   if (S.screen === 'home') renderConnPill();
 }
 
+/* الاتصال بيفصل لحظة وينزل تاني لوحده. مش بنقلب الشريحة ولا بننزل اللاعب
+   على الوضع المحلي غير لما الفصل يطول شوية، عشان مايبقاش منظر مرعب كل ثانية. */
+const CONN_GRACE_MS = 8000;
+let connGraceTimer = null;
+let connShownOffline = false;
+
+function connBack() {
+  if (connGraceTimer) { clearTimeout(connGraceTimer); connGraceTimer = null; }
+  if (connShownOffline) {
+    connShownOffline = false;
+    toast('رجع النت ✨', 'ok');
+  }
+  setOnlineState(true);
+}
+
+function connMaybeDropped() {
+  if (connShownOffline || connGraceTimer) return;
+  connGraceTimer = setTimeout(() => {
+    connGraceTimer = null;
+    connShownOffline = true;
+    setOnlineState(false);
+    toast('النت قطع. الحالة محفوظة وهنرجع أول ما يرجع.', 'err');
+  }, CONN_GRACE_MS);
+}
+
 function watchConnectivity() {
   window.addEventListener('online', () => {
     if (S.db && S.db.mode === 'firebase') {
       try { S.db.goOnline(); } catch (e) { }
     }
-    toast('رجع النت ✨', 'ok');
+    connBack();
   });
-  window.addEventListener('offline', () => {
-    setOnlineState(false);
-    toast('النت قطع. الحالة محفوظة وهنرجع أول ما يرجع.', 'err');
-  });
+  window.addEventListener('offline', () => connMaybeDropped());
   if (S.db && S.db.mode === 'firebase') {
-    S.db.onValue('.info/connected', v => setOnlineState(!!v));
+    S.db.onValue('.info/connected', v => { if (v) connBack(); else connMaybeDropped(); });
   }
+}
+
+/* الغرفة اللي على الجهاز ده لازم تعيش على باك-إند محلي بحت،
+   وماتكتبش ولا حاجة على فايربيز، وتشتغل من غير نت خالص. */
+function backendForRoom(mode) {
+  if (mode !== 'local') return S.deviceDb || S.db;
+  if (!S.deviceDb || S.deviceDb.mode === 'local') return S.deviceDb || S.db;
+  if (!S.localRoomDb) S.localRoomDb = createLocalBackend('local-room');
+  return S.localRoomDb;
 }
 
 /* ------------------------------ الإقلاع ------------------------------ */
@@ -6223,6 +6333,7 @@ async function initBackend() {
   if (window.__SG_TEST_BACKEND__) {
     const b = await window.__SG_TEST_BACKEND__();
     S.db = b;
+    S.deviceDb = b;
     S.online = b.mode !== 'local';
     S.backendKind = b.mode;
     setOnlineState(S.online);
@@ -6230,6 +6341,7 @@ async function initBackend() {
   }
   if (location.protocol === 'file:') {
     S.db = createLocalBackend('file');
+    S.deviceDb = S.db;
     S.backendKind = 'local';
     setOnlineState(false);
     return;
@@ -6240,12 +6352,14 @@ async function initBackend() {
       new Promise((_, reject) => setTimeout(() => reject(new Error('AUTH_TIMEOUT')), 2500))
     ]);
     S.db = b;
+    S.deviceDb = b;
     S.backendKind = 'firebase';
     setOnlineState(true);
   } catch (err) {
     console.warn('firebase unavailable', err && (err.code || err.message));
     const reason = (err && (err.code === 'auth/configuration-not-found' || err.message === 'AUTH_TIMEOUT')) ? 'no-anon' : 'offline';
     S.db = createLocalBackend(reason);
+    S.deviceDb = S.db;
     S.backendKind = 'local';
     setOnlineState(false);
   }
@@ -6326,6 +6440,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   /* خطاف للاختبارات بس — بيشتغل وقت ما يكون باك-إند الاختبار مركّب */
   if (window.__SG_TEST_BACKEND__) {
     window.__SG_DEBUG__ = {
+      db: () => S.db,
       room: () => S.room,
       pub: () => (S.room && S.room.state ? S.room.state.pub : null),
       card: (id, o) => cardHTML(id, o),
