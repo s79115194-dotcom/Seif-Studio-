@@ -5509,6 +5509,17 @@ async function autobisStopRound(me) {
     upd[`rooms/${code}/answers/${round}/${me.id}/${i}`] = v || null;
   });
   upd[`rooms/${code}/submitted/${round}/${me.id}`] = true;
+  /* في اللعب المشترك: الجولة مابتتقفلش غير لما كل اللاعبين على الجهاز يكتبوا */
+  const stillHere = myPlayers().filter(p => p.id !== me.id && !autobisSubmitted(round, p.id));
+  if (stillHere.length) {
+    upd[`rooms/${code}/state/rev`] = (st.rev || 0) + 1;
+    await S.db.update(upd);
+    S.activePlayerId = null;
+    if (S.abDraft) S.abDraft[round] = null;
+    toast(`تمام يا ${me.name}، مرر الجهاز لـ${stillHere[0].name}`, 'ok');
+    renderPlay();
+    return;
+  }
   const nextPub = Object.assign({}, pub, { roundPhase: 'review', stoppedBy: me.id });
   upd[`rooms/${code}/state/pub`] = nextPub;
   upd[`rooms/${code}/state/rev`] = (st.rev || 0) + 1;
@@ -6164,7 +6175,7 @@ function renderTrick(node) {
 
   let actions = '';
   if (pub.phase === 'abandoned') {
-    actions = `<div class="banner warn"><span>📴</span><div>الجولة اتلغت — ${esc(pub.abandonedName || 'لاعب')} خرج ومردش خلال ٣٠ ثانية.</div></div>
+    actions = `<div class="banner warn"><div>الجولة اتلغت — ${esc(pub.abandonedName || 'لاعب')} خرج ومردش خلال ٣٠ ثانية.</div></div>
       <button class="btn btn-primary btn-block mt-8" data-act="newround">جولة جديدة</button>`;
   } else if (pub.phase === 'redeal') {
     const redealMsg = pub.redealReason === 'low'
