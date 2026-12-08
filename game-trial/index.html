@@ -4666,7 +4666,7 @@ function renderResults() {
   const primary = myPlayers()[0] || null;
   const primaryWin = !!(primary && (entry.winnerIds || []).includes(primary.id));
   /* مفيش كسبان = مفيش نقط لحد في المباراة (الكل ٠). مش بنحتفل ولا كأس. */
-  const SCORE_GAMES = ['proverb', 'rather', 'basra', 'autobis', 'konkan', 'hand', 'estimation', 'tarneeb41', 'war'];
+  const SCORE_GAMES = ['proverb', 'rather', 'twotruths', 'basra', 'autobis', 'konkan', 'hand', 'estimation', 'tarneeb41', 'war'];
   const topScore = entry.players.reduce((m, p) => Math.max(m, p.score || 0), 0);
   /* تعادل: أكتر من كسبان بنفس النقط في لعبة بالنقط (مش فريق في لعبة فرق) */
   /* تعادل: كل اللاعبين على نفس النقط (٢–٢ أو ٣–٣) → مفيش كأس ولا كونفيتي ولا «مبروك» */
