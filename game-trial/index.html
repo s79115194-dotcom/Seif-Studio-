@@ -787,6 +787,14 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
 .toast.err { background: var(--red-100, #fde8e8); color: #a02b2f; }
 .toast.ok { background: var(--mint-100, #dcfcef); color: #067a55; }
 
+
+/* لوحة حرب */
+.war-board { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.war-col { background: var(--surface, #fff); border-radius: var(--r-md, 14px); padding: 10px; text-align: center; box-shadow: var(--shadow-sm); }
+.war-count { font-weight: 800; font-size: 14px; margin: 2px 0 8px; }
+.war-card { display: flex; justify-content: center; min-height: 84px; align-items: center; }
+.war-back { font-size: 44px; line-height: 1; opacity: .5; }
+
 /* modal */
 .modal-host {
   position: fixed; inset: 0; z-index: 80;
@@ -1587,11 +1595,12 @@ function basraCaptureOptions(playedId, tableIds, mode) {
     if (table.length) options.push(table.map(c => c.id));
     return options;
   }
-  if (played.r >= 12) return [];           // البنت والملك مش بيدخلوا في المجاميع
-  // نفس القيمة
+  // نفس القيمة (بما فيها البنت والملك: البنت تاخد البنت والملك ياخد الملك)
   for (const c of table) {
     if (c.r === played.r) options.push([c.id]);
   }
+  /* الصور مش بتدخل في مجاميع الأرقام، بس بتاخد نفس رقمها */
+  if (played.r >= 12) return options;
   // مجموع قيم الأوراق الرقمية = قيمة الورقة (الآس = 1)
   const numeric = table.filter(c => c.r <= 10);
   const n = numeric.length;
@@ -1618,19 +1627,28 @@ function basraCaptureOptions(playedId, tableIds, mode) {
 
 /** حساب نقاط جولة بصرة من إحصاءات كل لاعب */
 function basraRoundScore(stats, cfg) {
-  const c = Object.assign({ basra: 10, ace: 1, mostCards: 7, mostDiamonds: 7 }, cfg || {});
+  /* البصرة المصرية: كل آس ١، كل ولد ١، 2♣ = ٢، 10♦ = ٣، وأكثر ورق ٣، والبصرة (كنس الطاولة) ١٠ */
+  const c = Object.assign({ basra: 10, ace: 1, jack: 1, twoClubs: 2, tenDiamond: 3, mostCards: 30 }, cfg || {});
   const rows = Object.keys(stats).map(pid => {
     const s = stats[pid] || {};
-    return { pid, n: s.n || 0, d: s.d || 0, a: s.a || 0, basra: !!s.basra };
+    return {
+      pid,
+      n: s.n || 0,
+      a: s.a || 0,
+      j: s.j || 0,
+      c2: s.c2 || 0,
+      d10: s.d10 || 0,
+      basra: s.basra || 0
+    };
   });
   const out = {};
-  rows.forEach(r => { out[r.pid] = (r.basra ? c.basra : 0) + r.a * c.ace; });
-  const maxN = Math.max(...rows.map(r => r.n), 0);
-  const maxD = Math.max(...rows.map(r => r.d), 0);
   rows.forEach(r => {
-    if (maxN > 0 && r.n === maxN) out[r.pid] += c.mostCards;
-    if (maxD > 0 && r.d === maxD) out[r.pid] += c.mostDiamonds;
+    out[r.pid] = r.a * c.ace + r.j * c.jack + r.c2 * c.twoClubs + r.d10 * c.tenDiamond + r.basra * c.basra;
   });
+  /* أكثر ورق: ٣٠ نقطة (القواعد المصرية، الهدف ١٠١)، ولو فيه تعادل مفيش حد بياخدها */
+  const maxN = Math.max(...rows.map(r => r.n), 0);
+  const leaders = rows.filter(r => maxN > 0 && r.n === maxN);
+  if (leaders.length === 1) out[leaders[0].pid] += c.mostCards;
   return out;
 }
 
@@ -1724,7 +1742,7 @@ const GAMES = {
         'مينفعش تبص في إيد حد تاني، والجهاز بيتقفل ويتفتح لصاحب الدور بس.'
       ],
       example: 'مثال: معاك ٧ كبة و٧ قلب؟ ارميهم. بعدها لو سحبت ٧ تاني من اللي جنبك، ترميه هو واللي في إيدك.',
-      scoring: 'اللعبة مالهاش نقاط: اللي إيده تفضى بيخرج وهو آمن، وآخر واحد فاضل معاه الملك هو الخسران.'
+      scoring: 'اللي إيده تفضى بيخرج وهو آمن. آخر واحد فاضل معاه الملك هو الخسران، وبياخد ٠ نقطة، وكل اللي خرجوا قبله بياخدوا ١٠.'
     },
     id: 'shayeb',
     name: 'الشايب',
@@ -1749,7 +1767,7 @@ const GAMES = {
   basra: {
     guide: {
       goal: 'تجمع أكبر قدر من الورق وتوصل لهدف النقاط قبل الباقي.',
-      players: 'من ٢ لـ ٤ لاعبين، كل واحد بيلعب لنفسه.',
+      players: 'من ٢ لـ ٤ لاعبين. لو ٤ لاعبين، بتلعبوا فريقين: (١ و٣) ضد (٢ و٤) والنقاط بتتجمع للفريق.',
       turn: [
         'بنوزّع ٤ ورقات لكل لاعب، و٤ ورقات مكشوفة على الطاولة.',
         'في دورك بتلعب ورقة واحدة: الرقم بياخد الورقة اللي بنفس رقمه، أو أكتر من ورقة مجموعهم نفس الرقم.',
@@ -1757,7 +1775,7 @@ const GAMES = {
         'لو مش قادر تاخد حاجة، بتنزل ورقتك على الطاولة وتستنى دورك الجاي.'
       ],
       example: 'مثال: على الطاولة ٣ و٤، ومعاك ٧؟ تلعب ٧ وتاخد ٣ و٤ مع بعض.',
-      scoring: '٢ الكلب (البصرة) = ١٠ نقطة، كل آس = ١، اللي جمع ورق أكتر = ٧، اللي جمع ديناري أكتر = ٧.'
+      scoring: 'البصرة (تكنس الطاولة كلها في لمّة) = ١٠، كل آس = ١، كل ولد = ١، 2♣ = ٢، 10♦ = ٣، وأكثر ورق = ٣. التعادل على أكثر ورق مفيش حد بياخده.'
     },
     id: 'basra',
     name: 'البصرة المصرية',
@@ -1766,17 +1784,19 @@ const GAMES = {
     cat: 'ألعاب الكوتشينة المصرية',
     min: 2, max: 4,
     duration: '15–25 دقيقة',
-    short: 'لمّ أكبر عدد ورق وديناري، وخد البصرة (٢ الكلب) = ١٠ نقطة.',
+    short: 'لمّ الورق وخد الآسات والولد، واكنس الطاولة كلها (بصرة) بـ١٠ نقاط.',
     howTo: [
       '٥٢ ورقة، ٤ أوراق لكل لاعب، و٤ أوراق مكشوفة على الطاولة.',
       'في دورك بتلعب ورقة واحدة من إيدك.',
       'الورقة الرقمية بتاخد الورقة اللي نفس قيمتها، أو مجموعة أوراق مجموعها يساوي قيمتها (الآس = ١).',
       'الولد (J) بياخد كل الورق اللي على الطاولة.',
       'سبعة الديناري في الوضع المصري بتاخد كل الطاولة كمان (الكومي).',
-      'البنت والملك مش بيدخلوا في مجاميع الأرقام، بينزلوا على الطاولة.',
+      'البنت بتاخد البنت، والملك بياخد الملك. الصور مش بتدخل في مجاميع الأرقام.',
+      'ممنوع تمتنع عن الأخذ وانت قادر عليه: لو فيه أخذ متاح لازم تاخده.',
+      'الطاولة الأولى مفيش فيها ولد ولا ٧♦: لو ظهروا بيرجعوا للكوتشة وبيتسحب بدلهم.',
       'لما إيد اللاعبين تفضى، بنوزّع ٤ أوراق لكل لاعب لحد ما الورق يخلص.',
       'الورق اللي فاضل على الطاولة بيروح لآخر لاعب أخد ورق.',
-      'الحساب: البصرة (٢♣) = ١٠، كل آس = ١، أكثر ورق = ٧، أكثر ديناري = ٧.',
+      'الحساب: البصرة (تكنيس الطاولة) = ١٠، كل آس = ١، كل ولد = ١، 2♣ = ٢، 10♦ = ٣، وأكثر ورق = ٣.',
       'أول واحد/فريق يوصل لهدف النقاط بيكسب.'
     ],
     settings: {}
@@ -1827,7 +1847,7 @@ const GAMES = {
         'الآس أعلى ورقة، ومفيش طرنيب في اللعبة دي.',
         'اللي ياخد اللمة هو اللي يبدأ اللمة اللي بعدها.'
       ],
-      example: 'مثال: قدّرت ٣ لمات، ولعبت الجولة كلها وجبت ٣ بالظبط؟ تاخد ١٢ نقطة. جبت ٢ أو ٤؟ تاخد صفر.',
+      example: 'مثال: قدّرت ٣ لمات، ولعبت الجولة كلها وجبت ٣ بالظبط؟ تاخد ١٣ نقطة (١٠ + الطلب). جبت ٢ أو ٤؟ تاخد صفر.',
       scoring: 'جبت تقديرك بالظبط = ١٠ + تقديرك. غلطت في التقدير = صفر.'
     },
     id: 'estimation',
@@ -1869,7 +1889,7 @@ const GAMES = {
     ],
     guide: {
       goal: 'تتخلص من كل ورقك قبل الباقي. اللي يخلص الأول هو الرئيس، وآخر واحد معاه ورق هو الخسران.',
-      players: 'من ٢ لـ ٤ لاعبين، كل واحد بيلعب لنفسه.',
+      players: 'من ٢ لـ ٤ لاعبين. لو ٤ لاعبين، بتلعبوا فريقين: (١ و٣) ضد (٢ و٤) والنقاط بتتجمع للفريق.',
       turn: [
         'بتنزّل ورقة واحدة، أو مجموعة ورق بنفس القيمة (٧ و٧، أو ٥ و٥ و٥).',
         'اللي بعدك لازم ينزّل نفس عدد الورق بس بقيمة أعلى، ولو مش قادر يقول «بس».',
@@ -2000,7 +2020,7 @@ const GAMES = {
     ],
     guide: {
       goal: 'تتخلص من كل أوراقك قبل الباقي، وتاخد نقاط الأوراق اللي فضلت في إيدهم.',
-      players: 'من ٢ لـ ٤ لاعبين، كل واحد بيلعب لنفسه.',
+      players: 'من ٢ لـ ٤ لاعبين. لو ٤ لاعبين، بتلعبوا فريقين: (١ و٣) ضد (٢ و٤) والنقاط بتتجمع للفريق.',
       turn: [
         'بتسحب ورقة واحدة: من الكومة أو من المرمي.',
         'تنزّل مجموعة لو عندك: ٣ أوراق بنفس القيمة، أو تسلسل من نفس الشكل وأرقام ورا بعض.',
@@ -2033,7 +2053,7 @@ const GAMES = {
     ],
     guide: {
       goal: 'تفتح إيدك، وبعدها تفضّي أوراقك وتاخد نقاط اللي فضل في إيد الباقي.',
-      players: 'من ٢ لـ ٤ لاعبين، كل واحد بيلعب لنفسه.',
+      players: 'من ٢ لـ ٤ لاعبين. لو ٤ لاعبين، بتلعبوا فريقين: (١ و٣) ضد (٢ و٤) والنقاط بتتجمع للفريق.',
       turn: [
         'بتسحب ورقة واحدة من الكومة أو من المرمي.',
         'لو لسه ما فتحتش، لازم تنزّل مجموعة قيمتها ٥١ نقطة أو أكتر في مرة واحدة عشان تفتح.',
@@ -3247,6 +3267,15 @@ function allPlayers() {
   return Object.values(S.room.players).sort((a, b) => (a.seat || 0) - (b.seat || 0));
 }
 
+/* قفل حركة: أول ضغطة تتنفذ، والباقي بيتجاهل لحد ما الحالة تتحدث */
+const SG_LOCKS = {};
+function sgLock(key, ms) {
+  const now = Date.now();
+  if (SG_LOCKS[key] && now - SG_LOCKS[key] < (ms || 900)) return false;
+  SG_LOCKS[key] = now;
+  return true;
+}
+
 function isHost() {
   return !!(S.room && S.room.meta && S.db && S.room.meta.hostUid === S.db.uid);
 }
@@ -3345,6 +3374,7 @@ function defaultMatchSettings(gameId) {
   if (gameId === 'basra') return { mode: 'egyptian', target: 101 };
   if (gameId === 'konkan') return { target: 151, cards: 13, jokers: 2, openMin: 0 };
   if (gameId === 'hand') return { target: 151, cards: 10, jokers: 2, openMin: 51 };
+  if (gameId === 'war') return { target: 0 };
   if (gameId === 'autobis') return { categories: AUTOBIS_DEFAULT_CATEGORIES.slice(), rounds: 3, pointsUnique: 10, pointsDup: 5 };
   return {};
 }
@@ -3869,6 +3899,7 @@ async function startMatch() {
     if (g.id === 'shayeb') await startShayeb(players);
     else if (g.id === 'basra') await startBasra(players);
     else if (g.id === 'autobis') await startAutobis(players);
+    else if (g.id === 'war') await startWar(players);
     else if (TRICK_GAMES[g.id]) await startTrickGame(g.id, players);
     else if (SHED_GAMES[g.id]) await startShedGame(g.id, players);
     else if (MELD_GAMES[g.id]) await startMeldGame(g.id, players);
@@ -4195,6 +4226,7 @@ function renderPlay() {
   if (gid === 'shayeb') renderShayeb(node);
   else if (gid === 'basra') renderBasra(node);
   else if (gid === 'autobis') renderAutobis(node);
+  else if (gid === 'war') renderWar(node);
   else node.innerHTML = `<div class="empty">اللعبة دي مش متاحة</div>`;
 }
 
@@ -4257,7 +4289,8 @@ async function startShayeb(players) {
 }
 
 function shayebNext(players, currentId) {
-  return nextActive(players.map(p => ({ id: p.id, out: !!p.out })), currentId);
+  /* اللي إيده فاضية بيتخطى زي اللي خرج بالظبط، وإلا الدور بيقف على واحد مفيش عنده ورق */
+  return nextActive(players.map(p => ({ id: p.id, out: !!p.out || (p.cardCount || 0) === 0 })), currentId);
 }
 
 function renderShayeb(node) {
@@ -4369,6 +4402,7 @@ async function ensureSteal(fromId) {
 
 async function shayebDraw(meId, fromId, chosenId) {
   if (!claimActive(meId)) { toast('مش دورك دلوقتي', 'err'); return; }
+  if (!sgLock('shayeb-draw:' + meId)) return;
   if (!fromId || fromId === meId) { toast('مفيش حد تسحب منه', 'err'); return; }
   const code = S.room.code;
   const rev = S.room.state.rev || 0;
@@ -4384,7 +4418,17 @@ async function shayebDraw(meId, fromId, chosenId) {
 
     const fromHand = (await S.db.get(`rooms/${code}/hands/${fromId}`)) || {};
     const ids = Object.keys(fromHand);
-    if (!ids.length) { await S.db.set(`rooms/${code}/state/pendingDraw`, null); toast('إيد اللاعب خلصت، بنحدّث الحالة', 'err'); return; }
+    if (!ids.length) {
+      /* مفيش ورق عنده: بنقفل الطلب وبننقل الدور لواحد عنده ورق */
+      const nextId = shayebNext(allPlayers(), meId);
+      await S.db.update({
+        [`rooms/${code}/state/pendingDraw`]: null,
+        [`rooms/${code}/state/turnPlayerId`]: nextId || null,
+        [`rooms/${code}/state/rev`]: rev + 2
+      });
+      toast('إيد اللاعب خلصت، الدور اتنقل', 'err');
+      return;
+    }
     /* الورقة اللي اللاعب اختارها بنفسه؛ ولو مفيش، بناخد عشوائية */
     const drawn = (chosenId && ids.indexOf(chosenId) >= 0) ? chosenId : ids[Math.floor(Math.random() * ids.length)];
 
@@ -4467,8 +4511,15 @@ async function basraDealRound(players, roundNo, resetScores) {
   for (let round = 0; round < 4; round++) {
     for (const p of players) hands[p.id].push(deck[i++].id);
   }
-  const table = [deck[i++].id, deck[i++].id, deck[i++].id, deck[i++].id];
-  const rest = deck.slice(i).map(c => c.id);
+  /* الطاولة الأولى: مفيش ولد ولا 7♦ — لو ظهروا بيرجعوا للكوتشة وبيتسحب بدلهم */
+  const table = [];
+  const skipped = [];
+  while (table.length < 4 && i < deck.length) {
+    const c = deck[i++];
+    if (c.r === 11 || (c.s === 'D' && c.r === 7)) { skipped.push(c.id); continue; }
+    table.push(c.id);
+  }
+  const rest = skipped.concat(deck.slice(i).map(c => c.id));
   const rev0 = (S.room.state && S.room.state.rev) || 0;
 
   await S.db.update({
@@ -4486,7 +4537,7 @@ async function basraDealRound(players, roundNo, resetScores) {
     upd[`rooms/${code}/hands/${p.id}`] = handObj[p.id];
     upd[`rooms/${code}/players/${p.id}/cardCount`] = hands[p.id].length;
     if (resetScores) upd[`rooms/${code}/players/${p.id}/score`] = 0;
-    upd[`rooms/${code}/players/${p.id}/cap`] = { n: 0, d: 0, a: 0, basra: false };
+    upd[`rooms/${code}/players/${p.id}/cap`] = { n: 0, a: 0, j: 0, c2: 0, d10: 0, basra: 0 };
     upd[`rooms/${code}/players/${p.id}/out`] = false;
   }
   upd[`rooms/${code}/private/deck`] = rest;
@@ -4562,7 +4613,7 @@ function renderBasra(node) {
       : '<span class="muted small">مفيش أخذ متاح — الورقة هتنزل على الطاولة</span>'}
           </div>
           <div class="row mt-12" style="gap:8px">
-            <button class="btn btn-primary grow" data-act="play-none">انزل الورقة من غير أخذ</button>
+            ${options.length ? '' : '<button class="btn btn-primary grow" data-act="play-none">انزل الورقة على الطاولة</button>'}
             <button class="btn btn-ghost" data-act="cancel-sel">إلغاء</button>
           </div>
         </div>` : ''}
@@ -4582,7 +4633,7 @@ function renderBasra(node) {
         <div class="avatar">${esc(p.avatar || avatarFor(p.name))}</div>
         <div class="lr-main">
           <div class="lr-title">${esc(p.name)}</div>
-          <div class="lr-sub">${cardsLabel(p.cardCount || 0)} في الإيد · أخد ${(p.cap && p.cap.n) || 0} · ${(p.cap && p.cap.d) || 0} ديناري${p.cap && p.cap.basra ? ' · البصرة ✓' : ''}</div>
+          <div class="lr-sub">${cardsLabel(p.cardCount || 0)} في الإيد · أخد ${(p.cap && p.cap.n) || 0}${p.cap && p.cap.basra ? ` · بصرة ${arD(p.cap.basra)}` : ''}</div>
         </div>
         <span class="bold" style="color:var(--violet-700)">${arD(p.score || 0)}</span>
       </div>`).join('')}
@@ -4618,12 +4669,13 @@ function renderBasra(node) {
 async function basraPlay(meId, cardId, takeIds) {
   if (!cardId) return;
   if (!claimActive(meId)) { toast('مش دورك دلوقتي', 'err'); return; }
+  if (!sgLock('basra-play:' + meId)) return;
   const code = S.room.code;
   const st = S.room.state;
   const pub = st.pub || {};
   const table = (pub.table || []).slice();
   const me = playerById(meId) || {};
-  const cap = Object.assign({ n: 0, d: 0, a: 0, basra: false }, me.cap || {});
+  const cap = Object.assign({ n: 0, a: 0, j: 0, c2: 0, d10: 0, basra: 0 }, me.cap || {});
 
   const taken = (takeIds || []).filter(id => table.includes(id));
   const newTable = table.filter(id => !taken.includes(id));
@@ -4634,11 +4686,19 @@ async function basraPlay(meId, cardId, takeIds) {
     const c = parseCard(id);
     if (!c) return;
     cap.n += 1;
-    if (c.s === 'D') cap.d += 1;
     if (c.r === 1) cap.a += 1;
-    if (c.s === 'C' && c.r === 2) cap.basra = true;
+    if (c.r === 11) cap.j += 1;
+    if (c.s === 'C' && c.r === 2) cap.c2 += 1;
+    if (c.s === 'D' && c.r === 10) cap.d10 += 1;
   });
+  /* البصرة = تكنس الطاولة كلها في لمّة واحدة.
+     الولد مش بصرة أبدًا، والكومي (٧♦) بصرة بس لو الطاولة أرقام مجموعها ١٠ أو أقل */
+  const tableSum = table.reduce((sum, id) => { const c = parseCard(id); return sum + (c && c.r <= 10 ? c.r : 0); }, 0);
+  const playedCard = parseCard(cardId) || {};
+  const isJack = playedCard.r === 11;
+  const isKomi = playedCard.s === 'D' && playedCard.r === 7;
   const sweep = taken.length === table.length && table.length > 0;
+  if (sweep && !isJack && (!isKomi || tableSum <= 10)) cap.basra += 1;
 
   const players = allPlayers();
   const myHandAfter = Object.assign({}, S.room.hands[meId] || {});
@@ -4673,13 +4733,14 @@ async function basraPlay(meId, cardId, takeIds) {
   // لو كل الأيدي فاضية والورق خلص → المضيف يقفل الجولة
   const handsEmpty = allPlayers().every(p => (p.id === meId ? myCount : (p.cardCount || 0)) === 0);
   if (handsEmpty) {
+    /* التوزيع وقفل الجولة لأي جهاز، مش للمضيف بس */
     if ((pub.deckCount || 0) > 0) await basraDealNextBatch();
-    else if (isHost()) await basraFinishRound();
+    else await basraFinishRound();
   }
 }
 
 async function basraDealNextBatch() {
-  if (!isHost()) return;
+  if (!S.room || !S.room.state) return;
   const code = S.room.code;
   const deck = (await S.db.get(`rooms/${code}/private/deck`)) || [];
   const players = allPlayers();
@@ -4707,27 +4768,29 @@ async function basraDealNextBatch() {
 }
 
 async function basraFinishRound() {
-  if (!isHost()) return;
+  if (!S.room || !S.room.state) return;
+  if (S.room.state.phase === 'roundEnd') return;
   const code = S.room.code;
   const st = S.room.state;
   const pub = st.pub || {};
   const players = allPlayers();
   const settings = S.room.meta.settings || {};
-  const cfg = { basra: 10, ace: 1, mostCards: 7, mostDiamonds: 7 };
+  const cfg = { basra: 10, ace: 1, jack: 1, twoClubs: 2, tenDiamond: 3, mostCards: 30 };
 
   // الورق الفاضل على الطاولة بيروح لآخر لاعب أخد
   const tableLeft = (pub.table || []).slice();
   const lastTaker = pub.lastCapture && pub.lastCapture.by ? pub.lastCapture.by : players[0].id;
   const stats = {};
-  players.forEach(p => { stats[p.id] = Object.assign({ n: 0, d: 0, a: 0, basra: false }, p.cap || {}); });
+  players.forEach(p => { stats[p.id] = Object.assign({ n: 0, a: 0, j: 0, c2: 0, d10: 0, basra: 0 }, p.cap || {}); });
   if (tableLeft.length && stats[lastTaker]) {
     tableLeft.forEach(id => {
       const c = parseCard(id);
       if (!c) return;
       stats[lastTaker].n += 1;
-      if (c.s === 'D') stats[lastTaker].d += 1;
       if (c.r === 1) stats[lastTaker].a += 1;
-      if (c.s === 'C' && c.r === 2) stats[lastTaker].basra = true;
+      if (c.r === 11) stats[lastTaker].j += 1;
+      if (c.s === 'C' && c.r === 2) stats[lastTaker].c2 += 1;
+      if (c.s === 'D' && c.r === 10) stats[lastTaker].d10 += 1;
     });
   }
   const roundScores = basraRoundScore(stats, cfg);
@@ -4737,7 +4800,7 @@ async function basraFinishRound() {
     totals[p.id] = (p.score || 0) + (roundScores[p.id] || 0);
     upd[`rooms/${code}/players/${p.id}/score`] = totals[p.id];
     upd[`rooms/${code}/scores/${st.round}/${p.id}`] = roundScores[p.id] || 0;
-    upd[`rooms/${code}/players/${p.id}/cap`] = { n: 0, d: 0, a: 0, basra: false };
+    upd[`rooms/${code}/players/${p.id}/cap`] = { n: 0, a: 0, j: 0, c2: 0, d10: 0, basra: 0 };
     upd[`rooms/${code}/players/${p.id}/cardCount`] = 0;
   });
   const target = settings.target || 101;
@@ -5256,13 +5319,15 @@ async function startTrickGame(gid, players) {
 }
 
 function trickNextBidder(pub, cfg) {
+  const bids = pub.bids || {};
+  const high = pub.high || {};
   for (let i = 1; i <= 4; i++) {
     const s = (pub.turn + i) % 4;
     if (cfg.mode === 'declarations') {
-      if (pub.bids[s] === undefined) return s;
+      if (bids[s] === undefined || bids[s] === null) return s;
     } else {
-      if (pub.bids[s] === null) continue;      // مرر خلاص
-      if (pub.high.seat === s) continue;       // صاحب أعلى طلب
+      if (bids[s] === null) continue;          // مرر خلاص
+      if (high.seat === s) continue;           // صاحب أعلى طلب
       return s;
     }
   }
@@ -5275,7 +5340,11 @@ async function trickBid(amount) {
   const cfg = TRICK_GAMES[pub.game];
   const seat = pub.turn;
   if (!trickIsMine(seat)) return;
+  if (!sgLock('bid:' + seat)) return;
   const next = JSON.parse(JSON.stringify(pub));
+  /* فايربيز بيسقط الأوبجكت الفاضي، فممكن bids/high يرجعوا undefined */
+  next.bids = Object.assign({}, next.bids || {});
+  next.high = Object.assign({ amount: 0, seat: null }, next.high || {});
 
   if (cfg.mode === 'declarations') {
     if (typeof amount !== 'number') return;
@@ -5286,7 +5355,9 @@ async function trickBid(amount) {
       next.trump = null;
       next.turn = (next.dealer + 1) % 4;
     } else {
-      next.turn = trickNextBidder(next, cfg);
+      const nb = trickNextBidder(next, cfg);
+      if (nb === null) { next.phase = 'play'; next.trump = null; next.turn = (next.dealer + 1) % 4; }
+      else next.turn = nb;
     }
     await trickCommit(next);
     return;
@@ -5315,7 +5386,10 @@ async function trickBid(amount) {
     next.phase = 'trump';
     next.turn = next.high.seat;
   } else {
-    next.turn = trickNextBidder(next, cfg);
+    const nb = trickNextBidder(next, cfg);
+    /* لو مفيش حد باقي يزايد، المزايدة بتقفل على صاحب أعلى طلب بدل ما تعلّق بـnull */
+    if (nb === null) { next.phase = 'trump'; next.turn = next.high.seat; }
+    else next.turn = nb;
   }
   await trickCommit(next);
 }
@@ -5324,6 +5398,7 @@ async function trickChooseTrump(suit) {
   const st = S.room.state, pub = st && st.pub;
   if (!pub || pub.phase !== 'trump') return;
   if (!trickIsMine(pub.turn)) return;
+  if (!sgLock('trump:' + pub.turn)) return;
   const next = JSON.parse(JSON.stringify(pub));
   const cfg2 = TRICK_GAMES[pub.game];
   next.trump = suit;
@@ -5333,10 +5408,12 @@ async function trickChooseTrump(suit) {
 }
 
 async function trickRedeal() {
-  if (!isHost()) return;
+  /* أي جهاز يقدر يوزّع تاني — مش شرط المضيف، وإلا الجولة بتقف لو المضيف مش موجود */
   const code = S.room.code;
   const st = S.room.state, pub = st && st.pub;
+  if (!pub) return;
   const cfg = TRICK_GAMES[pub.game];
+  const hakemMode = cfg && cfg.mode === 'hakem';
   const players = trickSeats();
   const hands = trickDeal(cryptoRng());
   const rev = (st.rev || 0) + 1;
@@ -5367,6 +5444,7 @@ async function trickPlay(cardId) {
   if (!pub || pub.phase !== 'play') return;
   const seat = pub.turn;
   if (!trickIsMine(seat)) return;
+  if (!sgLock('trick:' + seat)) return;
   const me = trickSeatPlayer(seat);
   const hand = (S.room.hands && S.room.hands[me.id]) || {};
   if (!hand[cardId]) return;
@@ -6322,6 +6400,167 @@ function renderMeldRoundEnd(node, pub, players, cfg) {
     if (!act || act.disabled) return;
     if (act.dataset.act === 'next-round') await meldNextRound();
   };
+}
+
+
+/* ==========================================================================
+   الجزء السادس: ألعاب كوتشينة بسيطة (حرب)
+   ========================================================================== */
+
+const SIMPLE_GAMES = {
+  war: { id: 'war', name: 'حرب', seatsMin: 2, seatsMax: 2 }
+};
+
+/* قيمة الورقة في حرب: الآس أعلى من الملك */
+function warVal(id) {
+  const c = parseCard(id);
+  if (!c) return 0;
+  return c.r === 1 ? 14 : c.r;
+}
+
+async function startWar(players) {
+  const code = S.room.code;
+  const deck = shuffle(makeDeck().map(c => c.id), cryptoRng());
+  const per = Math.floor(deck.length / players.length);
+  const upd = {};
+  players.forEach((p, i) => {
+    const cards = i === players.length - 1 ? deck.slice(i * per) : deck.slice(i * per, (i + 1) * per);
+    upd[`rooms/${code}/decks/${p.id}`] = cards;
+    upd[`rooms/${code}/players/${p.id}/cardCount`] = cards.length;
+  });
+  upd[`rooms/${code}/state`] = {
+    rev: 1,
+    phase: 'playing',
+    gameId: 'war',
+    round: 1,
+    turnPlayerId: null,
+    pub: { lastEvent: 'اتوزعت الكوتشة. دوس «اقلب» عشان تبدأ', flip: {}, pot: 0, flips: 0 }
+  };
+  await S.db.update(upd);
+}
+
+function renderWar(node) {
+  const st = S.room.state;
+  const pub = st.pub || {};
+  const players = allPlayers();
+  const decks = S.room.decks || {};
+  const flip = pub.flip || {};
+  const mine = myPlayers().map(p => p.id);
+
+  const col = p => {
+    const n = (decks[p.id] || []).length;
+    const card = flip[p.id];
+    return `<div class="war-col">
+      <div class="tiny muted">${esc(p.name)}${mine.includes(p.id) ? ' (جهازك)' : ''}</div>
+      <div class="war-count">${arD(n)} ورقة</div>
+      <div class="war-card">${card ? cardHTML(card) : '<div class="war-back">🂠</div>'}</div>
+    </div>`;
+  };
+
+  node.innerHTML = `
+    <div class="row-between mb-12">
+      <span class="chip">الجولة ${arD(st.round || 1)}</span>
+      <span class="chip gray">${playersLabel(players.length)} لاعب</span>
+      <button class="chip" data-act="guide" style="border:0;cursor:pointer">؟</button>
+    </div>
+
+    ${pub.lastEvent ? `<div class="banner info mt-12"><span>📣</span><div>${esc(pub.lastEvent)}</div></div>` : ''}
+
+    <div class="war-board mt-16">${players.map(col).join('')}</div>
+
+    <button class="btn primary mt-16" data-act="war-flip">اقلب الورق</button>
+    <div class="tiny muted center mt-8">كل واحد بيقلب ورقة، الأعلى بياخد الاتنين ويحطهم تحت كوتشته.</div>
+
+    <div class="section-title"><h3>اللاعبين</h3></div>
+    ${playersBarHTML(null, { countKey: 'cardCount', countLabel: 'ورقة' })}
+  `;
+
+  node.onclick = async e => {
+    const b = e.target.closest('[data-act="war-flip"]');
+    if (b) {
+      if (b.dataset.busy) return;
+      b.dataset.busy = '1';
+      b.disabled = true;
+      b.textContent = 'بنقلب...';
+      await warFlip();
+      return;
+    }
+    const g = e.target.closest('[data-act="guide"]');
+    if (g) showGuide(S.room.meta.gameId);
+  };
+}
+
+async function warFlip() {
+  if (!S.room) return;
+  const code = S.room.code;
+  const st = S.room.state;
+  const players = allPlayers().filter(p => !p.out);
+  if (players.length < 2) return;
+
+  const decks = {};
+  for (const p of players) {
+    decks[p.id] = ((await S.db.get(`rooms/${code}/decks/${p.id}`)) || []).slice();
+  }
+  if (players.some(p => !decks[p.id].length)) return;
+
+  const flip = {};
+  players.forEach(p => { flip[p.id] = decks[p.id].shift(); });
+
+  const best = Math.max(...players.map(p => warVal(flip[p.id])));
+  const winners = players.filter(p => warVal(flip[p.id]) === best);
+  const tie = winners.length > 1;
+
+  if (!tie) {
+    const w = winners[0];
+    const pile = players.map(p => flip[p.id]).filter(Boolean);
+    decks[w.id] = decks[w.id].concat(pile);
+  } else {
+    /* تعادل: كل واحد بيرجع ورقته تحت كوتشته ومفيش حد بياخد */
+    players.forEach(p => { decks[p.id].push(flip[p.id]); });
+  }
+
+  const counts = {};
+  players.forEach(p => { counts[p.id] = decks[p.id].length; });
+  const out = players.filter(p => counts[p.id] === 0);
+  const alive = players.filter(p => counts[p.id] > 0);
+  const flips = ((st.pub && st.pub.flips) || 0) + 1;
+  const finished = alive.length <= 1 || flips >= 60;
+
+  const names = winners.map(p => p.name).join(' و ');
+  const cardsTxt = players.map(p => cardName(flip[p.id])).join(' ضد ');
+  const leader = players.slice().sort((a, b) => counts[b.id] - counts[a.id])[0];
+  const msg = finished
+    ? (alive.length <= 1 ? `${alive[0] ? alive[0].name : names} كسب الماتش!` : `خلصت ٦٠ قلبة — ${leader ? leader.name : ''} معاه ورق أكتر وكسب الماتش!`)
+    : (tie ? `${cardsTxt} — تعادل، الورق رجع تحت ومحدش خد حاجة` : `${cardsTxt} — ${names} خد الورق`);
+
+  const upd = {};
+  players.forEach(p => {
+    upd[`rooms/${code}/decks/${p.id}`] = decks[p.id].length ? decks[p.id] : null;
+    upd[`rooms/${code}/players/${p.id}/cardCount`] = counts[p.id];
+  });
+  out.forEach(p => { upd[`rooms/${code}/players/${p.id}/out`] = true; });
+  upd[`rooms/${code}/state`] = {
+    rev: (st.rev || 0) + 1,
+    phase: finished ? 'finished' : 'playing',
+    gameId: 'war',
+    round: st.round || 1,
+    turnPlayerId: null,
+    pub: { lastEvent: msg, flip, pot: 0, flips }
+  };
+  await S.db.update(upd);
+
+  if (finished) {
+    const winner = alive.length <= 1 ? (alive[0] || null) : (leader || null);
+    const rows = allPlayers().map(p => ({ id: p.id, name: p.name, score: counts[p.id] || 0 }));
+    await publishResults({
+      winnerIds: winner ? [winner.id] : [],
+      loserIds: out.map(p => p.id),
+      rows,
+      matchId: `war_${S.room.state.rev || 0}`
+    });
+    return;
+  }
+  renderPlay();
 }
 
 
