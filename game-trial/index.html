@@ -4458,12 +4458,18 @@ function renderResults() {
           }
           return (b.win - a.win) || (b.score - a.score);
         });
-        /* نفس النقط = نفس المركز، ومكتوب جنبهم «تعادل» */
+        /* لو اللعبة بعتت ترتيب نهائي (زي الشايب: مفيش نقاط) المركز بيجي منه.
+           غير كده نفس النقط = نفس المركز، ومكتوب جنبهم «تعادل» */
+        /* الترتيب: الفوز الأول، بعده النقط. اللي زيه زي اللي بعده = نفس المركز،
+           والمركز اللي بعده بيزيد واحد بس (١،١،٢) — عشان الشايب اللي ملهاش نقاط
+           ما يطلعش كل اللاعبين مركز أول. لو اللعبة بعتت ترتيب نهائي بنستخدمه. */
+        const useOrder = !!(entry.order && entry.order.length);
         const ranks = [];
-        let lastScore = null, lastRank = 0;
+        let lastKey = null, rank = 0;
         sorted.forEach((p, i) => {
-          if (lastScore === null || p.score !== lastScore) { lastRank = i + 1; lastScore = p.score; }
-          ranks.push(lastRank);
+          const key = useOrder ? i : ((p.win ? 1 : 0) * 1e9 + (p.score || 0));
+          if (lastKey === null || key !== lastKey) { rank += 1; lastKey = key; }
+          ranks.push(rank);
         });
         const tied = {};
         ranks.forEach(r => { tied[r] = (tied[r] || 0) + 1; });
