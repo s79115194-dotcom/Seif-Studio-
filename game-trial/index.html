@@ -4507,7 +4507,10 @@ async function publishResults({ winnerIds, loserIds, rows, orderIds, matchId }) 
     matchId,
     gameId: S.room.meta.gameId,
     at: nowMs(),
-    players: players.map(p => ({ id: p.id, name: p.name, score: p.score || 0, win: winnerIds.includes(p.id) })),
+    players: players.map(p => {
+      const row = (rows || []).find(x => x.id === p.id);
+      return { id: p.id, name: p.name, score: row ? (row.score || 0) : (p.score || 0), win: winnerIds.includes(p.id) };
+    }),
     winnerIds, loserIds,
     order: (orderIds || []).slice()
   };
@@ -7596,6 +7599,7 @@ async function startProverb(players) {
     pub: {
       kind: 'party', game: 'proverb', round: 1, turn: 0, order,
       questions, qi: 0, asked: 0, perPlayer, level,
+      scores: Object.fromEntries(players.map(p => [p.id, 0])),
       phase: 'ask', reveal: null
     }
   };
@@ -7620,7 +7624,10 @@ async function proverbAnswer(seat, idx) {
   const upd = {};
   upd[`rooms/${S.room.code}/state/pub`] = next;
   upd[`rooms/${S.room.code}/state/rev`] = (st.rev || 0) + 1;
-  if (correct) upd[`rooms/${S.room.code}/players/${pid}/score`] = (me.score || 0) + 1;
+  if (correct) {
+    next.scores = Object.assign({}, next.scores || {}, { [pid]: ((next.scores || {})[pid] || 0) + 1 });
+    upd[`rooms/${S.room.code}/players/${pid}/score`] = next.scores[pid];
+  }
   await S.db.update(upd);
 }
 
@@ -7639,14 +7646,16 @@ async function proverbNext() {
   const upd = {};
   if (next.asked >= total) {
     const players = allPlayers();
-    const best = Math.max.apply(null, players.map(p => p.score || 0));
-    const winners = players.filter(p => (p.score || 0) === best).map(p => p.id);
+    const sc = next.scores || {};
+    const best = Math.max.apply(null, players.map(p => sc[p.id] || 0));
+    const winners = players.filter(p => (sc[p.id] || 0) === best).map(p => p.id);
     next.phase = 'done';
     /* النتيجة بتتسجل قبل ما الشاشة تتحول، عشان شاشة النتايج تلاقيها */
     await new Promise(r => setTimeout(r, 600));
     await publishResults({
       winnerIds: winners,
       loserIds: players.map(p => p.id).filter(id => winners.indexOf(id) === -1),
+      rows: players.map(p => ({ id: p.id, score: sc[p.id] || 0 })),
       matchId: `proverb_${S.room.meta.startedAt}`
     });
     upd[`rooms/${code}/state/pub`] = next;
@@ -7674,7 +7683,7 @@ function renderProverb(node) {
   const scoreRow = players.map(p => `<div class="list-row">
       <div class="avatar">${esc(p.avatar || avatarFor(p.name))}</div>
       <div class="lr-main"><div class="lr-title">${esc(p.name)}</div></div>
-      <div class="score-chip"><b>${arD(p.score || 0)}</b> <span>نقطة</span></div>
+      <div class="score-chip"><b>${arD(((pub.scores || {})[p.id]) || 0)}</b> <span>نقطة</span></div>
     </div>`).join('');
 
   if (!q) { node.innerHTML = '<div class="empty">بنجهز الأسئلة...</div>'; return; }
@@ -7755,7 +7764,8 @@ async function startRather(players) {
   players.forEach(p => { upd[`rooms/${code}/players/${p.id}/score`] = 0; });
   upd[`rooms/${code}/state`] = {
     rev: 1, phase: 'playing', gameId: 'rather', round: 1, turnPlayerId: order[0],
-    pub: { kind: 'party', game: 'rather', round: 1, order, questions, qi: 0, voter: 0, votes: {}, phase: 'vote', result: null }
+    pub: { kind: 'party', game: 'rather', round: 1, order, questions, qi: 0, voter: 0, votes: {}, phase: 'vote', result: null,
+      scores: Object.fromEntries(players.map(p => [p.id, 0])) }
   };
   await S.db.update(upd);
 }
@@ -7782,7 +7792,8 @@ async function ratherVote(seat, choice) {
       const seatOf = next.order.indexOf(p.id);
       if (seatOf < 0) return;
       if (!tie && next.votes[seatOf] === (count[0] > count[1] ? 0 : 1)) {
-        upd[`rooms/${S.room.code}/players/${p.id}/score`] = (p.score || 0) + 1;
+        next.scores = Object.assign({}, next.scores || {}, { [p.id]: ((next.scores || {})[p.id] || 0) + 1 });
+        upd[`rooms/${S.room.code}/players/${p.id}/score`] = next.scores[p.id];
       }
     });
   } else {
@@ -7808,14 +7819,16 @@ async function ratherNext() {
   const upd = {};
   if (next.qi >= (pub.questions || []).length) {
     const players = allPlayers();
-    const best = Math.max.apply(null, players.map(p => p.score || 0));
-    const winners = players.filter(p => (p.score || 0) === best).map(p => p.id);
+    const sc = next.scores || {};
+    const best = Math.max.apply(null, players.map(p => sc[p.id] || 0));
+    const winners = players.filter(p => (sc[p.id] || 0) === best).map(p => p.id);
     next.phase = 'done';
     /* النتيجة بتتسجل قبل ما الشاشة تتحول، عشان شاشة النتايج تلاقيها */
     await new Promise(r => setTimeout(r, 600));
     await publishResults({
       winnerIds: winners,
       loserIds: players.map(p => p.id).filter(id => winners.indexOf(id) === -1),
+      rows: players.map(p => ({ id: p.id, score: sc[p.id] || 0 })),
       matchId: `rather_${S.room.meta.startedAt}`
     });
     upd[`rooms/${code}/state/pub`] = next;
@@ -7843,7 +7856,7 @@ function renderRather(node) {
   const scoreRow = players.map(p => `<div class="list-row">
       <div class="avatar">${esc(p.avatar || avatarFor(p.name))}</div>
       <div class="lr-main"><div class="lr-title">${esc(p.name)}</div></div>
-      <div class="score-chip"><b>${arD(p.score || 0)}</b> <span>نقطة</span></div>
+      <div class="score-chip"><b>${arD(((pub.scores || {})[p.id]) || 0)}</b> <span>نقطة</span></div>
     </div>`).join('');
   const head = `<div class="section-title"><h3>لو خيروك — سؤال ${arD((pub.qi || 0) + 1)} من ${arD((pub.questions || []).length)}</h3></div>`;
 
