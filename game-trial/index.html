@@ -10931,7 +10931,11 @@ function mafiaTallyVotes(p) {
   alive.forEach(id => { if (counts[id] > max) max = counts[id]; });
   const top = max > 0 ? alive.filter(id => counts[id] === max) : [];
   const out = top.length === 1 ? top[0] : null;
-  p.voteResult = { counts, max, tie: top.length > 1, out };
+  /* الأصوات بتتصفّر بعد العدّ، فبنحفظ مين صوّت لمين هنا عشان نتيجة التصويت تعرضها */
+  p.voteResult = {
+    counts, max, tie: top.length > 1, out,
+    pairs: Object.keys(p.votes || {}).map(v => ({ by: v, to: p.votes[v] }))
+  };
   p.phase = 'voteResult';
   if (out) {
     p.alive[out] = false;
@@ -11278,7 +11282,7 @@ function renderMafia(node) {
     const alive = mafiaAliveIds(pub);
     const rows = Object.keys(res.counts || {}).map(id => {
       const n = res.counts[id] || 0;
-      return `<div class="row-between mt-8"><span>${esc(mafiaNameOf(id))}</span><span class="chip bold">${arD(n)} ${n === 1 ? 'صوت' : n === 2 ? 'صوتين' : n <= 10 ? 'أصوات' : 'صوت'}</span></div>`;
+      return `<div class="row-between mt-8"><span>${esc(mafiaNameOf(id))}</span><span class="chip bold">${n === 2 ? 'صوتين' : arD(n) + ' ' + (n === 1 ? 'صوت' : n <= 10 ? 'أصوات' : 'صوت')}</span></div>`;
     }).join('');
     const outTxt = res.out
       ? `<div style="font-size:44px">🚪</div>
@@ -11290,11 +11294,11 @@ function renderMafia(node) {
     node.innerHTML = `${head}
       <div class="card center">${outTxt}</div>
       <div class="card"><div class="bold mb-8">الأصوات</div>${rows || '<div class="tiny muted">مفيش أصوات</div>'}</div>
-      ${Object.keys(pub.votes || {}).length ? `<div class="card"><div class="bold mb-8">مين صوّت لمين</div>
-        ${Object.keys(pub.votes).map(v => `<div class="row-between mt-6">
-          <span class="small">${esc(mafiaNameOf(v))}</span>
+      ${(res.pairs || []).length ? `<div class="card"><div class="bold mb-8">مين صوّت لمين</div>
+        ${res.pairs.map(pr => `<div class="row-between mt-6">
+          <span class="small">${esc(mafiaNameOf(pr.by))}</span>
           <span class="tiny muted">صوّت لـ</span>
-          <span class="small bold">${esc(mafiaNameOf(pub.votes[v]))}</span>
+          <span class="small bold">${esc(mafiaNameOf(pr.to))}</span>
         </div>`).join('')}</div>` : ''}
       ${mafiaNotesHTML(pub)}
       <div class="section-title"><h3>اللي لسه في اللعبة</h3></div>
