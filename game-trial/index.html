@@ -2862,7 +2862,7 @@ function renderHome() {
     </div>
 
     <div class="section-title">
-      <h3>ألعاب النهاردة</h3>
+      <h3>العب دلوقتي</h3>
       <button class="link" data-act="library">كل الألعاب</button>
     </div>
     <div class="game-grid">
@@ -4134,7 +4134,7 @@ function renderMatchSettings(meta) {
         </div>
         <div class="bold mb-8 mt-16">هدف النقاط</div>
         <div class="opt-row">
-          ${[51, 101, 151].map(t => `<button class="opt ${st.target === t ? 'on' : ''}" data-setting="target" data-value="${t}">${t}</button>`).join('')}
+          ${[51, 101, 151].map(t => `<button class="opt ${st.target === t ? 'on' : ''}" data-setting="target" data-value="${t}">${arD(t)}</button>`).join('')}
         </div>
         <div class="tiny muted mt-12">الحساب: البصرة (كنس الطاولة) ١٠ · كل آس ١ · كل ولد ١ · ٢♣ = ٢ · ١٠♦ = ٣ · أكثر ورق ٣٠</div>
       </div>`;
@@ -4159,7 +4159,7 @@ function renderMatchSettings(meta) {
       <div class="card">
         <div class="bold mb-8">هدف النقاط</div>
         <div class="opt-row">
-          ${[41, 51, 61].map(t => `<button class="opt ${st.target === t ? 'on' : ''}" data-setting="target" data-value="${t}">${t}</button>`).join('')}
+          ${[41, 51, 61].map(t => `<button class="opt ${st.target === t ? 'on' : ''}" data-setting="target" data-value="${t}">${arD(t)}</button>`).join('')}
         </div>
         <div class="tiny muted mt-12">كل واحد بيعلن لوحده من ٢ لـ١٣، والقلب ♥ طرنيب على الطول. اللي يجيب إعلانه ياخده كامل، واللي يقصّر يخسره كامل، ولو مجموع الإعلانات أقل من ١١ بتتوزع الجولة من جديد. الفوز لما توصل الهدف وشريكك فوق الصفر.</div>
       </div>`;
@@ -4169,7 +4169,7 @@ function renderMatchSettings(meta) {
       <div class="card">
         <div class="bold mb-8">هدف النقاط</div>
         <div class="opt-row">
-          ${[31, 41, 51].map(t => `<button class="opt ${st.target === t ? 'on' : ''}" data-setting="target" data-value="${t}">${t}</button>`).join('')}
+          ${[31, 41, 51].map(t => `<button class="opt ${st.target === t ? 'on' : ''}" data-setting="target" data-value="${t}">${arD(t)}</button>`).join('')}
         </div>
         <div class="bold mb-8 mt-16">الطرنيب</div>
         <div class="opt-row">
@@ -4183,7 +4183,7 @@ function renderMatchSettings(meta) {
       <div class="card">
         <div class="bold mb-8">هدف النقاط</div>
         <div class="opt-row">
-          ${[41, 51, 61].map(t => `<button class="opt ${st.target === t ? 'on' : ''}" data-setting="target" data-value="${t}">${t}</button>`).join('')}
+          ${[41, 51, 61].map(t => `<button class="opt ${st.target === t ? 'on' : ''}" data-setting="target" data-value="${t}">${arD(t)}</button>`).join('')}
         </div>
         <div class="tiny muted mt-12">اللي يجيب تقديره بالظبط ياخد ١٠ + تقديره، وغير كده صفر.</div>
       </div>`;
@@ -4241,7 +4241,7 @@ async function addPlayersFlow() {
   const g = GAMES[S.room.meta.gameId] || { max: 6 };
   const current = allPlayers().length;
   const roomLeft = Math.max(0, (g.max || 6) - current);
-  if (roomLeft <= 0) { toast(`اللعبة دي بتاخد ${g.max} لاعبين بالكتير`, 'err'); return; }
+  if (roomLeft <= 0) { toast(`اللعبة دي بتاخد ${arD(g.max)} لاعبين بالكتير`, 'err'); return; }
   const mine = myPlayers().length;
   if (mine >= 6) { toast('الحد الأقصى ٦ لاعبين على الجهاز الواحد', 'err'); return; }
 
