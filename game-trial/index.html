@@ -4261,7 +4261,7 @@ async function addPlayersFlow() {
   const addField = () => {
     if (wrap.children.length >= maxAdd) return;
     const idx = wrap.children.length + 1;
-    wrap.appendChild(el(`<input class="input" maxlength="16" placeholder="اسم اللاعب ${idx}" autocomplete="off">`));
+    wrap.appendChild(el(`<input class="input" maxlength="16" placeholder="اسم اللاعب ${arD(idx)}" autocomplete="off">`));
   };
   addField();
   $('#modal-box').onclick = async e => {
