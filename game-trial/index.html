@@ -3117,6 +3117,15 @@ function createLocalBackend(reason) {
     async set(path, value) { setIn(tree, path, value); notify(); },
     async update(obj) { for (const k of Object.keys(obj)) setIn(tree, k, obj[k]); notify(); },
     async remove(path) { setIn(tree, path, null); notify(); },
+    /* tx: قراءة-تعديل-كتابة على مسار واحد من غير ما حركة حد تاني تتمسح */
+    async tx(path, fn) {
+      const cur = getIn(tree, path);
+      let next;
+      try { next = fn(cur ? JSON.parse(JSON.stringify(cur)) : null); } catch (e) { next = undefined; }
+      if (next === undefined) return { committed: false, val: cur };
+      setIn(tree, path, next); notify();
+      return { committed: true, val: next };
+    },
     onValue(path, cb) {
       if (!listeners.has(path)) listeners.set(path, new Set());
       listeners.get(path).add(cb);
@@ -3129,10 +3138,23 @@ function createLocalBackend(reason) {
   };
 }
 
+/* sgTx: أي تعديل على حالة مشتركة يعدي من هنا.
+   فايربيز: transaction على المسار (كتابة جهازين ما تمسحش بعض).
+   الباك-إند المحلي/الاختبار: قراءة-تعديل-كتابة عادي. */
+async function sgTx(path, fn) {
+  const db = S.db;
+  if (db && typeof db.tx === 'function') return db.tx(path, fn);
+  const cur = await db.get(path);
+  const next = fn(cur ? JSON.parse(JSON.stringify(cur)) : null);
+  if (next === undefined) return { committed: false, val: cur };
+  await db.set(path, next);
+  return { committed: true, val: next };
+}
+
 async function createFirebaseBackend() {
   const { initializeApp } = await import(SDK + 'firebase-app.js');
   const { getAuth, signInAnonymously, onAuthStateChanged } = await import(SDK + 'firebase-auth.js');
-  const { getDatabase, ref, get, set, update, remove, onValue, goOffline, goOnline, onDisconnect } =
+  const { getDatabase, ref, get, set, update, remove, onValue, goOffline, goOnline, onDisconnect, runTransaction } =
     await import(SDK + 'firebase-database.js');
 
   const app = initializeApp(FIREBASE_CONFIG);
@@ -3163,6 +3185,14 @@ async function createFirebaseBackend() {
     async set(path, value) { await set(ref(db, path), value); },
     async update(obj) { await update(ref(db), obj); },
     async remove(path) { await remove(ref(db, path)); },
+    /* tx: Firebase بيقفل المسار ويضمن إن كتابة جهازين ما تمسحش بعض */
+    async tx(path, fn) {
+      const res = await runTransaction(ref(db, path), (cur) => {
+        const next = fn(cur ? JSON.parse(JSON.stringify(cur)) : null);
+        return next === undefined ? undefined : next;
+      });
+      return { committed: !!res.committed, val: res.snapshot ? res.snapshot.val() : null };
+    },
     onValue(path, cb) {
       return onValue(ref(db, path), snap => cb(snap.exists() ? snap.val() : null), err => {
         console.warn('listen error', path, err && err.code);
@@ -3275,6 +3305,19 @@ function renderHome() {
 
     <div class="mt-16" id="home-conn"></div>
 
+    ${(() => {
+      /* كارت «كمّل مباراتك»: الشريط السفلي بياخد اللاعب بره الماتش، والكارت ده بيرجّعه */
+      const rm = S.room;
+      if (!rm || !rm.meta || rm.meta.status !== 'playing') return '';
+      const gg = GAMES[rm.meta.gameId] || {};
+      const rnd = (rm.state && rm.state.round) || 1;
+      return `<div class="card mt-16" style="display:grid;gap:10px;border-color:var(--violet-400)">
+        <div class="row-between"><div class="bold">كمّل مباراتك — ${esc(gg.name || '')}</div><span class="chip gray">${esc(rm.code || '')}</span></div>
+        <div class="tiny muted">الماتش لسه شغال · جولة ${arD(rnd)}</div>
+        <button class="btn btn-primary btn-block" data-act="resume-match">ارجع للعبة</button>
+      </div>`;
+    })()}
+
     <div class="mt-16" style="display:grid;gap:10px">
       <button class="btn btn-primary btn-lg btn-block" data-act="create">
         <span style="font-size:22px">✨</span> اعمل غرفة جديدة
@@ -3325,6 +3368,7 @@ function renderHome() {
     const act = b.dataset.act;
     if (act === 'create') { S.createMode = 'online'; show('create'); }
     if (act === 'join') show('join');
+    if (act === 'resume-match') { show('play', { replace: true }); }
     if (act === 'local') { S.createMode = 'local'; show('create'); }
     if (act === 'library') show('library');
     if (act === 'history') show('history');
@@ -9738,34 +9782,37 @@ async function startKataflam(players) {
 }
 
 async function kataflamAnswer(pid, idx) {
-  const pub = kataflamPub();
-  if (!pub || pub.phase !== 'q') return;
-  if ((pub.order || []).indexOf(pid) < 0) return;
-  if (pub.winnerId) return;
-  const ans = pub.answers || {};
-  if (ans[pid] != null) return;
-  const q = (pub.qs || [])[pub.qi];
-  if (!q) return;
-  if (!sgLock('kataflam:' + pub.qi + ':' + pid)) return;
-  const next = JSON.parse(JSON.stringify(pub));
-  next.answers = Object.assign({}, pub.answers || {}, { [pid]: idx });
-  const upd = {};
-  if (idx === kataflamCorrectIdx(q)) {
-    /* أول واحد يختار الصح بياخد النقطة، والسؤال بيقفل على طول */
-    next.winnerId = pid;
-    next.scores = Object.assign({}, pub.scores || {});
-    next.scores[pid] = (next.scores[pid] || 0) + 1;
-    next.phase = 'reveal';
-    next.roundPhase = 'reveal';
-    upd[`rooms/${S.room.code}/players/${pid}/score`] = next.scores[pid];
-  } else if (Object.keys(next.answers).length >= (next.order || []).length) {
-    /* كل اللاعبين جاوبوا وكلهم غلط: السؤال بيقفل من غير نقط */
-    next.phase = 'reveal';
-    next.roundPhase = 'reveal';
-  }
-  upd[`rooms/${S.room.code}/state/pub`] = next;
-  upd[`rooms/${S.room.code}/state/rev`] = (S.room.state.rev || 0) + 1;
-  await S.db.update(upd);
+  const code = S.room.code;
+  /* كل الإجابة بتحصل جوه transaction على pub: إجابة جهازين في نفس اللحظة
+     ما بتمسحش بعض، وأول إجابة صح هي اللي بتقفل السؤال. */
+  const res = await sgTx(`rooms/${code}/state/pub`, (cur) => {
+    const pub = (cur && cur.kind === 'party' && cur.game === 'kataflam') ? cur : null;
+    if (!pub || pub.phase !== 'q') return undefined;
+    if ((pub.order || []).indexOf(pid) < 0) return undefined;
+    if (pub.winnerId) return undefined;
+    if ((pub.answers || {})[pid] != null) return undefined;
+    /* مفيش إجابة بعد ما الوقت يخلص — الفحص هنا جوه الحالة نفسها */
+    if (pub.deadline && nowMs() > pub.deadline) return undefined;
+    const q = (pub.qs || [])[pub.qi];
+    if (!q) return undefined;
+    pub.answers = Object.assign({}, pub.answers || {}, { [pid]: idx });
+    if (idx === kataflamCorrectIdx(q)) {
+      pub.winnerId = pid;
+      pub.scores = Object.assign({}, pub.scores || {});
+      pub.scores[pid] = (pub.scores[pid] || 0) + 1;
+      pub.phase = 'reveal';
+      pub.roundPhase = 'reveal';
+    } else if (Object.keys(pub.answers).length >= (pub.order || []).length) {
+      pub.phase = 'reveal';
+      pub.roundPhase = 'reveal';
+    }
+    return pub;
+  });
+  if (!res || !res.committed) return;
+  const upd = { [`rooms/${code}/state/rev`]: (S.room.state.rev || 0) + 1 };
+  const sc = ((res.val || {}).scores || {})[pid];
+  if (sc != null) upd[`rooms/${code}/players/${pid}/score`] = sc;
+  try { await S.db.update(upd); } catch (e) { }
 }
 
 /* الوقت خلص: المضيف بيقفل السؤال من غير نقط */
