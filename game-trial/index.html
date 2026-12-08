@@ -3233,7 +3233,7 @@ async function pushPhotoToMyPlayers() {
 /* الشكل في الواجهة: صورة لو فيه صورة محفوظة، وإلا الإيموجي */
 function avatarInner(av, photo) {
   const p = photo || (ST.profile && ST.profile.photo) || '';
-  if (p && typeof p === 'string' && p.indexOf('data:image') === 0) {
+  if (p && typeof p === 'string' && (p.indexOf('data:image') === 0 || /^https?:\/\//.test(p))) {
     return `<img src="${esc(p)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
   }
   return esc(av || '🦊');
@@ -3273,6 +3273,7 @@ async function sgAfterAuth(u) {
   if (S.db && newUid) S.db.uid = newUid;
   await sgMigrateUid(newUid, oldUid);
   if (wasInRoom && uidChanged) { S.room = null; S.screen = 'home'; }
+  await sgFillPhotoFromGoogle(u);
   toast(uidChanged ? 'دخلت بحساب جوجل — بياناتك ونقاطك زي ما هي' : 'تم — حسابك بقى بجوجل', 'ok');
   try { render(); } catch (e) { }
 }
@@ -4302,6 +4303,43 @@ async function doJoin() {
   }
 }
 
+/* صورة حساب جوجل: بنجيبها ونصغّرها ١٢٨×١٢٨ JPEG تحت ٢٠ كيلو.
+   لو المتصفح رفض يجيبها (CORS) بنخزن اللينك زي ما هو والعرض بيقبله. */
+async function sgShrinkUrl(url) {
+  const res = await fetch(url, { mode: 'cors' });
+  if (!res.ok) throw new Error('fetch ' + res.status);
+  const blob = await res.blob();
+  const bmp = await createImageBitmap(blob);
+  const SZ = 128;
+  const cv = document.createElement('canvas');
+  cv.width = SZ; cv.height = SZ;
+  const ctx = cv.getContext('2d');
+  const sc = Math.max(SZ / bmp.width, SZ / bmp.height);
+  const w = bmp.width * sc, h = bmp.height * sc;
+  ctx.drawImage(bmp, (SZ - w) / 2, (SZ - h) / 2, w, h);
+  let q = 0.82, out = cv.toDataURL('image/jpeg', q);
+  while (out.length > 27000 && q > 0.3) { q -= 0.1; out = cv.toDataURL('image/jpeg', q); }
+  if (out.length > 27000) throw new Error('big');
+  return out;
+}
+
+/* بتشتغل بعد الدخول بجوجل أو بعد الربط: بتملا خانة الصورة من صورة الحساب
+   بس لو اللاعب مالوش صورة. اللي هو اختاره بنفسه بيفضل هو الأولوية. */
+async function sgFillPhotoFromGoogle(u) {
+  try {
+    if (!u || !u.photoURL) return;
+    if (ST.profile && ST.profile.photo) return;
+    let val = '';
+    try { val = await sgShrinkUrl(u.photoURL); } catch (e) { val = u.photoURL; }
+    if (!val) return;
+    ST.profile.photo = val;
+    saveProfile();
+    try { pushProfileToCloud(); } catch (e) { }
+    try { pushPhotoToMyPlayers(); } catch (e) { }
+    try { render(); } catch (e) { }
+  } catch (e) { }
+}
+
 /* ------------------ ربط البرنامج (APK) بحساب جوجل بكود ------------------
    جوجل بيرفض OAuth جوه الـWebView، فالبرنامج بيعرض كود ٦ أرقام، وصاحبه
    بيكمّله من كروم وهو داخل بجوجل. بعد الربط بننقل بيانات اللاعب والإحصائيات
@@ -4417,6 +4455,7 @@ async function sgClaimCode(raw) {
     }
   } catch (e) { console.warn('claim migrate failed', (e && (e.code || e.message)) || e); }
   try { sgApply(d); sgTouchAt((d && d.updatedAt) || nowMs()); } catch (e) { }
+  try { const au = window.__SG_AUTH__ && window.__SG_AUTH__.currentUser; await sgFillPhotoFromGoogle(au); } catch (e) { }
   toast(moved ? 'تم الربط — بيانات البرنامج اتنقلت لحسابك' : 'تم الربط', 'ok');
   try { render(); } catch (e) { }
 }
@@ -4516,7 +4555,7 @@ function renderProfile() {
   const fav = Object.keys(s.perGame || {}).sort((a, b) => s.perGame[b] - s.perGame[a])[0];
   node.innerHTML = `
     <div class="panel center">
-      <div class="avatar lg" style="margin:0 auto 10px">${esc(p.avatar || '🦊')}</div>
+      <div class="avatar lg" style="margin:0 auto 10px">${avatarInner(p.avatar, p.photo)}</div>
       <h2>${esc(p.name || 'من غير اسم')}</h2>
       <div class="tiny muted">${connLabel()}</div>
       <div class="row mt-12" style="justify-content:center;gap:8px">
