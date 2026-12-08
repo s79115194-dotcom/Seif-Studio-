@@ -13990,7 +13990,11 @@ function impClueOrder(ids, imposter, rng) {
 
 function impBuildRound(players, scores, plan, roundNo, used) {
   const wantImp = Math.max(1, Math.min(impImpCount(), players.length - 1));
-  const imposters = plan.slice(0, wantImp);
+  /* الإمبوستر بيتغيّر كل جولة: بنلف على خطة الماتش بداية من رقم الجولة.
+     (كان بياخد أول واحد في الخطة كل جولة، فالإمبوستر كان بيفضل هو هو) */
+  const start = ((roundNo - 1) % plan.length + plan.length) % plan.length;
+  const imposters = [];
+  for (let k = 0; k < wantImp; k++) imposters.push(plan[(start + k) % plan.length]);
   const imposter = imposters[0];
   const pick = impPickWord(used);
   const order = impClueOrder(players.map(p => p.id), imposter, cryptoRng());
