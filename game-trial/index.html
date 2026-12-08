@@ -3636,7 +3636,7 @@ async function createRoom({ gameId, name, expected, mode }) {
     [`rooms/${code}/state`]: { rev: 0, phase: 'waiting', round: 0, turnPlayerId: null, gameId, pub: {}, msg: null }
   });
   S.localPlayers = [{ id: pid, name: player.name }];
-  ST.lastRoom = { code, at: nowMs() };
+  ST.lastRoom = { code, at: nowMs(), alive: true };
   writeLS(LS.lastRoom, ST.lastRoom);
   return code;
 }
@@ -3661,7 +3661,8 @@ function renderResumeBanner() {
   const banner = $('#resume-banner');
   if (!banner) return;
   const last = ST.lastRoom;
-  const fresh = !!(last && last.code && (nowMs() - last.at) < 3 * 3600 * 1000);
+  /* ممنوع كود يظهر في البانر غير بعد ما نتأكد إن الغرفة لسه موجودة (alive) */
+  const fresh = !!(last && last.code && last.alive === true && (nowMs() - last.at) < 3 * 3600 * 1000);
   const showIt = fresh && !S.room;
   const code = showIt ? String(last.code) : '';
   if (banner.dataset.code === code && banner.dataset.on === (showIt ? '1' : '0')) return;
@@ -3745,10 +3746,33 @@ async function resumeLastRoom() {
   if (nowMs() - (last.at || 0) > 3 * 3600 * 1000) { kill(); return; }
   if (!S.db && S.dbReady) { try { await S.dbReady; } catch (e) { } }
   const db = S.deviceDb || S.db;
+  if (!db) { renderResumeBanner(); return; }
   let alive = false;
   try { alive = !!(await db.get(`rooms/${last.code}/meta`)); } catch (e) { alive = false; }
   if (!alive) { kill(); return; }
-  try { await enterRoom(last.code); } catch (e) { kill(); }
+  /* الغرفة عايشة: الكود يتعلّم إنه متحقق منه قبل أي بانر، وبعدها ندخل عليها على طول */
+  ST.lastRoom = { code: last.code, at: nowMs(), alive: true };
+  writeLS(LS.lastRoom, ST.lastRoom);
+  renderResumeBanner();
+  try {
+    await enterRoom(last.code);
+    /* الدخول بيحصل والسبلاش لسه فوق التطبيق — لازم يتشال عشان المستخدم يشوف الغرفة */
+    hideSplash();
+    if (S.screen !== 'play' && S.room && S.room.state && ['playing', 'roundEnd', 'finished'].includes(S.room.state.phase)) {
+      show('play', { replace: true });
+    }
+  } catch (e) {
+    /* الغرفة اختفت بين الفحص والدخول — كود ميت ممنوع يفضل مخزّن */
+    if (String(e && e.message) === 'NO_ROOM') { kill(); return; }
+    /* مشكلة تانية (شبكة/صلاحيات): الكود حي، فالبانر يفضل معروض كطريق رجوع */
+    renderResumeBanner();
+  }
+}
+
+function clearLastRoom() {
+  ST.lastRoom = null;
+  try { writeLS(LS.lastRoom, null); } catch (e) { }
+  renderResumeBanner();
 }
 
 async function enterRoom(code, opts) {
@@ -3760,13 +3784,15 @@ async function enterRoom(code, opts) {
   S.room = { code, meta: null, players: {}, state: null, devices: {}, answers: {}, submitted: {}, scores: {}, history: {}, hands: {}, rest: {} };
   S.seenRev = -1;
   S.activePlayerId = null;
-  ST.lastRoom = { code, at: nowMs() };
-  writeLS(LS.lastRoom, ST.lastRoom);
   renderResumeBanner();
 
   const meta = await S.db.get(`rooms/${code}/meta`);
   if (!meta) { S.room = null; throw new Error('NO_ROOM'); }
   S.room.meta = meta;
+  /* الكود بيتخزن بعد التأكد إن الغرفة موجودة — ممنوع كود ميت يوصل للتخزين */
+  ST.lastRoom = { code, at: nowMs(), alive: true };
+  writeLS(LS.lastRoom, ST.lastRoom);
+  renderResumeBanner();
   startPresence(code);
 
   // تسجيل الجهاز (أو استرجاع لاعبينه لو الصفحة اتعملت refresh)
@@ -3801,9 +3827,23 @@ async function enterRoom(code, opts) {
   if (S.room.state && ['playing', 'roundEnd', 'finished'].includes(S.room.state.phase)) show('play', { replace: true });
 }
 
+function roomGone() {
+  if (!S.room) return;
+  const was = S.room.code;
+  detachRoom();
+  S.room = null;
+  S.localPlayers = [];
+  clearLastRoom();
+  if (S.deviceDb) S.db = S.deviceDb;
+  toast('الغرفة اتقفلت (' + was + ')', 'err');
+  show('home', { replace: true });
+}
+
 function attachRoom(code) {
   const subs = [];
   const set = (key, val) => {
+    /* الغرفة اتقفلت من صاحبها أو اتمسحت: الكود المخزّن بيتشال وبنرجع للرئيسية */
+    if (key === 'meta' && !val) { roomGone(); return; }
     /* كل قراءة من السيرفر بتعدي على normalizeRoomState: مفيش undefined بعد كده */
     S.room[key] = key === 'state' ? normalizeRoomState(val) : val;
     onRoomChange(key);
@@ -4257,6 +4297,7 @@ async function leaveRoom() {
   if (ov) ov.classList.remove('open');
   S.room = null;
   S.localPlayers = [];
+  clearLastRoom();
   S.activePlayerId = null;
   /* نرجع لباك-إند الجهاز بعد ما نسيب غرفة محلية */
   if (S.deviceDb) S.db = S.deviceDb;
@@ -4413,6 +4454,7 @@ async function leaveRoomSilent() {
   detachRoom();
   S.room = null;
   S.localPlayers = [];
+  clearLastRoom();
   if (S.deviceDb) S.db = S.deviceDb;
 }
 
