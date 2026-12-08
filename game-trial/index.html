@@ -688,6 +688,8 @@ body.text-xl #screen-settings .switch.on::after { transform: translateX(-30px); 
   border: 2px solid #fff;
   box-shadow: var(--shadow-sm);
 }
+/* الإيموجي لازم تلاقي خط إيموجي قبل خط العربي، وإلا بتطلع مربع فاضي */
+.avatar, .av-pick { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Cairo", sans-serif; }
 .avatar.lg { width: 68px; height: 68px; font-size: 32px; }
 .avatar.sm { width: 32px; height: 32px; font-size: 15px; }
 
@@ -3136,7 +3138,7 @@ function avatarPickBox(current) {
       <h3>اختار شكلك</h3>
       <div class="tiny muted mt-8">الشكل ده بيظهر لأصحابك في الغرفة.</div>
       <div class="row wrap mt-12" style="gap:8px;justify-content:center">
-        ${AVATAR_CHOICES.map(a => `<button class="btn btn-ghost${a === cur ? ' on' : ''}" data-av="${a}" style="font-size:26px;min-width:56px;padding:8px">${a}</button>`).join('')}
+        ${AVATAR_CHOICES.map(a => `<button class="avatar av-pick${a === cur ? ' on' : ''}" data-av="${a}" style="width:56px;height:56px;font-size:26px;cursor:pointer;${a === cur ? 'border:2px solid var(--mint,#5cc9a7)' : ''}">${a}</button>`).join('')}
       </div>
       <label class="btn btn-ghost btn-block mt-12" style="position:relative;overflow:hidden">
         📷 صورة من المعرض (على جهازك بس)
@@ -3185,6 +3187,34 @@ function avatarInner(av, photo) {
     return `<img src="${esc(p)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
   }
   return esc(av || '🦊');
+}
+
+/* دخول بجوجل: بيربط الحساب المجهول بجوجل (نفس الـuid فالنقاط بتفضل)،
+   ولو الحساب موجود قبل كده بيدخل عليه. البوب أب بيتقفل على أندرويد كروم
+   فبنرجع لـ redirect. الدخول المجهول بيفضل شغال لو حصل أي مشكلة. */
+let SG_AUTH_STATE = { anonymous: true, email: '' };
+async function sgGoogleSignIn() {
+  const auth = window.__SG_AUTH__;
+  if (!auth) { toast('محتاج نت الأول عشان تدخل بجوجل', 'err'); return; }
+  const m = await import(SDK + 'firebase-auth.js');
+  const provider = new m.GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  const cur = auth.currentUser;
+  const go = async (fn) => { await fn(); toast('تم — حسابك بقى بجوجل', 'ok'); setTimeout(() => location.reload(), 900); };
+  try {
+    if (cur && cur.isAnonymous) await go(() => m.linkWithPopup(cur, provider));
+    else await go(() => m.signInWithPopup(auth, provider));
+    return;
+  } catch (e) {
+    const code = String((e && e.code) || '');
+    if (code === 'auth/credential-already-in-use' || code === 'auth/email-already-in-use') {
+      try { await go(() => m.signInWithPopup(auth, provider)); return; } catch (e2) { }
+    }
+    if (code === 'auth/popup-blocked' || code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request' || code === 'auth/operation-not-supported-in-this-environment') {
+      try { await m.signInWithRedirect(auth, provider); return; } catch (e3) { }
+    }
+    toast('معرفتش أدخل بجوجل — جرّب تاني', 'err');
+  }
 }
 
 function promptBox(title, label, value, placeholder) {
@@ -3454,6 +3484,8 @@ async function createFirebaseBackend() {
   const app = (typeof getApps === 'function' ? getApps() : []).find(a => a.name === 'sg') || initializeApp(FIREBASE_CONFIG, 'sg');
   const auth = getAuth(app);
   const db = getDatabase(app);
+  /* بنسيب مرجع للمصادقة عشان زرار «ادخل بجوجل» يقدر يشتغل بعد كده */
+  window.__SG_AUTH__ = auth;
 
   const cred = await new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('AUTH_TIMEOUT')), 5000);
@@ -3464,6 +3496,12 @@ async function createFirebaseBackend() {
   });
 
   const uid = cred.uid;
+  try {
+    auth.onAuthStateChanged(u => {
+      SG_AUTH_STATE = { anonymous: !!(u && u.isAnonymous), email: (u && u.email) || '' };
+      try { if (S.screen === 'profile') render(); } catch (e) { }
+    });
+  } catch (e) { }
   const serverOffset = { v: 0 };
   const offRef = ref(db, '.info/serverTimeOffset');
   onValue(offRef, snap => { serverOffset.v = snap.val() || 0; });
@@ -4149,6 +4187,15 @@ function renderProfile() {
       </div>
     </div>
 
+    <div class="card">
+      ${SG_AUTH_STATE.anonymous
+      ? `<div class="bold">حسابك على الجهاز ده بس</div>
+         <div class="tiny muted mt-8">لو مسحت التطبيق هتخسر اسمك ونقاطك. اربطه بجوجل ويفضل معاك على أي جهاز.</div>
+         <button class="btn btn-primary btn-block mt-12" data-act="glogin">ادخل بجوجل</button>`
+      : `<div class="bold">متصل بجوجل</div>
+         <div class="tiny muted mt-8">${esc(SG_AUTH_STATE.email || 'حسابك مربوط')} — حسابك هيفضل معاك على أي جهاز.</div>`}
+    </div>
+
     <div class="section-title"><h3>إحصائياتك</h3></div>
     <div class="stat-grid">
       <div class="stat"><div class="st-val">${arD(s.games)}</div><div class="st-lab">مباريات</div></div>
@@ -4183,9 +4230,12 @@ function renderProfile() {
       if (n) { ST.profile.name = n; saveProfile(); pushProfileToCloud(); render(); }
     }
     if (b.dataset.act === 'editavatar') {
-      const a = await promptBox('الصورة الرمزية', 'اختار إيموجي (مثلًا 🦊 أو 🐼)', ST.profile.avatar, '🦊');
-      if (a) { ST.profile.avatar = Array.from(a)[0] || '🦊'; saveProfile(); render(); }
+      const pick = await avatarPickBox(ST.profile.avatar);
+      if (pick && pick.avatar) { ST.profile.avatar = pick.avatar; ST.profile.photo = ''; }
+      if (pick && pick.photo) ST.profile.photo = pick.photo;
+      if (pick) { saveProfile(); try { pushProfileToCloud(); } catch (e) { } render(); }
     }
+    if (b.dataset.act === 'glogin') await sgGoogleSignIn();
     if (b.dataset.act === 'history') show('history');
   };
 }
