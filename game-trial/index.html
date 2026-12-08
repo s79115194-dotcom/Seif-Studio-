@@ -6846,19 +6846,51 @@ async function meldDraw(source) {
   await S.db.update(upd);
 }
 
-/* خلص الورق: الجولة بتخلص من غير قافل، ومفيش نقاط بتتضاف */
+/* خلص الورق: الجولة بتخلص من غير قافل، وكل ورقة فاضلة في الإيد = نقطة على صاحبها.
+   أول واحد يوصل سقف النقاط بتاع الغرفة تخلص المباراة. */
 async function meldDeckOut() {
   const st = S.room.state, pub = st && st.pub;
   if (!pub || pub.kind !== 'meld' || pub.phase === 'roundEnd' || pub.phase === 'finished') return;
+  const code = S.room.code;
+  const players = allPlayers();
   const next = JSON.parse(JSON.stringify(pub));
   next.phase = 'roundEnd';
   next.deckOut = true;
   next.closedBy = null;
   next.roundTotal = 0;
-  await S.db.update({
-    [`rooms/${S.room.code}/state/pub`]: next,
-    [`rooms/${S.room.code}/state/rev`]: (st.rev || 0) + 1
+  const upd = {};
+  const pen = {};
+  let maxScore = 0;
+  players.forEach(p => {
+    const n = p.cardCount || 0;
+    pen[p.id] = n;
+    const sc = (p.score || 0) + n;
+    upd[`rooms/${code}/players/${p.id}/score`] = sc;
+    if (sc > maxScore) maxScore = sc;
   });
+  next.roundPenalties = pen;
+  const cfg = meldSettings(pub.game);
+  const done = maxScore >= cfg.target;
+  if (done) {
+    next.phase = 'finished';
+    upd[`rooms/${code}/state/phase`] = 'finished';
+    upd[`rooms/${code}/state/turnPlayerId`] = null;
+  }
+  upd[`rooms/${code}/state/pub`] = next;
+  upd[`rooms/${code}/state/rev`] = (st.rev || 0) + 1;
+  await S.db.update(upd);
+  if (done && isHost()) {
+    /* نستنى لحظة لحد ما النقط الجديدة توصل للحالة قبل ما نسجل النتيجة */
+    await new Promise(r => setTimeout(r, 500));
+    const scored = players.map(p => ({ id: p.id, sc: (p.score || 0) + (pen[p.id] || 0) }));
+    scored.sort((a, b) => a.sc - b.sc);
+    const best = scored[0];
+    await publishResults({
+      winnerIds: [best.id],
+      loserIds: players.filter(p => p.id !== best.id).map(p => p.id),
+      matchId: `${pub.game}_${S.room.meta.startedAt}`
+    });
+  }
 }
 
 async function meldLay(ids) {
@@ -7089,12 +7121,15 @@ function renderMeld(node) {
 function renderMeldRoundEnd(node, pub, players, cfg) {
   const closer = players.find(p => p.id === pub.closedBy);
   const done = pub.phase === 'finished';
+  const pen = pub.roundPenalties || {};
   const rows = players.slice().sort((a, b) => (b.score || 0) - (a.score || 0)).map(p =>
     `<div class="list-row">
       <div class="avatar">${esc(p.avatar || avatarFor(p.name))}</div>
       <div class="lr-main"><div class="lr-title">${esc(p.name)}</div>
-        <div class="lr-sub">${p.id === pub.closedBy ? 'قفل الجولة' : cardsLabel(p.cardCount || 0)}</div></div>
-      <span class="bold" style="color:var(--violet-700)">${arD(p.score || 0)}</span>
+        <div class="lr-sub">${pub.deckOut && pen[p.id] !== undefined
+          ? `${arD(pen[p.id])} ورقة × ${arD(1)} نقطة = ${arD(pen[p.id])}`
+          : (p.id === pub.closedBy ? 'قفل الجولة' : cardsLabel(p.cardCount || 0))}</div></div>
+      <div class="score-chip"><b>${arD(p.score || 0)}</b><span>نقطة</span></div>
     </div>`).join('');
 
   node.innerHTML = `<div class="content-pad">
@@ -7102,7 +7137,7 @@ function renderMeldRoundEnd(node, pub, players, cfg) {
     <div class="card">
       ${pub.deckOut
         ? `<div class="bold mb-8">خلص الورق — الجولة خلصت</div>
-           <div class="muted small">محدش قفل الجولة، فمفيش نقاط اتضافت لحد. المرمي فضل زي ما هو.</div>`
+           <div class="muted small">محدش قفل الجولة. كل ورقة فاضلة في الإيد اتحسبت نقطة على صاحبها.</div>`
         : `<div class="bold mb-8">${esc((closer || {}).name || 'حد')} قفل الجولة</div>
            <div class="muted small">خد ${arD(pub.roundTotal || 0)} نقطة من الأوراق اللي فضلت في إيد الباقي.</div>`}
       <div class="list mt-12">${rows}</div>
