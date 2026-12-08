@@ -3125,6 +3125,68 @@ function confirmBox(title, text, okLabel, danger) {
   });
 }
 
+/* شكل اللاعب: حيوانات جاهزة (بتظهر للجميع في الغرفة)، أو صورة من المعرض
+   بتتخزن على الجهاز ده بس — خانة الصورة في القواعد محدودة بـ٨ حروف. */
+const AVATAR_CHOICES = ['🦉', '🦊', '🐼', '🦁', '🐯', '🐸', '🐨', '🐧', '🦄', '🐙', '🐝', '🐬'];
+function avatarPickBox(current) {
+  return new Promise(resolve => {
+    const host = $('#modal-host');
+    const cur = current || '';
+    $('#modal-box').innerHTML = `
+      <h3>اختار شكلك</h3>
+      <div class="tiny muted mt-8">الشكل ده بيظهر لأصحابك في الغرفة.</div>
+      <div class="row wrap mt-12" style="gap:8px;justify-content:center">
+        ${AVATAR_CHOICES.map(a => `<button class="btn btn-ghost${a === cur ? ' on' : ''}" data-av="${a}" style="font-size:26px;min-width:56px;padding:8px">${a}</button>`).join('')}
+      </div>
+      <label class="btn btn-ghost btn-block mt-12" style="position:relative;overflow:hidden">
+        📷 صورة من المعرض (على جهازك بس)
+        <input type="file" accept="image/*" id="av-file" style="position:absolute;inset:0;opacity:0;width:100%">
+      </label>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" data-act="skip">بعدين</button>
+      </div>`;
+    host.classList.add('open');
+    const done = v => { host.classList.remove('open'); host.onclick = null; $('#modal-box').onclick = null; resolve(v); };
+    $('#modal-box').onclick = e => {
+      const b = e.target.closest('[data-av]');
+      if (b) { done({ avatar: b.dataset.av }); return; }
+      if (e.target.closest('[data-act="skip"]')) done(null);
+    };
+    const file = $('#av-file');
+    if (file) file.onchange = () => {
+      const f = file.files && file.files[0];
+      if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const max = 160;
+            const k = Math.min(1, max / Math.max(img.width, img.height));
+            const cv = document.createElement('canvas');
+            cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+            cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+            done({ photo: cv.toDataURL('image/jpeg', 0.75) });
+          } catch (err) { done(null); }
+        };
+        img.onerror = () => done(null);
+        img.src = String(rd.result || '');
+      };
+      rd.readAsDataURL(f);
+    };
+    host.onclick = e => { if (e.target === host) done(null); };
+  });
+}
+
+/* الشكل في الواجهة: صورة لو فيه صورة محفوظة، وإلا الإيموجي */
+function avatarInner(av, photo) {
+  const p = photo || (ST.profile && ST.profile.photo) || '';
+  if (p && typeof p === 'string' && p.indexOf('data:image') === 0) {
+    return `<img src="${esc(p)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+  }
+  return esc(av || '🦊');
+}
+
 function promptBox(title, label, value, placeholder) {
   return new Promise(resolve => {
     const host = $('#modal-host');
@@ -3533,7 +3595,7 @@ function renderHome() {
           <h2>أهلًا ${esc(p.name || 'يا صاحبي')} 👋</h2>
           <p>اللعب أحلى لما نكون مع بعض</p>
         </div>
-        <div class="avatar lg" style="background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.5)">${esc(p.avatar || '🦊')}</div>
+        <div class="avatar lg" style="background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.5);overflow:hidden">${avatarInner(p.avatar)}</div>
       </div>
       <div class="row wrap mt-16" style="gap:8px">
         <span class="chip" style="background:rgba(255,255,255,.2);color:#fff">${arD(st.games)} مباراة</span>
@@ -4519,6 +4581,7 @@ function defaultMatchSettings(gameId) {
   if (gameId === 'tarneeb41') return { target: 41 };
   if (gameId === 'basra') return { mode: 'egyptian', target: 101 };
   if (gameId === 'proverb') return { level: 'easy' };
+  if (gameId === 'imposter') return { impCount: 1, impCat: 'on' };
   if (gameId === 'war') return { target: 0 };
   if (gameId === 'autobis') return { categories: AUTOBIS_DEFAULT_CATEGORIES.slice(), rounds: 3, pointsUnique: 10, pointsDup: 5 };
   return {};
@@ -4532,6 +4595,19 @@ const DIFF_LEVELS = {
   medium: { label: 'متوسط', time: 1, hint: 0, note: 'زي المعتاد — وقت ومساعدات عادية.', noteCard: 'زي المعتاد — وقت ومساعدات عادية' },
   hard: { label: 'صعب', time: 0.6, hint: -1, note: 'الوقت أقل بـ٤٠٪، ومساعدة أقل.', noteCard: 'من غير إبراز ولا نصايح' }
 };
+/* عدّاد rev مشترك لكل الألعاب: كل كتابة على state لازم تزيده واحد بالظبط.
+   الحساب من الستيت المحلي لوحده بيفشل لو حصلت كتابتين ورا بعض قبل ما الستيت
+   يتحدّث، وساعتها الكتابة التانية بترفض (PERMISSION_DENIED: rev X != Y).
+   بندي لنفسنا مهلة كتابة واحدة قدام الستيت، ولو فشلت بنزامن تاني. */
+let SG_REV_SENT = 0;
+function nextRev() {
+  const live = (S.room && S.room.state && S.room.state.rev) || 0;
+  const next = (SG_REV_SENT > live && SG_REV_SENT - live <= 1) ? SG_REV_SENT + 1 : live + 1;
+  SG_REV_SENT = next;
+  return next;
+}
+function revResync() { SG_REV_SENT = 0; }
+
 function diffLevel() {
   const v = (S.room && S.room.meta && S.room.meta.settings) ? S.room.meta.settings.difficulty : null;
   return DIFF_LEVELS[v] ? v : 'medium';
@@ -4618,7 +4694,7 @@ async function abandonRound(tp) {
   try {
     await S.db.update({
       [`rooms/${S.room.code}/state/pub`]: next,
-      [`rooms/${S.room.code}/state/rev`]: (st.rev || 0) + 1
+      [`rooms/${S.room.code}/state/rev`]: nextRev()
     });
   } catch (e) { }
   /* الشريط بيتشال على طول — مش بنستنى الدورة الجاية */
@@ -5217,6 +5293,24 @@ function renderMatchSettingsBase(meta) {
           <button class="opt ${lvl === 'hard' ? 'on' : ''}" data-setting="level" data-value="hard">صعب</button>
         </div>
         <div class="tiny muted mt-12">المستوى بيفضل ثابت طول الماتش. السهل أمثاله مشهورة واختياراته واضحة، والصعب أمثاله مش معروفة واختياراته قريبة من بعضها.</div>
+      </div>`;
+  }
+  if (gid === 'imposter') {
+    const cnt = Number(st.impCount) === 2 ? 2 : 1;
+    const cat = st.impCat !== 'off';
+    return `<div class="section-title"><h3>إعدادات الجولة</h3></div>
+      <div class="card">
+        <div class="bold mb-8">عدد الإمبوسترين</div>
+        <div class="opt-row">
+          <button class="opt ${cnt === 1 ? 'on' : ''}" data-setting="impCount" data-value="1">واحد</button>
+          <button class="opt ${cnt === 2 ? 'on' : ''}" data-setting="impCount" data-value="2">اتنين</button>
+        </div>
+        <div class="bold mb-8 mt-12">الإمبوستر يعرف الفئة؟</div>
+        <div class="opt-row">
+          <button class="opt ${cat ? 'on' : ''}" data-setting="impCat" data-value="on">يعرف</button>
+          <button class="opt ${!cat ? 'on' : ''}" data-setting="impCat" data-value="off">ميعرفش</button>
+        </div>
+        <div class="tiny muted mt-12">الإمبوستر مايشوفش الكلمة السرية في أي حال. لو «ميعرفش» بيتعرف على الفئة من كلام اللاعبين بس.</div>
       </div>`;
   }
   if (gid === 'shayeb') {
@@ -6693,7 +6787,7 @@ async function basraPlay(meId, cardId, takeIds) {
      عشان ورق الطاولة الفاضل في آخر الجولة يروح له */
   if (taken.length) upd[`rooms/${code}/state/pub/lastCapture`] = { by: meId, cards: allTaken };
   upd[`rooms/${code}/state/turnPlayerId`] = nextTurn;
-  upd[`rooms/${code}/state/rev`] = (st.rev || 0) + 1;
+  upd[`rooms/${code}/state/rev`] = nextRev();
 
   await S.db.update(upd);
 
@@ -6803,7 +6897,7 @@ async function basraFinishRound() {
   upd[`rooms/${code}/state/pub/roundOver`] = true;
   upd[`rooms/${code}/state/phase`] = done ? 'finished' : 'roundEnd';
   upd[`rooms/${code}/state/turnPlayerId`] = null;
-  upd[`rooms/${code}/state/rev`] = (st.rev || 0) + 1;
+  upd[`rooms/${code}/state/rev`] = nextRev();
   await S.db.update(upd);
 
   if (done) {
@@ -7190,7 +7284,7 @@ async function autobisStopRound(me, byRelay, lastLocal) {
      لكن لو المضيف بيطبّق أمر ضيف، مفيش «لسه بيكتب» على جهاز المضيف — الجولة تتقفل. */
   const stillHere = byRelay ? [] : myPlayers().filter(p => p.id !== me.id && !autobisSubmitted(round, p.id));
   if (stillHere.length) {
-    upd[`rooms/${code}/state/rev`] = (st.rev || 0) + 1;
+    upd[`rooms/${code}/state/rev`] = nextRev();
     await S.db.update(upd);
     S.activePlayerId = null;
     if (S.abDraft) S.abDraft[round] = null;
@@ -7200,7 +7294,7 @@ async function autobisStopRound(me, byRelay, lastLocal) {
   }
   const nextPub = Object.assign({}, pub, { roundPhase: 'review', stoppedBy: me.id });
   upd[`rooms/${code}/state/pub`] = nextPub;
-  upd[`rooms/${code}/state/rev`] = (st.rev || 0) + 1;
+  upd[`rooms/${code}/state/rev`] = nextRev();
   await S.db.update(upd);
   S.activePlayerId = null;
   if (S.abDraft) S.abDraft[round] = null;
@@ -7231,7 +7325,7 @@ async function autobisScore(round) {
   });
   upd[`rooms/${code}/state/pub/roundPhase`] = 'done';
   upd[`rooms/${code}/state/pub/roundTotals`] = scored.totals;
-  upd[`rooms/${code}/state/rev`] = (st.rev || 0) + 1;
+  upd[`rooms/${code}/state/rev`] = nextRev();
   await S.db.update(upd);
 }
 
@@ -7249,7 +7343,7 @@ async function autobisNextRound(round) {
     /* التعادل مش فوز: لو أكتر من واحد على نفس أعلى نقطة يبقى محدش كسب،
        فما ينفعش ياخدوا إنجاز «أول فوز» ولا يتسجلوا كسبانين في السجل */
     const tie = winnerIds.length > 1 && max > 0;
-    await S.db.update({ [`rooms/${code}/state/phase`]: 'finished', [`rooms/${code}/state/rev`]: (st.rev || 0) + 1 });
+    await S.db.update({ [`rooms/${code}/state/phase`]: 'finished', [`rooms/${code}/state/rev`]: nextRev() });
     await publishResults({ winnerIds, loserIds, matchId: `autobis_${S.room.meta.startedAt}`, tie });
     return;
   }
@@ -7260,7 +7354,7 @@ async function autobisNextRound(round) {
     [`rooms/${code}/state/pub`]: Object.assign({}, pub, {
       letter, roundPhase: 'writing', roundTotals: null, stoppedBy: null
     }),
-    [`rooms/${code}/state/rev`]: (st.rev || 0) + 1
+    [`rooms/${code}/state/rev`]: nextRev()
   });
   S.activePlayerId = null;
 }
@@ -7745,9 +7839,12 @@ function trickStripHTML(pub) {
     ? (trumpSuit === 'NT' ? 'بلا طرنيب'
       : `طرنيب ${SUIT_SYMBOL[trumpSuit]} ${SUIT_NAME[trumpSuit]}`)
     : 'مفيش طرنيب';
+  /* الألعاب اللي مفيهاش طرنيب خالص (زي الاستيميشن) مينفعش يبان فيها
+     «مفيش طرنيب» — دي كانت كلمة متبقية من الطرنيب */
+  const noTrumpGame = pub.game === 'estimation';
   return `<div class="table-strip">
     <span class="ts">الجولة ${arD(pub.round || 1)}</span>
-    <span class="ts mint">${trump}</span>
+    ${noTrumpGame ? '' : `<span class="ts mint">${trump}</span>`}
     <span class="ts">الهدف ${arD(pub.target || 0)}</span>
     <button class="ts" data-act="guide" style="border:0;cursor:pointer">إزاي نلعب؟</button>
   </div>`;
@@ -8438,7 +8535,7 @@ async function meldDraw(source) {
   upd[`rooms/${code}/players/${me.id}/cardCount`] = ids.length;
   upd[`rooms/${code}/players/${me.id}/hv`] = meldHandValue(ids);
   upd[`rooms/${code}/state/pub`] = next;
-  upd[`rooms/${code}/state/rev`] = (st.rev || 0) + 1;
+  upd[`rooms/${code}/state/rev`] = nextRev();
   await S.db.update(upd);
 }
 
@@ -8473,7 +8570,7 @@ async function meldDeckOut() {
     upd[`rooms/${code}/state/turnPlayerId`] = null;
   }
   upd[`rooms/${code}/state/pub`] = next;
-  upd[`rooms/${code}/state/rev`] = (st.rev || 0) + 1;
+  upd[`rooms/${code}/state/rev`] = nextRev();
   await S.db.update(upd);
   if (done && isHost()) {
     /* نستنى لحظة لحد ما النقط الجديدة توصل للحالة قبل ما نسجل النتيجة */
@@ -8522,7 +8619,7 @@ async function meldLay(ids) {
   upd[`rooms/${code}/players/${me.id}/cardCount`] = left.length;
   upd[`rooms/${code}/players/${me.id}/hv`] = meldHandValue(left);
   upd[`rooms/${code}/state/pub`] = next;
-  upd[`rooms/${code}/state/rev`] = (st.rev || 0) + 1;
+  upd[`rooms/${code}/state/rev`] = nextRev();
   await S.db.update(upd);
 }
 
@@ -8561,7 +8658,7 @@ async function meldDiscard(cardId) {
       upd[`rooms/${code}/state/turnPlayerId`] = null;
     }
     upd[`rooms/${code}/state/pub`] = next;
-    upd[`rooms/${code}/state/rev`] = (st.rev || 0) + 1;
+    upd[`rooms/${code}/state/rev`] = nextRev();
     await S.db.update(upd);
     if (done && isHost()) {
       await publishResults({
@@ -8576,7 +8673,7 @@ async function meldDiscard(cardId) {
   next.phase = 'draw';
   next.turn = meldNextSeat(players.length, pub.turn);
   upd[`rooms/${code}/state/pub`] = next;
-  upd[`rooms/${code}/state/rev`] = (st.rev || 0) + 1;
+  upd[`rooms/${code}/state/rev`] = nextRev();
   upd[`rooms/${code}/state/turnPlayerId`] = players[next.turn].id;
   await S.db.update(upd);
 }
@@ -9135,7 +9232,7 @@ async function proverbAnswer(seat, idx) {
   next.reveal = { seat, picked: idx, correct, answer: q.a };
   const upd = {};
   upd[`rooms/${S.room.code}/state/pub`] = next;
-  upd[`rooms/${S.room.code}/state/rev`] = (st.rev || 0) + 1;
+  upd[`rooms/${S.room.code}/state/rev`] = nextRev();
   if (correct) {
     next.scores = Object.assign({}, next.scores || {}, { [pid]: ((next.scores || {})[pid] || 0) + 1 });
     upd[`rooms/${S.room.code}/players/${pid}/score`] = next.scores[pid];
@@ -9173,13 +9270,13 @@ async function proverbNext() {
     upd[`rooms/${code}/state/pub`] = next;
     upd[`rooms/${code}/state/phase`] = 'finished';
     upd[`rooms/${code}/state/turnPlayerId`] = null;
-    upd[`rooms/${code}/state/rev`] = (st.rev || 0) + 1;
+    upd[`rooms/${code}/state/rev`] = nextRev();
     await S.db.update(upd);
     return;
   }
   upd[`rooms/${code}/state/pub`] = next;
   upd[`rooms/${code}/state/turnPlayerId`] = next.order[next.turn];
-  upd[`rooms/${code}/state/rev`] = (st.rev || 0) + 1;
+  upd[`rooms/${code}/state/rev`] = nextRev();
   await S.db.update(upd);
 }
 
@@ -9319,7 +9416,7 @@ async function ratherVote(seat, choice) {
     upd[`rooms/${S.room.code}/state/turnPlayerId`] = next.order[next.voter];
   }
   upd[`rooms/${S.room.code}/state/pub`] = next;
-  upd[`rooms/${S.room.code}/state/rev`] = (st.rev || 0) + 1;
+  upd[`rooms/${S.room.code}/state/rev`] = nextRev();
   await S.db.update(upd);
 }
 
@@ -9354,13 +9451,13 @@ async function ratherNext() {
     upd[`rooms/${code}/state/pub`] = next;
     upd[`rooms/${code}/state/phase`] = 'finished';
     upd[`rooms/${code}/state/turnPlayerId`] = null;
-    upd[`rooms/${code}/state/rev`] = (st.rev || 0) + 1;
+    upd[`rooms/${code}/state/rev`] = nextRev();
     await S.db.update(upd);
     return;
   }
   upd[`rooms/${code}/state/pub`] = next;
   upd[`rooms/${code}/state/turnPlayerId`] = next.order[0];
-  upd[`rooms/${code}/state/rev`] = (st.rev || 0) + 1;
+  upd[`rooms/${code}/state/rev`] = nextRev();
   await S.db.update(upd);
 }
 
@@ -11917,6 +12014,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   wireChrome();
   $('#btn-start').onclick = () => { sfx('win'); enterApp(); };
   S.dbReady = initBackend();
+  /* لينك الدعوة ?room=CODE بيدخل الغرفة على طول، من غير شاشة البداية */
+  try {
+    const rp = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
+    if (/^[A-Z0-9]{6}$/.test(rp)) S.dbReady.then(() => setTimeout(() => { try { if (!S.room) enterApp(); } catch (e) { } }, 700));
+  } catch (e) { }
   /* خطاف تشخيص: يشتغل بس لو العنوان فيه ?debug=1 */
   if (new URLSearchParams(location.search).get('debug') === '1') {
     window.__SG_LIVE__ = {
@@ -12058,7 +12160,7 @@ async function mafiaSet(mut) {
   const code = S.room.code;
   await S.db.update({
     [`rooms/${code}/state/pub`]: next,
-    [`rooms/${code}/state/rev`]: (st.rev || 0) + 1
+    [`rooms/${code}/state/rev`]: nextRev()
   });
 }
 
@@ -13828,6 +13930,25 @@ const IMP_BANK = [
 
 let impTick = null;
 let impGateKey = null;
+let impPending = null;
+
+function impImpCount() {
+  const st = (S.room && S.room.meta && S.room.meta.settings) || {};
+  return Number(st.impCount) === 2 ? 2 : 1;
+}
+function impCatKnown() {
+  const st = (S.room && S.room.meta && S.room.meta.settings) || {};
+  return st.impCat !== 'off';
+}
+function impIsImp(pub, pid) {
+  if (!pub || !pid) return false;
+  if (pub.imposters && pub.imposters.length && pub.imposters.indexOf(pid) >= 0) return true;
+  return pub.imposter === pid;
+}
+function impImpNames(pub) {
+  const ids = (pub.imposters && pub.imposters.length) ? pub.imposters : [pub.imposter];
+  return ids.map(impNameOf).filter(Boolean).join(' و ');
+}
 
 function impPub() {
   const p = S.room && S.room.state && S.room.state.pub;
@@ -13868,12 +13989,14 @@ function impClueOrder(ids, imposter, rng) {
 }
 
 function impBuildRound(players, scores, plan, roundNo, used) {
-  const imposter = plan[roundNo - 1];
+  const wantImp = Math.max(1, Math.min(impImpCount(), players.length - 1));
+  const imposters = plan.slice(0, wantImp);
+  const imposter = imposters[0];
   const pick = impPickWord(used);
   const order = impClueOrder(players.map(p => p.id), imposter, cryptoRng());
   return {
     kind: 'party', game: 'imposter', phase: 'deal', roundPhase: 'deal',
-    round: roundNo, total: plan.length, plan, imposter,
+    round: roundNo, total: plan.length, plan, imposter, imposters,
     cat: pick.t, word: pick.w, used: (used || []).concat([pick.w]),
     order, dealIdx: 0, clueTurn: 0, deadline: null,
     voters: [], voter: 0, votes: {}, tally: null, tied: [], runoffVotes: {},
@@ -13900,12 +14023,44 @@ async function startImposter(players) {
   await S.db.update(upd);
 }
 
+/* الـrev لازم يزيد واحد بالظبط في كل كتابة. لو حسبناه من الستيت المحلي
+   في لوب سريع، الكتابة التانية بتتحسب على نفس الرقم وبتترفض
+   (PERMISSION_DENIED: rev X != Y) — فبنعدّه عندنا ونزامنه مع الستيت. */
+function impNextRev() { return nextRev(); }
+
 async function impWrite(next, extra) {
   const code = S.room.code;
   const upd = Object.assign({}, extra || {});
   upd[`rooms/${code}/state/pub`] = next;
-  upd[`rooms/${code}/state/rev`] = ((S.room.state && S.room.state.rev) || 0) + 1;
-  await S.db.update(upd);
+  upd[`rooms/${code}/state/rev`] = impNextRev();
+  try {
+    await S.db.update(upd);
+  } catch (e) {
+    revResync();
+    throw e;
+  }
+}
+
+/* «تمام» بيتسجل من جهاز اللاعب، والمضيف هو اللي بينقل الحالة —
+   كده مفيش انتقال معتمد على صلاحية كتابة جهاز اللاعب */
+function impReadyOf(pub, kind, key) {
+  const r = pub && pub.ready;
+  return (r && r.kind === kind && String(r.key) === String(key)) ? r : null;
+}
+
+async function impMarkReady(kind, key, pid) {
+  const pub = impPub();
+  if (!pub || impReadyOf(pub, kind, key)) return;
+  const code = S.room.code;
+  const upd = {};
+  upd[`rooms/${code}/state/pub/ready`] = { kind, key: String(key), pid: pid || null, at: nowMs() };
+  upd[`rooms/${code}/state/rev`] = impNextRev();
+  try {
+    await S.db.update(upd);
+  } catch (e) {
+    revResync();
+    throw e;
+  }
 }
 
 async function impDealNext() {
@@ -13913,6 +14068,7 @@ async function impDealNext() {
   if (!pub || pub.phase !== 'deal') return;
   if (!sgLock('imp:deal:' + pub.round + ':' + pub.dealIdx)) return;
   const next = JSON.parse(JSON.stringify(pub));
+  delete next.ready;
   impGateKey = null;
   next.dealIdx = (pub.dealIdx || 0) + 1;
   if (next.dealIdx >= (pub.order || []).length) {
@@ -13931,12 +14087,24 @@ function impClueSeq(pub) {
   return order.concat(order.slice().reverse());
 }
 
+/* مين يسأل مين: الأسئلة بتمشي على الترتيب، وكل واحد بيسأل اللي بعده */
+function impAskPair(pub) {
+  const order = pub.order || [];
+  const seq = impClueSeq(pub);
+  const turn = pub.clueTurn || 0;
+  const asker = seq[turn] || null;
+  const i = order.indexOf(asker);
+  const target = order.length ? order[(i + 1) % order.length] : null;
+  return { seq, turn, asker, target };
+}
+
 async function impClueNext() {
   const pub = impPub();
   if (!pub || pub.phase !== 'clue') return;
   if (!sgLock('imp:clue:' + pub.round + ':' + pub.clueTurn)) return;
   const seq = impClueSeq(pub);
   const next = JSON.parse(JSON.stringify(pub));
+  delete next.ready;
   next.clueTurn = (pub.clueTurn || 0) + 1;
   if (next.clueTurn >= seq.length) {
     next.phase = 'talk'; next.roundPhase = 'talk';
@@ -13987,7 +14155,7 @@ async function impSettleVotes(pub, votes, phase) {
   if (top.length === 1) {
     next.out = top[0];
     next.votes = votes;
-    if (top[0] === pub.imposter) {
+    if (impIsImp(pub, top[0])) {
       next.phase = 'guess'; next.roundPhase = 'guess';
       next.guess = ''; next.guessOk = null;
       await impWrite(next);
@@ -14069,7 +14237,8 @@ async function impApplyVote(seat, targetId) {
 async function impGuessSubmit(text) {
   const pub = impPub();
   if (!pub || pub.phase !== 'guess') return;
-  if (!myPlayers().some(p => p.id === pub.imposter)) return;
+  const guesser = impIsImp(pub, pub.out) ? pub.out : pub.imposter;
+  if (!myPlayers().some(p => p.id === guesser)) return;
   const val = String(text || '').trim();
   if (!val) { toast('اكتب تخمينك الأول', 'err'); return; }
   const act = document.activeElement; if (act && act.blur) act.blur();
@@ -14077,9 +14246,9 @@ async function impGuessSubmit(text) {
   const next = JSON.parse(JSON.stringify(pub));
   next.guess = val;
   next.guessOk = ok;
-  const correct = Object.keys(pub.votes || {}).filter(k => pub.votes[k] === pub.imposter)
+  const correct = Object.keys(pub.votes || {}).filter(k => impIsImp(pub, pub.votes[k]))
     .map(k => (pub.voters || [])[k]).filter(Boolean);
-  await impFinishRound(next, ok ? 'caught-right' : 'caught-wrong', { out: pub.imposter, tally: pub.tally, correct });
+  await impFinishRound(next, ok ? 'caught-right' : 'caught-wrong', { out: guesser, tally: pub.tally, correct });
 }
 
 /* حد قال الكلمة بصوت عالي — المضيف بيقول مين */
@@ -14089,7 +14258,7 @@ async function impSaidWord(pid) {
   if (pub.phase !== 'clue' && pub.phase !== 'talk' && pub.phase !== 'vote') return;
   if (!sgLock('imp:said:' + pub.round)) return;
   const next = JSON.parse(JSON.stringify(pub));
-  if (pid === pub.imposter) await impFinishRound(next, 'imposter-said', { out: null, saidBy: pid });
+  if (impIsImp(pub, pid)) await impFinishRound(next, 'imposter-said', { out: null, saidBy: pid });
   else await impFinishRound(next, 'civilian-said', { out: null, saidBy: pid });
 }
 
@@ -14100,16 +14269,17 @@ async function impFinishRound(next, kind, info) {
   const scores = Object.assign({}, next.scores || {});
   const awards = {};
   const add = (pid, n) => { if (!pid || !n) return; awards[pid] = (awards[pid] || 0) + n; scores[pid] = (scores[pid] || 0) + n; };
-  if (kind === 'escape' || kind === 'civilian-said') add(imposter, 3);
-  if (kind === 'imposter-said') add(imposter, 2);
-  if (kind === 'caught-right') { add(imposter, 2); (info.correct || []).forEach(id => add(id, 1)); }
+  const imps = (next.imposters && next.imposters.length) ? next.imposters : [imposter];
+  if (kind === 'escape' || kind === 'civilian-said') imps.forEach(id => add(id, 3));
+  if (kind === 'imposter-said') add(info.saidBy || imposter, 2);
+  if (kind === 'caught-right') { imps.forEach(id => add(id, 2)); (info.correct || []).forEach(id => add(id, 1)); }
   if (kind === 'caught-wrong') { (info.correct || []).forEach(id => add(id, 1)); }
   next.scores = scores;
   next.phase = 'roundEnd'; next.roundPhase = 'roundEnd';
   next.deadline = null; next.turnPlayerId = null;
   next.out = info.out || null;
   next.last = {
-    kind, imposter, word: next.word, cat: next.cat, out: info.out || null,
+    kind, imposter, imposters: imps, word: next.word, cat: next.cat, out: info.out || null,
     correct: info.correct || [], tie: !!info.tie, saidBy: info.saidBy || null,
     tally: info.tally || next.tally || null, awards,
     voters: (next.voters || []).slice(),
@@ -14183,13 +14353,13 @@ function impClock(pub) {
 
 /* كارت اللاعب: نفس الشكل للكل — اللي بيتغير بس اللي جواه */
 function impCardFaceHTML(pub, pid) {
-  const isImp = pid === pub.imposter;
+  const isImp = impIsImp(pub, pid);
   const row = (label, value, big) => `<div style="margin-top:10px">
       <div class="tiny muted">${label}</div>
       <div class="bold" style="${big ? 'font-size:26px' : 'font-size:18px'}">${value}</div>
     </div>`;
   return `<div style="min-height:150px;display:flex;flex-direction:column;justify-content:center">
-      ${row('الفئة', esc(pub.cat), false)}
+      ${isImp && !impCatKnown() ? '' : row('الفئة', esc(pub.cat), false)}
       ${isImp
       ? row('الكلمة', '؟؟؟', true) + `<div class="tiny muted" style="margin-top:12px">إنت الإمبوستر. مفيش كلمة عندك — اسمع كلامهم وخمّن.</div>`
       : row('الكلمة', esc(pub.word), true) + `<div class="tiny muted" style="margin-top:12px">متقولش الكلمة بصوت عالي، ومتقولهاش لحد.</div>`}
@@ -14218,6 +14388,7 @@ function renderImposter(node) {
         <div class="bold mt-8">${esc(curName)} بيشوف كارته</div>
         <div class="tiny muted mt-8">مستنيينه يخلص — والباقي ميبصش في الشاشة.</div>
         <div class="tiny muted mt-8">${arD((pub.dealIdx || 0) + 1)} من ${arD((pub.order || []).length)}</div></div></div>`;
+      if (isHost() && impReadyOf(pub, 'deal', pub.dealIdx)) setTimeout(() => { impDealNext().catch(() => { }); }, 120);
       return;
     }
     const gateKey = 'd' + pub.round + ':' + pub.dealIdx;
@@ -14259,18 +14430,24 @@ function renderImposter(node) {
       cardEl.addEventListener('pointerleave', () => showFace(false));
     }
     node.onclick = async (e) => {
-      if (e.target.closest('[data-act="impdone"]')) { showFace(false); await impDealNext(); }
+      if (!e.target.closest('[data-act="impdone"]')) return;
+      showFace(false);
+      if (isHost()) { await impDealNext(); return; }
+      await impMarkReady('deal', pub.dealIdx, cur);
     };
+    if (isHost() && impReadyOf(pub, 'deal', pub.dealIdx)) setTimeout(() => { impDealNext().catch(() => { }); }, 120);
     return;
   }
 
-  /* ------------------------------ الكلمات ------------------------------ */
+  /* --------------------------- الأسئلة المرتّبة --------------------------- */
   if (pub.phase === 'clue') {
-    const seq = impClueSeq(pub);
-    const turn = pub.clueTurn || 0;
-    const cur = seq[turn];
-    const curName = impNameOf(cur);
+    const pair = impAskPair(pub);
+    const turn = pair.turn;
+    const seq = pair.seq;
+    const askerP = pair.asker ? playerById(pair.asker) : null;
+    const targetP = pair.target ? playerById(pair.target) : null;
     const lap = turn < (pub.order || []).length ? 1 : 2;
+    const mine = !!(pair.asker && myPlayers().some(p => p.id === pair.asker));
     const saidList = isHost()
       ? `<details class="mt-12"><summary class="tiny muted" style="cursor:pointer">حد قال الكلمة السرية بصوت عالي؟</summary>
           <div class="tiny muted mt-8">دوس على اسم اللي قالها. مدني قالها = الإمبوستر بياخد الجولة، والإمبوستر نفسه قالها = بياخد نقطتين.</div>
@@ -14282,18 +14459,23 @@ function renderImposter(node) {
     node.innerHTML = `${head('imp-center')}
       <div class="card center">
         <div class="row-between"><span class="chip">لفة ${arD(lap)} من ٢</span><span class="chip gray">الفئة: ${esc(pub.cat)}</span></div>
-        <div style="font-size:40px;margin-top:8px">💬</div>
-        <div class="bold mt-8">دور ${esc(curName)}</div>
-        <div class="tiny muted mt-8">كلمة واحدة عن الكلمة السرية. من غير الكلمة نفسها، ولا الفئة، ولا كلمة على وزنها.</div>
-        <button class="btn btn-primary btn-block mt-12" data-act="impclue">قال كلمته — اللي بعده</button>
+        <div style="font-size:40px;margin-top:8px">❓</div>
+        <div class="bold mt-8" style="font-size:21px">${esc(askerP ? askerP.name : '...')} اسأل ${esc(targetP ? targetP.name : '...')}</div>
+        <div class="tiny muted mt-8">سؤال واحد عن الكلمة، والإجابة قصيرة. محدش يقول الكلمة نفسها ولا الفئة.</div>
+        ${mine
+        ? '<button class="btn btn-primary btn-block mt-12" data-act="impclue">سألت — اللي بعده</button>'
+        : `<div class="tiny muted mt-8">مستنيين ${esc(askerP ? askerP.name : '')} يسأل.</div>`}
       </div>
       ${saidList}
       <div class="tiny muted center mt-8">${arD(turn + 1)} من ${arD(seq.length)}</div></div>`;
     node.onclick = async (e) => {
       const sb = e.target.closest('[data-said]');
       if (sb) { await impSaidWord(sb.dataset.said); return; }
-      if (e.target.closest('[data-act="impclue"]')) await impClueNext();
+      if (!e.target.closest('[data-act="impclue"]')) return;
+      if (isHost()) { await impClueNext(); return; }
+      await impMarkReady('ask', turn, pair.asker);
     };
+    if (isHost() && impReadyOf(pub, 'ask', turn)) setTimeout(() => { impClueNext().catch(() => { }); }, 120);
     return;
   }
 
@@ -14359,6 +14541,24 @@ function renderImposter(node) {
       };
       return;
     }
+    const pendKey = pub.round + ':' + pub.phase + ':' + seat;
+    const pend = (impPending && impPending.key === pendKey) ? playerById(impPending.pid) : null;
+    if (pend) {
+      node.innerHTML = `${head('imp-center')}
+        <div class="card center">
+          <div class="bold">متأكد إنك بتصوّت لـ ${esc(pend.name)}؟</div>
+          <div class="tiny muted mt-8">بعد التأكيد مش هتقدر تغيّر صوتك.</div>
+          <button class="btn btn-primary btn-block mt-12" data-act="impok">أيوة، صوّت</button>
+          <button class="btn btn-ghost btn-block mt-8" data-act="impback">غيّر</button>
+        </div></div>`;
+      node.onclick = async (e) => {
+        const b = e.target.closest('[data-act]');
+        if (!b) return;
+        if (b.dataset.act === 'impok') { const pid = impPending.pid; impPending = null; await impVote(seat, pid); }
+        if (b.dataset.act === 'impback') { impPending = null; renderImposter(node); }
+      };
+      return;
+    }
     const suspects = isRunoff
       ? players.filter(p => (pub.tied || []).indexOf(p.id) >= 0)
       : players.filter(p => p.id !== voterPid);
@@ -14368,18 +14568,19 @@ function renderImposter(node) {
         ${isRunoff ? '<div class="tiny muted mb-8">الأصوات اتعدلت، فبنعيد التصويت بين المتعادلين بس.</div>' : '<div class="tiny muted mb-8">مين اللي شكله مش عارف الكلمة؟</div>'}
         ${suspects.map(p => `<button class="btn btn-ghost btn-block mt-8" data-impsus="${p.id}">${esc(p.name)}</button>`).join('')}
       </div></div>`;
-    node.onclick = async (e) => {
+    node.onclick = (e) => {
       const b = e.target.closest('[data-impsus]');
       if (!b) return;
-      await impVote(seat, b.dataset.impsus);
+      impPending = { seat, pid: b.dataset.impsus, key: pub.round + ':' + pub.phase + ':' + seat };
+      renderImposter(node);
     };
     return;
   }
 
   /* ------------------------------ التخمين ------------------------------ */
   if (pub.phase === 'guess') {
-    const impName = impNameOf(pub.imposter);
-    const mine = myPlayers().some(p => p.id === pub.imposter);
+    const impName = impImpNames(pub);
+    const mine = myPlayers().some(p => impIsImp(pub, p.id));
     if (!mine) {
       node.innerHTML = `${head('imp-center')}
         <div class="card center"><div style="font-size:44px">🤔</div>
@@ -14718,7 +14919,7 @@ async function mysideApplyAcks() {
     const st = S.room.state || {};
     await S.db.update({
       [`rooms/${S.room.code}/state/turnPlayerId`]: val.asker,
-      [`rooms/${S.room.code}/state/rev`]: (st.rev || 0) + 1
+      [`rooms/${S.room.code}/state/rev`]: nextRev()
     });
   }
 }
@@ -14772,7 +14973,7 @@ async function mysideAsk(rawText) {
   }
   S.mysideDraft = '';
   upd[`rooms/${S.room.code}/state/pub`] = next;
-  upd[`rooms/${S.room.code}/state/rev`] = (st.rev || 0) + 1;
+  upd[`rooms/${S.room.code}/state/rev`] = nextRev();
   await S.db.update(upd);
   /* رسم فوري: من غير كده شاشة السائل تفضل على خانة السؤال، ومتابعة الإجابة
      (اللي بتتعمل في رسم مرحلة الإجابة) ما تبدأش خالص */
@@ -14851,7 +15052,7 @@ async function mysideApplyAnswer(_stale, a) {
   next.q = null;
   await S.db.update({
     [`rooms/${S.room.code}/state/pub`]: next,
-    [`rooms/${S.room.code}/state/rev`]: (st.rev || 0) + 1
+    [`rooms/${S.room.code}/state/rev`]: nextRev()
   });
 }
 
@@ -14876,7 +15077,7 @@ async function mysideNext() {
   const upd = {};
   upd[`rooms/${S.room.code}/state/pub`] = next;
   upd[`rooms/${S.room.code}/state/turnPlayerId`] = next.asker;
-  upd[`rooms/${S.room.code}/state/rev`] = (st.rev || 0) + 1;
+  upd[`rooms/${S.room.code}/state/rev`] = nextRev();
   await S.db.update(upd);
 }
 
@@ -14899,7 +15100,7 @@ async function mysideGuess(idx) {
   upd[`rooms/${S.room.code}/players/${next.answerer}/mysideVerdict`] = null;
   const upd = {};
   upd[`rooms/${S.room.code}/state/pub`] = next;
-  upd[`rooms/${S.room.code}/state/rev`] = (st.rev || 0) + 1;
+  upd[`rooms/${S.room.code}/state/rev`] = nextRev();
   await S.db.update(upd);
 }
 
@@ -14947,7 +15148,7 @@ async function mysideApplyGuess(pub, ok) {
     next.last = null;
   }
   upd[`rooms/${code}/state/pub`] = next;
-  upd[`rooms/${code}/state/rev`] = (st.rev || 0) + 1;
+  upd[`rooms/${code}/state/rev`] = nextRev();
   upd[`rooms/${code}/players/${pub.answerer}/mysideVerdict`] = null;
   await S.db.update(upd);
   if (ok) {
