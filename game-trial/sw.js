@@ -1,9 +1,34 @@
-/* service worker بسيط: مفيش كاش خالص، كل طلب بيروح للشبكة زي ما هو.
-   وجوده هو اللي بيخلي كروم يسمح بتثبيت التطبيق من غير ما نعرض اللعبة
-   لنسخة قديمة محفوظة. */
+/* service worker: network-first لصفحة اللعبة، والكاش باسم البيلد.
+   كل بيلد جديد بياخد كاش جديد، وأول تفعيل بيمسح كل الكاش القديم. */
+const CACHE = 'sweet-game-c2208a21';
+
 self.addEventListener('install', function () { self.skipWaiting(); });
-self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
+
+self.addEventListener('activate', function (e) {
+  e.waitUntil((async function () {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    await self.clients.claim();
+  })());
+});
+
 self.addEventListener('fetch', function (e) {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(fetch(e.request));
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const isDoc = req.mode === 'navigate' || (req.headers.get('accept') || '').indexOf('text/html') >= 0;
+  if (isDoc) {
+    e.respondWith((async function () {
+      try {
+        const fresh = await fetch(req, { cache: 'no-store' });
+        const c = await caches.open(CACHE);
+        try { c.put(req, fresh.clone()); } catch (err) { }
+        return fresh;
+      } catch (err) {
+        const cached = await caches.match(req);
+        return cached || Response.error();
+      }
+    })());
+    return;
+  }
+  e.respondWith(fetch(req));
 });
