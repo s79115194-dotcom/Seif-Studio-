@@ -525,10 +525,11 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
   color: var(--violet-600);
 }
 .steal-row {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, 54px);
+  gap: 10px 12px;
   justify-content: center;
+  justify-items: center;
   padding: 6px 0;
 }
 .steal-card {
@@ -766,23 +767,25 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
   align-items: center;
   pointer-events: none;
   width: 100%;
-  padding: 0 var(--pad) 6px;
+  background: var(--bg);
+  padding: 8px var(--pad) 8px;
   margin: 0 auto;
 }
 #toast-host:empty { display: none; }
 .toast {
-  background: var(--violet-900);
-  color: #fff;
-  padding: 12px 18px;
-  border-radius: var(--r-pill);
-  font-size: 14px;
+  width: 100%;
+  border-radius: var(--r-sm);
+  background: var(--violet-100);
+  color: var(--violet-700, var(--ink));
+  padding: 10px 16px;
+  font-size: 13px;
   font-weight: 700;
   box-shadow: var(--shadow-lg);
   animation: toastIn .3s var(--ease) both;
   text-align: center;
 }
-.toast.err { background: #a02b2f; }
-.toast.ok { background: #067a55; }
+.toast.err { background: var(--red-100, #fde8e8); color: #a02b2f; }
+.toast.ok { background: var(--mint-100, #dcfcef); color: #067a55; }
 
 /* modal */
 .modal-host {
@@ -1337,6 +1340,7 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
     </div>
     <button class="conn-pill off" id="conn-state"><span class="conn-dot"></span>جاري الاتصال</button>
   </header>
+<div id="toast-host"></div>
 
   <main class="content">
     <div class="banner warn hidden" id="resume-banner"></div>
@@ -1376,7 +1380,6 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
 </div>
 
 <div class="modal-host" id="modal-host"><div class="modal" id="modal-box"></div></div>
-<div id="toast-host"></div>
 <div id="confetti"></div>
 
 <script type="module">
@@ -4276,6 +4279,11 @@ function renderShayeb(node) {
   const fromP = playerById(fromId);
   /* أوراق الخصم اللي هنسحب منها: بنجيبها مرة واحدة وبنعرضها مقلوبة */
   if (showHand && fromId) ensureSteal(fromId);
+  /* صف الأوراق المقلوبة يبان كامل — بنزحلق عليه بعد الرسم */
+  if (showHand) setTimeout(() => {
+    const row = document.querySelector('.steal-row');
+    if (row) row.scrollIntoView({ block: 'nearest' });
+  }, 60);
   const hand = (S.room.hands && S.room.hands[turn]) || {};
 
   node.innerHTML = `
@@ -6503,8 +6511,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   applySettings();
   /* التوستات تتحط في التخطيط فوق شريط التنقل بدل ما تطفو فوق المحتوى */
   try {
-    const th = $('#toast-host'), app = $('#app'), nav = document.querySelector('.bottomnav');
-    if (th && app && nav && th.parentElement !== app) app.insertBefore(th, nav);
+    const th = $('#toast-host'), app = $('#app'), content = document.querySelector('.content');
+    if (th && app && content && th.parentElement !== app) app.insertBefore(th, content);
   } catch (e) { }
   wireChrome();
   $('#btn-start').onclick = () => { sfx('win'); enterApp(); };
