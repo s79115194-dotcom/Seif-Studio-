@@ -11005,8 +11005,11 @@ function mafiaPickButtons(ids, attr) {
     </button>`).join('');
 }
 
-function mafiaNotesHTML(pub) {
-  const notes = (pub.notes || []).slice(-3);
+/* skipLast: الكارت اللي فوق بيقول نفس الخبر، فمش بنكرره تحت */
+function mafiaNotesHTML(pub, skipLast) {
+  const all = (pub.notes || []).slice();
+  if (skipLast) all.pop();
+  const notes = all.slice(-3);
   if (!notes.length) return '';
   return `<div class="card small mt-8"><div class="bold mb-8">اللي حصل</div>
     ${notes.map(n => `<div class="tiny muted">${esc(n)}</div>`).join('')}</div>`;
@@ -11203,7 +11206,7 @@ function renderMafia(node) {
          <div class="small mt-8">${mafiaDoctorCount(pub) > 1 ? 'الدكاترة حمّوا اللي المافيا اختارته.' : 'الدكتور حمى اللي المافيا اختارته.'}</div>`;
     node.innerHTML = `${head}
       <div class="card center">${body}</div>
-      ${mafiaNotesHTML(pub)}
+      ${mafiaNotesHTML(pub, true)}
       <div class="section-title"><h3>اللي لسه في اللعبة</h3></div>
       ${mafiaChips(mafiaAliveIds(pub))}
       ${pub.winner
@@ -11300,7 +11303,7 @@ function renderMafia(node) {
           <span class="tiny muted">صوّت لـ</span>
           <span class="small bold">${esc(mafiaNameOf(pr.to))}</span>
         </div>`).join('')}</div>` : ''}
-      ${mafiaNotesHTML(pub)}
+      ${mafiaNotesHTML(pub, true)}
       <div class="section-title"><h3>اللي لسه في اللعبة</h3></div>
       ${mafiaChips(alive)}
       ${pub.winner
