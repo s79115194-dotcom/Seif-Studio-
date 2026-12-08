@@ -3203,11 +3203,12 @@ function avatarPickBox(current) {
 /* صورة اللاعب في الغرف: بتتخزن مصغّرة في نود اللاعب نفسه (خانة photo)
    عشان كل اللاعبين يشوفوها من غير أي ملفات على التخزين */
 function avatarHTML(p) {
-  const ph = p && p.photo;
-  if (ph && typeof ph === 'string' && ph.indexOf('data:image') === 0) {
-    return `<img src="${esc(ph)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+  const src = sgPhotoSrc(p && p.photo);
+  const fb = avFallback((p && p.avatar) || avatarFor(p && p.name), p && p.name);
+  if (src) {
+    return `<img src="${esc(src)}" alt="" data-fb="${esc(fb)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
   }
-  return esc((p && p.avatar) || avatarFor(p && p.name));
+  return esc(fb);
 }
 
 /* بنبعت الصورة لنود اللاعب بعد ما ينضم — لو فايربيز رفض، بنقول للمستخدم
@@ -3231,13 +3232,40 @@ async function pushPhotoToMyPlayers() {
 }
 
 /* الشكل في الواجهة: صورة لو فيه صورة محفوظة، وإلا الإيموجي */
-function avatarInner(av, photo) {
-  const p = photo || (ST.profile && ST.profile.photo) || '';
-  if (p && typeof p === 'string' && (p.indexOf('data:image') === 0 || /^https?:\/\//.test(p))) {
-    return `<img src="${esc(p)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
-  }
-  return esc(av || '🦊');
+/* src صالح بس: data URL كامل أو لينك https — وأي حاجة ناقصة أو فاضية
+   بتترمي ونعرض البديل بدل أيقونة صورة مكسورة */
+function sgPhotoSrc(p) {
+  if (!p || typeof p !== 'string') return '';
+  const v = p.trim();
+  if (v.length < 24) return '';
+  if (v.indexOf('data:image') === 0) return v;
+  if (/^https?:\/\//.test(v)) return v;
+  return '';
 }
+/* البديل: الحيوان لو موجود، وإلا أول حرف من الاسم */
+function avFallback(av, name) {
+  const a = (av || '').trim();
+  if (a && a.length <= 4) return a;
+  const n = (name || (ST.profile && ST.profile.name) || '').trim();
+  return n ? n.charAt(0) : '🦊';
+}
+function avatarInner(av, photo, name) {
+  const src = sgPhotoSrc(photo || (ST.profile && ST.profile.photo) || '');
+  const fb = avFallback(av, name);
+  if (src) {
+    return `<img src="${esc(src)}" alt="" data-fb="${esc(fb)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+  }
+  return esc(fb);
+}
+/* لو الصورة فشلت تحمّل (لينك محجوب أو ملف بايظ): بنستبدلها بالبديل فورًا */
+document.addEventListener('error', e => {
+  const t = e.target;
+  if (!t || !t.tagName || t.tagName !== 'IMG') return;
+  if (!t.closest || !t.closest('.avatar')) return;
+  const span = document.createElement('span');
+  span.textContent = t.getAttribute('data-fb') || '🦊';
+  try { t.replaceWith(span); } catch (err) { }
+}, true);
 
 /* دخول بجوجل: بيربط الحساب المجهول بجوجل (نفس الـuid فالنقاط بتفضل)،
    ولو الحساب موجود قبل كده بيدخل عليه. البوب أب بيتقفل على أندرويد كروم
@@ -4555,7 +4583,7 @@ function renderProfile() {
   const fav = Object.keys(s.perGame || {}).sort((a, b) => s.perGame[b] - s.perGame[a])[0];
   node.innerHTML = `
     <div class="panel center">
-      <div class="avatar lg" style="margin:0 auto 10px">${avatarInner(p.avatar, p.photo)}</div>
+      <div class="avatar lg" style="margin:0 auto 10px">${avatarInner(p.avatar, p.photo, p.name)}</div>
       <h2>${esc(p.name || 'من غير اسم')}</h2>
       <div class="tiny muted">${connLabel()}</div>
       <div class="row mt-12" style="justify-content:center;gap:8px">
