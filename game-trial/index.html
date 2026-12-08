@@ -6141,7 +6141,9 @@ const GACT = {
   redeal: (a) => trickRedeal(a[0] ? { bump: true } : {}),
   shedNew: (a) => startShedGame(a[0], allPlayers()),
   abandon: (a) => { const tp = playerById(a[0]); if (tp) return abandonRound(tp); },
-  aucMode: (a) => auctionStartMode(a[0])
+  aucMode: (a) => auctionStartMode(a[0]),
+  whoAsk: (a) => whoamiAsk(a[0]),
+  whoAns: (a) => whoamiAnswer(a[0])
 };
 
 async function gact(fn, args) {
@@ -11292,9 +11294,48 @@ async function startWhoAmI(players) {
     pub: {
       kind: 'party', game: 'whoami', phase: 'turn', roundPhase: 'turn:0:0',
       order, turn: 0, asked: 0, names, solved: {}, last: null,
+      ask: null, askList: [],
       scores: Object.fromEntries(players.map(p => [p.id, 0]))
     }
   };
+  await S.db.update(upd);
+}
+
+/* سؤال بيكتبه اللاعب بنفسه على جهازه. السؤال المكرر (بعد تطبيع الحروف)
+   بيترفض: اللي كرره بيخسر دوره والسؤال ما بيتبعتش. */
+async function whoamiAsk(text) {
+  const pub = whoamiPub();
+  if (!pub || pub.phase !== 'turn') return;
+  const order = pub.order || [];
+  const cur = order[pub.turn];
+  if (!cur) return;
+  if (!myPlayers().some(p => p.id === cur) && !isHost()) return;
+  const q = String(text == null ? '' : text).trim().slice(0, 120);
+  if (q.length < 3) { toast('اكتب سؤال جوابه أيوه أو لأ', 'err'); return; }
+  const norm = whoamiNorm(q);
+  if (!norm) return;
+  if (!sgLock('whoami:ask:' + pub.turn + ':' + norm, 900)) return;
+  const next = JSON.parse(JSON.stringify(pub));
+  const list = (pub.askList || []).slice();
+  if (list.indexOf(norm) >= 0) {
+    /* سؤال مكرر: الدور بيضيع والسؤال ما بيتبعتش */
+    next.ask = null;
+    next.asked = 0;
+    next.turn = whoamiNextTurn(pub, pub.turn);
+    next.last = { kind: 'dup', pid: cur, q, to: order[next.turn] };
+    next.roundPhase = 'turn:' + next.turn + ':dup';
+  } else {
+    list.push(norm);
+    next.askList = list;
+    next.ask = { by: cur, q, norm, at: nowMs() };
+    next.last = { kind: 'asked', pid: cur, q };
+    next.roundPhase = 'turn:' + pub.turn + ':ask' + list.length;
+  }
+  const upd = {
+    [`rooms/${S.room.code}/state/pub`]: next,
+    [`rooms/${S.room.code}/state/rev`]: (S.room.state.rev || 0) + 1
+  };
+  if (next.turn !== pub.turn) upd[`rooms/${S.room.code}/state/turnPlayerId`] = order[next.turn];
   await S.db.update(upd);
 }
 
@@ -11302,6 +11343,7 @@ async function whoamiAnswer(kind) {
   const code = S.room.code;
   const pub0 = whoamiPub();
   if (!pub0 || pub0.phase !== 'turn') return;
+  if (!pub0.ask) return;
   if (!sgLock('whoami:ans:' + kind, 700)) return;
   if (nowMs() - whoamiActAt < 400) return;
   whoamiActAt = nowMs();
@@ -11312,6 +11354,7 @@ async function whoamiAnswer(kind) {
     const order = pub.order || [];
     if (!order.length) return undefined;
     const curPid = order[pub.turn];
+    pub.ask = null;
     if (kind === 'yes') {
       pub.asked = (pub.asked || 0) + 1;
       pub.last = { kind: 'yes', pid: curPid, n: pub.asked };
@@ -11476,6 +11519,8 @@ function renderWhoAmI(node) {
   if (last && last.kind === 'yes') lastHTML = `<div class="banner ok mt-8"><span>✅</span><div>أيوة — ${esc(nameOf(last.pid))} بيكمّل ويسأل تاني.</div></div>`;
   else if (last && last.kind === 'no') lastHTML = `<div class="banner warn mt-8"><span>➡️</span><div>لأ — الدور راح لـ ${esc(nameOf(last.to))}.</div></div>`;
   else if (last && last.kind === 'wrong') lastHTML = `<div class="banner warn mt-8"><span>❌</span><div>${esc(nameOf(last.pid))} خمّن «${esc(last.guess)}» وطلع غلط — دوره خلص، والدور راح لـ ${esc(nameOf(last.to))}.</div></div>`;
+  else if (last && last.kind === 'asked') lastHTML = `<div class="banner info mt-8"><span>❓</span><div>${esc(nameOf(last.pid))} سأل: «${esc(last.q || '')}»</div></div>`;
+  else if (last && last.kind === 'dup') lastHTML = `<div class="banner warn mt-8"><span>🔁</span><div>السؤال ده اتسأل قبل كده — ${esc(nameOf(last.pid))} خسر دوره، والسؤال ما اتبعتش. الدور راح لـ ${esc(nameOf(last.to))}.</div></div>`;
   else if (last && last.kind === 'solved') lastHTML = `<div class="banner ok mt-8"><span>🎉</span><div>${esc(nameOf(last.pid))} عرف اسمه (${WHOAMI_ORD[(last.place || 1) - 1] || arD(last.place)}) — اسمه ${esc(last.name)}، والدور راح لـ ${esc(nameOf(last.to))}.</div></div>`;
 
   if (pub.phase === 'done') {
@@ -11486,15 +11531,19 @@ function renderWhoAmI(node) {
     return;
   }
 
+  const ask = pub.ask || null;
   const answerCard = `<div class="card center">
       <div class="tiny muted">الاسم اللي على جبهة ${esc(curName)}</div>
       <div class="bold mt-8" id="wa-secret" style="font-size:30px;line-height:1.5">${esc(secret)}</div>
-      <div class="tiny muted mt-8">${esc(curName)} بيسأل سؤال جوابه نعم أو لا. جاوبوه من هنا.</div>
-      <div class="row mt-12" style="gap:10px">
-        <button class="btn btn-mint btn-lg grow" data-act="wayes">أيوه</button>
-        <button class="btn btn-ghost btn-lg grow" data-act="wano">لأ</button>
-      </div>
-      <div class="tiny muted mt-8">السؤال رقم ${arD(asked + 1)} في الدور ده</div>
+      ${ask && ask.q
+        ? `<div class="tiny muted mt-12">${esc(curName)} بيسأل:</div>
+           <div class="bold mt-4" style="font-size:18px;line-height:1.6">${esc(ask.q)}</div>
+           <div class="row mt-12" style="gap:10px">
+             <button class="btn btn-mint btn-lg grow" data-act="wayes">أيوه</button>
+             <button class="btn btn-ghost btn-lg grow" data-act="wano">لأ</button>
+           </div>
+           <div class="tiny muted mt-8">السؤال رقم ${arD(asked + 1)} في الدور ده</div>`
+        : `<div class="tiny muted mt-12">مستنيين ${esc(curName)} يكتب سؤاله.</div>`}
     </div>`;
 
   const guessCard = `<div class="card">
@@ -11504,13 +11553,18 @@ function renderWhoAmI(node) {
       <button class="btn btn-primary btn-block mt-12" data-act="waguess">شوف التخمين</button>
     </div>`;
 
-  const ownerCard = `<div class="card center">
-      <div class="tiny muted">الاسم اللي على جبهتك</div>
-      <div class="bold mt-8" style="font-size:38px">❓</div>
-      <div class="bold mt-8">دورك يا ${esc(curName)}</div>
-      <div class="tiny muted mt-8">اسأل سؤال واحد جوابه نعم أو لا. لو الجواب «أيوة» تسأل تاني، ولو «لأ» الدور يروح للي على شمالك.</div>
-      <div class="chip mt-12">سألت ${arD(asked)} سؤال في الدور ده</div>
-    </div>`;
+  const ownerCard = ask && ask.by === cur
+    ? `<div class="card">
+        <div class="bold mb-8">سؤالك: ${esc(ask.q)}</div>
+        <div class="tiny muted">مستنيين رد ${esc(nameOf(order[(pub.turn + 1) % (order.length || 1)]))}. لو الجواب «أيوة» تسأل تاني، ولو «لأ» الدور يروح له.</div>
+      </div>`
+    : `<div class="card">
+        <div class="bold mb-8">دورك يا ${esc(curName)} — اكتب سؤالك</div>
+        <div class="tiny muted mb-8">سؤال جوابه أيوه أو لأ. لو الجواب «أيوة» تسأل تاني، ولو «لأ» الدور يروح للي بعدك. السؤال المكرر بيخسّرك دورك.</div>
+        <input class="input" id="wa-q" maxlength="120" placeholder="مثال: أنا لاعب كرة؟" autocomplete="off">
+        <button class="btn btn-primary btn-block mt-12" data-act="waask">ابعت السؤال</button>
+        <div class="chip mt-12">سألت ${arD(asked)} سؤال في الدور ده</div>
+      </div>`;
 
   const tail = `<div class="section-title" style="margin-top:6px"><h3>النقاط</h3></div>
     <div class="row wrap" style="gap:4px">${scoreRow}</div>
@@ -11548,8 +11602,13 @@ function renderWhoAmI(node) {
   }
 
   node.onclick = async (e) => {
-    if (e.target.closest('[data-act="wayes"]')) { await whoamiAnswer('yes'); return; }
-    if (e.target.closest('[data-act="wano"]')) { await whoamiAnswer('no'); return; }
+    if (e.target.closest('[data-act="wayes"]')) { await gact('whoAns', ['yes']); return; }
+    if (e.target.closest('[data-act="wano"]')) { await gact('whoAns', ['no']); return; }
+    if (e.target.closest('[data-act="waask"]')) {
+      const inp = node.querySelector('#wa-q');
+      await gact('whoAsk', [inp ? inp.value : '']);
+      return;
+    }
     if (e.target.closest('[data-act="waend"]')) { await whoamiEndNow(); return; }
     if (e.target.closest('[data-act="waguess"]')) {
       const inp = node.querySelector('#wa-guess');
