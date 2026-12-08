@@ -3030,6 +3030,8 @@ const LS = {
   lastRoom: 'sg_last_room_v1',
   uid: 'sg_uid_v1',
   link: 'sg_link_v1',
+  localTs: 'sg_local_ts_v1',
+  mylinks: 'sg_mylinks_v1',
   localTree: 'sg_local_tree_v1'
 };
 
@@ -3423,9 +3425,9 @@ function defaultStats() {
 if (!ST.stats) ST.stats = defaultStats();
 if (!ST.profile) ST.profile = { name: '', avatar: '🦊', createdAt: nowMs(), id: randomId('u_') };
 
-function saveProfile() { writeLS(LS.profile, ST.profile); }
+function saveProfile() { writeLS(LS.profile, ST.profile); sgTouch(); setTimeout(() => { try { sgSyncNow(); } catch (e) { } }, 1200); }
 function saveSettings() { writeLS(LS.settings, ST.settings); }
-function saveStats() { writeLS(LS.stats, ST.stats); }
+function saveStats() { writeLS(LS.stats, ST.stats); sgTouch(); setTimeout(() => { try { sgSyncNow(); } catch (e) { } }, 1200); }
 function saveHistory() { writeLS(LS.history, ST.history.slice(0, 60)); }
 function saveAch() { writeLS(LS.ach, ST.ach); }
 
@@ -4313,7 +4315,7 @@ async function sgStartLink() {
   if (!S.db || !S.online) { toast('محتاج نت الأول عشان نعمل كود', 'err'); return; }
   const code = sgSixDigits();
   const now = nowMs();
-  const exp = now + 10 * 60 * 1000;
+  const exp = now + 2 * 60 * 1000;
   try {
     await S.db.set('links/' + code, {
       uid: S.db.uid, createdAt: now, exp,
@@ -4367,7 +4369,6 @@ function sgCodeBox(code, exp) {
     try { node = await S.db.get('links/' + code); } catch (e) { }
     const email = (node && node.claimedEmail) || 'حساب جوجل';
     sgSaveLink({ code, uid: S.db.uid, email, at: nowMs() });
-    try { await S.db.remove('links/' + code); } catch (e) { }
     close();
     toast('تم الربط بحساب ' + email, 'ok');
     try { render(); } catch (e) { }
@@ -4397,6 +4398,7 @@ async function sgClaimCode(raw) {
     toast('فايربيز رفض الربط (' + String((e && (e.code || e.message)) || e).slice(0, 40) + ')', 'err');
     return;
   }
+  try { await S.db.update({ ['userlinks/' + S.db.uid + '/' + code]: { at: nowMs(), email: (SG_AUTH_STATE.email || '') } }); } catch (e) { }
   const d = node.data || {};
   let moved = false;
   try {
@@ -4414,9 +4416,97 @@ async function sgClaimCode(raw) {
       moved = true;
     }
   } catch (e) { console.warn('claim migrate failed', (e && (e.code || e.message)) || e); }
+  try { sgApply(d); sgTouchAt((d && d.updatedAt) || nowMs()); } catch (e) { }
   toast(moved ? 'تم الربط — بيانات البرنامج اتنقلت لحسابك' : 'تم الربط', 'ok');
   try { render(); } catch (e) { }
 }
+
+/* ------------------- مزامنة مستمرة بعد الربط (بدون سيرفر) -------------------
+   الجهاز المربوط بيكتب بياناته على نفس مسار الكود، وحساب جوجل بيسحبها ويكتب
+   بياناته هو كمان على نفس المسار (gdata). اللي بيتغير آخر مرة هو اللي بيكسب. */
+let SG_MYLINKS = readLS(LS.mylinks, []) || [];
+function sgSaveMyLinks(v) { SG_MYLINKS = v || []; writeLS(LS.mylinks, SG_MYLINKS); }
+function sgLocalTs() { return readLS(LS.localTs, 0) || 0; }
+function sgTouch() { writeLS(LS.localTs, nowMs()); }
+function sgMine() {
+  return {
+    profile: { name: ST.profile.name || '', avatar: ST.profile.avatar || '🦊', photo: ST.profile.photo || null },
+    stats: ST.stats || {}
+  };
+}
+function sgApply(d) {
+  if (!d) return;
+  if (d.profile) {
+    ST.profile = Object.assign({}, ST.profile, {
+      name: d.profile.name || ST.profile.name,
+      avatar: d.profile.avatar || ST.profile.avatar,
+      photo: d.profile.photo || ST.profile.photo || null
+    });
+    saveProfile();
+  }
+  if (d.stats && Object.keys(d.stats).length) { ST.stats = d.stats; saveStats(); }
+}
+
+let SG_SYNC_FAILS = 0;
+async function sgSyncNow() {
+  if (!S.db || !S.online || SG_SYNC_FAILS > 2) return;
+  try {
+    /* 1) الجهاز المربوط: بيسحب من حساب جوجل وبيبعت له */
+    if (SG_LINK && SG_LINK.code) {
+      const node = await S.db.get('links/' + SG_LINK.code);
+      if (node) {
+        const g = node.gdata || null;
+        if (g && (g.updatedAt || 0) > (SG_LINK.gAt || 0)) {
+          sgApply(g);
+          SG_LINK.gAt = g.updatedAt || 0;
+          sgSaveLink(SG_LINK);
+          try { render(); } catch (e) { }
+        }
+        const ts = sgLocalTs();
+        if (ts > (SG_LINK.pushAt || 0)) {
+          const mine = sgMine();
+          await S.db.update({ ['links/' + SG_LINK.code + '/data']: { profile: mine.profile, stats: mine.stats, updatedAt: ts } });
+          SG_LINK.pushAt = ts;
+          sgSaveLink(SG_LINK);
+        }
+      }
+    }
+    /* 2) صاحب الحساب اللي ربط كود: بيسحب من كل الأجهزة المربوطة وبيبعت لها */
+    const idx = await S.db.get('userlinks/' + S.db.uid);
+    const codes = idx ? Object.keys(idx) : [];
+    if (codes.length) {
+      if (SG_MYLINKS.length !== codes.length) sgSaveMyLinks(codes);
+      for (const code of codes) {
+        const node = await S.db.get('links/' + code);
+        if (!node) continue;
+        const state = SG_LINK && SG_LINK.code === code ? SG_LINK : (SG_MYLINKS.state || {});
+        const d = node.data || null;
+        const pullAt = (SG_LINK && SG_LINK.code === code) ? (SG_LINK.gAt || 0) : 0;
+        if (d && (d.updatedAt || 0) > pullAt && (d.updatedAt || 0) > sgLocalTs()) {
+          sgApply(d);
+          sgTouchAt(d.updatedAt);
+        }
+        const ts = sgLocalTs();
+        const gAt = (node.gdata && node.gdata.updatedAt) || 0;
+        if (ts > gAt) {
+          const mine = sgMine();
+          await S.db.update({ ['links/' + code + '/gdata']: { profile: mine.profile, stats: mine.stats, updatedAt: ts } });
+        }
+      }
+      try { render(); } catch (e) { }
+    }
+  } catch (e) {
+    /* لو القواعد مش مفعّلة أو النت وقع: بنسكت ونبطّل نحاول بعد مرتين
+       عشان ميبقاش فيه لوج كل دقيقة ولا رسالة تزعج اللاعب */
+    SG_SYNC_FAILS++;
+    if (SG_SYNC_FAILS === 1) console.warn('sync paused', (e && (e.code || e.message)) || e);
+  }
+}
+function sgTouchAt(ts) { writeLS(LS.localTs, ts || nowMs()); }
+
+/* أول ما اللعبة تفتح + كل دقيقة، بنزامن بهدوء */
+setTimeout(() => { sgSyncNow(); }, 3000);
+setInterval(() => { sgSyncNow(); }, 60000);
 
 /* --------------------------- الملف الشخصي --------------------------- */
 
@@ -4435,32 +4525,30 @@ function renderProfile() {
       </div>
     </div>
 
-    <div class="card">
-      ${SG_AUTH_STATE.anonymous
-      ? `<div class="bold">حسابك على الجهاز ده بس</div>
-         <div class="tiny muted mt-8">لو مسحت التطبيق هتخسر اسمك ونقاطك. اربطه بجوجل ويفضل معاك على أي جهاز.</div>
-         <button class="btn btn-primary btn-block mt-12" data-act="glogin">ادخل بجوجل</button>`
-      : `<div class="bold">متصل بجوجل</div>
-         <div class="tiny muted mt-8">${esc(SG_AUTH_STATE.email || 'حسابك مربوط')} — حسابك هيفضل معاك على أي جهاز.</div>`}
-      ${SG_AUTH_ERR ? `<div class="tiny" style="color:#c0392b;margin-top:8px">آخر محاولة فشلت: ${esc(SG_AUTH_ERR)}</div>` : ''}
-    </div>
-
-    <div class="section-title"><h3>ربط البرنامج (APK)</h3></div>
-    <div class="card">
-      ${SG_LINK
-      ? `<div class="bold">متربط بحساب ${esc(SG_LINK.email || 'جوجل')}</div>
-         <div class="tiny muted mt-8">بيانات اللاعب اللي كانت على البرنامج اتنقلت لحساب جوجل.</div>
-         <button class="btn btn-sm btn-ghost mt-12" data-act="link-off">فك الربط من الجهاز</button>`
-      : `<div class="bold">جوه البرنامج مفيش دخول بجوجل</div>
-         <div class="tiny muted mt-8">اعمل كود من هنا، وكمّله من كروم بحسابك.</div>
-         <button class="btn btn-primary btn-block mt-12" data-act="link-start">اربط بحساب جوجل</button>`}
-    </div>
-    <div class="card">
+    ${(SG_LINK || !SG_AUTH_STATE.anonymous)
+      ? `<div class="card">
+           <div class="bold">متصل بجوجل</div>
+           <div class="tiny muted mt-8">${esc((SG_LINK && SG_LINK.email) || SG_AUTH_STATE.email || 'حسابك')}</div>
+           ${SG_LINK ? `<button data-act="link-off" style="margin-top:10px;border:0;background:none;padding:0;font:inherit;font-size:12px;color:var(--violet-600);text-decoration:underline;cursor:pointer">فك الربط</button>` : ''}
+         </div>`
+      : `<div class="card">
+           <div class="bold">حسابك على الجهاز ده بس</div>
+           <div class="tiny muted mt-8">لو مسحت التطبيق هتخسر اسمك ونقاطك. اربطه بجوجل ويفضل معاك على أي جهاز.</div>
+           <button class="btn btn-primary btn-block mt-12" data-act="glogin">ادخل بجوجل</button>
+           ${SG_AUTH_ERR ? `<div class="tiny" style="color:#c0392b;margin-top:8px">آخر محاولة فشلت: ${esc(SG_AUTH_ERR)}</div>` : ''}
+         </div>
+         <div class="section-title"><h3>ربط البرنامج (APK)</h3></div>
+         <div class="card">
+           <div class="bold">جوه البرنامج مفيش دخول بجوجل</div>
+           <div class="tiny muted mt-8">اعمل كود من هنا، وكمّله من كروم بحسابك.</div>
+           <button class="btn btn-primary btn-block mt-12" data-act="link-start">اربط بحساب جوجل</button>
+         </div>`}
+    ${(SG_LINK || (!SG_AUTH_STATE.anonymous && (SG_MYLINKS || []).length)) ? '' : `<div class="card">
       <div class="bold">عندك كود من البرنامج؟</div>
       <div class="tiny muted mt-8">اكتب الـ٦ أرقام اللي ظهرت في البرنامج عشان تربطه بحسابك هنا.</div>
       <input class="input mt-12" id="link-code" inputmode="numeric" maxlength="6" placeholder="١٢٣٤٥٦" autocomplete="off">
       <button class="btn btn-primary btn-block mt-12" data-act="link-claim">اربط الكود</button>
-    </div>
+    </div>`}
 
     <div class="section-title"><h3>إحصائياتك</h3></div>
     <div class="stat-grid">
