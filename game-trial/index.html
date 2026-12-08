@@ -2829,68 +2829,6 @@ const GAMES = {
     ],
     settings: {}
   },
-  konkan: {
-    id: 'konkan',
-    name: 'كونكان',
-    icon: '🃏',
-    cls: 'g2',
-    cat: 'ألعاب الكوتشينة المصرية',
-    min: 2, max: 4,
-    duration: 'من ١٥ لـ ٣٠ دقيقة',
-    short: 'اسحب ونزّل مجموعات وتسلسلات، وأول واحد إيده تفضى يقفل وياخد نقاط الباقي.',
-    howTo: [
-      'بنوزّع ١٣ ورقة لكل لاعب، وبنقلب ورقة واحدة على المرمي.',
-      'في دورك بتسحب ورقة: إما من الكومة اللي في النص، أو الورقة اللي على المرمي.',
-      'بعد ما تسحب، تقدر تنزّل مجموعة على الطاولة: ٣ أو ٤ أوراق بنفس القيمة، أو تسلسل من ٣ أوراق وأكتر من نفس الشكل وأرقام ورا بعض.',
-      'الجوكر بينزل مكان أي ورقة ناقصة، في المجموعة أو في التسلسل.',
-      'في آخر دورك لازم ترمي ورقة واحدة على المرمي. مش مسموح تخلص دورك من غير رمي.',
-      'اللي يفضى إيده (بعد ما ينزّل مجموعة واحدة على الأقل) يقفل الجولة.',
-      'الحساب: كل ورقة في إيد الخصوم لها قيمة، واللي قفل بياخد مجموعهم. الجوكر ١٥، الآس ١١، الصور ١٠، والباقي رقمه.',
-      'أول واحد يوصل لهدف النقاط بيكسب.'
-    ],
-    guide: {
-      goal: 'تفتح إيدك وتفضّي أوراقك قبل الباقي.',
-      players: 'من ٢ لـ ٤، كل واحد بيلعب لنفسه.',
-      deal: '١٠ أوراق لكل لاعب، وورقة واحدة مكشوفة على المرمي.',
-      turn: ['بتسحب ورقة من الكومة أو من المرمي، وفي آخر دورك لازم ترمي ورقة على المرمي.'],
-      take: 'قبل ما تنزل أي حاجة لازم تفتح بـ٥١ نقطة أو أكتر في دور واحد، وبعد الفتح تنزل مجموعاتك عادي.',
-      scoring: 'اللي يقفل الجولة بياخد مجموع قيم أوراق الباقي، والجوكر ١٥ والآس ١١ والصور ١٠ والباقي رقمه.',
-      end: 'الجولة بتخلص لما حد يفضى إيده وهو فاتح، وأول واحد يوصل ١٥١ نقطة يكسب.',
-      example: 'مثال: معاك ٧ بستوني ♠ و٧ قلب ♥ و٧ ديناري ♦؟ انزلهم مجموعة. ومعاك ٥ كلب ♣ و٦ كلب ♣ و٧ كلب ♣؟ ده تسلسل ينزل كمان.',
-    },
-    settings: { target: 151, cards: 13, jokers: 2, openMin: 0 }
-  },
-  hand: {
-    id: 'hand',
-    name: 'الهاند',
-    icon: '✋',
-    cls: 'g1',
-    cat: 'ألعاب الكوتشينة المصرية',
-    min: 2, max: 4,
-    duration: 'من ١٥ لـ ٣٠ دقيقة',
-    short: 'نفس فكرة التجميع، بس ممنوع تنزّل حاجة قبل ما تفتح إيدك بعدد نقاط.',
-    howTo: [
-      'بنوزّع ١٠ أوراق لكل لاعب، وبنقلب ورقة على المرمي.',
-      'في دورك بتسحب ورقة من الكومة أو من المرمي.',
-      'قبل ما تنزّل أي مجموعة، لازم «تفتح إيدك»: تنزّل مجموعة قيمتها ٥١ نقطة أو أكتر في مرة واحدة.',
-      'بعد الفتح، تقدر تنزّل أي مجموعات صحيحة (٣ أوراق نفس القيمة أو تسلسل من نفس الشكل).',
-      'الجوكر بيقف مكان أي ورقة ناقصة.',
-      'في آخر دورك لازم ترمي ورقة واحدة على المرمي.',
-      'اللي يفضى إيده وهو فاتح يقفل الجولة، وبياخد مجموع قيم أوراق الباقي.',
-      'الجوكر ١٥، الآس ١١، الصور ١٠، والباقي رقمه. أول واحد يوصل الهدف بيكسب.'
-    ],
-    guide: {
-      goal: 'تفتح إيدك وتفضّي أوراقك قبل الباقي.',
-      players: 'من ٢ لـ ٤، كل واحد بيلعب لنفسه.',
-      deal: '١٠ أوراق لكل لاعب، وورقة واحدة مكشوفة على المرمي.',
-      turn: ['بتسحب ورقة من الكومة أو من المرمي، وفي آخر دورك لازم ترمي ورقة على المرمي.'],
-      take: 'قبل ما تنزل أي حاجة لازم تفتح بـ٥١ نقطة أو أكتر في دور واحد، وبعد الفتح تنزل مجموعاتك عادي.',
-      scoring: 'اللي يقفل الجولة بياخد مجموع قيم أوراق الباقي، والجوكر ١٥ والآس ١١ والصور ١٠ والباقي رقمه.',
-      end: 'الجولة بتخلص لما حد يفضى إيده وهو فاتح، وأول واحد يوصل ١٥١ نقطة يكسب.',
-      example: 'مثال: معاك ١٠ قلب ♥ و١٠ بستوني ♠ و١٠ ديناري ♦ و١٠ كلب ♣؟ دي ٤٠ نقطة، مش كفاية للفتح. لو ضفت عليها جوكر تبقى ٥٥ وتفتح بيهم.',
-    },
-    settings: { target: 151, cards: 10, jokers: 2, openMin: 51 }
-  },
   who: {
     guide: {
       goal: 'تعرف اسم اللاعب من أقل عدد تلميحات، وتاخد أكتر نقط من الباقي.',
@@ -3045,7 +2983,7 @@ function localGames() {
   return GAME_ORDER.filter(id => !isOnlineOnly(id));
 }
 
-const GAME_ORDER = ['shayeb', 'basra', 'tarneeb', 'estimation', 'raes', 'hokm', 'tarneeb41', 'konkan', 'hand', 'autobis', 'proverb', 'rather', 'wink', 'twotruths', 'yesno', 'mafia', 'act', 'auction', 'imposter', 'kataflam', 'myside', 'who', 'whoami'];
+const GAME_ORDER = ['shayeb', 'basra', 'tarneeb', 'estimation', 'raes', 'hokm', 'tarneeb41', 'autobis', 'proverb', 'rather', 'wink', 'twotruths', 'yesno', 'mafia', 'act', 'auction', 'imposter', 'kataflam', 'myside', 'who', 'whoami'];
 
 
 const YESNO_QUESTIONS = ["بتنام بدري عادةً؟","بتعمل فطارك بنفسك؟","عندك أخ أكبر منك؟","بتساعد في غسيل الأطباق؟","أوضتك مرتبة على طول؟","بتقفل باب أوضتك؟","بتحب تزور قرايبك؟","عندك مفتاح للبيت؟","بتصحى من غير منبه؟","بتخاف من الظلمة في البيت؟","كنت بتحب الرياضيات؟","بتحب حصص العربي؟","بتتغدى مع زمايلك؟","بتذاكر في آخر لحظة؟","عمرك اتأخرت على محاضرة؟","بتحب تقعد قدام في الفصل؟","بتنسى واجبك في البيت؟","بتخاف من الامتحانات؟","بتنام في الحصة؟","بتاخد دروس خصوصية؟","بتحب الكشري؟","بتاكل بصل نيء؟","بتحط سكر كتير في الشاي؟","بتطبخ لنفسك؟","بتاكل في السرير؟","بتحب السمك؟","بتجرب أكل جديد؟","بتاكل قبل ما تنام؟","بتاكل حاجة مش بتحبها؟","بتشرب مياه كفاية في اليوم؟","بتحب تسافر بالطيارة؟","بتحزم شنطتك بدري؟","بتنام في المشاوير الطويلة؟","بتحب البحر أكتر من الجبل؟","بتخرج كل ويك اند؟","بتنسى حاجة في الفندق؟","بتحب تمشي كتير في السفر؟","بتحجز التذاكر أونلاين؟","بتاخد صور كتير في الخروجات؟","بتحب تسافر لوحدك؟","بتحرج لما حد يمدحك؟","بتنسى أسماء الناس بسرعة؟","بتضحك في مواقف جد؟","عمرك سلمت على حد غلط؟","بتتكلم وانت نايم؟","بتفتكر مواقف محرجة قبل النوم؟","بتقول رأيك بصراحة دايماً؟","بتعتذر لما تغلط؟","بتخبي تليفونك لو حد قرب؟","بتقاطع حد وهو بيتكلم؟","بتكلم نفسك في المراية؟","بتغني في الحمام؟","بتخاف من العناكب؟","بتاكل المكرونة بالملعقة؟","بتحط كاتشب على كل حاجة؟","بتضحك على نكت وحشة؟","بتشرب مياه من الحنفية؟","بتضحك من غير سبب؟","بتكلم الحيوانات في الشارع؟","بتنام وانت لابس شراب؟"];
@@ -4580,8 +4518,6 @@ function defaultMatchSettings(gameId) {
   if (gameId === 'hokm') return { target: 7 };
   if (gameId === 'tarneeb41') return { target: 41 };
   if (gameId === 'basra') return { mode: 'egyptian', target: 101 };
-  if (gameId === 'konkan') return { target: 151, cards: 13, jokers: 2, openMin: 0 };
-  if (gameId === 'hand') return { target: 151, cards: 10, jokers: 2, openMin: 51 };
   if (gameId === 'proverb') return { level: 'easy' };
   if (gameId === 'war') return { target: 0 };
   if (gameId === 'autobis') return { categories: AUTOBIS_DEFAULT_CATEGORIES.slice(), rounds: 3, pointsUnique: 10, pointsDup: 5 };
@@ -4610,7 +4546,7 @@ function diffHints(count) {
 }
 
 /* ألعاب الكوتشة: ملهاش تايمرات، فالفرق بين المستويات عندها إبراز ونصايح بس */
-const CARD_GAMES = ['shayeb', 'basra', 'tarneeb', 'estimation', 'raes', 'hokm', 'tarneeb41', 'konkan', 'hand'];
+const CARD_GAMES = ['shayeb', 'basra', 'tarneeb', 'estimation', 'raes', 'hokm', 'tarneeb41'];
 function isCardGameId(gid) { return CARD_GAMES.indexOf(gid) !== -1; }
 
 /* ------------------------------ دخول غرفة ------------------------------ */
@@ -4716,7 +4652,7 @@ function presenceWatch() {
   const st = S.room.state, pub = st.pub || {};
   /* الجولة اتلغت أو خلصت: مفيش لزوم لشريط «مش على شاشة اللعب» */
   if (pub.phase === 'abandoned' || st.phase === 'finished') { renderAwayBar(null); S.awaySince = null; S.awayTurnId = null; return; }
-  /* دور شغال: الطرنيب (لعب/مزاد/طرنيب) والرئيس (play) وكونكان/هاند (draw/act).
+  /* دور شغال: الطرنيب (لعب/مزاد/طرنيب) والرئيس (play) وهاند (draw/act).
      بصرة والشايب مالهمش pub.phase، فبنعرف إن الدور شغال من وجود turnPlayerId
      في غرفة شغالة — من غير كده كان اللاعب لو خرج الماتش يفضل معلّق للأبد. */
   const busy = pub.phase === 'play' || pub.phase === 'bidding' || pub.phase === 'trump'
@@ -5305,21 +5241,6 @@ function renderMatchSettingsBase(meta) {
         <div class="tiny muted mt-12">الحساب: البصرة (كنس الطاولة) ١٠ · كل آس ١ · كل ولد ١ · ٢ الكلب ♣ = ٢ · ١٠ الديناري ♦ = ٣ · أكثر ورق ٣٠ (بشرط ٢٧ ورقة أو أكتر، ومفيش تعادل)</div>
       </div>`;
   }
-  if (gid === 'konkan' || gid === 'hand') {
-    const opts = (arr, key) => arr.map(v => `<button class="opt ${String(st[key]) === String(v) ? 'on' : ''}" data-setting="${key}" data-value="${v}">${arD(v)}</button>`).join('');
-    return `<div class="section-title"><h3>إعدادات الجولة</h3></div>
-      <div class="card">
-        <div class="bold mb-8">هدف النقاط</div>
-        <div class="opt-row">${opts([101, 151, 201], 'target')}</div>
-        <div class="bold mb-8 mt-16">أوراق كل لاعب</div>
-        <div class="opt-row">${opts([7, 10, 13], 'cards')}</div>
-        <div class="bold mb-8 mt-16">جوكر</div>
-        <div class="opt-row">${opts([0, 2], 'jokers')}</div>
-        ${gid === 'hand' ? `<div class="bold mb-8 mt-16">الفتح</div>
-        <div class="opt-row">${opts([31, 51], 'openMin')}</div>` : ''}
-        <div class="tiny muted mt-12">اللي يقفل الجولة بياخد مجموع قيم أوراق الباقي: الجوكر ١٥ · الآس ١١ · الصور ١٠ · والباقي رقمه.</div>
-      </div>`;
-  }
   if (gid === 'tarneeb41') {
     return `<div class="section-title"><h3>إعدادات الجولة</h3></div>
       <div class="card">
@@ -5689,7 +5610,7 @@ function renderResults() {
   const primary = myPlayers()[0] || null;
   const primaryWin = !!(primary && (entry.winnerIds || []).includes(primary.id));
   /* مفيش كسبان = مفيش نقط لحد في المباراة (الكل ٠). مش بنحتفل ولا كأس. */
-  const SCORE_GAMES = ['proverb', 'rather', 'twotruths', 'basra', 'autobis', 'konkan', 'hand', 'estimation', 'tarneeb41', 'war', 'who', 'imposter', 'kataflam', 'auction'];
+  const SCORE_GAMES = ['proverb', 'rather', 'twotruths', 'basra', 'autobis', 'estimation', 'tarneeb41', 'war', 'who', 'imposter', 'kataflam', 'auction'];
   const topScore = entry.players.reduce((m, p) => Math.max(m, p.score || 0), 0);
   /* تعادل: أكتر من كسبان بنفس النقط في لعبة بالنقط (مش فريق في لعبة فرق) */
   /* تعادل: كل اللاعبين على نفس النقط (٢–٢ أو ٣–٣) → مفيش كأس ولا كونفيتي ولا «مبروك» */
@@ -5780,7 +5701,7 @@ function renderResults() {
         const scoreless = entry.gameId === 'wink' || entry.gameId === 'shayeb' || entry.gameId === 'act';
         /* ألعاب الفرق: الشريكين بينتهوا بنفس النقط وده طبيعي، فممنوع تطلع
            شارة «تعادل» على فريق كسبان. */
-        const teamGame = entry.gameId === 'tarneeb' || entry.gameId === 'tarneeb41' || entry.gameId === 'hokm' || entry.gameId === 'konkan';
+        const teamGame = entry.gameId === 'tarneeb' || entry.gameId === 'tarneeb41' || entry.gameId === 'hokm';
         const tied = {};
         ranks.forEach(r => { tied[r] = (tied[r] || 0) + 1; });
         return sorted.map((p, i) => `
@@ -6023,7 +5944,7 @@ function cardHTML(id, opts) {
 }
 
 /* ظهر الورقة — كل لعبة ليها نقش مختلف */
-const CARD_BACK_VARIANTS = { shayeb: 1, basra: 2, tarneeb: 3, estimation: 4, autobis: 1, konkan: 2, hand: 3 };
+const CARD_BACK_VARIANTS = { shayeb: 1, basra: 2, tarneeb: 3, estimation: 4, autobis: 1, hand: 3 };
 
 function cardBackVariant() {
   const g = S.room && S.room.meta && S.room.meta.gameId;
@@ -8345,22 +8266,14 @@ function renderShed(node) {
 
 
 /* ==========================================================================
-   ألعاب التجميع: كونكان والهاند
+   ألعاب التجميع (اتشالت من القايمة)
    المنطق نقي هنا، والواجهة تحته بتستخدمه.
    الفكرة: تسحب ورقة، وتنزّل مجموعات (٣ أوراق نفس القيمة أو تسلسل من نفس
    الشكل)، وترمي ورقة في الآخر. اللي إيده تفضى بيقفل الجولة.
    ========================================================================== */
 
-const MELD_GAMES = {
-  konkan: {
-    id: 'konkan', name: 'كونكان', seatsMin: 2, seatsMax: 4,
-    cardsDefault: 13, jokersDefault: 2, openMinDefault: 0, targetDefault: 151
-  },
-  hand: {
-    id: 'hand', name: 'الهاند', seatsMin: 2, seatsMax: 4,
-    cardsDefault: 10, jokersDefault: 2, openMinDefault: 51, targetDefault: 151
-  }
-};
+/* ألعاب التجميع اتشالت من التطبيق — السجل فاضي ومفيش لعبة بتستخدمه */
+const MELD_GAMES = {};
 
 /* ------------------------------ منطق خالص ------------------------------ */
 
@@ -8427,7 +8340,7 @@ function meldDeck(jokers) {
 
 function meldSettings(gameId) {
   const st = (S.room && S.room.meta && S.room.meta.settings) || {};
-  const cfg = MELD_GAMES[gameId] || MELD_GAMES.konkan;
+  const cfg = MELD_GAMES[gameId];
   const num = (v, d) => (v == null || v === '' ? d : Number(v));
   return {
     cards: num(st.cards, cfg.cardsDefault),
