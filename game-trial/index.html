@@ -306,7 +306,7 @@ body.dark .topbar { background: rgba(28, 19, 48, .9); }
   width: 100%;
   max-width: var(--maxw);
   margin: 0 auto;
-  padding: 18px var(--pad) calc(var(--nav-h) + 20px + env(safe-area-inset-bottom));
+  padding: 18px var(--pad) calc(20px + env(safe-area-inset-bottom));
 }
 
 .screen { display: none; animation: fadeUp .32s var(--ease) both; }
@@ -517,7 +517,7 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
 }
 .game-card .gc-mode {
   align-self: flex-start;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
   padding: 3px 9px;
   border-radius: var(--r-pill);
@@ -788,6 +788,33 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
 .toast.ok { background: var(--mint-100, #dcfcef); color: #067a55; }
 
 
+
+/* قاعدة: التحكم الأساسي في الدور يفضل ظاهر فوق شريط التنقل من غير سكرول */
+.content:has(#screen-play.active) { overflow: hidden; padding-bottom: 8px; }
+#screen-play.active {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  min-height: 0;
+}
+#screen-play.active .table-area {
+  flex: 1 1 auto;
+  min-height: 64px;
+  max-height: none;
+  overflow-y: auto;
+}
+#screen-play.active .hand { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+#screen-play .opt-row {
+  position: static;
+  z-index: 4;
+  background: var(--bg);
+  padding: 2px 0 0;
+}
+#screen-play .opt-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+#screen-play .opt { min-width: 44px; min-height: 44px; }
+#screen-play [data-act="guide"] { min-height: 44px; min-width: 44px; }
+
 /* لوحة حرب */
 .war-board { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .war-col { background: var(--surface, #fff); border-radius: var(--r-md, 14px); padding: 10px; text-align: center; box-shadow: var(--shadow-sm); }
@@ -844,7 +871,7 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
   font-family: "Courier New", monospace;
   direction: ltr;
 }
-.code-box .cb-lab { font-size: 11.5px; opacity: .9; font-weight: 700; }
+.code-box .cb-lab { font-size: 12px; opacity: .9; font-weight: 700; }
 
 .waiting-dots { display: inline-flex; gap: 4px; }
 .waiting-dots span {
@@ -1190,7 +1217,7 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
  * ------------------------------------------------------------------ */
 .table-strip { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-bottom: 8px; }
 .table-strip .ts {
-  font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 999px;
   background: #f2ecff; color: #5b3fa8;
 }
 .table-strip .ts.mint { background: #e6f8f0; color: #17795e; }
@@ -1239,7 +1266,10 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
   background: rgba(255, 255, 255, .93);
   box-shadow: 0 2px 6px rgba(0, 0, 0, .18);
   font-size: 11.5px; font-weight: 700; color: #23324a;
-  max-width: 46%;
+  max-width: 44%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .ptable .seat .av { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; font-size: 13px; }
 .ptable .seat .tr { font-size: 10px; color: #5b6b85; font-weight: 600; }
@@ -1247,6 +1277,7 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
 .ptable .seat.top-l { top: 8px; left: 8px; }
 .ptable .seat.top-r { top: 8px; right: 8px; }
 .ptable .seat.bot-l { bottom: 8px; left: 8px; }
+.ptable.has-you .seat.bot-l, .ptable.has-you .seat.bot-r { bottom: 96px; }
 .ptable .seat.bot-r { bottom: 8px; right: 8px; }
 .ptable .trick-center {
   position: absolute; inset: 0;
@@ -1254,6 +1285,13 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
 }
 .ptable .trick-empty { color: rgba(255, 255, 255, .72); font-size: 12px; font-weight: 700; }
 .hand.fan.big { padding-top: 2px; }
+.hand.fan.big.many {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 4px;
+  justify-items: center;
+}
+.hand.fan.big.many .pcard { margin: 0; width: 100%; max-width: 54px; height: 66px; }
 .hand.fan.big .pcard { width: 52px; height: 82px; margin-left: -30px; border-radius: 8px; }
 .hand.fan.big .pcard:first-child { margin-left: 0; }
 .hand.fan.big .pcard .pc-rank { font-size: 16px; }
@@ -1261,8 +1299,31 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
 .hand.fan.big .pcard .pip { font-size: 12px; }
 .hand.fan.big .pcard .pc-ace { font-size: 36px; }
 
-.play-flex { display: flex; flex-direction: column; min-height: 620px; min-height: calc(100vh - 210px); }
-.play-flex .ptable { flex: 1 1 auto; }
+.play-flex {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+.num-range { unicode-bidi: isolate; direction: ltr; }
+.capture-panel { padding: 10px 12px; }
+.capture-panel .bold { font-size: 13px; margin-bottom: 6px; }
+.capture-panel .opt-row { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.capture-panel .row .btn { min-height: 44px; font-size: 14px; }
+.play-flex > .capture-panel {
+  position: sticky;
+  bottom: 0;
+  z-index: 6;
+  background: var(--bg);
+  box-shadow: 0 -12px 18px -14px rgba(0,0,0,.35);
+}
+.play-flex > * { flex: 0 0 auto; min-width: 0; }
+.play-flex .ptable,
+.play-flex .table-area { flex: 1 1 auto; min-height: 64px; max-height: none; overflow-y: auto; }
+.play-flex .hand { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+.play-flex > .info-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 
 .guide { display: grid; gap: 10px; }
 .guide .g-row {
@@ -1320,6 +1381,30 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
   display: flex; align-items: center; justify-content: center;
   font-size: 10px; color: var(--muted);
 }
+
+/* ------------------------------------------------------------------ *
+ * قاعدة: أي حاجة بتتدوس ٤٤ بكسل على الأقل، وأصغر خط في الشاشة ١٢
+ * ------------------------------------------------------------------ */
+.ts, .link, .chip[data-act], .btn-sm, .opt {
+  min-height: 44px;
+}
+.ts, .link, .chip[data-act] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.opt { min-width: 44px; }
+.switch { position: relative; }
+.switch::before { content: ""; position: absolute; inset: -8px; border-radius: 999px; }
+.game-card .gc-tag { font-size: 12px; }
+.ptable .seat .tr { font-size: 12px; }
+.tiny { font-size: 12px; }
+.icon-btn { width: 44px; height: 44px; }
+.conn-pill { min-height: 44px; display: inline-flex; align-items: center; }
+.gc-mode { font-size: 12px; }
+.cb-lab { font-size: 12px; }
+.ts { font-size: 12px; }
+.gc-meta, .game-card .gc-meta { font-size: 12px; }
 
 </style>
 </head>
@@ -1480,6 +1565,11 @@ function sortCards(ids) {
 
 const SHAYEB_KEPT_KING = 'S13'; // ملك البستوني = الشايب
 
+/* الشايب: لو لفة كاملة عدت من غير أي زوج، الجولة بتخلص واللي معاه الشايب عليه العقاب */
+function shayebIsStuck(sinceDiscard, activeCount) {
+  return sinceDiscard >= Math.max(2, activeCount);
+}
+
 function shayebDeck() {
   return makeDeck().filter(c => c.r !== 13 || c.id === SHAYEB_KEPT_KING);
 }
@@ -1626,6 +1716,21 @@ function basraCaptureOptions(playedId, tableIds, mode) {
 }
 
 /** حساب نقاط جولة بصرة من إحصاءات كل لاعب */
+/* فايربيز RTDB بيسقط الأوبجكت والمصفوفة الفاضية ({}, []) فبيرجعوا undefined.
+   الدالة دي بتعيد كل حقول الحالة لماب/مصفوفة فاضية قبل أي رسم أو حساب،
+   عشان أي كود يقرا pub.bids[i] أو pub.trick.length ما يقعش. */
+function normalizeRoomState(st) {
+  if (!st || typeof st !== 'object') return st;
+  const pub = Object.assign({}, st.pub || {});
+  const ARRAYS = ['trick', 'table', 'log', 'order', 'seats', 'winnerIds'];
+  const MAPS = ['bids', 'passed', 'tricks', 'totals', 'pendingDraw', 'roundResult', 'cap', 'answer'];
+  ARRAYS.forEach(k => { if (pub[k] == null) pub[k] = []; });
+  MAPS.forEach(k => { if (!pub[k] || typeof pub[k] !== 'object') pub[k] = {}; });
+  pub.high = Object.assign({ amount: 0, seat: null }, pub.high || {});
+  st.pub = pub;
+  return st;
+}
+
 function basraRoundScore(stats, cfg) {
   /* البصرة المصرية: كل آس ١، كل ولد ١، 2♣ = ٢، 10♦ = ٣، وأكثر ورق ٣، والبصرة (كنس الطاولة) ١٠ */
   const c = Object.assign({ basra: 10, ace: 1, jack: 1, twoClubs: 2, tenDiamond: 3, mostCards: 30 }, cfg || {});
@@ -1750,7 +1855,7 @@ const GAMES = {
     cls: 'g1',
     cat: 'ألعاب الكوتشينة المصرية',
     min: 2, max: 6,
-    duration: '5–15 دقيقة',
+    duration: '٥–١٥ دقيقة',
     short: 'ملك واحد بس في الورق... اللي يفضل معاه في الآخر يخسر.',
     howTo: [
       'بنجيب شدة ٥٢ ورقة ونشيل منها ٣ ملوك، فبيفضل ملك واحد بس هو «الشايب».',
@@ -1775,7 +1880,7 @@ const GAMES = {
         'لو مش قادر تاخد حاجة، بتنزل ورقتك على الطاولة وتستنى دورك الجاي.'
       ],
       example: 'مثال: على الطاولة ٣ و٤، ومعاك ٧؟ تلعب ٧ وتاخد ٣ و٤ مع بعض.',
-      scoring: 'البصرة (تكنس الطاولة كلها في لمّة) = ١٠، كل آس = ١، كل ولد = ١، 2♣ = ٢، 10♦ = ٣، وأكثر ورق = ٣. التعادل على أكثر ورق مفيش حد بياخده.'
+      scoring: 'البصرة (تكنس الطاولة كلها في لمّة) = ١٠، كل آس = ١، كل ولد = ١، 2♣ = ٢، 10♦ = ٣، وأكثر ورق = ٣٠. التعادل على أكثر ورق مفيش حد بياخده.'
     },
     id: 'basra',
     name: 'البصرة المصرية',
@@ -1783,7 +1888,7 @@ const GAMES = {
     cls: 'g2',
     cat: 'ألعاب الكوتشينة المصرية',
     min: 2, max: 4,
-    duration: '15–25 دقيقة',
+    duration: '١٥–٢٥ دقيقة',
     short: 'لمّ الورق وخد الآسات والولد، واكنس الطاولة كلها (بصرة) بـ١٠ نقاط.',
     howTo: [
       '٥٢ ورقة، ٤ أوراق لكل لاعب، و٤ أوراق مكشوفة على الطاولة.',
@@ -1796,7 +1901,7 @@ const GAMES = {
       'الطاولة الأولى مفيش فيها ولد ولا ٧♦: لو ظهروا بيرجعوا للكوتشة وبيتسحب بدلهم.',
       'لما إيد اللاعبين تفضى، بنوزّع ٤ أوراق لكل لاعب لحد ما الورق يخلص.',
       'الورق اللي فاضل على الطاولة بيروح لآخر لاعب أخد ورق.',
-      'الحساب: البصرة (تكنيس الطاولة) = ١٠، كل آس = ١، كل ولد = ١، 2♣ = ٢، 10♦ = ٣، وأكثر ورق = ٣.',
+      'الحساب: البصرة (تكنيس الطاولة) = ١٠، كل آس = ١، كل ولد = ١، 2♣ = ٢، 10♦ = ٣، وأكثر ورق = ٣٠.',
       'أول واحد/فريق يوصل لهدف النقاط بيكسب.'
     ],
     settings: {}
@@ -1820,7 +1925,7 @@ const GAMES = {
     cls: 'g2',
     cat: 'ألعاب الكوتشينة المصرية',
     min: 4, max: 4,
-    duration: '20–40 دقيقة',
+    duration: '٢٠–٤٠ دقيقة',
     short: 'فريقين، طلب من ٧ لـ ١٣، واللي يجيب طلبه ياخده واللي يفشل يتخصم منه.',
     howTo: [
       '٤ لاعبين في فريقين: اللي قدامك شريكك (الأول والتالت ضد التاني والرابع).',
@@ -1856,7 +1961,7 @@ const GAMES = {
     cls: 'g1',
     cat: 'ألعاب الكوتشينة المصرية',
     min: 4, max: 4,
-    duration: '20–35 دقيقة',
+    duration: '٢٠–٣٥ دقيقة',
     short: 'قدّر كام لمة هتكسب. جبت تقديرك بالظبط تاخد ١٠ + تقديرك، غلطت تاخد صفر.',
     howTo: [
       '٤ لاعبين، كل واحد بيلعب لنفسه.',
@@ -1877,7 +1982,7 @@ const GAMES = {
     cls: 'g2',
     cat: 'ألعاب الكوتشينة المصرية',
     min: 2, max: 4,
-    duration: '10–20 دقيقة',
+    duration: '١٠–٢٠ دقيقة',
     short: 'اللي يخلص ورقـه الأول هو الرئيس، واللي يفضل معاه ورق في الآخر هو الخسران.',
     howTo: [
       'بنوزّع الشدة كلها على اللاعبين.',
@@ -1908,7 +2013,7 @@ const GAMES = {
     cls: 'g1',
     cat: 'ألعاب الكوتشينة المصرية',
     min: 4, max: 4,
-    duration: '15–30 دقيقة',
+    duration: '١٥–٣٠ دقيقة',
     short: 'الحكم بيختار الطرنيب، وأول فريق يجيب ٧ لمسات بيكسب الجولة.',
     howTo: [
       '٤ لاعبين في فريقين، واللي قدامك شريكك.',
@@ -1940,7 +2045,7 @@ const GAMES = {
     cls: 'g2',
     cat: 'ألعاب الكوتشينة المصرية',
     min: 4, max: 4,
-    duration: '20–40 دقيقة',
+    duration: '٢٠–٤٠ دقيقة',
     short: 'نفس الطرنيب بس الهدف ٤١، ولو الفريق فشل في طلبه بيتخصم منه نص الطلب.',
     howTo: [
       '٤ لاعبين في فريقين، واللي قدامك شريكك.',
@@ -1986,7 +2091,7 @@ const GAMES = {
     cls: 'g3',
     cat: 'ألعاب الذكاء والمعلومات',
     min: 2, max: 6,
-    duration: '10–20 دقيقة',
+    duration: '١٠–٢٠ دقيقة',
     short: 'حرف عشوائي وخانات: ولد، بنت، بلد... اللي يكتب إجابة فريدة ياخد ١٠.',
     howTo: [
       'اللعبة دي أونلاين بس: كل واحد بيلعب على تليفونه في نفس اللحظة.',
@@ -2006,7 +2111,7 @@ const GAMES = {
     cls: 'g2',
     cat: 'ألعاب الكوتشينة المصرية',
     min: 2, max: 4,
-    duration: '15–30 دقيقة',
+    duration: '١٥–٣٠ دقيقة',
     short: 'اسحب ونزّل مجموعات وتسلسلات، وأول واحد إيده تفضى يقفل وياخد نقاط الباقي.',
     howTo: [
       'بنوزّع ١٣ ورقة لكل لاعب، وبنقلب ورقة واحدة على المرمي.',
@@ -2039,7 +2144,7 @@ const GAMES = {
     cls: 'g1',
     cat: 'ألعاب الكوتشينة المصرية',
     min: 2, max: 4,
-    duration: '15–30 دقيقة',
+    duration: '١٥–٣٠ دقيقة',
     short: 'نفس فكرة التجميع، بس ممنوع تنزّل حاجة قبل ما تفتح إيدك بعدد نقاط.',
     howTo: [
       'بنوزّع ١٠ أوراق لكل لاعب، وبنقلب ورقة على المرمي.',
@@ -2076,7 +2181,7 @@ const COMING_SOON = [
   { name: '٤٠٠', icon: '💯' },
   { name: 'الليخة', icon: '🌀' },
   { name: 'كوت بو', icon: '🥅' },
-  { name: 'الطرنيب السوري', icon: '🇸🇾' }
+  { name: 'الطرنيب السوري', icon: '♣️' }
 ];
 
 
@@ -2632,27 +2737,34 @@ function renderHome() {
   `;
 
   node.onclick = e => {
+    /* كارت اللعبة عنده data-game بس — لازم يتفحص قبل data-act */
+    const gc = e.target.closest('[data-game]');
+    if (gc) { openDetails(gc.dataset.game); return; }
     const b = e.target.closest('[data-act]');
     if (!b) return;
     const act = b.dataset.act;
-    if (act === 'create') show('create');
+    if (act === 'create') { S.createMode = 'online'; show('create'); }
     if (act === 'join') show('join');
     if (act === 'local') { S.createMode = 'local'; show('create'); }
     if (act === 'library') show('library');
     if (act === 'history') show('history');
-    const gc = e.target.closest('[data-game]');
-    if (gc) openDetails(gc.dataset.game);
   };
   renderConnPill();
+}
+
+/* الأرقام العربية بتترتب في السطر العربي من اليمين للشمال، فالرينج بنكتبه معكوس
+   عشان يظهر بصريًا «٥–١٥» (الأصغر على الشمال) زي ما كل الناس بتقراه */
+function rangeAr(a, b) {
+  return `\u2066${arD(b)}–${arD(a)}\u2069`;
 }
 
 function gameCardHTML(g) {
   return `
     <button class="game-card ${g.cls}" data-game="${g.id}">
-      <span class="gc-tag"><bdi>${g.min}–${g.max}</bdi> لاعبين</span>
+      <span class="gc-tag"><bdi>${rangeAr(g.min, g.max)} لاعبين</bdi></span>
       <span class="gc-ico">${g.icon}</span>
       <h4>${esc(g.name)}</h4>
-      <span class="gc-meta"><bdi>${esc(g.duration)}</bdi></span>
+      <span class="gc-meta"><bdi>${(() => { const p = g.duration.split(' '); const r = p[0].split('–'); return rangeAr(r[0], r[1] || r[0]) + ' ' + esc(p.slice(1).join(' ')); })()}</bdi></span>
       ${g.mode === 'online' ? '<span class="gc-mode">🌐 أونلاين بس</span>' : ''}
     </button>`;
 }
@@ -2757,8 +2869,8 @@ function renderDetails() {
       <h2>${esc(g.name)}</h2>
       <p class="muted small">${esc(g.short)}</p>
       <div class="row center wrap" style="justify-content:center;gap:8px">
-        <span class="chip">👥 <bdi>${g.min}–${g.max}</bdi> لاعبين</span>
-        <span class="chip mint">⏱️ <bdi>${esc(g.duration)}</bdi></span>
+        <span class="chip">👥 <bdi>${rangeAr(g.min, g.max)}</bdi> لاعبين</span>
+        <span class="chip mint">⏱️ <bdi>${esc(g.duration.split(' ')[0].split('–').length === 2 ? g.duration.split(' ')[0] : g.duration)}</bdi> ${esc(g.duration.split(' ').slice(1).join(' '))}</span>
       </div>
     </div>
 
@@ -2777,8 +2889,8 @@ function renderDetails() {
   node.onclick = e => {
     const b = e.target.closest('[data-act]');
     if (!b) return;
-    if (b.dataset.act === 'room') { S.createMode = 'online'; show('create'); }
-    if (b.dataset.act === 'local') { S.createMode = 'local'; show('create'); }
+    if (b.dataset.act === 'room') { createDraft.gameId = S.detailsGame || createDraft.gameId; S.createMode = 'online'; show('create'); }
+    if (b.dataset.act === 'local') { createDraft.gameId = S.detailsGame || createDraft.gameId; S.createMode = 'local'; show('create'); }
   };
 }
 
@@ -2819,10 +2931,10 @@ function renderCreate() {
     </div>
 
     <div class="field">
-      <label>عدد اللاعبين المتوقع (<bdi>${g.min}–${g.max}</bdi>)</label>
+      <label>عدد اللاعبين المتوقع (<bdi>${rangeAr(g.min, g.max)}</bdi>)</label>
       <div class="opt-row" id="count-row">
         ${Array.from({ length: g.max - g.min + 1 }, (_, i) => g.min + i).map(n => `
-          <button class="opt ${createDraft.playerCount === n ? 'on' : ''}" data-count="${n}">${n}</button>`).join('')}
+          <button class="opt ${createDraft.playerCount === n ? 'on' : ''}" data-count="${n}">${arD(n)}</button>`).join('')}
       </div>
       <div class="tiny muted mt-8">ده تقدير بس — تقدر تضيف أو تنقص في غرفة الانتظار.</div>
     </div>
@@ -3431,7 +3543,8 @@ async function enterRoom(code, opts) {
 function attachRoom(code) {
   const subs = [];
   const set = (key, val) => {
-    S.room[key] = val;
+    /* كل قراءة من السيرفر بتعدي على normalizeRoomState: مفيش undefined بعد كده */
+    S.room[key] = key === 'state' ? normalizeRoomState(val) : val;
     onRoomChange(key);
   };
   subs.push(S.db.onValue(`rooms/${code}/meta`, v => set('meta', v)));
@@ -3668,7 +3781,7 @@ function renderMatchSettings(meta) {
         <div class="opt-row">
           ${[51, 101, 151].map(t => `<button class="opt ${st.target === t ? 'on' : ''}" data-setting="target" data-value="${t}">${t}</button>`).join('')}
         </div>
-        <div class="tiny muted mt-12">الحساب: البصرة (٢♣) ١٠ · كل آس ١ · أكثر ورق ٧ · أكثر ديناري ٧</div>
+        <div class="tiny muted mt-12">الحساب: البصرة (كنس الطاولة) ١٠ · كل آس ١ · كل ولد ١ · ٢♣ = ٢ · ١٠♦ = ٣ · أكثر ورق ٣٠</div>
       </div>`;
   }
   if (gid === 'konkan' || gid === 'hand') {
@@ -4321,11 +4434,11 @@ function renderShayeb(node) {
   }, 60);
   const hand = (S.room.hands && S.room.hands[turn]) || {};
 
-  node.innerHTML = `
+  node.innerHTML = `<div class="play-flex">
     <div class="row-between mb-12">
       <span class="chip">الجولة ${arD(st.round || 1)}</span>
       <span class="chip gray">${playersLabel(activeIds.length)} لسه في اللعب</span>
-      <button class="chip" data-act="guide" style="border:0;cursor:pointer">؟</button>
+      <button class="ts" data-act="guide">؟ إزاي نلعب</button>
     </div>
 
     <div class="turn-banner ${mineTurn ? 'mine' : ''}">
@@ -4359,6 +4472,7 @@ function renderShayeb(node) {
       </div>
     `}
 
+    <div class="info-scroll">
     <div class="section-title"><h3>اللاعبين</h3></div>
     ${playersBarHTML(turn, { countKey: 'cardCount', countLabel: 'ورقة' })}
 
@@ -4366,7 +4480,8 @@ function renderShayeb(node) {
       <div class="bold mb-8">قواعد سريعة</div>
       <div class="muted">٤٩ ورقة وملك واحد بس. اللي إيده تفضى يخرج وهو آمن، وآخر واحد معاه الملك هو الخسران.</div>
     </div>
-  `;
+    </div>
+  </div>`;
 
   node.onclick = async e => {
     const cardBtn = e.target.closest('[data-steal-i]');
@@ -4446,7 +4561,19 @@ async function shayebDraw(meId, fromId, chosenId) {
     });
     const nextTurn = nextActive(players, meId);
     const remaining = players.filter(p => !p.out);
-    const finished = remaining.length <= 1;
+    let finished = remaining.length <= 1;
+    let loserId = finished ? (remaining[0] ? remaining[0].id : null) : null;
+    /* لفة كاملة من غير أي زوج: الجولة تخلص واللي معاه الشايب (الملك) هو الخسران */
+    const since = (S.room.state.pub || {}).sinceDiscard || 0;
+    const sinceNext = res.paired ? 0 : since + 1;
+    if (!finished && shayebIsStuck(sinceNext, remaining.length)) {
+      for (const p of remaining) {
+        const h = (await S.db.get(`rooms/${code}/hands/${p.id}`)) || {};
+        if (Object.keys(h).some(id => String(id).charAt(0) === 'K')) loserId = p.id;
+      }
+      if (!loserId && remaining.length) loserId = remaining[0].id;
+      finished = true;
+    }
 
     const upd = {};
     upd[`rooms/${code}/hands/${fromId}/${drawn}`] = null;
@@ -4470,8 +4597,9 @@ async function shayebDraw(meId, fromId, chosenId) {
       gameId: 'shayeb',
       turnPlayerId: finished ? null : nextTurn,
       pub: Object.assign({}, S.room.state.pub, {
-        lastEvent: msg,
-        loser: finished ? (remaining[0] ? remaining[0].id : null) : null
+        lastEvent: finished ? (res.paired || sinceNext === 0 ? msg : msg + ' — خلصت الجولة ومفيش أزواج، اللي معاه الشايب عليه العقاب') : msg,
+        sinceDiscard: finished ? 0 : sinceNext,
+        loser: finished ? loserId : null
       }),
       msg: null
     };
@@ -4579,12 +4707,12 @@ function renderBasra(node) {
   const options = sel ? basraCaptureOptions(sel, table, pub.mode || 'egyptian') : [];
   const teams = basraTeams(players);
 
-  node.innerHTML = `
+  node.innerHTML = `<div class="play-flex">
     <div class="row-between mb-12">
       <span class="chip">الجولة ${arD(st.round || 1)}</span>
       <span class="chip gray">الورق الفاضل: ${arD(pub.deckCount || 0)}</span>
       <span class="chip ${(pub.mode === 'egyptian') ? 'mint' : ''}">${pub.mode === 'egyptian' ? 'قواعد مصرية' : 'قواعد كلاسيكية'}</span>
-      <button class="chip" data-act="guide" style="border:0;cursor:pointer">؟</button>
+      <button class="ts" data-act="guide">؟ إزاي نلعب</button>
     </div>
 
     <div class="turn-banner ${mineTurn ? 'mine' : ''}">
@@ -4606,7 +4734,7 @@ function renderBasra(node) {
   })).join('')}
       </div>
       ${sel ? `
-        <div class="card mt-12">
+        <div class="card mt-12 capture-panel">
           <div class="bold mb-8">هتلعب ${cardName(sel)} — تاخد إيه من الطاولة؟</div>
           <div class="opt-row">
             ${options.length
@@ -4623,6 +4751,7 @@ function renderBasra(node) {
         ${mineTurn ? 'استنى لحظة...' : `مستنيين ${esc(turnP ? turnP.name : 'اللاعب')} يلعب`}
       </div>`}
 
+    <div class="info-scroll">
     <div class="section-title"><h3>النقاط</h3></div>
     ${teams ? `
       <div class="stat-grid mb-12">
@@ -4648,7 +4777,8 @@ function renderBasra(node) {
           ${l.sweep ? '<span class="chip yellow">كنس الطاولة</span>' : ''}
         </div>`).join('')}
       </div>` : ''}
-  `;
+    </div>
+  </div>`;
 
   node.onclick = async e => {
     const play = e.target.closest('[data-play]');
@@ -4781,8 +4911,14 @@ async function basraFinishRound() {
   // الورق الفاضل على الطاولة بيروح لآخر لاعب أخد
   const tableLeft = (pub.table || []).slice();
   const lastTaker = pub.lastCapture && pub.lastCapture.by ? pub.lastCapture.by : players[0].id;
+  /* الكاب بيتقرا من الداتابيز عشان مايتحسبش على كاش قديم */
+  let dbPlayers = {};
+  try { dbPlayers = (await S.db.get(`rooms/${code}/players`)) || {}; } catch (e) { dbPlayers = {}; }
   const stats = {};
-  players.forEach(p => { stats[p.id] = Object.assign({ n: 0, a: 0, j: 0, c2: 0, d10: 0, basra: 0 }, p.cap || {}); });
+  players.forEach(p => {
+    const fresh = (dbPlayers[p.id] && dbPlayers[p.id].cap) || p.cap || {};
+    stats[p.id] = Object.assign({ n: 0, a: 0, j: 0, c2: 0, d10: 0, basra: 0 }, fresh);
+  });
   if (tableLeft.length && stats[lastTaker]) {
     tableLeft.forEach(id => {
       const c = parseCard(id);
@@ -5002,7 +5138,7 @@ function renderAutobis(node) {
     <div class="row-between mb-12">
       <span class="chip">جولة ${arD(round)} من ${arD(pub.rounds || 3)}</span>
       <span class="chip gray">${playersLabel(players.length)}</span>
-      <button class="chip" data-act="guide" style="border:0;cursor:pointer">؟</button>
+      <button class="ts" data-act="guide">؟ إزاي نلعب</button>
     </div>
     ${body}
     <div class="section-title"><h3>اللاعبين</h3></div>
@@ -5296,7 +5432,7 @@ async function startTrickGame(gid, players) {
   const pub = {
     kind: 'trick', game: gid, phase: hakemMode ? 'trump' : 'bidding', round: 1, dealer: 0, turn: hakemMode ? hakemSeat : 1,
     hakem: hakemSeat,
-    bids: {}, high: { amount: 0, seat: null }, passes: 0,
+    bids: {}, high: { amount: 0, seat: null }, passes: 0, passed: {},
     trump: null, trick: [], lead: null, lastTrick: null,
     tricks: { 0: 0, 1: 0, 2: 0, 3: 0 },
     totals: cfg.partners ? { 0: 0, 1: 0 } : { 0: 0, 1: 0, 2: 0, 3: 0 },
@@ -5327,7 +5463,9 @@ function trickNextBidder(pub, cfg) {
     if (cfg.mode === 'declarations') {
       if (bids[s] === undefined || bids[s] === null) return s;
     } else {
-      if (bids[s] === null) continue;          // مرر خلاص
+      /* «مرر» بتتخزن في passed مش في bids، عشان فايربيز بيرجّع المصفوفة فيها null في الأول
+         وده كان بيخلي كرسي ٠ يتحسب إنه قال «بس» وهو ما اتسألش */
+      if ((pub.passed || {})[s]) continue;
       if (high.seat === s) continue;           // صاحب أعلى طلب
       return s;
     }
@@ -5365,18 +5503,22 @@ async function trickBid(amount) {
   }
 
   if (amount === null || amount === 'pass') {
-    next.bids[seat] = null;
-    next.passes = (next.passes || 0) + 1;
+    next.passed = Object.assign({}, next.passed || {});
+    next.passed[seat] = true;
+    next.passes = Object.keys(next.passed).length;
   } else {
     if (amount <= next.high.amount) { toast('الطلب لازم يكون أعلى من اللي قبله', 'err'); return; }
     if (amount > cfg.bidMax) return;
     next.bids[seat] = amount;
     next.high = { amount, seat };
+    next.passed = {};
     next.passes = 0;
+  next.passed = {};
   }
 
   const maxed = next.high.amount >= cfg.bidMax;
-  const closed = next.passes >= 3 || maxed;
+  const passedCount = Object.keys(next.passed || {}).length;
+  const closed = passedCount >= 3 || maxed;
   if (closed) {
     if (!next.high.seat && next.high.seat !== 0) {
       next.phase = 'redeal';
@@ -5423,6 +5565,7 @@ async function trickRedeal() {
   next.bids = {};
   next.high = { amount: 0, seat: null };
   next.passes = 0;
+  next.passed = {};
   next.trump = null;
   next.trick = [];
   next.lead = null;
@@ -5571,6 +5714,7 @@ async function trickNextRound() {
   next.bids = {};
   next.high = { amount: 0, seat: null };
   next.passes = 0;
+  next.passed = {};
   next.trump = null;
   next.trick = [];
   next.lead = null;
@@ -5637,7 +5781,7 @@ function trickTableHTML(pub, youSeat) {
   const centre = (pub.trick || []).length
     ? pub.trick.map(t => cardHTML(t.card)).join('')
     : '<div class="trick-empty">الطاولة فاضية</div>';
-  return `<div class="ptable">${seats}<div class="trick-center">${centre}</div></div>`;
+  return `<div class="ptable${players.length > 2 ? ' has-you' : ''}">${seats}<div class="trick-center">${centre}</div></div>`;
 }
 
 function trickBidButtonsHTML(pub, cfg) {
@@ -5697,7 +5841,7 @@ function renderTrick(node) {
         <span class="chip mint">دورك انت!</span>
         <span class="tiny muted">${pub.lead ? `لازم تلعب ${SUIT_SYMBOL[pub.lead]} لو معاك` : 'انت اللي هتبدأ اللمة'}</span>
       </div>
-      <div class="hand fan big">
+      <div class="hand fan big${ids.length > 9 ? ' many' : ''}">
         ${myIds.map(id => cardHTML(id, {
           small: true,
           cls: legal.indexOf(id) === -1 ? 'dim' : '',
@@ -5942,13 +6086,13 @@ function renderShed(node) {
       ${pub.lead ? `<span class="ts">آخر نزول: ${esc((players[pub.lead.seat] || {}).name || '')}</span>` : ''}
       <button class="ts" data-act="guide" style="border:0;cursor:pointer">؟ إزاي نلعب</button>
     </div>
-    <div class="ptable">${seats}<div class="trick-center">${centre}</div></div>
+    <div class="ptable${players.length > 2 ? ' has-you' : ''}">${seats}<div class="trick-center">${centre}</div></div>
     ${mineTurn && pub.phase === 'play' ? `<div class="row-between" style="margin-bottom:2px">
         <span class="chip mint">دورك انت!</span>
         <span class="tiny muted">${combo ? `اخترت ${arD(combo.size)} ورقة` : 'اختار ورقة أو مجموعة بنفس القيمة'}</span>
       </div>` : ''}
     ${showHand ? `
-      <div class="hand fan big">
+      <div class="hand fan big${ids.length > 9 ? ' many' : ''}">
         ${ids.map(id => cardHTML(id, { small: true, cls: sel.indexOf(id) >= 0 ? 'selected playable' : 'playable', attrs: `data-pick="${id}"` })).join('')}
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">
@@ -6344,7 +6488,7 @@ function renderMeld(node) {
       </div>` : `<div class="turn-banner"><span class="tb-avatar">${turnP ? esc(turnP.avatar || avatarFor(turnP.name)) : '⏳'}</span><div>دور ${esc((turnP || {}).name || '...')}</div></div>`}
 
     ${showHand ? `
-      <div class="hand fan big">
+      <div class="hand fan big${ids.length > 9 ? ' many' : ''}">
         ${ids.map(id => cardHTML(id, { small: true, cls: sel.indexOf(id) >= 0 ? 'selected' : '', attrs: `data-pick="${id}"` })).join('')}
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">
@@ -6462,7 +6606,7 @@ function renderWar(node) {
     <div class="row-between mb-12">
       <span class="chip">الجولة ${arD(st.round || 1)}</span>
       <span class="chip gray">${playersLabel(players.length)} لاعب</span>
-      <button class="chip" data-act="guide" style="border:0;cursor:pointer">؟</button>
+      <button class="ts" data-act="guide">؟ إزاي نلعب</button>
     </div>
 
     ${pub.lastEvent ? `<div class="banner info mt-12"><span>📣</span><div>${esc(pub.lastEvent)}</div></div>` : ''}
