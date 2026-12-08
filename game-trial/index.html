@@ -3142,7 +3142,7 @@ function avatarPickBox(current) {
         ${AVATAR_CHOICES.map(a => `<button class="avatar av-pick${a === cur ? ' on' : ''}" data-av="${a}" style="width:56px;height:56px;font-size:26px;cursor:pointer;${a === cur ? 'border:2px solid var(--mint,#5cc9a7)' : ''}">${a}</button>`).join('')}
       </div>
       <label class="btn btn-ghost btn-block mt-12" style="position:relative;overflow:hidden">
-        📷 صورة من المعرض (على جهازك بس)
+        📷 صورة من المعرض
         <input type="file" accept="image/*" id="av-file" style="position:absolute;inset:0;opacity:0;width:100%">
       </label>
       <div class="modal-actions">
@@ -3276,8 +3276,10 @@ async function sgGoogleSignIn() {
     await sgAfterAuth((res && res.user) || auth.currentUser);
   };
   try {
-    if (cur && cur.isAnonymous) await go(() => m.linkWithPopup(cur, provider));
-    else await go(() => m.signInWithPopup(auth, provider));
+    /* دخول عادي بحساب جوجل، ومفيش ربط خالص: محاولة الربط هي اللي بترمي
+       auth/credential-already-in-use لما الحساب يكون اتعمل قبل كده. الدخول
+       العادي بيدخل على نفس الحساب على طول، والبيانات بتتنقل بعده في sgAfterAuth. */
+    await go(() => m.signInWithPopup(auth, provider));
     return;
   } catch (e) {
     const code = String((e && e.code) || '');
