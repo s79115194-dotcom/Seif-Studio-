@@ -3269,7 +3269,7 @@ function setScreenVisible(name) {
   const sub = $('#tb-sub');
   if (sub) {
     sub.textContent = S.room && ['room', 'play', 'results'].includes(name)
-      ? `${gameName(S.room.meta && S.room.meta.gameId)} · ${S.room.code}` : '';
+      ? `${gameName(S.room.meta && S.room.meta.gameId)}${(S.room.meta && S.room.meta.mode === 'local') ? '' : ' · ' + S.room.code}` : '';
   }
   const backBtn = $('#btn-back');
   if (backBtn) backBtn.classList.toggle('hidden', name === 'home');
@@ -3314,7 +3314,7 @@ function renderHome() {
       const gg = GAMES[rm.meta.gameId] || {};
       const rnd = (rm.state && rm.state.round) || 1;
       return `<div class="card mt-16" style="display:grid;gap:10px;border-color:var(--violet-400)">
-        <div class="row-between"><div class="bold">كمّل مباراتك — ${esc(gg.name || '')}</div><span class="chip gray">${esc(rm.code || '')}</span></div>
+        <div class="row-between"><div class="bold">كمّل مباراتك — ${esc(gg.name || '')}</div>${(rm.meta && rm.meta.mode === 'local') ? '' : `<span class="chip gray">${esc(rm.code || '')}</span>`}</div>
         <div class="tiny muted">الماتش لسه شغال · جولة ${arD(rnd)}</div>
         <button class="btn btn-primary btn-block" data-act="resume-match">ارجع للعبة</button>
       </div>`;
@@ -5185,7 +5185,7 @@ function renderResults() {
         return sorted.map((p, i) => `
         <div class="podium-row ${p.win ? 'win' : 'lose'}">
           ${scoreless ? '' : `<div class="rank-badge r${ranks[i]}">${arD(ranks[i])}</div>`}
-          <div class="avatar">${esc(avatarFor(p.name))}</div>
+          <div class="avatar">${esc(p.avatar || avatarFor(p.name))}</div>
           <div class="grow">
             <div class="bold">${esc(p.name)}${(!scoreless && tied[ranks[i]] > 1) ? ' <span class="tie-pill">تعادل</span>' : ''}</div>
             <div class="tiny muted">${entry.gameId === 'shayeb' ? (p.win ? 'فوز' : 'عليه العقاب 🎯') : (entry.gameId === 'wink' ? (p.win ? 'كسب مع اللاعبين' : 'كان القاتل') : (entry.gameId === 'act' ? (teamDraw ? 'تعادل' : (p.win ? 'فريق كسبان' : 'فريق خسران')) : (p.win ? 'فوز' : 'خسران')))}</div>
