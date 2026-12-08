@@ -3755,10 +3755,25 @@ async function resumeLastRoom() {
   let db = S.deviceDb || S.db;
   for (let i = 0; i < 40 && !db; i++) { await new Promise(r => setTimeout(r, 250)); db = S.deviceDb || S.db; }
   if (!db) { sgLog('skip: مفيش باك-إند جاهز بعد ١٠ ثواني'); renderResumeBanner(); return; }
-  let alive = false, checkErr = '';
-  try { alive = !!(await db.get(`rooms/${last.code}/meta`)); } catch (e) { alive = false; checkErr = String(e && (e.message || e)); }
-  sgLog('verify:', alive ? 'الغرفة موجودة' : 'الغرفة مش موجودة', checkErr ? ('| error: ' + checkErr) : '');
-  if (!alive) { kill(); return; }
+  /* الفحص: null = الغرفة ميتة فعلًا. خطأ في القراءة (شبكة/دخول لسه بيتم) = مش متأكدين،
+     والكود بيفضل مخزّن — ممنوع نمسحه إلا لما نتأكد إن الغرفة مش موجودة. */
+  let alive = null, checkErr = '';
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try { alive = !!(await db.get(`rooms/${last.code}/meta`)); checkErr = ''; break; }
+    catch (e) { checkErr = String(e && (e.message || e)); await new Promise(r => setTimeout(r, 800)); }
+  }
+  sgLog('verify:', alive === true ? 'الغرفة موجودة' : alive === false ? 'الغرفة مش موجودة' : 'مش قادر أتأكد',
+    checkErr ? ('| error: ' + checkErr) : '');
+  if (alive === false) { kill(); return; }
+  if (alive === null) {
+    /* مش متأكدين: الكود يفضل مخزّن، مفيش بانر بكود مش متحقق منه، ونعيد المحاولة بعد شوية */
+    ST.lastRoom = { code: last.code, at: last.at || nowMs(), alive: false };
+    writeLS(LS.lastRoom, ST.lastRoom);
+    renderResumeBanner();
+    S.resumeTries = (S.resumeTries || 0) + 1;
+    if (S.resumeTries <= 3) setTimeout(() => { try { resumeLastRoom(); } catch (e) { } }, 5000);
+    return;
+  }
   /* الغرفة عايشة: الكود يتعلّم إنه متحقق منه قبل أي بانر، وبعدها ندخل عليها على طول */
   ST.lastRoom = { code: last.code, at: nowMs(), alive: true };
   writeLS(LS.lastRoom, ST.lastRoom);
@@ -6272,7 +6287,9 @@ function renderTrick(node) {
   const soloDevice = myPlayers().length === 1;
   const waitHand = (!showHand && soloDevice && meSeat !== -1 && myIds.length &&
     (pub.phase === 'play' || pub.phase === 'bidding' || pub.phase === 'trump'))
-    ? `<div class="tiny muted center" style="margin-top:6px">ورقك — مستني دورك</div>
+    ? `<div class="tiny muted center" style="margin-top:6px">${pub.phase === 'bidding' && pub.game === 'tarneeb41'
+        ? 'الطلب عمياني — مش هتشوف ورقك غير بعد ما الطرينب يتحدد'
+        : 'ورقك — مستني دورك'}</div>
       <div class="hand fan waiting">
         ${myIds.map(id => `<span class="wcell">${cardHTML(id, { small: true, cls: 'dim' })}</span>`).join('')}
       </div>`
@@ -6293,7 +6310,8 @@ function renderTrick(node) {
         <span class="chip">${cfg.mode === 'declarations' ? 'قدّر كام لمة' : 'طلبك'}</span>
         ${cfg.mode === 'declarations' ? '' : `<span class="tiny muted">أعلى طلب ${arD(pub.high.amount || 0)}</span>`}
       </div>
-      ${trickBidButtonsHTML(pub, cfg)}`;
+      ${trickBidButtonsHTML(pub, cfg)}
+      ${pub.game === 'tarneeb41' ? `<div class="banner info mt-8" style="padding:8px 10px"><div class="tiny">الطلب عمياني — مش هتشوف ورقك غير بعد ما الطرينب يتحدد.</div></div>` : ''}`;
   } else if (pub.phase === 'trump' && showHand) {
     /* الحكم بيشوف أول ٥ ورق بس وهو بيختار الطرنيب */
     const peek = (cfg.mode === 'hakem')
