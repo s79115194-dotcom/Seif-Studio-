@@ -13005,8 +13005,9 @@ async function auctionApplyAmount(pid, amount) {
   const budget = (pub.budgets || {})[pid] || 0;
   if (amount > budget) { toast('المبلغ ده أكتر من اللي فاضل من ميزانيتك', 'err'); return; }
   if (amount <= ((pub.top && pub.top.amt) || 0)) return;
-  if (!sgLock('auction:bid:' + pid, 400)) return;
-  if (pub.deadline && auctionNow() >= pub.deadline) { toast('الوقت خلص على الكارت ده', 'err'); return; }
+  /* مفيش قفل هنا: القفل اللي على مسار الطلب ممكن يكون لسه مقفول فيضيّع
+     التنفيذ، والمعاملة نفسها بتتحقق من أعلى تزايد فمفيش خطر تكرار */
+  if (pub.deadline && auctionNow() >= pub.deadline) return;
   const code = S.room.code;
   let why = '';
   /* كل تزايد بيتكتب جوه transaction على حالة الغرفة: تزايد جهازين في نفس اللحظة
