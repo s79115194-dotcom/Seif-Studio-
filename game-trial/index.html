@@ -2234,14 +2234,14 @@ const GAMES = {
   mafia: {
     guide: {
       goal: 'المدينة تطلّع المافيا من اللعبة، والمافيا تخلّص على المدينة لحد ما عددها يبقى زي عدد المدينة أو أكتر.',
-      players: 'من ٣ لـ ١٢ لاعبين على جهاز واحد بالتمرير.',
+      players: 'من ٣ لـ ١٢ لاعبين: لحد ٨ على الجهاز الواحد بالتمرير، ولحد ١٢ في غرفة أونلاين.',
       deal: 'قبل التوزيع المضيف بيحدد عدد المافيا وعدد الدكاترة في شاشة الإعداد، والباقي مواطنين. المقترح: مافيا واحدة من ٣ لـ ٧ لاعبين، واتنين من ٨ لـ ١٢، ودكتور واحد — وتقدر تغيّره. مافيا واحدة على الأقل، والمافيا أقل من نص اللاعبين، ودكتور واحد لكل ٥ لاعبين بالكتير.',
       turn: ['الليل: المافيا بتختار ضحية، والدكتور بيحمي واحد — كل واحد بيمسك الجهاز في دوره.',
         'النهار: اللعبة بتعلن اللي مات (أو بتقول إن محدش مات)، ودور اللي خرج بيتكشف.',
-        'بعدها نقاش ٣ دقايق، وبعدين تصويت سرّي: كل واحد بيصوّت على واحد شاكك فيه.',
+        'بعدها نقاش ٣ دقايق، وبعدين تصويت علني: كل واحد بيصوّت على واحد شاكك فيه، والكل بيشوف مين صوّت لمين.',
         'اللي عليه أكتر أصوات بيخرج، ولو الأصوات تعادلت محدش بيخرج.',
         'اليوم اللي بعده ليل جديد، وهكذا لحد ما فريق يكسب.'],
-      scoring: 'مفيش نقط في اللعبة: الفريق اللي يكسب هو اللي بياخد المباراة.',
+      scoring: 'الفريق اللي يكسب بياخد نقطة، والخسران من غير نقط — والترتيب بيتحسب من النقط.',
       end: 'المدينة تكسب أول ما كل المافيا تخرج. المافيا تكسب أول ما عدد المافيا يساوي أو يعدّي عدد المدينة.',
       example: '٣ لاعبين: مافيا ودكتور ومواطن. لو الدكتور حمى اللي المافيا اختارته، محدش بيموت والتصويت هو اللي بيحسم. لو محماهوش، يبقى ١ مافيا و١ مدينة — والمافيا تكسب على طول.',
     },
@@ -4842,7 +4842,7 @@ async function addPlayersFlow() {
   const maxAdd = Math.min(12 - mine, roomLeft, 11);
   $('#modal-box').innerHTML = `
     <h3>ضيف لاعبين على الجهاز ده</h3>
-    <p class="muted small">تقدر تضيف لحد ${arD(maxAdd)} لاعب كمان. كل واحد له اسمه ونقاطه لوحده.</p>
+    <p class="muted small">تقدر تضيف لحد ${arD(maxAdd)} لاعب كمان على الجهاز الواحد. كل واحد له اسمه ونقاطه لوحده.</p>
     <div id="names-wrap" style="display:grid;gap:8px"></div>
     <button class="btn btn-sm btn-ghost mt-12" data-act="more">+ خانة اسم كمان</button>
     <div class="modal-actions">
@@ -10649,7 +10649,7 @@ const MAFIA_ROLES = {
 };
 
 const MAFIA_ROLE_TEXT = {
-  mafia: 'انت من المافيا. كل ليلة بتختاروا ضحية مع بعض، وبتلعبوا وسط المدينة من غير ما حد يعرفكم.',
+  mafia: 'إنت من المافيا. كل ليلة بتختاروا ضحية مع بعض، وبتلعبوا وسط المدينة من غير ما حد يعرفكم.',
   doctor: 'كل ليلة بتحمي لاعب من القتل. تقدر تحمي نفسك مرة واحدة بس في المباراة كلها، والمافيا تقدر تقتلك.',
   citizen: 'مفيش معاك سلاح ولا سر. صوتك في التصويت هو اللي بيطلّع المافيا.'
 };
@@ -10662,12 +10662,12 @@ function mafiaSuggested(n) { return { mafia: n >= 8 ? 2 : 1, doctor: 1 }; }
 /* حدود الإعداد اللي بتمنع مباراة مستحيلة:
    - مافيا واحدة على الأقل
    - عدد المافيا أقل من نص اللاعبين (وإلا المافيا كسبت من أول ليلة)
-   - دكتور واحد لكل ٥ لاعبين بالكتير، ودكتور واحد على الأقل مسموح من ٣ لاعبين
+   - عدد الدكاترة بيحدده المضيف (مفيش سقف مخترع)، بس لازم يفضل مواطن واحد
    - لازم يفضل مواطن واحد على الأقل */
 function mafiaLimits(n) {
   return {
     maxMafia: Math.max(1, Math.floor((n - 1) / 2)),
-    maxDoctors: Math.max(1, Math.floor(n / 5))
+    maxDoctors: Math.max(1, n - 2)
   };
 }
 
@@ -10677,7 +10677,7 @@ function mafiaCheck(n, m, d) {
   if (d < 0) return 'عدد الدكاترة مش سالب';
   if (m * 2 >= n) return 'عدد المافيا لازم يبقى أقل من نص اللاعبين';
   const lim = mafiaLimits(n);
-  if (d > lim.maxDoctors) return `أقصى عدد دكاترة ${arD(lim.maxDoctors)} مع ${arD(n)} لاعبين (دكتور لكل ٥ لاعبين)`;
+  if (d > lim.maxDoctors) return `أقصى عدد دكاترة ${arD(lim.maxDoctors)} مع ${arD(n)} لاعبين`;
   if (m + d >= n) return 'لازم يفضل مواطن واحد على الأقل';
   return null;
 }
@@ -11007,7 +11007,7 @@ function renderMafia(node) {
   const head = `<div class="content-pad">
     <div class="row" style="justify-content:flex-start;margin-bottom:6px;gap:6px">
       <button class="btn btn-ghost btn-sm" data-act="guide">إزاي نلعب؟</button>
-      ${pub.day ? `<span class="chip gray">🌙 الليلة ${arD(pub.day)}</span>` : ''}
+      ${pub.day ? `<span class="chip gray">${['dawn', 'discuss', 'vote', 'voteResult'].includes(pub.phase) ? '☀️ النهار' : '🌙 الليلة'} ${arD(pub.day)}</span>` : ''}
     </div>`;
 
   /* ---------------------------- إعداد المافيا ---------------------------- */
@@ -11020,9 +11020,9 @@ function renderMafia(node) {
     const stepper = (label, value, decAct, incAct, hint) => `<div class="row-between mt-8">
         <div><div class="bold">${label}</div><div class="tiny muted">${hint}</div></div>
         <div class="row" style="gap:8px;align-items:center">
-          <button class="btn btn-ghost btn-sm" data-act="${decAct}">−</button>
+          <button class="btn btn-ghost btn-sm" style="min-width:44px;min-height:44px;padding:0" data-act="${decAct}">−</button>
           <span class="chip bold" style="min-width:44px;text-align:center">${arD(value)}</span>
-          <button class="btn btn-ghost btn-sm" data-act="${incAct}">+</button>
+          <button class="btn btn-ghost btn-sm" style="min-width:44px;min-height:44px;padding:0" data-act="${incAct}">+</button>
         </div></div>`;
     node.innerHTML = `${head}
       <div class="card">
@@ -11239,7 +11239,7 @@ function renderMafia(node) {
         <div class="card center">
           <div style="font-size:44px">🗳️</div>
           <div class="bold mt-8" style="font-size:19px">مرر الجهاز لـ ${esc(mafiaNameOf(voter))}</div>
-          <div class="tiny muted mt-8">التصويت سرّي — حد تاني ميبصش.</div>
+          <div class="tiny muted mt-8">التصويت علني — الكل هيشوف صوتك.</div>
           <button class="btn btn-primary btn-block mt-12" data-act="reveal">أنا ${esc(mafiaNameOf(voter))} — تمام</button>
         </div>
         <div class="tiny muted center mt-12">${arD((pub.voteIdx || 0) + 1)} من ${arD(alive.length)}</div></div>`;
@@ -11268,7 +11268,7 @@ function renderMafia(node) {
     const alive = mafiaAliveIds(pub);
     const rows = Object.keys(res.counts || {}).map(id => {
       const n = res.counts[id] || 0;
-      return `<div class="row-between mt-8"><span>${esc(mafiaNameOf(id))}</span><span class="chip bold">${arD(n)} صوت</span></div>`;
+      return `<div class="row-between mt-8"><span>${esc(mafiaNameOf(id))}</span><span class="chip bold">${arD(n)} ${n === 1 ? 'صوت' : n === 2 ? 'صوتين' : n <= 10 ? 'أصوات' : 'صوت'}</span></div>`;
     }).join('');
     const outTxt = res.out
       ? `<div style="font-size:44px">🚪</div>
@@ -11280,6 +11280,12 @@ function renderMafia(node) {
     node.innerHTML = `${head}
       <div class="card center">${outTxt}</div>
       <div class="card"><div class="bold mb-8">الأصوات</div>${rows || '<div class="tiny muted">مفيش أصوات</div>'}</div>
+      ${Object.keys(pub.votes || {}).length ? `<div class="card"><div class="bold mb-8">مين صوّت لمين</div>
+        ${Object.keys(pub.votes).map(v => `<div class="row-between mt-6">
+          <span class="small">${esc(mafiaNameOf(v))}</span>
+          <span class="tiny muted">صوّت لـ</span>
+          <span class="small bold">${esc(mafiaNameOf(pub.votes[v]))}</span>
+        </div>`).join('')}</div>` : ''}
       ${mafiaNotesHTML(pub)}
       <div class="section-title"><h3>اللي لسه في اللعبة</h3></div>
       ${mafiaChips(alive)}
