@@ -3016,6 +3016,7 @@ const LS = {
   stats: 'sg_stats_v1',
   ach: 'sg_ach_v1',
   lastRoom: 'sg_last_room_v1',
+  uid: 'sg_uid_v1',
   localTree: 'sg_local_tree_v1'
 };
 
@@ -3226,6 +3227,41 @@ function avatarInner(av, photo) {
 /* دخول بجوجل: بيربط الحساب المجهول بجوجل (نفس الـuid فالنقاط بتفضل)،
    ولو الحساب موجود قبل كده بيدخل عليه. البوب أب بيتقفل على أندرويد كروم
    فبنرجع لـ redirect. الدخول المجهول بيفضل شغال لو حصل أي مشكلة. */
+/* بعد أي دخول بجوجل: بنحدّث الـuid، وبننقل بيانات اللاعب المحلية لحساب جوجل
+   لو حسابه فاضي (البيانات نفسها محفوظة على الجهاز فمش بتضيع)، وبنخرج من أي
+   غرفة قديمة لأن صلاحياتها في الفايربيز مربوطة بالـuid القديم. */
+async function sgMigrateUid(newUid, oldUid) {
+  try {
+    const prev = oldUid || readLS(LS.uid, '') || '';
+    writeLS(LS.uid, newUid || '');
+    if (!newUid || !prev || prev === newUid || !S.db) return;
+    const cur = await S.db.get('users/' + newUid + '/profile');
+    if (cur && cur.name) return;   /* حسابه فيه بيانات أصلاً — مش بنكتب فوقها */
+    await S.db.update({
+      ['users/' + newUid + '/profile']: {
+        name: ST.profile.name || '', avatar: ST.profile.avatar || '🦊',
+        photo: ST.profile.photo || null, updatedAt: nowMs()
+      },
+      ['users/' + newUid + '/stats']: ST.stats
+    });
+  } catch (e) { console.warn('uid migrate failed', (e && (e.code || e.message)) || e); }
+}
+
+async function sgAfterAuth(u) {
+  const oldUid = (S.db && S.db.uid) || '';
+  const newUid = (u && u.uid) || oldUid;
+  const uidChanged = !!(oldUid && newUid && oldUid !== newUid);
+  const wasInRoom = !!S.room;
+  SG_AUTH_ERR = '';
+  SG_AUTH_STATE = { anonymous: !!(u && u.isAnonymous), email: (u && u.email) || '' };
+  if (wasInRoom && uidChanged) { try { await leaveRoomSilent(); } catch (e) { } }
+  if (S.db && newUid) S.db.uid = newUid;
+  await sgMigrateUid(newUid, oldUid);
+  if (wasInRoom && uidChanged) { S.room = null; S.screen = 'home'; }
+  toast(uidChanged ? 'دخلت بحساب جوجل — بياناتك ونقاطك زي ما هي' : 'تم — حسابك بقى بجوجل', 'ok');
+  try { render(); } catch (e) { }
+}
+
 let SG_AUTH_STATE = { anonymous: true, email: '' };
 let SG_AUTH_ERR = '';
 async function sgGoogleSignIn() {
@@ -3237,11 +3273,7 @@ async function sgGoogleSignIn() {
   const cur = auth.currentUser;
   const go = async (fn) => {
     const res = await fn();
-    const u = (res && res.user) || auth.currentUser;
-    SG_AUTH_ERR = '';
-    SG_AUTH_STATE = { anonymous: !!(u && u.isAnonymous), email: (u && u.email) || '' };
-    toast('تم — حسابك بقى بجوجل', 'ok');
-    try { render(); } catch (e) { }
+    await sgAfterAuth((res && res.user) || auth.currentUser);
   };
   try {
     if (cur && cur.isAnonymous) await go(() => m.linkWithPopup(cur, provider));
@@ -3249,8 +3281,20 @@ async function sgGoogleSignIn() {
     return;
   } catch (e) {
     const code = String((e && e.code) || '');
+    /* الحساب ده اتعمل قبل كده والكريدنشال بقى مستخدم في uid تاني: بدل الربط
+       بندخل على الحساب الموجود بنفس الكريدنشال، وبعدها بننقل بياناته المحلية */
     if (code === 'auth/credential-already-in-use' || code === 'auth/email-already-in-use') {
-      try { await go(() => m.signInWithPopup(auth, provider)); return; } catch (e2) { }
+      const cred = e && e.credential;
+      if (cred && typeof m.signInWithCredential === 'function') {
+        try {
+          const r = await m.signInWithCredential(auth, cred);
+          await sgAfterAuth(r.user || auth.currentUser);
+          return;
+        } catch (e2) {
+          SG_AUTH_ERR = String((e2 && e2.code) || e2 || '').slice(0, 60);
+        }
+      }
+      try { const r = await m.signInWithPopup(auth, provider); await sgAfterAuth(r.user || auth.currentUser); return; } catch (e3) { }
     }
     if (code === 'auth/popup-blocked' || code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request' || code === 'auth/operation-not-supported-in-this-environment' || code === 'auth/web-storage-unsupported') {
       try { await m.signInWithRedirect(auth, provider); return; } catch (e3) {
@@ -3521,7 +3565,7 @@ async function sgTx(path, fn) {
 
 async function createFirebaseBackend() {
   const { initializeApp, getApps } = await import(SDK + 'firebase-app.js');
-  const { getAuth, signInAnonymously, onAuthStateChanged, getRedirectResult } = await import(SDK + 'firebase-auth.js');
+  const { getAuth, signInAnonymously, onAuthStateChanged, getRedirectResult, signInWithCredential } = await import(SDK + 'firebase-auth.js');
   const { getDatabase, ref, get, set, update, remove, onValue, goOffline, goOnline, onDisconnect, runTransaction } =
     await import(SDK + 'firebase-database.js');
 
@@ -3546,7 +3590,17 @@ async function createFirebaseBackend() {
     const r = await getRedirectResult(auth);
     if (r && r.user) SG_AUTH_STATE = { anonymous: !!r.user.isAnonymous, email: r.user.email || '' };
   } catch (e) {
-    SG_AUTH_ERR = String((e && e.code) || e || '').slice(0, 60);
+    const rcode = String((e && e.code) || '');
+    /* رجع من جوجل بكريدنشال حساب موجود بالفعل: بندخل عليه بدل ما نفشل */
+    if ((rcode === 'auth/credential-already-in-use' || rcode === 'auth/email-already-in-use') && e && e.credential) {
+      try {
+        const r2 = await signInWithCredential(auth, e.credential);
+        if (r2 && r2.user) SG_AUTH_STATE = { anonymous: !!r2.user.isAnonymous, email: r2.user.email || '' };
+        SG_AUTH_ERR = '';
+      } catch (e2) { SG_AUTH_ERR = String((e2 && e2.code) || e2 || '').slice(0, 60); }
+    } else {
+      SG_AUTH_ERR = String(rcode || e || '').slice(0, 60);
+    }
   }
 
   const cred = await new Promise((resolve, reject) => {
@@ -3561,6 +3615,8 @@ async function createFirebaseBackend() {
 
   const uid = cred.uid;
   SG_AUTH_STATE = { anonymous: !!(cred.isAnonymous), email: cred.email || '' };
+  /* لو الـuid اتغير (دخل بحساب موجود) بننقل البيانات المحلية لحسابه الجديد */
+  setTimeout(() => { try { sgMigrateUid(uid, readLS(LS.uid, '')); } catch (e) { } }, 1500);
   const serverOffset = { v: 0 };
   const offRef = ref(db, '.info/serverTimeOffset');
   onValue(offRef, snap => { serverOffset.v = snap.val() || 0; });
