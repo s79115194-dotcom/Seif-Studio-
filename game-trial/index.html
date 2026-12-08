@@ -648,6 +648,18 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
 .switch.on { background: var(--violet-500); }
 .switch.on::after { transform: translateX(-22px); }
 
+/* مفاتيح الإعدادات: ٥٢×٣٠ كانت صغيرة للمس، ومش بتكبر مع «حجم النص كبير جدًا».
+   التنسيق متقيّد بشاشة الإعدادات، فمفيش أي لعبة بتتأثر. */
+#screen-settings .switch { width: 60px; height: 34px; }
+#screen-settings .switch::after { width: 26px; height: 26px; top: 4px; right: 4px; }
+#screen-settings .switch.on::after { transform: translateX(-26px); }
+body.text-lg #screen-settings .switch,
+body.text-xl #screen-settings .switch { width: 68px; height: 38px; }
+body.text-lg #screen-settings .switch::after,
+body.text-xl #screen-settings .switch::after { width: 30px; height: 30px; top: 4px; right: 4px; }
+body.text-lg #screen-settings .switch.on::after,
+body.text-xl #screen-settings .switch.on::after { transform: translateX(-30px); }
+
 /* ------------------------------------------------------------------ *
  * Chips, pills, avatars, lists
  * ------------------------------------------------------------------ */
@@ -1127,6 +1139,15 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
   padding: 5px 10px; cursor: pointer; color: var(--ink-soft);
 }
 .review-row .rr-toggle.wrong { background: var(--red-100); color: #a02b2f; border-color: #f6c9ca; }
+/* علامة الخانة في مراجعة أتوبيس كومبليت: صح / غلط / مكررة / فاضية */
+.review-row .rr-ans-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.review-row .rr-tag {
+  font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+  background: var(--bg-2); color: var(--ink-soft); white-space: nowrap;
+}
+.review-row .rr-tag.ok { background: var(--mint-100); color: #067a55; }
+.review-row .rr-tag.bad { background: var(--red-100); color: #a02b2f; }
+.review-row .rr-tag.dup { background: var(--pink-100); color: var(--pink-600); }
 
 /* ------------------------------------------------------------------ *
  * Results + confetti
@@ -1440,6 +1461,9 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
 #screen-play .content-pad.imp-center > :first-child { margin-top: 0; }
 #screen-play .content-pad.imp-center > :nth-child(2) { margin-top: auto; }
 #screen-play .content-pad.imp-center > :last-child { margin-bottom: auto; }
+/* إمبوستر — قائمة التصويت: مساحة تحت آخر اسم عشان شريط التنقل السفلي
+   ما يغطيهوش على الموبايل */
+#screen-play .content-pad.imp-vote { padding-bottom: 44px; }
 
 /* شاشة النتيجة: مساحة سفلية كفاية عشان أزرارها تبان فوق شريط التنقل */
 #screen-results { padding-bottom: 96px; }
@@ -1488,6 +1512,30 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
 }
 #screen-results .score-chip b { font-size: 17px; font-weight: 800; }
 #screen-results .score-chip span { font-size: 11px; opacity: .8; }
+
+/* إمبوستر — نتيجة المباراة في الوضع الليلي: الصندوق العلوي بيفضل بخلفية فاتحة
+   والنص فاتح، والبانر وشرائح النقط و«تعادل» بيبقوا غامق على غامق.
+   كله متقيّد بـ imp-results، فمفيش أي لعبة تانية بتتأثر. */
+body.dark #screen-results.imp-results .panel.center {
+  background: linear-gradient(160deg, #3a2b5c, #2a1e46) !important;
+}
+body.dark #screen-results.imp-results .banner.info {
+  background: #33264f; color: #ded2fb; border-color: #4b2675;
+}
+body.dark #screen-results.imp-results .score-chip,
+body.dark #screen-results.imp-results .tie-pill {
+  background: #3a2b5c; color: #f6f1ff;
+}
+body.dark #screen-results.imp-results .podium-row.win {
+  background: linear-gradient(135deg, #4a3a1a, #2a1e46 70%);
+  border-color: #b98d2a;
+}
+body.dark #screen-results.imp-results .rank-badge.r2 {
+  background: linear-gradient(135deg, #f6f6fa, #dcdde8); color: #23232e;
+}
+body.dark #screen-results.imp-results .rank-badge.r3 {
+  background: linear-gradient(135deg, #ffd9b5, #e8a26a); color: #3a1d05;
+}
 
 /* شاشة إلغاء الجولة: البانر والزرار في نص الشاشة مش فوق ويسيبوا فراغ */
 .abandon-pad {
@@ -2046,7 +2094,9 @@ function startsWithLetter(text, letter) {
 function autobisValidate(text, letter) {
   const t = normalizeArabic(text);
   if (t.length < 2) return false;
-  return startsWithLetter(t, letter);
+  /* الحرف نفسه لازم يتطبّع زي النص: «أ» في الإجابة بتبقى «ا» بعد التطبيع،
+     فكانت كل إجابة صح تتحسب غلط في الجولة اللي حرفها «أ» */
+  return startsWithLetter(t, normalizeArabic(letter));
 }
 
 /**
@@ -2611,6 +2661,16 @@ const GAMES = {
       end: 'الجولة بتخلص أول ما حد يضغط الزرار، وبعد ٣ جولات بنشوف النتيجة.',
       example: 'مثال: الحرف «ب»؟ ولد: باسم، بنت: بسنت، بلد: بلجيكا.',
     },
+    /* شرح اللعبة لما تبقى غرفة على الجهاز الواحد (تمرير الجهاز) */
+    guideLocal: {
+      players: 'من ٢ لـ ٦ على نفس الجهاز، والجهاز بيمرر من لاعب للتاني.',
+      turn: [
+        'الجهاز بيمرر لكل لاعب لوحده، وكل واحد يكتب إجاباته في دوره.',
+        'لما تخلص دوس «سلّم ومرّر الجهاز»، والجهاز يروح للي بعده.',
+        'الجولة بتقفل لما آخر واحد على الجهاز يسلّم.'
+      ],
+      end: 'الجولة بتقفل لما آخر واحد على الجهاز يسلّم، وبعد ٣ جولات بنشوف النتيجة.'
+    },
     id: 'autobis',
     name: 'أتوبيس كومبليت',
     icon: '🚌',
@@ -2620,10 +2680,20 @@ const GAMES = {
     duration: 'من ١٠ لـ ٢٠ دقيقة',
     short: 'حرف عشوائي وخانات: ولد، بنت، بلد... اللي يكتب إجابة فريدة ياخد ١٠.',
     howTo: [
-      'بتتلعب أونلاين أو على نفس الجهاز بالتمرير: كل واحد يكتب إجاباته على جهازه، أو الجهاز بيمشي من واحد للتاني.',
+      'كل واحد بيلعب على تليفونه في نفس الوقت.',
       'بنختار حرف عشوائي، وكل لاعب يبدأ يكتب إجابة لكل خانة بتبدأ بالحرف ده.',
       'كل واحد بيضغط «أتوبيس كومبليت» لما يخلص.',
       'في الأونلاين أول واحد يدوس الزرار بيقفل الجولة للكل، وعلى نفس الجهاز الجولة بتقفل لما آخر لاعب يسلّم — وكل اللي اتكتب بيتحفظ زي ما هو.',
+      'بنعرض الإجابات ونتأكد منها، وبعدها بنحسب النقاط.',
+      'إجابة صحيحة وفريدة = ١٠ نقاط، صحيحة ومكررة مع لاعب تاني = ٥، غلط أو فاضية = ٠.',
+      'مش مسموح تعدّل إجابتك بعد ما تسلّمها.'
+    ],
+    /* نفس القواعد بالتفصيل لكن لغرفة على الجهاز الواحد */
+    howToLocal: [
+      'اللعبة دي على الجهاز الواحد: الجهاز بيمرر من لاعب للتاني، وكل واحد يكتب إجاباته في دوره.',
+      'بنختار حرف عشوائي، وكل لاعب يبدأ يكتب إجابة لكل خانة بتبدأ بالحرف ده.',
+      'كل واحد بيضغط «سلّم ومرّر الجهاز» لما يخلص، والجهاز بيروح للي بعده.',
+      'الجولة بتقفل لما آخر لاعب على الجهاز يسلّم، وكل اللي اتكتب بيتحفظ زي ما هو.',
       'بنعرض الإجابات ونتأكد منها، وبعدها بنحسب النقاط.',
       'إجابة صحيحة وفريدة = ١٠ نقاط، صحيحة ومكررة مع لاعب تاني = ٥، غلط أو فاضية = ٠.',
       'مش مسموح تعدّل إجابتك بعد ما تسلّمها.'
@@ -3112,12 +3182,14 @@ function refreshAchievements() {
 }
 
 /** تسجيل نتيجة مباراة في السجل والإحصائيات */
-function recordMatch({ gameId, gameName, roomCode, players, myPlayerIds, winnerIds, myScore, mode }) {
+function recordMatch({ gameId, gameName, roomCode, players, myPlayerIds, winnerIds, myScore, mode, tie }) {
   const mine = (myPlayerIds || []).map(pid => {
     const p = (players || []).find(x => x.id === pid);
     return { id: pid, name: p ? p.name : 'لاعب', score: (p && p.score) || 0 };
   });
-  const iWon = (winnerIds || []).some(w => myPlayerIds.includes(w));
+  /* التعادل مش فوز: محدش ياخد فوز ولا خسارة على تعادل */
+  const isTie = !!tie;
+  const iWon = !isTie && (winnerIds || []).some(w => myPlayerIds.includes(w));
   const entry = {
     id: randomId('m_'),
     gameId, gameName: gameName || gameId,
@@ -3126,8 +3198,8 @@ function recordMatch({ gameId, gameName, roomCode, players, myPlayerIds, winnerI
     mode: mode || 'online',
     playerCount: (players || []).length,
     mine: mine.map(m => ({ name: m.name, score: m.score })),
-    all: (players || []).map(p => ({ name: p.name, score: p.score || 0, win: (winnerIds || []).includes(p.id) })),
-    result: iWon ? 'win' : 'lose'
+    all: (players || []).map(p => ({ name: p.name, score: p.score || 0, win: !isTie && (winnerIds || []).includes(p.id) })),
+    result: iWon ? 'win' : (isTie ? 'tie' : 'lose')
   };
   ST.history.unshift(entry);
   saveHistory();
@@ -3135,7 +3207,7 @@ function recordMatch({ gameId, gameName, roomCode, players, myPlayerIds, winnerI
   const s = ST.stats;
   s.games += 1;
   if (iWon) { s.wins += 1; s.streak = (s.streak || 0) + 1; s.bestStreak = Math.max(s.bestStreak || 0, s.streak); }
-  else { s.losses += 1; s.streak = 0; }
+  else if (!isTie) { s.losses += 1; s.streak = 0; }
   const myTotal = mine.reduce((a, b) => a + (b.score || 0), 0);
   s.points = (s.points || 0) + myTotal;
   s.best = Math.max(s.best || 0, myTotal);
@@ -3563,7 +3635,10 @@ function guideSettingsLine(g) {
 }
 
 function guideHTML(g) {
-  const gd = g.guide || {};
+  /* في غرفة «على الجهاز الواحد» الشرح لازم يتكلم عن تمرير الجهاز،
+     مش «كل واحد على تليفونه» — الألعاب اللي ليها نسختين بتحدد guideLocal */
+  const localRoom = !!(S.room && S.room.meta && S.room.meta.mode === 'local');
+  const gd = Object.assign({}, g.guide || {}, (localRoom && g.guideLocal) ? g.guideLocal : {});
   const row = (ico, t, body) => `<div class="g-row"><span class="g-ico">${ico}</span><div><b>${t}</b><div>${body}</div></div></div>`;
   /* turn ممكن ييجي نص واحد أو مصفوفة خطوات — بنحوّله لمصفوفة دايمًا */
   const turnList = Array.isArray(gd.turn) ? gd.turn : (gd.turn ? [gd.turn] : []);
@@ -3870,7 +3945,7 @@ function renderProfile() {
           <div class="lr-title">${esc(h.gameName)}</div>
           <div class="lr-sub">${fmtDate(h.at)}</div>
         </div>
-        <span class="chip ${h.result === 'win' ? 'mint' : 'gray'}">${h.result === 'win' ? 'فوز' : 'خسارة'}</span>
+        <span class="chip ${h.result === 'win' ? 'mint' : (h.result === 'tie' ? 'yellow' : 'gray')}">${h.result === 'win' ? 'فوز' : (h.result === 'tie' ? 'تعادل' : 'خسارة')}</span>
       </div>`).join('') || `<div class="empty"><div class="em-ico">🎮</div>لسه مفيش مباريات</div>`}
   `;
   node.onclick = async e => {
@@ -3906,7 +3981,7 @@ function renderHistory() {
             <div class="tiny muted">${fmtDate(h.at)} · ${playersLabel(h.playerCount)}</div>
           </div>
         </div>
-        <span class="chip ${h.result === 'win' ? 'mint' : 'gray'}">${h.result === 'win' ? 'فوز' : 'خسارة'}</span>
+        <span class="chip ${h.result === 'win' ? 'mint' : (h.result === 'tie' ? 'yellow' : 'gray')}">${h.result === 'win' ? 'فوز' : (h.result === 'tie' ? 'تعادل' : 'خسارة')}</span>
       </div>
       <table class="score-table mt-12">
         ${h.all.map(p => `<tr>
@@ -4063,7 +4138,7 @@ function renderRules() {
     <div class="panel"><h2>${g.icon} ${esc(g.name)}</h2><p class="muted small mb-0">القواعد المستخدمة في اللعبة</p></div>
     <div class="card mt-16">
       <ol style="margin:0;padding-inline-start:20px;line-height:1.9;font-size:14.5px">
-        ${g.howTo.map(l => `<li>${esc(l)}</li>`).join('')}
+        ${((S.room && S.room.meta && S.room.meta.mode === 'local' && g.howToLocal) ? g.howToLocal : g.howTo).map(l => `<li>${esc(l)}</li>`).join('')}
       </ol>
     </div>
   `;
@@ -4534,6 +4609,9 @@ function attachRoom(code) {
   subs.push(S.db.onValue(`rooms/${code}/answers`, v => set('answers', v || {})));
   subs.push(S.db.onValue(`rooms/${code}/submitted`, v => set('submitted', v || {})));
   subs.push(S.db.onValue(`rooms/${code}/scores`, v => set('scores', v || {})));
+  /* تعديلات المضيف على إجابات اللاعبين (صح/غلط): من غير الاشتراك ده
+     الشاشة وحساب النقاط ما بيشوفوش التعديل خالص */
+  subs.push(S.db.onValue(`rooms/${code}/overrides`, v => set('overrides', v || {})));
   subs.push(S.db.onValue(`rooms/${code}/history`, v => set('history', v || {})));
   S.unsubs = subs;
   refreshMyHandSubscriptions();
@@ -4593,7 +4671,7 @@ function roomSignature() {
   return JSON.stringify({
     m: r.meta && [r.meta.hostUid, r.meta.status, r.meta.settings, r.meta.gameId, r.meta.name],
     p: r.players, d: r.devices, s: r.state, h: r.hands, rs: r.rest, sec: r.secrets,
-    a: r.answers, sub: r.submitted, sc: r.scores, hi: Object.keys(r.history || {}).length
+    a: r.answers, sub: r.submitted, sc: r.scores, ov: r.overrides, hi: Object.keys(r.history || {}).length
   });
 }
 function onRoomChange(key) {
@@ -5121,7 +5199,7 @@ function matchIdFor(room) {
   return room.meta.startedAt ? `m_${room.meta.startedAt}` : null;
 }
 
-async function publishResults({ winnerIds, loserIds, rows, orderIds, matchId }) {
+async function publishResults({ winnerIds, loserIds, rows, orderIds, matchId, tie }) {
   /* مش لازم يكون المضيف: اللي بيقفل الجولة ممكن يكون ضيف، والنتيجة لازم تتكتب.
      بنكتب مرة واحدة بس لنفس الماتش. */
   if (!S.room) return;
@@ -5148,6 +5226,8 @@ async function publishResults({ winnerIds, loserIds, rows, orderIds, matchId }) 
     at: nowMs(),
     players: scored.map(s => ({ id: s.id, name: s.name, score: s.score, win: winIds.includes(s.id) })),
     winnerIds: winIds, loserIds: loseIds,
+    /* تعادل: أكتر من كسبان على نفس النقط، ومحدش منهم ياخد فوز */
+    tie: !!tie && winIds.length > 1,
     order: (orderIds || []).slice()
   };
   const updates = {};
@@ -5173,6 +5253,7 @@ async function recordMyResult(historyEntry) {
     players: historyEntry.players,
     myPlayerIds: myIds,
     winnerIds: historyEntry.winnerIds || [],
+    tie: !!historyEntry.tie,
     mode: S.online ? 'online' : 'local'
   });
 }
@@ -5190,6 +5271,8 @@ function renderResults() {
   node.classList.toggle('act-results', entry.gameId === 'act');
   /* وضع ليلي لنتيجة «اقف في صفي» بس — باقي الألعاب زي ما هي */
   node.classList.toggle('myside-results', entry.gameId === 'myside');
+  /* إمبوستر: كلاس مخصوص للعبة، فتنسيق الوضع الليلي بتاعها ميمسّش باقي الألعاب */
+  node.classList.toggle('imp-results', entry.gameId === 'imposter');
   const winners = entry.players.filter(p => p.win);
   const losers = entry.players.filter(p => !p.win);
   const mineWinners = myPlayers().filter(p => (entry.winnerIds || []).includes(p.id));
@@ -6370,11 +6453,19 @@ function renderAutobis(node) {
         <div class="section-title"><h3>${esc(c)}</h3></div>
         <div class="answer-review">
           ${players.map(p => {
-      const cell = (scored.perCell[p.id] || [])[i] || { text: '', pts: 0 };
-      const wrong = overrides[p.id] && overrides[p.id][i] === 'wrong';
+      const cell = (scored.perCell[p.id] || [])[i] || { text: '', valid: false, dup: false, pts: 0 };
+      const wrong = !!(overrides[p.id] && overrides[p.id][i] === 'wrong');
+      /* علامة كل خانة في المراجعة: صح / غلط / مكررة / فاضية —
+         عشان الغلط يبان قبل الحساب، مش بعده بس وهو واخد ٠ */
+      const hasText = String(cell.text || '').trim() !== '';
+      const mark = !hasText ? 'empty' : (wrong || !cell.valid ? 'bad' : (cell.dup ? 'dup' : 'ok'));
+      const markTxt = mark === 'empty' ? 'فاضية' : (wrong ? 'شالها المضيف' : (mark === 'bad' ? 'غلط' : (mark === 'dup' ? 'مكررة' : 'صح')));
       return `<div class="review-row">
               <div class="rr-cat">${esc(p.name)}</div>
-              <div class="rr-ans ${wrong ? 'bad' : (cell.dup ? 'dup' : '')}">${esc(cell.text || '—')}</div>
+              <div class="rr-ans-wrap">
+                <span class="rr-ans ${mark === 'bad' ? 'bad' : (mark === 'dup' ? 'dup' : '')}">${esc(cell.text || '—')}</span>
+                <span class="rr-tag ${mark === 'ok' ? 'ok' : (mark === 'empty' ? '' : mark)}">${markTxt}</span>
+              </div>
               <div class="rr-pts">${roundPhase === 'done' ? '+' + cell.pts : ''}</div>
               ${isHost() && roundPhase === 'review'
         ? `<button class="rr-toggle ${wrong ? 'wrong' : ''}" data-wrong="${p.id}:${i}">${wrong ? 'غلط' : 'صح'}</button>`
@@ -6383,9 +6474,23 @@ function renderAutobis(node) {
     }).join('')}
         </div>`).join('')}
       ${isHost() && roundPhase === 'review' ? `<button class="btn btn-primary btn-lg btn-block mt-16" data-act="score">احسب النقاط</button>` : ''}
-      ${roundPhase === 'done' ? `<button class="btn btn-primary btn-lg btn-block mt-16" data-act="nextround">${round >= (pub.rounds || 3) ? 'شوف النتيجة' : 'الجولة اللي بعدها'}</button>` : ''}
+      ${roundPhase === 'done' ? (isHost()
+        ? `<button class="btn btn-primary btn-lg btn-block mt-16" data-act="nextround">${round >= (pub.rounds || 3) ? 'شوف النتيجة' : 'الجولة اللي بعدها'}</button>`
+        : `<div class="banner info mt-16"><span>⏳</span><div>مستنيين المضيف ${round >= (pub.rounds || 3) ? 'يعرض النتيجة' : 'يبدأ الجولة اللي بعدها'}.</div></div>`) : ''}
     `;
   }
+
+  /* حالة اللاعب في القايمة: في مرحلة الكتابة سلّم / لسه بيكتب،
+     وبعد قفل الجولة عدد الإجابات اللي اتسجلت فعلًا (مش «سلّم» للكل) */
+  const answeredCount = pid => {
+    const a = answersAll[pid] || {};
+    return Object.keys(a).filter(k => String(a[k] == null ? '' : a[k]).trim() !== '').length;
+  };
+  const playerStatus = p => {
+    if (roundPhase === 'writing') return autobisSubmitted(round, p.id) ? 'سلّم إجاباته' : 'لسه بيكتب';
+    const n = answeredCount(p.id);
+    return n ? `${arD(n)} من ${arD(cats.length)} إجابة` : 'مفيش إجابات';
+  };
 
   node.innerHTML = `
     <div class="row-between mb-12">
@@ -6400,12 +6505,20 @@ function renderAutobis(node) {
         <div class="avatar">${esc(p.avatar || avatarFor(p.name))}</div>
         <div class="lr-main">
           <div class="lr-title">${esc(p.name)}</div>
-          <div class="lr-sub">${autobisSubmitted(round, p.id) ? 'سلّم إجاباته' : 'لسه بيكتب'}</div>
+          <div class="lr-sub">${playerStatus(p)}</div>
         </div>
         <span class="bold" style="color:var(--violet-700)">${arD(p.score || 0)}</span>
       </div>`).join('')}
     </div>
   `;
+
+  /* أول ما المرحلة تتغير (كتابة → مراجعة → نقاط) بنرجّع سكرول الشاشة لفوق،
+     وإلا شريط «جولة ١ من ٣» بيفضل نصه مستخبي تحت الهيدر */
+  if (S.abPhaseSeen !== roundPhase) {
+    S.abPhaseSeen = roundPhase;
+    const scroller = node.closest ? node.closest('.content') : null;
+    if (scroller) scroller.scrollTop = 0;
+  }
 
   /* لو الجولة اتقفلت، كل جهاز يحفظ مسودة اللي كتبه لاعبوه قبل القفل */
   if (roundPhase !== 'writing' && S.abDraft && S.abDraft[round] && !S.abFlushed[round]) {
@@ -6487,6 +6600,12 @@ function renderAutobis(node) {
       if (mine[idx] === 'wrong') delete mine[idx]; else mine[idx] = 'wrong';
       const next = Object.assign({}, cur, { [pid]: mine });
       await S.db.set(`rooms/${S.room.code}/overrides/${round2}`, next);
+      /* تحديث الشاشة على طول بالقيمة اللي اتكتبت، من غير ما نستنى رد السيرفر:
+         الزرار والإجابة لازم يتغيروا في نفس اللحظة اللي المضيف بيدوس فيها */
+      if (S.room) {
+        S.room.overrides = Object.assign({}, S.room.overrides || {}, { [round2]: next });
+        renderPlay();
+      }
     }
   };
 }
@@ -6564,8 +6683,11 @@ async function autobisNextRound(round) {
     const max = Math.max(...players.map(p => p.score || 0));
     const winnerIds = players.filter(p => (p.score || 0) === max).map(p => p.id);
     const loserIds = players.filter(p => !winnerIds.includes(p.id)).map(p => p.id);
+    /* التعادل مش فوز: لو أكتر من واحد على نفس أعلى نقطة يبقى محدش كسب،
+       فما ينفعش ياخدوا إنجاز «أول فوز» ولا يتسجلوا كسبانين في السجل */
+    const tie = winnerIds.length > 1 && max > 0;
     await S.db.update({ [`rooms/${code}/state/phase`]: 'finished', [`rooms/${code}/state/rev`]: (st.rev || 0) + 1 });
-    await publishResults({ winnerIds, loserIds, matchId: `autobis_${S.room.meta.startedAt}` });
+    await publishResults({ winnerIds, loserIds, matchId: `autobis_${S.room.meta.startedAt}`, tie });
     return;
   }
   const rng = cryptoRng();
@@ -12754,7 +12876,7 @@ function renderImposter(node) {
     const suspects = isRunoff
       ? players.filter(p => (pub.tied || []).indexOf(p.id) >= 0)
       : players.filter(p => p.id !== voterPid);
-    node.innerHTML = `${head('imp-center')}
+    node.innerHTML = `${head('imp-center imp-vote')}
       <div class="card">
         <div class="bold mb-8">${esc(voterP ? voterP.name : '')} — مين الإمبوستر في رأيك؟</div>
         ${isRunoff ? '<div class="tiny muted mb-8">الأصوات اتعدلت، فبنعيد التصويت بين المتعادلين بس.</div>' : '<div class="tiny muted mb-8">مين اللي شكله مش عارف الكلمة؟</div>'}
