@@ -961,6 +961,23 @@ body.text-xl #screen-settings .switch.on::after { transform: translateX(-30px); 
 .pcard.playable:active { transform: translateY(-6px) scale(1.03); }
 .pcard.playable:hover { box-shadow: 0 10px 22px rgba(76, 40, 122, .22); transform: translateY(-4px); }
 .pcard.selected { transform: translateY(-10px); box-shadow: 0 0 0 3px var(--violet-500), 0 10px 22px rgba(76, 40, 122, .25); }
+/* إبراز ورق ألعاب الكوتشة في وضع «سهل» — إطار أخضر، وبيسيب «مختار» زي ما هو */
+.pcard.hint-card { box-shadow: 0 0 0 3px var(--mint-400), 0 8px 18px rgba(52, 211, 153, .28); }
+.pcard.hint-card.selected { box-shadow: 0 0 0 3px var(--violet-500), 0 10px 22px rgba(76, 40, 122, .25); }
+.steal-card.hint-card { box-shadow: 0 0 0 3px var(--mint-400), 0 8px 18px rgba(52, 211, 153, .28); }
+.diff-tip {
+  margin: 6px 0 4px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--mint-100);
+  color: #067a55;
+  border: 1px solid rgba(52, 211, 153, .45);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.diff-tip.diff-guide { background: var(--violet-100); color: var(--violet-700); border-color: rgba(144, 97, 232, .35); }
+body.dark .diff-tip { color: #9df3cf; }
+body.dark .diff-tip.diff-guide { color: #d9c9ff; }
 
 /* ظهر الورقة: نقش متكرر مختلف لكل لعبة */
 .pcard.back {
@@ -1870,31 +1887,30 @@ function sortCards(ids) {
 
 /* ==========================================================================
    الشايب (النسخة المصرية)
-   52 ورقة، نشيل 3 ملوك، نسيّب ملك واحد، 49 ورقة، توزيع كامل، رمي الأزواج،
-   السحب من اللاعب اللي بعده، وآخر واحد معاه الملك هو الخسران.
+   الكوتشة 52 ورقة كاملة + كارت جوكر واحد متسجل باسم الشايب = 53 ورقة.
+   الملوك كلها أوراق عادية. الكوتشة كلها بتتقسم على المقاعد بالتساوي (٥٣ على
+   لاعبين = ٢٧ و٢٦)، بنرمي الأزواج، بنسحب من الجار، واللي يفضل في إيده
+   الجوكر في الآخر هو اللي عليه العقاب.
    ========================================================================== */
 
-const SHAYEB_KEPT_KING = 'S13'; // ملك البستوني = الشايب
-
-/* الشايب: لو لفة كاملة عدت من غير أي زوج، الجولة بتخلص واللي معاه الشايب عليه العقاب */
-function shayebIsStuck(sinceDiscard, activeCount) {
-  return sinceDiscard >= Math.max(2, activeCount);
-}
+const SHAYEB_JOKER = 'JKS'; // كارت الشايب: جوكر مرسوم ومكتوب عليه «الشايب»
 
 function shayebDeck() {
-  return makeDeck().filter(c => c.r !== 13 || c.id === SHAYEB_KEPT_KING);
+  return makeDeck().concat([{ id: SHAYEB_JOKER }]);
 }
 
 /** يشيل كل الأزواج المتطابقة في القيمة من اليد، ويرجّع اليد الجديدة + الأزواج المرمية */
 function removePairs(handObj) {
   const byRank = {};
+  const kept = {};
   for (const id of Object.keys(handObj || {})) {
     const c = parseCard(id);
-    if (!c) continue;
+    /* كارت الشايب جوكر ومالوش قيمة ولا توأم: لازم يفضل في الإيد زي ما هو،
+       وإلا كان بيتمسح عند رمي الأزواج ومحدش بيشوفه خالص. */
+    if (!c) { kept[id] = true; continue; }
     (byRank[c.r] = byRank[c.r] || []).push(id);
   }
   const removed = [];
-  const kept = {};
   for (const r of Object.keys(byRank)) {
     const list = byRank[r];
     const pairs = Math.floor(list.length / 2);
@@ -2477,7 +2493,9 @@ const GAMES = {
     cls: 'g3',
     cat: 'ألعاب الخداع والأدوار السرية',
     min: 3, max: 12,
-    mode: 'local',
+    /* كانت «جهاز واحد» — بقت أونلاين: كل لاعب على جهازه، والخطوات السرية
+       (الأدوار، ليل المافيا، الدكتور، التصويت) بتظهر على جهاز صاحبها بس */
+    mode: 'online',
     duration: 'من ١٠ لـ ٣٠ دقيقة',
     short: 'مافيا مستخبية وسط المدينة. كل ليلة بيخرج حد، وكل نهار المدينة بتصوّت. الجهاز بيوزّع الأدوار سرًا وبيعلن النتايج.',
     howTo: [
@@ -2527,13 +2545,13 @@ const GAMES = {
   },
   shayeb: {
     guide: {
-      goal: 'تتخلص من كل أوراقك، واللي يفضل معاه الملك في الآخر يخسر.',
+      goal: 'تتخلص من كل أوراقك، واللي يفضل معاه الشايب في الآخر يخسر.',
       players: 'من ٢ لـ ٦.',
-      deal: 'بنشيل ٣ ملوك ونسيب ملك واحد، فبيفضل ٤٩ ورقة، وبنوزّعهم كلهم على اللاعبين.',
+      deal: 'الكوتشة ٥٣ ورقة: ٥٢ ورقة عادية + كارت جوكر واحد مكتوب عليه «الشايب». بتتقسم كلها بالتساوي على المقاعد — لاعبين: واحد ياخد ٢٧ والتاني ٢٦، تلاتة: ١٨ و١٨ و١٧، وهكذا.',
       turn: ['كل واحد يرمي الأزواج اللي في إيده، وبعدها في دورك بتسحب ورقة من إيد اللي جنبك.'],
       take: 'لو الورقة اللي سحبتها عملت زوج مع ورقة في إيدك، بترمي الاتنين على طول.',
-      scoring: 'اللي يفضل معاه الملك بياخد نقطة جزاء، والمباراة ٥ جولات، واللي نقاطه أقل يكسب.',
-      end: 'اللي إيده تفضى يخرج وهو آمن، والجولة بتخلص لما يفضل لاعب واحد معاه الملك.',
+      scoring: 'مفيش نقط ولا جولات متعددة: جولة واحدة، واللي يفضل معاه الشايب هو الخسران.',
+      end: 'الجولة بتخلص أول ما إيد حد تفضى. كل اللي إيده فضيت آمن، وآخر واحد لسه معاه ورق هو اللي معاه الشايب وعليه الخسارة.',
       example: 'مثال: معاك ٧ بستوني و٧ قلب؟ ارميهم. بعدها لو سحبت ٧ تاني من اللي جنبك، ترميه هو واللي في إيدك.',
     },
     id: 'shayeb',
@@ -2543,15 +2561,15 @@ const GAMES = {
     cat: 'ألعاب الكوتشينة المصرية',
     min: 2, max: 6,
     duration: 'من ٥ لـ ١٥ دقيقة',
-    short: 'ملك واحد بس في الورق... اللي يفضل معاه في الآخر يخسر.',
+    short: 'جوكر واحد في الورق اسمه الشايب... اللي يفضل معاه في الآخر يخسر.',
     howTo: [
-      'بنجيب شدة ٥٢ ورقة ونشيل منها ٣ ملوك، فبيفضل ملك واحد بس هو «الشايب».',
-      'عدد الأوراق بيبقى ٤٩ ورقة، وبنوزّعها كلها على اللاعبين.',
+      'بنجيب شدة ٥٢ ورقة كاملة، وبنضيف عليها كارت جوكر واحد هو «الشايب»، فالكوتشة بتبقى ٥٣ ورقة. الملوك كلها أوراق عادية زي أي ورقة تانية.',
+      'الكوتشة كلها (٥٣ ورقة) بتتوزع على اللاعبين بالتساوي — اتنين: واحد ياخد ٢٧ والتاني ٢٦.',
       'كل لاعب بيرمي الأزواج المتطابقة من إيده (مثلًا ٧ و٧).',
       'اللاعب بيسحب ورقة عشوائية من إيد اللاعب اللي جنبه في اتجاه اللعب الثابت.',
       'لو الورقة اللي سحبها كوّنت زوج مع ورقة في إيده، بيرمي الاتنين.',
       'اللاعب اللي إيده تفضى يخرج من اللعب وهو آمن.',
-      'آخر لاعب فاضل معاه الورقة الأخيرة (الملك) هو الخسران.',
+      'آخر لاعب لسه معاه كارت الشايب (الجوكر) هو الخسران.',
       'كل لاعب بيشوف أوراقه هو بس، والباقي بيمرروا الجهاز.'
     ],
     settings: {}
@@ -3009,8 +3027,9 @@ const COMING_SOON = [
 
 /* وضع اللعب: 'any' = ينفع على جهاز واحد بالتمرير، 'online' = أونلاين بس */
 function isOnlineOnly(id) {
-  const g = GAMES[id];
-  return !!(g && g.mode === 'online');
+  /* وضع «العب على الجهاز ده» بقى للشايب بس — كل الألعاب التانية أونلاين-بس:
+     الزرار مش بيترسم، والوضع نفسه مرفوض في الإنشاء وفي بدء المباراة. */
+  return id !== 'shayeb';
 }
 function localGames() {
   return GAME_ORDER.filter(id => !isOnlineOnly(id));
@@ -3106,6 +3125,8 @@ function toast(msg, type) {
     console.warn('suppressed toast:', msg);
     return;
   }
+  /* تنبيه «مش دورك» مالوش معنى بعد ما الماتش يخلص — بيتشال من شاشة النتيجة */
+  if (S.screen === 'results' && /مش دورك/.test(String(msg))) return;
   /* في شاشة النتيجة مفيش مكان فاضي للتوست — بنكتب التنبيه جوّه الشاشة نفسها
      عشان مايغطّيش الكأس ولا الزراير */
   const inline = $('#results-notices');
@@ -3402,17 +3423,19 @@ async function sgTx(path, fn) {
 }
 
 async function createFirebaseBackend() {
-  const { initializeApp } = await import(SDK + 'firebase-app.js');
+  const { initializeApp, getApps } = await import(SDK + 'firebase-app.js');
   const { getAuth, signInAnonymously, onAuthStateChanged } = await import(SDK + 'firebase-auth.js');
   const { getDatabase, ref, get, set, update, remove, onValue, goOffline, goOnline, onDisconnect, runTransaction } =
     await import(SDK + 'firebase-database.js');
 
-  const app = initializeApp(FIREBASE_CONFIG);
+  /* نفس التطبيق بالاسم لو اتعمل قبل كده: initializeApp تاني بنفس الاسم بيرمي
+     app/duplicate-app، وساعتها محاولة الإعادة في الخلفية كانت بتفشل للأبد. */
+  const app = (typeof getApps === 'function' ? getApps() : []).find(a => a.name === 'sg') || initializeApp(FIREBASE_CONFIG, 'sg');
   const auth = getAuth(app);
   const db = getDatabase(app);
 
   const cred = await new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('AUTH_TIMEOUT')), 3000);
+    const timer = setTimeout(() => reject(new Error('AUTH_TIMEOUT')), 5000);
     const unsub = onAuthStateChanged(auth, user => {
       if (user) { clearTimeout(timer); unsub(); resolve(user); }
     });
@@ -3582,9 +3605,6 @@ function renderHome() {
       <button class="btn btn-ghost btn-lg btn-block" data-act="join">
         <span style="font-size:20px">🔑</span> انضم بكود غرفة
       </button>
-      <button class="btn btn-mint btn-lg btn-block" data-act="local">
-        <span style="font-size:20px">📱</span> العب على الجهاز ده
-      </button>
     </div>
 
     <div class="section-title">
@@ -3626,7 +3646,9 @@ function renderHome() {
     if (act === 'create') { S.createMode = 'online'; show('create'); }
     if (act === 'join') show('join');
     if (act === 'resume-match') { show('play', { replace: true }); }
-    if (act === 'local') { S.createMode = 'local'; show('create'); }
+    /* زرار «العب على الجهاز ده» مش بيترسم على الرئيسية خلاص،
+       والمسار ده مقفول كمان عشان مفيش غرفة محلية تتفتح من هنا. */
+    if (act === 'local') return;
     if (act === 'library') show('library');
     if (act === 'history') show('history');
   };
@@ -3657,8 +3679,14 @@ function gameCardHTML(g) {
 function renderConnPill() {
   const host = $('#home-conn');
   if (!host) return;
-  if (S.online) {
+  const st = connState();
+  if (st === 'online') {
     host.innerHTML = `<div class="banner ok"><span class="conn-dot"></span> متصل — تقدر تلعب مع ناس على أجهزة تانية</div>`;
+  } else if (st === 'connecting') {
+    host.innerHTML = `<div class="banner warn">
+      <span>📡</span>
+      <div>بنوصل للسيرفر... الغرف الأونلاين هتفتح أول ما نوصل. تقدر تلعب على الجهاز ده دلوقتي.</div>
+    </div>`;
   } else {
     host.innerHTML = `<div class="banner warn">
       <span>⚠️</span>
@@ -3815,11 +3843,11 @@ function renderDetails() {
     <div class="section-title"><h3>يلا نلعب</h3></div>
     <div style="display:grid;gap:10px">
       <button class="btn btn-primary btn-lg btn-block" data-act="room">اعمل غرفة باللعبة دي</button>
-      ${g.mode === 'online'
+      ${isOnlineOnly(g.id)
       ? `<div class="mode-note"><span>🌐</span><div>اللعبة دي أونلاين بس — كل واحد بيلعب على تليفونه في نفس الوقت، فمش بتنفع على جهاز واحد بالتمرير.</div></div>`
       : `<button class="btn btn-mint btn-lg btn-block" data-act="local">العب على الجهاز ده</button>`}
     </div>
-    <div class="mt-16 center tiny muted">${g.mode === 'online' ? 'اللعب على جهاز واحد متاح في باقي الألعاب.'
+    <div class="mt-16 center tiny muted">${isOnlineOnly(g.id) ? 'اللعب على جهاز واحد متاح في الشايب بس.'
       : (g.min === g.max ? `${arD(g.min)} لاعبين على نفس الجهاز بالظبط.` : `عدد اللاعبين: ${rangeAr(g.min, g.max)}`)}</div>
   `;
   node.onclick = e => {
@@ -3859,15 +3887,29 @@ function renderCreate() {
   }
   const g = GAMES[createDraft.gameId];
   const maxP = g.max;
-  node.innerHTML = `
-    <div class="banner ${mode === 'online' ? 'info' : 'ok'}">
+  /* البانر لازم يقول الحقيقة: «غرفة أونلاين» على باك-إند محلي = غرفة على الجهاز
+     ده بس، من غير كود يتبعت ولا حد يقدر يدخلها. بنقولها ونقفل الزرار. */
+  const netDown = connState() === 'offline';
+  const onlineBlocked = mode === 'online' && (S.backendKind !== 'firebase' || netDown);
+  const bannerHTML = onlineBlocked
+    ? `<div class="banner warn">
+      <span>📡</span>
+      <div>${netDown
+        ? 'النت واقف دلوقتي، والغرف الأونلاين محتاجة نت. هنحاول نوصل أول ما النت يرجع — في الوقت ده تقدر تلعب على الجهاز ده.'
+        : 'مش متوصلين بالسيرفر دلوقتي، فالغرف الأونلاين مقفولة. بنحاول نوصل تاني — في الوقت ده تقدر تلعب على الجهاز ده.'}
+        <div class="mt-8"><button class="btn btn-sm" data-act="retry-conn">جرّب الاتصال تاني</button></div>
+      </div>
+    </div>`
+    : `<div class="banner ${mode === 'online' ? 'info' : 'ok'}">
       <span>${mode === 'online' ? '🌐' : '📱'}</span>
       <div>${mode === 'online'
       ? 'غرفة أونلاين: هيتعمل كود تبعته لأصحابك، وكل واحد يفتح اللعبة على جهازه.'
       : (g.min === g.max
         ? `لعب على الجهاز ده: ${arD(g.min)} لاعبين على نفس الشاشة.`
         : `لعب على الجهاز ده: كل اللاعبين هيشاركوا نفس الشاشة (من ${arD(g.min)} لـ ${arD(g.max)} لاعبين).`)}</div>
-    </div>
+    </div>`;
+  node.innerHTML = `
+    ${bannerHTML}
 
     <div class="field">
       <label>اللعبة</label>
@@ -3893,8 +3935,8 @@ function renderCreate() {
       <div class="tiny muted mt-8">${g.min === g.max ? `${arD(g.min)} لاعبين بالظبط — اللعبة دي ما بتتلعبش بأقل أو أكتر.` : 'ده تقدير بس — تقدر تضيف أو تنقص في غرفة الانتظار.'}</div>
     </div>
 
-    <button class="btn btn-primary btn-lg btn-block mt-16" data-act="go">
-      ${mode === 'online' ? 'اعمل الغرفة وابدأ' : 'اختار اللاعبين'}
+    <button class="btn btn-primary btn-lg btn-block mt-16" data-act="go"${onlineBlocked ? ' disabled' : ''}>
+      ${mode === 'online' ? (onlineBlocked ? (netDown ? 'مستنيين النت يرجع...' : 'مستنيين الاتصال بالسيرفر...') : 'اعمل الغرفة وابدأ') : 'اختار اللاعبين'}
     </button>
   `;
   node.onclick = e => {
@@ -3908,8 +3950,13 @@ function renderCreate() {
     }
     const cb = e.target.closest('[data-count]');
     if (cb) { createDraft.playerCount = parseInt(cb.dataset.count, 10); renderCreate(); return; }
+    if (e.target.closest('[data-act="retry-conn"]')) {
+      toast('بنحاول نوصل للسيرفر...', 'ok');
+      try { retryFirebaseInBackground(); } catch (err) { }
+      return;
+    }
     const go = e.target.closest('[data-act="go"]');
-    if (go) startCreateRoom();
+    if (go && !go.disabled) startCreateRoom();
   };
   const nameInput = $('#room-name');
   if (nameInput) nameInput.oninput = () => { createDraft.roomName = nameInput.value; };
@@ -3917,8 +3964,12 @@ function renderCreate() {
 
 async function startCreateRoom() {
   const g = GAMES[createDraft.gameId];
-  if (createDraft.mode === 'local' && g.mode === 'online') {
-    toast('اللعبة دي أونلاين بس — كل واحد لازم يلعب على تليفونه. اعمل غرفة أونلاين.', 'err');
+  /* لو حد وصل هنا بلعبة أونلاين-بس (رجوع، لينك، حالة قديمة) بنحوّله لغرفة أونلاين */
+  if (createDraft.mode === 'local' && isOnlineOnly(createDraft.gameId)) {
+    createDraft.mode = 'online';
+    S.createMode = 'online';
+    toast('اللعبة دي أونلاين بس — كل واحد يلعب على تليفونه. دي شاشة الغرفة الأونلاين.', 'err');
+    renderCreate();
     return;
   }
   if (!ST.profile.name) {
@@ -3929,34 +3980,57 @@ async function startCreateRoom() {
     saveProfile();
     pushProfileToCloud();
   }
-  const btn = $('[data-act="go"]');
-  if (btn) { btn.disabled = true; btn.textContent = 'بيجهز الغرفة...'; }
+  const goLabel = createDraft.mode === 'online' ? 'اعمل الغرفة وابدأ' : 'اختار اللاعبين';
+  /* الزرار بيرجع شغال في كل الحالات (نجاح/فشل/مهلة). كان بيفضل مقفول على
+     «بيجهز الغرفة...» للأبد لو الكتابة على السيرفر علّقت. */
+  const setBtn = (text, disabled) => {
+    const b = $('[data-act="go"]');
+    if (b) { b.disabled = !!disabled; b.textContent = text; }
+  };
+  S.createBusy = true;
+  setBtn('بيجهز الغرفة...', true);
   /* غرفة «العب على الجهاز ده» بتتعمل على باك-إند محلي، مش على السيرفر */
   const roomDb = backendForRoom(createDraft.mode);
   S.db = roomDb;
-  let code = null;
-  try {
-    code = await createRoom({
-      gameId: createDraft.gameId,
-      name: createDraft.roomName || `غرفة ${ST.profile.name}`,
-      expected: createDraft.playerCount,
-      mode: createDraft.mode
-    });
-    if (!code) throw new Error('CREATE_FAILED');
-  } catch (err) {
-    /* التفاصيل في الكونسول للمطور، واللاعب بيشوف رسالة بسيطة */
-    console.error('[create] createRoom failed:', (err && (err.code || err.message)) || err, err);
-    toast('معرفتش أعمل الغرفة. جرب تاني.', 'err');
-    if (btn) { btn.disabled = false; btn.textContent = 'اعمل الغرفة وابدأ'; }
+  /* نفس الكود في كل المحاولات: لو الكتابة وصلت السيرفر بعد ما المؤقت ضرب،
+     المحاولة التانية بتكتب على نفس الغرفة بدل ما تسب وراها غرفة يتيمة. */
+  const code = randomCode(6);
+  const attempts = createDraft.mode === 'online' ? 2 : 1;
+  let lastErr = null;
+  for (let i = 0; i < attempts; i++) {
+    if (i > 0) setBtn('النت ضعيف، بنحاول تاني...', true);
+    try {
+      const made = await createRoom({
+        gameId: createDraft.gameId,
+        name: createDraft.roomName || `غرفة ${ST.profile.name}`,
+        expected: createDraft.playerCount,
+        mode: createDraft.mode,
+        code
+      });
+      if (!made) throw new Error('CREATE_FAILED');
+      await enterRoom(made, { db: roomDb });
+      S.createBusy = false;
+      return; /* دخلنا الغرفة: الشاشة اتغيرت ومفيش زرار نرجّعه */
+    } catch (err) {
+      lastErr = err;
+      console.error('[create] attempt ' + (i + 1) + ' failed:', (err && (err.code || err.message)) || err, err);
+      if (err && err.code === 'BACKEND_DOWN') break;
+      if (err && err.code === 'TIMEOUT') continue;
+      break;
+    }
+  }
+  const errCode = (lastErr && lastErr.code) || '';
+  if (errCode === 'BACKEND_DOWN') {
+    toast('مش متوصلين بالسيرفر، فالغرفة الأونلاين مش هتشتغل. بنحاول نوصل تاني...', 'err');
+    try { retryFirebaseInBackground(); } catch (e) { }
+    setBtn('مستنيين الاتصال بالسيرفر...', true);
+    S.createBusy = false;
     return;
   }
-  try {
-    await enterRoom(code, { db: roomDb });
-  } catch (err) {
-    console.error('[create] enterRoom failed for ' + code + ':', (err && (err.code || err.message)) || err, err);
-    toast('الغرفة اتعملت بس مش عارف أدخلها. جرب تدخل بالكود ' + code, 'err');
-    if (btn) { btn.disabled = false; btn.textContent = 'اعمل الغرفة وابدأ'; }
-  }
+  if (errCode === 'TIMEOUT') toast('النت ضعيف والغرفة ما اتجهزتش. جرّب تاني.', 'err');
+  else toast('معرفتش أعمل الغرفة. جرب تاني.', 'err');
+  setBtn(errCode === 'TIMEOUT' ? 'النت ضعيف — جرّب تاني' : goLabel, false);
+  S.createBusy = false;
 }
 
 /* --------------------------- الانضمام لغرفة --------------------------- */
@@ -4005,7 +4079,7 @@ async function doJoin() {
   const btn = $('[data-act="join"]');
   if (btn) { btn.disabled = true; btn.textContent = 'بيدور على الغرفة...'; }
   try {
-    const meta = await S.db.get(`rooms/${code}/meta`);
+    const meta = await withTimeout(S.db.get(`rooms/${code}/meta`), NET_WRITE_TIMEOUT_MS, 'join');
     if (!meta) {
       input.classList.add('err', 'shake');
       setTimeout(() => input.classList.remove('shake'), 500);
@@ -4019,7 +4093,19 @@ async function doJoin() {
     await enterRoom(code);
   } catch (err) {
     console.error(err);
-    toast('مش قادر أدخل الغرفة. اتأكد من النت وجرب تاني.', 'err');
+    /* enterRoom بيرمي REMOVED وNO_ROOM كرسالة مش كود، فبنقرا الاتنين */
+    const c = (err && (err.code || err.message)) || '';
+    if (c === 'REMOVED') {
+      toast('المباراة بدأت خلاص، فمش ممكن تدخل الغرفة دي دلوقتي. اطلب من صاحبها يعمل غرفة جديدة.', 'err');
+    } else if (c === 'NO_ROOM') {
+      input.classList.add('err', 'shake');
+      setTimeout(() => input.classList.remove('shake'), 500);
+      toast('مفيش غرفة بالكود ده. اتأكد من الكود وجرب تاني.', 'err');
+    } else if (c === 'TIMEOUT') {
+      toast('النت ضعيف ومش قادر أوصل للغرفة. جرب تاني.', 'err');
+    } else {
+      toast('مش قادر أدخل الغرفة. اتأكد من النت وجرب تاني.', 'err');
+    }
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = 'دخول الغرفة'; }
   }
@@ -4035,7 +4121,7 @@ function renderProfile() {
     <div class="panel center">
       <div class="avatar lg" style="margin:0 auto 10px">${esc(p.avatar || '🦊')}</div>
       <h2>${esc(p.name || 'من غير اسم')}</h2>
-      <div class="tiny muted">${S.online ? 'متصل' : 'من غير إنترنت'}</div>
+      <div class="tiny muted">${connLabel()}</div>
       <div class="row mt-12" style="justify-content:center;gap:8px">
         <button class="btn btn-sm btn-ghost" data-act="editname">تعديل الاسم</button>
         <button class="btn btn-sm btn-ghost" data-act="editavatar">تغيير الصورة</button>
@@ -4372,6 +4458,14 @@ function isMyTurn() {
 
 /* اللاعب اللي المفروض يلعب على الجهاز ده. لو البوابة اتعدّت خلاص والقيمة قديمة،
    بنصلّحها بدل ما الحركة تموت في صمت. */
+/* الماتش خلص؟ مفيش داعي ننبّه «مش دورك» على أي ضغطة بعد كده */
+function roomFinished() {
+  if (S.screen === 'results') return true;
+  const st = (S.room && S.room.state) || {};
+  if (st.phase === 'finished' || st.phase === 'done') return true;
+  /* بعض الألعاب (زي الشايب) بتعلن الخسران في pub قبل ما تغيّر phase */
+  return !!(st.pub && (st.pub.loser || st.pub.phase === 'done'));
+}
 function claimActive(meId) {
   if (!isMyTurn()) return false;
   if (!meId) return false;
@@ -4385,7 +4479,31 @@ function activePlayerId() {
 
 /* ------------------------------ إنشاء غرفة ------------------------------ */
 
-async function createRoom({ gameId, name, expected, mode }) {
+/* سقف زمني لأي كتابة/قراءة على السيرفر. من غير السقف ده الكتابة ممكن تفضل
+   معلّقة للأبد (شبكة سايبة أو اتصال قاعدة بيانات واقع) والزرار يفضل مقفول
+   على «بيجهز الغرفة...» من غير أي رسالة للاعب. */
+const NET_WRITE_TIMEOUT_MS = 9000;
+function timeoutError(label) {
+  const e = new Error('TIMEOUT_' + (label || 'op'));
+  e.code = 'TIMEOUT';
+  return e;
+}
+function withTimeout(p, ms, label) {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const t = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      reject(timeoutError(label));
+    }, ms || NET_WRITE_TIMEOUT_MS);
+    Promise.resolve(p).then(
+      v => { if (settled) return; settled = true; clearTimeout(t); resolve(v); },
+      err => { if (settled) return; settled = true; clearTimeout(t); reject(err); }
+    );
+  });
+}
+
+async function createRoom({ gameId, name, expected, mode, code: wantedCode }) {
   if (!S.db && S.dbReady) await S.dbReady;
   if (!S.db) throw new Error('NO_DB');
   /* حارس: لعبة أونلاين بس مش بتتعمل في وضع الجهاز الواحد */
@@ -4394,10 +4512,15 @@ async function createRoom({ gameId, name, expected, mode }) {
     e.code = 'ONLINE_ONLY';
     throw e;
   }
-  if (!S.online) {
-    // الغرف على الجهاز المحلي مسموحة (بدون سيرفر) لكن اللعب مع أجهزة تانية لأ
+  /* حارس: غرفة أونلاين على باك-إند محلي = غرفة على الجهاز ده بس، من غير كود
+     يتبعت ولا حد يقدر يدخلها، واللعبة تقف مستنية للأبد. بنرفضها برسالة واضحة. */
+  if ((mode || 'online') === 'online' && S.db.mode === 'local') {
+    const e = new Error('BACKEND_DOWN');
+    e.code = 'BACKEND_DOWN';
+    throw e;
   }
-  const code = randomCode(6);
+  /* الكود بيتبعت من برّه في المحاولات التانية عشان نكتب على نفس الغرفة */
+  const code = wantedCode || randomCode(6);
   const uid = S.db.uid;
   const pid = randomId('p_');
   const settings = defaultMatchSettings(gameId);
@@ -4418,12 +4541,12 @@ async function createRoom({ gameId, name, expected, mode }) {
     id: pid, name: ST.profile.name || 'لاعب', avatar: ST.profile.avatar || '🦊',
     deviceUid: uid, seat: 0, out: false, cardCount: 0, score: 0, joinedAt: nowMs()
   };
-  await S.db.update({
+  await withTimeout(S.db.update({
     [`rooms/${code}/meta`]: meta,
     [`rooms/${code}/players/${pid}`]: player,
     [`rooms/${code}/devices/${uid}`]: { name: ST.profile.name || 'جهاز', playerIds: [pid], online: true, lastSeen: nowMs() },
     [`rooms/${code}/state`]: { rev: 0, phase: 'waiting', round: 0, turnPlayerId: null, gameId, pub: {}, msg: null }
-  });
+  }), NET_WRITE_TIMEOUT_MS, 'create');
   S.localPlayers = [{ id: pid, name: player.name }];
   ST.lastRoom = { code, at: nowMs(), alive: true, kind: (S.db && S.db.mode) || S.backendKind || null };
   writeLS(LS.lastRoom, ST.lastRoom);
@@ -4443,6 +4566,31 @@ function defaultMatchSettings(gameId) {
   if (gameId === 'autobis') return { categories: AUTOBIS_DEFAULT_CATEGORIES.slice(), rounds: 3, pointsUnique: 10, pointsDup: 5 };
   return {};
 }
+
+/* --------------------------- مستويات الصعوبة ---------------------------
+   سهل / متوسط / صعب. الافتراضي «متوسط»، وسلوك «متوسط» هو نفسه اللي كان
+   بالظبط: نفس الوقت ونفس عدد المساعدات. أي لعبة ما اختارتش صعوبة بتفضل زي ما هي. */
+const DIFF_LEVELS = {
+  easy: { label: 'سهل', time: 1.5, hint: 1, note: 'وقت أطول بنص المدة، ومساعدة زيادة.', noteCard: 'إبراز الورق اللي ينفع تلعبه ونصايح' },
+  medium: { label: 'متوسط', time: 1, hint: 0, note: 'زي المعتاد — وقت ومساعدات عادية.', noteCard: 'زي المعتاد — وقت ومساعدات عادية' },
+  hard: { label: 'صعب', time: 0.6, hint: -1, note: 'الوقت أقل بـ٤٠٪، ومساعدة أقل.', noteCard: 'من غير إبراز ولا نصايح' }
+};
+function diffLevel() {
+  const v = (S.room && S.room.meta && S.room.meta.settings) ? S.room.meta.settings.difficulty : null;
+  return DIFF_LEVELS[v] ? v : 'medium';
+}
+/* أي مؤقت في اللعبة بيمشي من هنا: دور، جولة، كارت، نقاش */
+function diffMs(ms) {
+  return Math.round(ms * DIFF_LEVELS[diffLevel()].time);
+}
+/* عدد المساعدات (تلميحات/تخطي) بعد تعديل الصعوبة — مش بينزل تحت صفر */
+function diffHints(count) {
+  return Math.max(0, count + DIFF_LEVELS[diffLevel()].hint);
+}
+
+/* ألعاب الكوتشة: ملهاش تايمرات، فالفرق بين المستويات عندها إبراز ونصايح بس */
+const CARD_GAMES = ['shayeb', 'basra', 'tarneeb', 'estimation', 'raes', 'hokm', 'tarneeb41', 'konkan', 'hand'];
+function isCardGameId(gid) { return CARD_GAMES.indexOf(gid) !== -1; }
 
 /* ------------------------------ دخول غرفة ------------------------------ */
 
@@ -4482,7 +4630,9 @@ function startPresence(code) {
   if (S.timer) { clearInterval(S.timer); S.timer = null; }
   const beat = () => {
     if (!S.room || S.room.code !== code || !S.db) return;
-    try { S.db.update({ [`rooms/${code}/devices/${S.db.uid}/lastSeen`]: nowMs() }); } catch (e) { }
+    /* بنسجّل الشاشة كمان: صاحب الدور اللي راح للرئيسية لسه متصل، فمحتاجين
+       نعرف إنه مش على شاشة اللعب عشان الطرف التاني مايفضلش مستني. */
+    try { S.db.update({ [`rooms/${code}/devices/${S.db.uid}/lastSeen`]: nowMs(), [`rooms/${code}/devices/${S.db.uid}/screen`]: S.screen || null }); } catch (e) { }
   };
   beat();
   S.timer = setInterval(beat, 8000);
@@ -4512,19 +4662,55 @@ async function abandonRound(tp) {
       [`rooms/${S.room.code}/state/rev`]: (st.rev || 0) + 1
     });
   } catch (e) { }
+  /* الشريط بيتشال على طول — مش بنستنى الدورة الجاية */
+  renderAwayBar(null);
+}
+
+/* شريط للاعب اللي مستني: بيوريه إن صاحب الدور مش على شاشة اللعب، ويديه
+   مخرج بدل ما يفضل مستني للأبد. */
+function renderAwayBar(name, pid) {
+  let bar = document.getElementById('away-bar');
+  if (!name) { if (bar) bar.remove(); return; }
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'away-bar';
+    bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:78px;z-index:60;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:16px;background:#fff7e6;border:1px solid #f3d9a4;box-shadow:0 6px 18px rgba(0,0,0,.12);font-size:14px';
+    bar.innerHTML = '<span>⏳</span><div class="ab-txt" style="flex:1"></div><button class="btn btn-ghost btn-sm" id="away-cancel">الغي الجولة</button>';
+    document.body.appendChild(bar);
+    bar.querySelector('#away-cancel').addEventListener('click', () => {
+      const id = bar.dataset.pid;
+      const tp = (S.room && S.room.players) ? S.room.players[id] : null;
+      if (tp) abandonRound(tp);
+    });
+  }
+  bar.dataset.pid = pid || '';
+  const t = bar.querySelector('.ab-txt');
+  if (t) t.textContent = name + ' مش على شاشة اللعب — استنى شوية أو الغي الجولة';
 }
 
 function presenceWatch() {
   if (!S.room || !S.room.state) { S.awaySince = null; S.awayTurnId = null; return; }
   const st = S.room.state, pub = st.pub || {};
-  /* دور شغال: الطرنيب (لعب/مزاد/طرنيب) والرئيس (play) وكونكان/هاند (draw/act) */
+  /* الجولة اتلغت أو خلصت: مفيش لزوم لشريط «مش على شاشة اللعب» */
+  if (pub.phase === 'abandoned' || st.phase === 'finished') { renderAwayBar(null); S.awaySince = null; S.awayTurnId = null; return; }
+  /* دور شغال: الطرنيب (لعب/مزاد/طرنيب) والرئيس (play) وكونكان/هاند (draw/act).
+     بصرة والشايب مالهمش pub.phase، فبنعرف إن الدور شغال من وجود turnPlayerId
+     في غرفة شغالة — من غير كده كان اللاعب لو خرج الماتش يفضل معلّق للأبد. */
   const busy = pub.phase === 'play' || pub.phase === 'bidding' || pub.phase === 'trump'
-    || pub.phase === 'draw' || pub.phase === 'act';
+    || pub.phase === 'draw' || pub.phase === 'act'
+    || (!pub.phase && st.phase === 'playing' && !!st.turnPlayerId);
   const tpId = busy ? st.turnPlayerId : null;
-  if (!tpId) { S.awaySince = null; S.awayTurnId = null; return; }
+  if (!tpId) { S.awaySince = null; S.awayTurnId = null; renderAwayBar(null); return; }
   const tp = S.room.players && S.room.players[tpId];
-  if (!tp || !playerAway(tp)) { S.awaySince = null; S.awayTurnId = null; return; }
-  if (S.awayTurnId !== tpId) { S.awayTurnId = tpId; S.awaySince = nowMs(); return; }
+  const tpDev = tp && tp.deviceUid ? (S.room.devices || {})[tp.deviceUid] : null;
+  /* «مش هنا» = الجهاز فصل، أو صاحبه ساب شاشة اللعب (راح للرئيسية مثلًا) */
+  const offScreen = !!(tpDev && tpDev.screen && tpDev.screen !== 'play' && tpDev.screen !== 'results');
+  const away = !!tp && (playerAway(tp) || offScreen);
+  if (!tp || !away) { S.awaySince = null; S.awayTurnId = null; renderAwayBar(null); return; }
+  if (S.awayTurnId !== tpId) { S.awayTurnId = tpId; S.awaySince = nowMs(); }
+  /* اللي مستني بيشوف إن صاحب الدور مش هنا، ويقدر يلغي الجولة بنفسه */
+  if (tpId && !myPlayers().some(p => p.id === tpId)) renderAwayBar(tp.name || 'اللاعب', tpId);
+  else renderAwayBar(null);
   /* أي جهاز لسه حاضر يقدر يلغي — الإلغاء عملية واحدة، وأول واحد يكتب هو اللي يمشي */
   if (nowMs() - (S.awaySince || nowMs()) >= 30000) abandonRound(tp);
 }
@@ -4587,6 +4773,16 @@ async function resumeLastRoom() {
     if (S.resumeTries <= 3) setTimeout(() => { try { resumeLastRoom(); } catch (e) { } }, 5000);
     return;
   }
+  /* غرفة محلية محفوظة للعبة بقت أونلاين-بس: بنمسح كودها بدل ما ندخلها */
+  if (last.kind === 'local') {
+    let savedMeta = null;
+    try { savedMeta = await db.get(`rooms/${last.code}/meta`); } catch (e) { }
+    if (savedMeta && isOnlineOnly(savedMeta.gameId)) {
+      sgLog('skip: غرفة محلية محفوظة للعبة أونلاين-بس (' + savedMeta.gameId + ')');
+      kill();
+      return;
+    }
+  }
   /* الغرفة عايشة: الكود يتعلّم إنه متحقق منه قبل أي بانر، وبعدها ندخل عليها على طول */
   ST.lastRoom = { code: last.code, at: nowMs(), alive: true, kind: (S.db && S.db.mode) || last.kind };
   writeLS(LS.lastRoom, ST.lastRoom);
@@ -4616,7 +4812,22 @@ function clearLastRoom() {
   renderResumeBanner();
 }
 
+/* أي فشل في الدخول بيمسح الغرفة الناقصة: S.room نص متهيأ بيخلي الشاشات
+   تفضل معلّقة على غرفة مش موجودة. */
 async function enterRoom(code, opts) {
+  try {
+    return await enterRoomInner(code, opts);
+  } catch (err) {
+    try { detachRoom(); } catch (e) { }
+    S.room = null;
+    S.localPlayers = [];
+    S.activePlayerId = null;
+    try { renderResumeBanner(); } catch (e) { }
+    throw err;
+  }
+}
+
+async function enterRoomInner(code, opts) {
   if (!S.db && S.dbReady) await S.dbReady;
   /* الانضمام بكود بيستخدم باك-إند الجهاز (سيرفر أو محلي)، إلا لو الغرفة محلية */
   const db = (opts && opts.db) || S.deviceDb || S.db;
@@ -4628,7 +4839,7 @@ async function enterRoom(code, opts) {
   S.activePlayerId = null;
   renderResumeBanner();
 
-  const meta = await S.db.get(`rooms/${code}/meta`);
+  const meta = await withTimeout(S.db.get(`rooms/${code}/meta`), NET_WRITE_TIMEOUT_MS, 'enter');
   if (!meta) { S.room = null; throw new Error('NO_ROOM'); }
   S.room.meta = meta;
   /* الكود بيتخزن بعد التأكد إن الغرفة موجودة — ممنوع كود ميت يوصل للتخزين */
@@ -4909,7 +5120,7 @@ function renderRoom() {
 
     <div class="row-between mt-12" style="flex-wrap:wrap;gap:8px">
       <div class="row" style="gap:8px;flex-wrap:wrap">
-        <span class="conn-pill ${S.online ? '' : 'off'}"><span class="conn-dot"></span>${S.online ? 'متصل' : 'من غير إنترنت'}</span>
+        <span class="conn-pill ${roomConnState() === 'online' ? '' : 'off'}"><span class="conn-dot"></span>${roomConnLabel()}</span>
         <span class="chip gray">📱 ${arD(devices.length)} جهاز</span>
         <span class="chip gray">👥 ${arD(players.length)} من ${arD(Math.max(players.length, (S.room.meta && S.room.meta.expected) || (GAMES[S.room.meta.gameId] || {}).max || players.length))} لاعبين</span>
       </div>
@@ -5009,7 +5220,24 @@ function renderRoom() {
   };
 }
 
+/* كارت الصعوبة: بيظهر لكل لعبة فوق إعداداتها، وبيتحفظ مع الغرفة زي باقي الإعدادات */
+function difficultyCard(meta) {
+  const st = (meta && meta.settings) || {};
+  const lvl = DIFF_LEVELS[st.difficulty] ? st.difficulty : 'medium';
+  return `<div class="section-title"><h3>الصعوبة</h3></div>
+    <div class="card">
+      <div class="opt-row">
+        ${Object.keys(DIFF_LEVELS).map(k => `<button class="opt ${lvl === k ? 'on' : ''}" data-setting="difficulty" data-value="${k}">${DIFF_LEVELS[k].label}</button>`).join('')}
+      </div>
+      <div class="tiny muted mt-12">${isCardGameId(meta.gameId) ? (DIFF_LEVELS[lvl].noteCard || DIFF_LEVELS[lvl].note) : DIFF_LEVELS[lvl].note}</div>
+    </div>`;
+}
+
 function renderMatchSettings(meta) {
+  return difficultyCard(meta) + renderMatchSettingsBase(meta);
+}
+
+function renderMatchSettingsBase(meta) {
   const gid = meta.gameId;
   const st = meta.settings || defaultMatchSettings(gid);
   if (gid === 'proverb') {
@@ -5028,7 +5256,7 @@ function renderMatchSettings(meta) {
   if (gid === 'shayeb') {
     return `<div class="section-title"><h3>إعدادات الجولة</h3></div>
       <div class="card small">
-        <div class="row-between"><span>النسخة</span><span class="chip">المصرية — ٤٩ ورقة وملك واحد</span></div>
+        <div class="row-between"><span>النسخة</span><span class="chip">المصرية — ٥٣ ورقة وجوكر واحد</span></div>
         <div class="row-between mt-8"><span>اتجاه السحب</span><span class="chip">مع عقارب الساعة (ثابت)</span></div>
       </div>`;
   }
@@ -5287,8 +5515,11 @@ async function startMatch() {
   if (!isHost()) return;
   const g = GAMES[S.room.meta.gameId];
   /* حارس: غرفة على جهاز واحد + لعبة أونلاين بس (حالة قديمة أو لينك قديم) */
-  if (S.room.meta.mode === 'local' && g.mode === 'online') {
+  if (S.room.meta.mode === 'local' && isOnlineOnly(g.id)) {
     toast('اللعبة دي أونلاين بس، مش بتنفع على جهاز واحد. اعمل غرفة أونلاين.', 'err');
+    createDraft.gameId = g.id;
+    S.createMode = 'online';
+    show('create');
     return;
   }
   const players = allPlayers();
@@ -5298,34 +5529,42 @@ async function startMatch() {
   if (btn) { btn.disabled = true; btn.textContent = 'بنجهز...'; }
   stopAutobisTicker();
   try {
-    if (g.id === 'shayeb') await startShayeb(players);
-    else if (g.id === 'basra') await startBasra(players);
-    else if (g.id === 'proverb') await startProverb(players);
-    else if (g.id === 'rather') await startRather(players);
-    else if (g.id === 'wink') await startWink(players);
-    else if (g.id === 'twotruths') await startTwoTruths(players);
-    else if (g.id === 'yesno') await startYesNo(players);
-    else if (g.id === 'who') await startWho(players);
-    else if (g.id === 'autobis') await startAutobis(players);
-    else if (g.id === 'war') await startWar(players);
-    else if (g.id === 'act') await startAct(players);
-    else if (g.id === 'auction') await startAuction(players);
-    else if (g.id === 'imposter') await startImposter(players);
-    else if (g.id === 'kataflam') await startKataflam(players);
-    else if (g.id === 'myside') await startMyside(players);
-    else if (g.id === 'whoami') await startWhoAmI(players);
-    else if (TRICK_GAMES[g.id]) await startTrickGame(g.id, players);
-    else if (SHED_GAMES[g.id]) await startShedGame(g.id, players);
-    else if (MELD_GAMES[g.id]) await startMeldGame(g.id, players);
-    /* الغرفة تعرف إن الماتش بدأ: بيمنع «ابدأ المباراة» و«إزالة» وسط اللعب */
-    try { await S.db.update({ [`rooms/${S.room.code}/meta/status`]: 'playing' }); } catch (e) { }
+    /* كل تجهيز الماتش تحت سقف زمني: الكتابة على السيرفر ممكن تعلّق للأبد
+       والزرار يفضل على «بنجهز...» من غير أي رسالة. */
+    await withTimeout(startMatchInner(g, players), 15000, 'start');
     S.roomHold = false;
     show('play', { replace: true });
   } catch (e) {
     console.error(e);
-    toast('حصلت مشكلة في بدء المباراة، جرب تاني', 'err');
+    if (e && e.code === 'TIMEOUT') toast('النت ضعيف، المباراة ما بدأتش. جرّب تاني.', 'err');
+    else toast('حصلت مشكلة في بدء المباراة، جرب تاني', 'err');
     if (btn) { btn.disabled = false; btn.textContent = 'ابدأ المباراة'; }
   }
+}
+
+/* تجهيز الماتش نفسه — كل لعبة بتكتب حالتها على السيرفر. السقف الزمني برّه. */
+async function startMatchInner(g, players) {
+  if (g.id === 'shayeb') await startShayeb(players);
+  else if (g.id === 'basra') await startBasra(players);
+  else if (g.id === 'proverb') await startProverb(players);
+  else if (g.id === 'rather') await startRather(players);
+  else if (g.id === 'wink') await startWink(players);
+  else if (g.id === 'twotruths') await startTwoTruths(players);
+  else if (g.id === 'yesno') await startYesNo(players);
+  else if (g.id === 'who') await startWho(players);
+  else if (g.id === 'autobis') await startAutobis(players);
+  else if (g.id === 'war') await startWar(players);
+  else if (g.id === 'act') await startAct(players);
+  else if (g.id === 'auction') await startAuction(players);
+  else if (g.id === 'imposter') await startImposter(players);
+  else if (g.id === 'kataflam') await startKataflam(players);
+  else if (g.id === 'myside') await startMyside(players);
+  else if (g.id === 'whoami') await startWhoAmI(players);
+  else if (TRICK_GAMES[g.id]) await startTrickGame(g.id, players);
+  else if (SHED_GAMES[g.id]) await startShedGame(g.id, players);
+  else if (MELD_GAMES[g.id]) await startMeldGame(g.id, players);
+  /* الغرفة تعرف إن الماتش بدأ: بيمنع «ابدأ المباراة» و«إزالة» وسط اللعب */
+  try { await withTimeout(S.db.update({ [`rooms/${S.room.code}/meta/status`]: 'playing' }), NET_WRITE_TIMEOUT_MS, 'start'); } catch (e) { }
 }
 
 /* ------------------------------ نتائج المباراة ------------------------------ */
@@ -5420,7 +5659,7 @@ function renderResults() {
   const primary = myPlayers()[0] || null;
   const primaryWin = !!(primary && (entry.winnerIds || []).includes(primary.id));
   /* مفيش كسبان = مفيش نقط لحد في المباراة (الكل ٠). مش بنحتفل ولا كأس. */
-  const SCORE_GAMES = ['proverb', 'rather', 'twotruths', 'basra', 'autobis', 'konkan', 'hand', 'estimation', 'tarneeb41', 'war', 'who', 'imposter', 'kataflam'];
+  const SCORE_GAMES = ['proverb', 'rather', 'twotruths', 'basra', 'autobis', 'konkan', 'hand', 'estimation', 'tarneeb41', 'war', 'who', 'imposter', 'kataflam', 'auction'];
   const topScore = entry.players.reduce((m, p) => Math.max(m, p.score || 0), 0);
   /* تعادل: أكتر من كسبان بنفس النقط في لعبة بالنقط (مش فريق في لعبة فرق) */
   /* تعادل: كل اللاعبين على نفس النقط (٢–٢ أو ٣–٣) → مفيش كأس ولا كونفيتي ولا «مبروك» */
@@ -5509,6 +5748,9 @@ function renderResults() {
           ranks.push(rank);
         });
         const scoreless = entry.gameId === 'wink' || entry.gameId === 'shayeb' || entry.gameId === 'act';
+        /* ألعاب الفرق: الشريكين بينتهوا بنفس النقط وده طبيعي، فممنوع تطلع
+           شارة «تعادل» على فريق كسبان. */
+        const teamGame = entry.gameId === 'tarneeb' || entry.gameId === 'tarneeb41' || entry.gameId === 'hokm' || entry.gameId === 'konkan';
         const tied = {};
         ranks.forEach(r => { tied[r] = (tied[r] || 0) + 1; });
         return sorted.map((p, i) => `
@@ -5516,10 +5758,10 @@ function renderResults() {
           ${scoreless ? '' : `<div class="rank-badge r${ranks[i]}">${arD(ranks[i])}</div>`}
           <div class="avatar">${esc(p.avatar || avatarFor(p.name))}</div>
           <div class="grow">
-            <div class="bold">${esc(p.name)}${(!scoreless && tied[ranks[i]] > 1) ? ' <span class="tie-pill">تعادل</span>' : ''}</div>
-            <div class="tiny muted">${entry.gameId === 'shayeb' ? (p.win ? 'فوز' : 'عليه العقاب 🎯') : (entry.gameId === 'wink' ? (p.win ? 'كسب مع اللاعبين' : 'كان القاتل') : (entry.gameId === 'act' ? (teamDraw ? 'تعادل' : (p.win ? 'فريق كسبان' : 'فريق خسران')) : (p.win ? 'فوز' : 'خسران')))}</div>
+            <div class="bold">${esc(p.name)}${(!scoreless && !teamGame && !isTie && tied[ranks[i]] > 1) ? ' <span class="tie-pill">تعادل</span>' : ''}</div>
+            <div class="tiny muted">${entry.gameId === 'shayeb' ? (p.win ? 'فوز' : 'عليه العقاب 🎯') : (entry.gameId === 'wink' ? (p.win ? 'كسب مع اللاعبين' : 'كان القاتل') : (entry.gameId === 'act' ? (teamDraw ? 'تعادل' : (p.win ? 'فريق كسبان' : 'فريق خسران')) : ((isTie && p.win) ? 'تعادل' : (p.win ? 'فوز' : 'خسران'))))}</div>
           </div>
-          ${(entry.gameId === 'shayeb' || entry.gameId === 'wink' || entry.gameId === 'act') ? '' : `<div class="score-chip"><b>${arD(p.score)}</b> <span>${entry.gameId === 'auction' ? 'تقييم' : 'نقطة'}</span></div>`}
+          ${(entry.gameId === 'wink' || entry.gameId === 'act') ? '' : `<div class="score-chip"><b>${arD(p.score)}</b> <span>${entry.gameId === 'auction' ? 'تقييم' : 'نقطة'}</span></div>`}
         </div>`).join('');
       })()}
     </div>
@@ -5636,6 +5878,11 @@ function closeGate() {
   if (S.gate) { const g = S.gate; S.gate = null; g.resolve(); }
 }
 
+/* بوابة «مرر الجهاز» ليها معنى بس لما يكون على نفس الجهاز أكتر من لاعب.
+   في غرفة أونلاين كل لاعب على تليفونه، فخطوته السرية بتظهر على جهازه على طول. */
+function sharedDevice() { return myPlayers().length > 1; }
+
+
 /* ------------------------------ احتفال ------------------------------ */
 
 function confetti() {
@@ -5719,9 +5966,11 @@ function courtSVG(rank, suit, red) {
 function cardHTML(id, opts) {
   opts = opts || {};
   if (isJoker(id)) {
+    /* كارت الشايب جوكر، بس مكتوب عليه اسمه عشان الكل يعرفه من أول نظرة */
+    const jkWord = (typeof SHAYEB_JOKER !== 'undefined' && id === SHAYEB_JOKER) ? 'الشايب' : 'جوكر';
     return `<div class="pcard joker ${opts.cls || ''} ${opts.small ? 'sm' : ''}" ${opts.attrs || ''} data-card="${id}">
       <div class="pc-corner tl"><span class="pc-rank">★</span></div>
-      <div class="pc-face"><span class="jk-star">★</span><span class="jk-word">جوكر</span></div>
+      <div class="pc-face"><span class="jk-star">★</span><span class="jk-word">${jkWord}</span></div>
       <div class="pc-corner br"><span class="pc-rank">★</span></div>
     </div>`;
   }
@@ -5766,16 +6015,126 @@ function cardName(id) {
 }
 
 
+/* ------------------- مساعدة ألعاب الكوتشة (وضع «سهل» بس) -------------------
+   سهل: بنبرز الورق اللي ينفع يتلعب دلوقتي، وبنحط سطر نصيحة فوق الورق، وإرشاد
+   في أول جولة. متوسط وصعب: مفيش أي حاجة بتتغيّر — الشاشة زي ما هي بالحرف.
+   دي طبقة عرض بس: مابتقرأش ولا بتغيّر أي منطق لعب. */
+function cardAssist(node) {
+  if (!node || !S.room || !S.room.state || !S.room.meta) return;
+  const gid = S.room.meta.gameId;
+  if (!isCardGameId(gid)) return;
+  node.querySelectorAll('.hint-card').forEach(el => el.classList.remove('hint-card'));
+  node.querySelectorAll('.diff-tip').forEach(el => el.remove());
+  if (diffLevel() !== 'easy') return;
+
+  const st = S.room.state, pub = st.pub || {};
+  const handCards = () => Array.from(node.querySelectorAll('.hand [data-play], .hand [data-pick]'));
+  let cards = [], tip = '';
+
+  if (gid === 'shayeb') {
+    const steal = Array.from(node.querySelectorAll('.steal-card[data-steal-i]'));
+    if (steal.length) { cards = steal; tip = 'دوس على أي ورقة مقلوبة عشان تاخدها.'; }
+  } else if (gid === 'basra') {
+    const plays = handCards();
+    if (plays.length) {
+      const table = pub.table || [];
+      const mode = pub.mode || 'egyptian';
+      const takes = plays.filter(el => basraCaptureOptions(el.dataset.play, table, mode).length);
+      cards = plays;
+      tip = takes.length
+        ? 'فيه ورق في إيدك بيشيل من الطاولة — المبروز هو اللي بيشيل.'
+        : 'أي ورقة تنفع تنزلها. اللي بتشيل ورق من الطاولة أحسن.';
+    }
+  } else if (TRICK_GAMES[gid]) {
+    const legal = handCards().filter(el => !el.classList.contains('dim'));
+    if (legal.length) {
+      cards = legal;
+      tip = pub.lead
+        ? `لازم تلعب ${SUIT_SYMBOL[pub.lead]} لو معاك — الورق المبروز هو اللي ينفع.`
+        : 'انت اللي هتبدأ اللمة — أي ورقة تنفع.';
+    }
+  } else if (SHED_GAMES[gid]) {
+    const picks = handCards();
+    if (picks.length) {
+      const lead = pub.lead || null;
+      const singles = picks.filter(el => {
+        const c = shedCombo([el.dataset.pick]);
+        return !!c && (!lead || lead.seat === pub.turn || shedBeats(c, lead));
+      });
+      cards = singles;
+      tip = singles.length
+        ? 'الورق المبروز ينفع تنزله لوحده دلوقتي.'
+        : 'مفيش ورقة تنفع لوحدها — اختار مجموعة بنفس القيمة أو تسلسل بنفس الشكل.';
+    }
+  } else if (MELD_GAMES[gid]) {
+    const picks = handCards();
+    if (picks.length && pub.phase === 'act') {
+      const ids = picks.map(el => el.dataset.pick);
+      const inMeld = [];
+      for (let i = 0; i < ids.length; i++)
+        for (let j = i + 1; j < ids.length; j++)
+          for (let k = j + 1; k < ids.length; k++)
+            if (meldCheck([ids[i], ids[j], ids[k]])) inMeld.push(ids[i], ids[j], ids[k]);
+      cards = picks.filter(el => inMeld.indexOf(el.dataset.pick) !== -1);
+      tip = cards.length
+        ? 'الورق المبروز بيكوّن مجموعة — اختار ٣ منهم أو أكتر وانزلهم.'
+        : 'مفيش مجموعة كاملة في إيدك دلوقتي — ارمي ورقة واحدة.';
+    } else if (picks.length && pub.phase === 'draw') {
+      tip = 'اسحب ورقة من الكومة أو من المرمي الأول.';
+    }
+  }
+
+  cards.forEach(el => el.classList.add('hint-card'));
+  if (!tip) return;
+  const flex = node.querySelector('.play-flex') || node;
+  const tipEl = document.createElement('div');
+  tipEl.className = 'diff-tip';
+  tipEl.textContent = tip;
+  const anchorEl = node.querySelector('.hand') || node.querySelector('.steal-block') || node.querySelector('.pile-row');
+  if (anchorEl && anchorEl.parentNode) anchorEl.parentNode.insertBefore(tipEl, anchorEl);
+  else flex.insertBefore(tipEl, flex.firstChild);
+
+  const round = st.round || pub.round || 1;
+  if (round === 1) {
+    const g = document.createElement('div');
+    g.className = 'diff-tip diff-guide';
+    g.textContent = 'إرشاد أول جولة: الورق المبروز هو اللي ينفع تلعبه دلوقتي. لو محتاج القواعد كاملة، دوس «إزاي نلعب؟».';
+    flex.insertBefore(g, flex.firstChild);
+  }
+}
+
 /* ==========================================================================
    الجزء الثالث: الألعاب التلاتة (الشايب، البصرة، أتوبيس كومبليت)
    ========================================================================== */
 
 function renderPlay() {
+  renderPlayBase();
+  cardAssist($('#screen-play'));
+}
+
+function renderPlayBase() {
   if (!S.room || !S.room.state) return;
   const st = S.room.state;
   if (st.phase === 'finished') { show('results', { replace: true }); return; }
   const gid = S.room.meta.gameId;
   const node = $('#screen-play');
+  /* جولة اتلغت لأن صاحب الدور خرج: شاشة واحدة لكل لعبة مالهاش شاشة إلغاء خاصة
+     (بصرة والشايب مثلًا) — رسالة واضحة وزرار جولة جديدة بدل التعليق. */
+  const pubA = st.pub || {};
+  if (pubA.phase === 'abandoned' && !TRICK_GAMES[gid] && !SHED_GAMES[gid] && !MELD_GAMES[gid]) {
+    node.innerHTML = `<div class="content-pad">
+      <div class="banner warn"><div>الجولة اتلغت — ${esc(pubA.abandonedName || 'لاعب')} خرج ومردش.</div></div>
+      <div class="tiny muted center mt-8">${esc(pubA.abandonedName || 'لاعب')} خرج. اضغط جولة جديدة ونبدأ من الأول.</div>
+      <button class="btn btn-primary btn-block mt-12" data-act="newround-shared">جولة جديدة</button>
+    </div>`;
+    node.onclick = async (e) => {
+      if (!e.target.closest('[data-act="newround-shared"]')) return;
+      if (!sgLock('shared-newround', 1500)) return;
+      renderAwayBar(null);
+      await startMatchInner(GAMES[gid], allPlayers());
+    };
+    return;
+  }
   if (gid === 'basra' && st.phase === 'roundEnd') { renderBasraRoundEnd(node); return; }
   if (TRICK_GAMES[gid]) { renderTrick(node); return; }
   if (SHED_GAMES[gid]) { renderShed(node); return; }
@@ -5947,7 +6306,7 @@ function renderShayeb(node) {
 
     <div class="card mt-16 small">
       <div class="bold mb-8">قواعد سريعة</div>
-      <div class="muted">٤٩ ورقة وملك واحد بس. اللي إيده تفضى يخرج وهو آمن، وآخر واحد معاه الملك هو الخسران.</div>
+      <div class="muted">٥٣ ورقة: ٥٢ عادية + كارت جوكر اسمه «الشايب». اللي إيده تفضى يبقى آمن، وآخر واحد لسه معاه الشايب هو اللي عليه العقاب.</div>
     </div>
     </div>
   </div>`;
@@ -5985,7 +6344,7 @@ async function ensureSteal(fromId) {
 }
 
 async function shayebDraw(meId, fromId, chosenId) {
-  if (!claimActive(meId)) { toast('مش دورك دلوقتي', 'err'); return; }
+  if (!claimActive(meId)) { if (!roomFinished()) toast('مش دورك دلوقتي', 'err'); return; }
   if (!sgLock('shayeb-draw:' + meId)) return;
   if (!fromId || fromId === meId) { toast('مفيش حد تسحب منه', 'err'); return; }
   const code = S.room.code;
@@ -6030,19 +6389,14 @@ async function shayebDraw(meId, fromId, chosenId) {
     });
     const nextTurn = nextActive(players, meId);
     const remaining = players.filter(p => !p.out);
-    let finished = remaining.length <= 1;
-    let loserId = finished ? (remaining[0] ? remaining[0].id : null) : null;
-    /* لفة كاملة من غير أي زوج: الجولة تخلص واللي معاه الشايب (الملك) هو الخسران */
+    /* الجولة بتخلص بس لما إيد حد تفضى — مفيش أي شرط تاني بيقفلها.
+       كل اللي إيده فضيت آمن، وآخر واحد لسه معاه ورق هو اللي معاه الشايب وعليه العقاب. */
+    const finished = remaining.length <= 1;
+    /* الورقة الوحيدة اللي مالهاش توأم في الكوتشة هي الجوكر، فآخر واحد لسه
+       معاه ورق هو اللي في إيده الشايب — وهو الخسران. */
+    const loserId = (finished && remaining[0]) ? remaining[0].id : null;
     const since = (S.room.state.pub || {}).sinceDiscard || 0;
     const sinceNext = res.paired ? 0 : since + 1;
-    if (!finished && shayebIsStuck(sinceNext, remaining.length)) {
-      for (const p of remaining) {
-        const h = (await S.db.get(`rooms/${code}/hands/${p.id}`)) || {};
-        if (Object.keys(h).some(id => String(id).charAt(0) === 'K')) loserId = p.id;
-      }
-      if (!loserId && remaining.length) loserId = remaining[0].id;
-      finished = true;
-    }
 
     const upd = {};
     upd[`rooms/${code}/hands/${fromId}/${drawn}`] = null;
@@ -6066,7 +6420,7 @@ async function shayebDraw(meId, fromId, chosenId) {
       gameId: 'shayeb',
       turnPlayerId: finished ? null : nextTurn,
       pub: Object.assign({}, S.room.state.pub, {
-        lastEvent: finished ? (res.paired || sinceNext === 0 ? msg : msg + ' — خلصت الجولة ومفيش أزواج، اللي معاه الشايب عليه العقاب') : msg,
+        lastEvent: finished ? (loserId ? msg + ' — ' + ((playerById(loserId) || {}).name || 'لاعب') + ' فضل معاه الشايب، وهو الخسران' : msg) : msg,
         sinceDiscard: finished ? 0 : sinceNext,
         loser: finished ? loserId : null
       }),
@@ -6075,13 +6429,20 @@ async function shayebDraw(meId, fromId, chosenId) {
     await S.db.update(upd);
 
     if (finished) {
-      const loserId = remaining[0] ? remaining[0].id : null;
+      /* الخسران جاي من حالة الجولة نفسها (pub.loser) — مش من ترتيب اللاعبين */
       const winnerIds = allPlayers().filter(p => p.id !== loserId).map(p => p.id);
-      /* الشايب مالهاش نقاط: جولة واحدة واللي عليه الدور الأخير عليه العقاب */
+      /* الكسبان بياخد نقطة والخسران صفر: من غير كده شاشة النتيجة كانت بتطلع
+         «كسب:» فاضية ومفيش نقط لحد. */
       const scoreUpd = {};
-      allPlayers().forEach(p => { scoreUpd[`rooms/${code}/players/${p.id}/score`] = 0; });
+      allPlayers().forEach(p => { scoreUpd[`rooms/${code}/players/${p.id}/score`] = (loserId && p.id === loserId) ? 0 : 1; });
       await S.db.update(scoreUpd);
-      await publishResults({ winnerIds, loserIds: loserId ? [loserId] : [], matchId: `shayeb_${S.room.meta.startedAt}` });
+      await publishResults({
+        winnerIds,
+        loserIds: loserId ? [loserId] : [],
+        rows: allPlayers().map(p => ({ id: p.id, score: (loserId && p.id === loserId) ? 0 : 1 })),
+        orderIds: winnerIds.concat(loserId ? [loserId] : []),
+        matchId: `shayeb_${S.room.meta.startedAt}`
+      });
     }
   } catch (e) {
     console.error(e);
@@ -6268,7 +6629,7 @@ function renderBasra(node) {
 
 async function basraPlay(meId, cardId, takeIds) {
   if (!cardId) return;
-  if (!claimActive(meId)) { toast('مش دورك دلوقتي', 'err'); return; }
+  if (!claimActive(meId)) { if (!roomFinished()) toast('مش دورك دلوقتي', 'err'); return; }
   if (!sgLock('basra-play:' + meId)) return;
   const code = S.room.code;
   const st = S.room.state;
@@ -8880,6 +9241,8 @@ async function ratherNext() {
       winnerIds: winners,
       loserIds: players.map(p => p.id).filter(id => winners.indexOf(id) === -1),
       rows: players.map(p => ({ id: p.id, score: sc[p.id] || 0 })),
+      /* تعادل في القمة = مش فوز لأي حد */
+      tie: winners.length > 1,
       matchId: `rather_${S.room.meta.startedAt}`
     });
     upd[`rooms/${code}/state/pub`] = next;
@@ -8941,7 +9304,7 @@ function renderRather(node) {
   }
 
   const gateKey = (pub.qi || 0) + ':' + (pub.voter || 0);
-  if (mineVote && ratherGateKey !== gateKey) {
+  if (mineVote && ratherGateKey !== gateKey && sharedDevice()) {
     node.innerHTML = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">إزاي نلعب؟</button></div>
       ${head}
       <div class="card center">
@@ -9042,7 +9405,7 @@ async function winkLeaveNext() {
   const next = JSON.parse(JSON.stringify(pub));
   next.phase = 'discuss';
   next.roundPhase = 'discuss';
-  next.deadline = nowMs() + WINK_MS;
+  next.deadline = nowMs() + diffMs(WINK_MS);
   await S.db.update({
     [`rooms/${S.room.code}/state/pub`]: next,
     [`rooms/${S.room.code}/state/rev`]: (S.room.state.rev || 0) + 1
@@ -9092,7 +9455,7 @@ async function winkVote(seat, suspectId) {
     next.phase = 'discuss';
     next.roundPhase = 'discuss';
     next.votedAt = nowMs();
-    next.deadline = nowMs() + WINK_MS;
+    next.deadline = nowMs() + diffMs(WINK_MS);
     next.votes = {};
     next.voters = [];
     next.voter = 0;
@@ -9255,7 +9618,7 @@ function renderWink(node) {
       return;
     }
     const vGateKey = 'v' + (pub.voteRound || 1) + ':' + seat;
-    if (winkVoteGate !== vGateKey) {
+    if (winkVoteGate !== vGateKey && sharedDevice()) {
       node.innerHTML = `${head}
         <div class="card center"><div style="font-size:44px">📱</div>
         <div class="bold mt-8">مرر الجهاز لـ ${esc(nameOf(voterPid))}</div>
@@ -9430,7 +9793,7 @@ function renderTwoTruths(node) {
         <div class="row wrap" style="gap:4px">${scoreRow}</div></div>`;
       return;
     }
-    if (ttGateKey !== gateKey) {
+    if (ttGateKey !== gateKey && sharedDevice()) {
       node.innerHTML = `${head}
         <div class="card center"><div style="font-size:44px">📱</div>
         <div class="bold mt-8">مرر الجهاز لـ ${esc(writerName)}</div>
@@ -9487,7 +9850,7 @@ function renderTwoTruths(node) {
       return;
     }
     const gateKey = 'v' + (pub.turn || 0) + ':' + seat;
-    if (ttGateKey !== gateKey) {
+    if (ttGateKey !== gateKey && sharedDevice()) {
       node.innerHTML = `${head}
         <div class="card center"><div style="font-size:44px">📱</div>
         <div class="bold mt-8">مرر الجهاز لـ ${esc(voterP.name)}</div>
@@ -9564,7 +9927,7 @@ async function startYesNo(players) {
     rev: 1, phase: 'playing', gameId: 'yesno', round: 1, turnPlayerId: order[0],
     pub: {
       kind: 'party', game: 'yesno', phase: 'turn', roundPhase: 'turn',
-      order, turn: 0, deadline: nowMs() + YESNO_MS, qIdx: 0, deck: yesnoDeck(),
+      order, turn: 0, deadline: nowMs() + diffMs(YESNO_MS), qIdx: 0, deck: yesnoDeck(),
       last: null, scores: Object.fromEntries(players.map(p => [p.id, 0]))
     }
   };
@@ -9636,7 +9999,7 @@ async function yesnoNextTurn() {
   const next = JSON.parse(JSON.stringify(pub));
   next.phase = 'turn'; next.roundPhase = 'turn';
   next.turn = nextTurn;
-  next.deadline = nowMs() + YESNO_MS;
+  next.deadline = nowMs() + diffMs(YESNO_MS);
   next.qIdx = 0;
   next.deck = yesnoDeck();
   next.last = null;
@@ -9680,7 +10043,7 @@ function renderYesNo(node) {
         <div class="row wrap" style="gap:4px">${scoreRow}</div></div>`;
       return;
     }
-    if (yesnoGateKey !== gateKey) {
+    if (yesnoGateKey !== gateKey && sharedDevice()) {
       node.innerHTML = `${head}
         <div class="card center"><div style="font-size:44px">📱</div>
         <div class="bold mt-8">مرر الجهاز لـ ${esc(hotName)}</div>
@@ -9756,7 +10119,9 @@ function renderYesNo(node) {
    بعده، والنقط بتقل كل ما اللاعب يتعرف متأخر. التلميحات من بنك مكتوب ومتراجع
    من بيانات اللاعبين على ويكيبيديا — من غير صور. */
 
-const WHO_HINTS = 3;            /* ٣ تلميحات لكل لاعب: الوصف، النادي، الجنسية */
+const WHO_HINTS = 3;
+/* عدد تلميحات «مين اللاعب؟» بعد الصعوبة (سهل +١، صعب −١) */
+function whoHintCount() { return diffHints(WHO_HINTS); }            /* ٣ تلميحات لكل لاعب: الوصف، النادي، الجنسية */
 const WHO_ROUNDS = 3;           /* ٣ أدوار لكل لاعب في الماتش */
 const WHO_POINTS = [5, 4, 3];   /* نقط التلميح الأول والتاني والتالت */
 /* لافتة كل تلميح: الأول وصف اللاعب، والتاني النادي، والتالت الجنسية */
@@ -9962,7 +10327,7 @@ async function whoGuess(text) {
     sfx('win');
   } else {
     next.tries = tries.concat([guess]);
-    if (hintIdx + 1 < WHO_HINTS) {
+    if (hintIdx + 1 < whoHintCount()) {
       next.hintIdx = hintIdx + 1;
       next.last = { kind: 'miss', pid, guess, hintIdx: next.hintIdx };
       sfx('card');
@@ -9985,7 +10350,7 @@ async function whoMoreHint() {
   const pid = whoTurnPid(pub);
   if (!pid || !myPlayers().some(p => p.id === pid)) return;
   const hintIdx = pub.hintIdx || 0;
-  if (hintIdx + 1 >= WHO_HINTS) return;
+  if (hintIdx + 1 >= whoHintCount()) return;
   const act = document.activeElement; if (act && act.blur) act.blur();
   if (!sgLock('who:h:' + (pub.turn || 0) + ':' + hintIdx)) return;
   const next = JSON.parse(JSON.stringify(pub));
@@ -10114,7 +10479,7 @@ function renderWho(node) {
     const skipNote = (pub.last && pub.last.kind === 'skip')
       ? `<div class="banner info"><span>👋</span><div>لاعب خرج من المباراة — الدور اتخطاه.</div></div>` : '';
     const triesTxt = tries.length ? tries.join('، ') : '';
-    const lastHint = hintIdx + 1 >= WHO_HINTS;
+    const lastHint = hintIdx + 1 >= whoHintCount();
     const body = canGuess
       ? `<div class="card">
           <div class="row-between"><div class="bold">خمّن اسم اللاعب</div><span class="chip mint">${arD(pts)} نقط</span></div>
@@ -10323,7 +10688,7 @@ async function startKataflam(players) {
     pub: {
       kind: 'party', game: 'kataflam', phase: 'q', roundPhase: 'q',
       order, qi: 0, qs: kataflamDeck(), answers: {}, winnerId: null,
-      deadline: nowMs() + KATAFILM_MS,
+      deadline: nowMs() + diffMs(KATAFILM_MS),
       scores: Object.fromEntries(players.map(p => [p.id, 0]))
     }
   };
@@ -10423,7 +10788,7 @@ async function kataflamNext() {
   next.winnerId = null;
   next.phase = 'q';
   next.roundPhase = 'q';
-  next.deadline = nowMs() + KATAFILM_MS;
+  next.deadline = nowMs() + diffMs(KATAFILM_MS);
   kataflamSeat = null;
   await S.db.update({
     [`rooms/${code}/state/pub`]: next,
@@ -10941,14 +11306,42 @@ document.addEventListener('click', e => {
 
 /* ------------------------------ حالة الاتصال ------------------------------ */
 
+/* الحقيقة الواحدة عن الاتصال. «متصل» معناها إن الباك-إند سيرفر فعلاً وشغال —
+   مش بس إن التليفون عليه نت. الباك-إند المحلي بيبقى «بنوصل للسيرفر…» طول ما
+   بنحاول، عشان الشريط ما يقولش «متصل» والغرف الأونلاين مقفولة. */
+function connState() {
+  if (S.backendKind === 'firebase') return S.online ? 'online' : 'offline';
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'offline';
+  return 'connecting';
+}
+function connLabel(st) {
+  const x = st || connState();
+  if (x === 'online') return 'متصل';
+  if (x === 'connecting') return 'بنوصل للسيرفر…';
+  return 'من غير إنترنت';
+}
+/* الغرفة المحلية مش محتاجة سيرفر، فبنقولها زي ما هي بدل ما نقول «من غير إنترنت» */
+function roomConnState() {
+  if (S.room && S.room.meta && S.room.meta.mode !== 'online') return 'local';
+  return connState();
+}
+function roomConnLabel() {
+  if (roomConnState() === 'local') return 'على الجهاز ده';
+  return connLabel();
+}
 function setOnlineState(isOnline, reason) {
-  S.online = !!isOnline;
+  /* الباك-إند المحلي مايتحسبش «متصل» حتى لو النت رجع */
+  S.online = !!isOnline && S.backendKind === 'firebase';
+  const st = connState();
   const pill = $('#conn-state');
   if (pill) {
-    pill.className = 'conn-pill ' + (isOnline ? '' : 'off');
-    pill.innerHTML = `<span class="conn-dot"></span>${isOnline ? 'متصل' : 'من غير إنترنت'}`;
+    pill.className = 'conn-pill ' + (st === 'online' ? '' : 'off');
+    pill.innerHTML = `<span class="conn-dot"></span>${connLabel(st)}`;
   }
   if (S.screen === 'home') renderConnPill();
+  /* شاشة إنشاء الغرفة بتقول «غرفة أونلاين» — فلازم تتحدّث لما الاتصال يتغير.
+     ممنوع نعملها re-render وإحنا بنجهز غرفة (الزرار هيتفك في نص المحاولة). */
+  if (S.screen === 'create' && !S.createBusy) { try { renderCreate(); } catch (e) { } }
 }
 
 /* الاتصال بيفصل لحظة وينزل تاني لوحده. مش بنقلب الشريحة ولا بننزل اللاعب
@@ -10977,14 +11370,22 @@ function connMaybeDropped() {
 }
 
 function watchConnectivity() {
-  window.addEventListener('online', () => {
-    if (S.db && S.db.mode === 'firebase') {
-      try { S.db.goOnline(); } catch (e) { }
-    }
-    connBack();
-  });
-  window.addEventListener('offline', () => connMaybeDropped());
-  if (S.db && S.db.mode === 'firebase') {
+  if (!S.connWired) {
+    S.connWired = true;
+    window.addEventListener('online', () => {
+      if (S.db && S.db.mode === 'firebase') {
+        try { S.db.goOnline(); } catch (e) { }
+      }
+      connBack();
+      /* النت رجع: بنحاول نوصل للسيرفر على طول بدل ما نستنى الدورة الجاية */
+      if (S.backendKind !== 'firebase') scheduleFirebaseRetry(1200);
+    });
+    window.addEventListener('offline', () => connMaybeDropped());
+  }
+  /* متابعة الاتصال الحقيقي بقاعدة البيانات. الباك-إند المحلي مايعرفش حاجة عن
+     الاتصال ده، وده اللي كان بيخلي الشريط يقول «متصل» والكتابة معلّقة. */
+  if (S.db && S.db.mode === 'firebase' && !S.infoWired) {
+    S.infoWired = true;
     S.db.onValue('.info/connected', v => { if (v) connBack(); else connMaybeDropped(); });
   }
 }
@@ -11000,14 +11401,27 @@ function backendForRoom(mode) {
 
 /* ------------------------------ الإقلاع ------------------------------ */
 
+/* مدة أول محاولة اتصال بالسيرفر قبل ما نرجع لباك-إند الجهاز. مش بنستنى للأبد:
+   التطبيق لازم يبقى شغال بألعاب الجهاز، والمحاولة بتكمل في الخلفية. */
+const BACKEND_CONNECT_MS = 6000;
+let fbRetryTimer = null;
+let fbRetryDelay = 4000;
+
+function scheduleFirebaseRetry(delay) {
+  if (fbRetryTimer) { clearTimeout(fbRetryTimer); fbRetryTimer = null; }
+  fbRetryTimer = setTimeout(() => {
+    fbRetryTimer = null;
+    try { retryFirebaseInBackground(); } catch (e) { }
+  }, delay || fbRetryDelay);
+}
+
 async function initBackend() {
   if (window.__SG_TEST_BACKEND__) {
     const b = await window.__SG_TEST_BACKEND__();
     S.db = b;
     S.deviceDb = b;
-    S.online = b.mode !== 'local';
     S.backendKind = b.mode;
-    setOnlineState(S.online);
+    setOnlineState(b.mode !== 'local');
     return;
   }
   if (location.protocol === 'file:') {
@@ -11017,10 +11431,12 @@ async function initBackend() {
     setOnlineState(false);
     return;
   }
+  S.backendKind = 'connecting';
+  setOnlineState(false);
   try {
     const b = await Promise.race([
       createFirebaseBackend(),
-      new Promise((_, reject) => setTimeout(() => reject(new Error('AUTH_TIMEOUT')), 2500))
+      new Promise((_, reject) => setTimeout(() => reject(timeoutError('AUTH_TIMEOUT')), BACKEND_CONNECT_MS))
     ]);
     S.db = b;
     S.deviceDb = b;
@@ -11028,26 +11444,48 @@ async function initBackend() {
     setOnlineState(true);
   } catch (err) {
     console.warn('firebase unavailable', err && (err.code || err.message));
-    const reason = (err && (err.code === 'auth/configuration-not-found' || err.message === 'AUTH_TIMEOUT')) ? 'no-anon' : 'offline';
+    const reason = (err && (err.code === 'auth/configuration-not-found' || err.message === 'AUTH_TIMEOUT' || err.code === 'TIMEOUT')) ? 'no-anon' : 'offline';
     S.db = createLocalBackend(reason);
     S.deviceDb = S.db;
     S.backendKind = 'local';
     setOnlineState(false);
-    /* تسجيل الدخول ساعات بيتأخر (أول فتحة على الموبايل). بنحاول تاني في الخلفية،
-       ولو نجح بنرجع للغرفة اللي الجهاز كان فيها — من غير ما نلمس ماتش شغال محليًا. */
-    setTimeout(() => { try { retryFirebaseInBackground(); } catch (e) { } }, 4000);
+    /* ممنوع نسيب اللاعب على باك-إند محلي من غير ما يعرف: الغرف الأونلاين
+       بتتقفل برسالة واضحة، والمحاولة بتكمل في الخلفية لحد ما نوصل. */
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      toast('من غير إنترنت — بتلعب على الجهاز ده لحد ما النت يرجع.', 'err');
+    } else {
+      toast('بنوصل للسيرفر... الغرف الأونلاين هتفتح أول ما نوصل.', 'err');
+    }
+    scheduleFirebaseRetry(3000);
   }
   watchConnectivity();
 }
 
+/* المحاولة بتكمل طول ما إحنا مش على السيرفر ومفيش غرفة محلية شغالة.
+   أول ما توصل: الشريط بيتصلح، وشاشة إنشاء الغرفة بتتفتح لو اللاعب واقف عليها. */
 async function retryFirebaseInBackground() {
-  if (S.backendKind === 'firebase' || S.room) return;
+  if (S.backendKind === 'firebase') return;
   if (location.protocol === 'file:') return;
+  /* غرفة على الجهاز شغالة: ممنوع نقلب الباك-إند تحت اللاعبين */
+  if (S.room && S.room.meta && S.room.meta.mode !== 'online') return;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) { scheduleFirebaseRetry(6000); return; }
   let b = null;
-  try { b = await createFirebaseBackend(); } catch (e) { return; }
-  if (!b || S.room) return;
+  try { b = await createFirebaseBackend(); } catch (e) {
+    console.warn('firebase retry failed', e && (e.code || e.message));
+    fbRetryDelay = Math.min(30000, Math.round(fbRetryDelay * 1.6));
+    scheduleFirebaseRetry(fbRetryDelay);
+    return;
+  }
+  if (!b) { scheduleFirebaseRetry(fbRetryDelay); return; }
+  if (S.room && S.room.meta && S.room.meta.mode !== 'online') return;
+  const wasLocal = S.backendKind !== 'firebase';
   S.db = b; S.deviceDb = b; S.backendKind = 'firebase'; S.online = true;
+  fbRetryDelay = 4000;
+  S.infoWired = false;
   try { setOnlineState(true); } catch (e) { }
+  try { watchConnectivity(); } catch (e) { }
+  if (wasLocal) toast('وصلنا للسيرفر ✨ — الغرف الأونلاين شغالة', 'ok');
+  if (S.screen === 'create') { try { renderCreate(); } catch (e) { } }
   if (ST.lastRoom && ST.lastRoom.code) { try { await resumeLastRoom(); } catch (e) { } }
 }
 
@@ -11607,7 +12045,13 @@ function renderMafia(node) {
     const pid = pub.order[idx];
     if (!pid) { node.innerHTML = `${head}<div class="card center">بنجهز...</div></div>`; return; }
     const gateKey = 'deal:' + idx;
-    if (mafiaGate !== gateKey) {
+    /* أونلاين: كل واحد على جهازه — الورقة بتظهر على جهاز صاحبها بس */
+    if (!sharedDevice() && !myPlayers().some(p => p.id === pid)) {
+      node.innerHTML = `${head}<div class="card center"><div style="font-size:40px">⏳</div><div class="bold mt-8">مستنيين ${esc(mafiaNameOf(pid))} يشوف دوره</div><div class="tiny muted mt-8">${arD(idx + 1)} من ${arD(pub.order.length)}</div></div></div>`;
+      node.onclick = (e) => { if (e.target.closest('[data-act="guide"]')) showGuide('mafia'); };
+      return;
+    }
+    if (mafiaGate !== gateKey && sharedDevice()) {
       node.innerHTML = `${head}
         <div class="card center">
           <div style="font-size:44px">📱</div>
@@ -11636,7 +12080,7 @@ function renderMafia(node) {
         <div class="chip ${info.team === 'mafia' ? '' : 'mint'}">${info.team === 'mafia' ? 'فريق المافيا' : 'فريق المدينة'}</div>
         <p class="small mt-8">${esc(MAFIA_ROLE_TEXT[role] || '')}</p>
         ${extra ? `<div class="banner info mt-12"><div>${esc(extra)}</div></div>` : ''}
-        <button class="btn btn-primary btn-block mt-12" data-act="next">فهمت — مرر الجهاز</button>
+        <button class="btn btn-primary btn-block mt-12" data-act="next">${sharedDevice() ? 'فهمت — مرر الجهاز' : 'فهمت — التالي'}</button>
       </div></div>`;
     node.onclick = async (e) => {
       if (e.target.closest('[data-act="guide"]')) { showGuide('mafia'); return; }
@@ -11655,7 +12099,12 @@ function renderMafia(node) {
     if (step === 'mafia') {
       const gateKey = 'night-mafia:' + pub.day;
       const who = team.map(mafiaNameOf).join(' و ');
-      if (mafiaGate !== gateKey) {
+      if (!sharedDevice() && !myPlayers().some(p => team.indexOf(p.id) !== -1)) {
+        node.innerHTML = `${head}<div class="card center"><div style="font-size:40px">🌙</div><div class="bold mt-8">المافيا بتختار دلوقتي</div><div class="tiny muted mt-8">لو انت من الفريق هتشوف الاختيار على جهازك.</div></div></div>`;
+        node.onclick = (e) => { if (e.target.closest('[data-act="guide"]')) showGuide('mafia'); };
+        return;
+      }
+      if (mafiaGate !== gateKey && sharedDevice()) {
         node.innerHTML = `${head}
           <div class="card center">
             <div style="font-size:44px">🔪</div>
@@ -11690,7 +12139,12 @@ function renderMafia(node) {
       const docId = docs[dIdx];
       if (!docId) { node.innerHTML = `${head}<div class="card center"><div class="bold">بنجهز النتيجة...</div></div></div>`; return; }
       const gateKey = 'night-doctor:' + pub.day + ':' + dIdx;
-      if (mafiaGate !== gateKey) {
+      if (!sharedDevice() && !myPlayers().some(p => p.id === docId)) {
+        node.innerHTML = `${head}<div class="card center"><div style="font-size:40px">🩺</div><div class="bold mt-8">الدكتور بيختار دلوقتي</div><div class="tiny muted mt-8">لو انت الدكتور هتشوف الاختيار على جهازك.</div></div></div>`;
+        node.onclick = (e) => { if (e.target.closest('[data-act="guide"]')) showGuide('mafia'); };
+        return;
+      }
+      if (mafiaGate !== gateKey && sharedDevice()) {
         node.innerHTML = `${head}
           <div class="card center">
             <div style="font-size:44px">🩺</div>
@@ -11782,7 +12236,12 @@ function renderMafia(node) {
     const voter = alive[pub.voteIdx || 0];
     if (!voter) { node.innerHTML = `${head}<div class="card center">بنجهز التصويت...</div></div>`; return; }
     const gateKey = 'vote:' + pub.day + ':' + (pub.voteIdx || 0);
-    if (mafiaGate !== gateKey) {
+    if (!sharedDevice() && !myPlayers().some(p => p.id === voter)) {
+      node.innerHTML = `${head}<div class="card center"><div style="font-size:40px">🗳️</div><div class="bold mt-8">مستنيين تصويت ${esc(mafiaNameOf(voter))}</div><div class="tiny muted mt-8">${arD((pub.voteIdx || 0) + 1)} من ${arD(alive.length)}</div></div></div>`;
+      node.onclick = (e) => { if (e.target.closest('[data-act="guide"]')) showGuide('mafia'); };
+      return;
+    }
+    if (mafiaGate !== gateKey && sharedDevice()) {
       node.innerHTML = `${head}
         <div class="card center">
           <div style="font-size:44px">🗳️</div>
@@ -11890,11 +12349,8 @@ function renderMafia(node) {
     const gid = S.room && S.room.meta && S.room.meta.gameId;
     if (gid !== 'mafia') return baseStartMatch.apply(this, arguments);
     if (!isHost()) return;
-    /* مافيا بتتلعب على جهاز واحد بالتمرير: الأدوار لازم تتشال وتتدّي لكل واحد لوحده */
-    if (!S.room.meta || S.room.meta.mode !== 'local') {
-      toast('مافيا بتتلعب على جهاز واحد بالتمرير. اعمل غرفة «العب على الجهاز ده».', 'err');
-      return;
-    }
+    /* مافيا بقت تشتغل أونلاين كمان: كل لاعب على جهازه، وكل خطوة سرية
+       (دوره، ليل المافيا، الدكتور، تصويته) بتظهر على جهازه هو بس */
     const g = GAMES.mafia;
     const players = allPlayers();
     if (players.length < g.min) { toast(`محتاجين ${arD(g.min)} لاعبين على الأقل`, 'err'); return; }
@@ -11954,7 +12410,7 @@ async function startAct(players) {
     pub: {
       kind: 'party', game: 'act', phase: 'pick', roundPhase: 'pick',
       order, teamOf, teams, turn: 0, scores: { a: 0, b: 0 },
-      category: null, deck: [], idx: 0, deadline: null, pickDeadline: nowMs() + ACT_PICK_MS, autoPick: false, turnScore: 0, last: null
+      category: null, deck: [], idx: 0, deadline: null, pickDeadline: nowMs() + diffMs(ACT_PICK_MS), autoPick: false, turnScore: 0, last: null
     }
   };
   await S.db.update(upd);
@@ -11970,7 +12426,7 @@ async function actPick(category, auto) {
   next.deck = actDeck(category);
   next.idx = 0;
   /* في وضع الاختبار بس: تقصير المؤقت عشان ماتش كامل يخلص بسرعة */
-  const actMs = (window.__SG_TEST_BACKEND__ && window.__SG_ACT_MS__) ? window.__SG_ACT_MS__ : ACT_MS;
+  const actMs = (window.__SG_TEST_BACKEND__ && window.__SG_ACT_MS__) ? window.__SG_ACT_MS__ : diffMs(ACT_MS);
   next.deadline = nowMs() + actMs;
   next.phase = 'play';
   next.roundPhase = 'play';
@@ -12070,7 +12526,7 @@ async function actNextTurn() {
   next.deck = [];
   next.idx = 0;
   next.deadline = null;
-  next.pickDeadline = nowMs() + ACT_PICK_MS;
+  next.pickDeadline = nowMs() + diffMs(ACT_PICK_MS);
   next.autoPick = false;
   next.turnScore = 0;
   next.last = null;
@@ -12133,7 +12589,7 @@ function renderAct(node) {
         ${actTeamRow(pub, players)}</div>`;
       return;
     }
-    if (actGateKey !== gateKey) {
+    if (actGateKey !== gateKey && sharedDevice()) {
       node.innerHTML = `${head}
         <div class="card center"><div style="font-size:44px">📱</div>
         <div class="bold mt-8">مرر الجهاز ل${esc(nameOf(actor))}</div>
@@ -12309,6 +12765,15 @@ const AUCTION_HIDDEN = {
 };
 
 let auctionTick = null;
+let auctionModeTick = null;
+/* مهلة المضيف في خطوة اختيار مود المزاد. بعدها الضيف بياخد القرار بنفسه،
+   عشان مايفضلش معلّق على مضيف واقف. الاختيار معاملاتي: أول واحد يختار بيكسب. */
+const AUCTION_MODE_GRACE_MS = 12 * 1000;
+function auctionModeGraceLeft() {
+  const now = nowMs();
+  if (!S.aucModeSeenAt) S.aucModeSeenAt = now;
+  return Math.max(0, (S.aucModeSeenAt + AUCTION_MODE_GRACE_MS) - now);
+}
 
 /* كروت الماتش: المضيف هو اللي بيولّدها وبتفضل على جهازه هو بس.
    الكارت الحالي بس هو اللي بينزل في الحالة المشتركة، وقت ما الجولة تبدأ —
@@ -12425,7 +12890,9 @@ async function startAuction(players) {
 
 async function auctionStartMode(mode) {
   const pub = auctionPub();
-  if (!pub || pub.phase !== 'mode' || !isHost()) return;
+  if (!pub || pub.phase !== 'mode') return;
+  /* المضيف بيختار. لو عدّت المهلة والضيف واقف مستني، بياخد هو القرار. */
+  if (!isHost() && auctionModeGraceLeft() > 0) return;
   const m = AUCTION_MODES[mode];
   if (!m) return;
   if (!sgLock('auction:mode:' + mode, 800)) return;
@@ -12441,7 +12908,7 @@ async function auctionStartMode(mode) {
     p.phase = 'bid'; p.roundPhase = 'bid';
     p.mode = mode;
     p.deckSize = deck.length; p.roundIdx = 0; p.card = deck[0];
-    p.deadline = auctionNow() + AUCTION_MS;
+    p.deadline = auctionNow() + diffMs(AUCTION_MS);
     p.top = null; p.budgets = budgets; p.squads = squads; p.last = null;
     delete p.deck;
     cur.round = 1;
@@ -12449,6 +12916,27 @@ async function auctionStartMode(mode) {
     return cur;
   });
   if (res.committed) auctionDeckSave(deck);
+}
+
+/* التزايد بكتابة الرقم: بنتحقق من المدخل الأول ونقول رسالة واضحة من غير ما الدور يتحسب */
+async function auctionBidInput(pid) {
+  const pub = auctionPub();
+  if (!pub || pub.phase !== 'bid') return;
+  const inp = document.querySelector(`[data-auc-in="${pid}"]`);
+  const raw = (inp ? inp.value : '').trim();
+  const budget = (pub.budgets || {})[pid] || 0;
+  const cur = (pub.top && pub.top.amt) || 0;
+  if (!raw) { toast('اكتب المبلغ اللي عايز تزايد بيه الأول', 'err'); return; }
+  /* بنقبل الأرقام العربي والإنجليزي، وبنشيل الفواصل والمسافات */
+  const digits = raw.replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[,،\s]/g, '');
+  if (!/^[0-9]+$/.test(digits)) { toast('المبلغ لازم يكون رقم صحيح بالمليون', 'err'); return; }
+  const amount = parseInt(digits, 10);
+  if (amount <= 0) { toast('اكتب مبلغ أكبر من صفر', 'err'); return; }
+  if (cur && amount <= cur) { toast(`لازم تزايد أكتر من ${arD(cur)} مليون (أعلى تزايد)`, 'err'); return; }
+  if (amount > budget) { toast(`أكتر من ميزانيتك — فاضلك ${arD(budget)} مليون`, 'err'); return; }
+  S.aucDraft = S.aucDraft || {};
+  S.aucDraft[pid] = '';
+  await auctionBid(pid, amount);
 }
 
 async function auctionBid(pid, amount) {
@@ -12556,7 +13044,7 @@ async function auctionNext() {
     const p = cur.pub;
     p.phase = 'bid'; p.roundPhase = 'bid';
     p.roundIdx = idx; p.card = card;
-    p.deadline = auctionNow() + AUCTION_MS;
+    p.deadline = auctionNow() + diffMs(AUCTION_MS);
     p.top = null; p.last = null;
     delete p.deck;
     cur.round = idx + 1;
@@ -12591,6 +13079,8 @@ async function auctionFinish(basePub) {
     winnerIds: winners,
     loserIds: players.filter(p => !winners.includes(p.id)).map(p => p.id),
     rows: players.map(p => ({ id: p.id, score: totals[p.id] || 0 })),
+    /* تقييمين متساويين في القمة = تعادل، مش فوز للاتنين */
+    tie: winners.length > 1,
     matchId: `auction_${S.room.meta.startedAt}`
   });
   await S.db.update({
@@ -12700,6 +13190,8 @@ function renderAuction(node) {
   const pub = auctionPub();
   const players = allPlayers();
   if (!pub) { node.innerHTML = '<div class="empty">بنجهز المزاد...</div>'; return; }
+  /* المهلة بتتحسب من أول ما اللاعب يشوف خطوة اختيار المود في الماتش الحالي */
+  if (pub.phase !== 'mode') S.aucModeSeenAt = null;
   const nameOf = (id) => { const p = players.find(x => x.id === id); return p ? p.name : ''; };
   const head = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">إزاي نلعب؟</button></div>
     <div class="section-title"><h3>المزاد</h3><span class="chip gray">${pub.mode ? AUCTION_MODES[pub.mode].label : 'اختيار المود'}</span></div>`;
@@ -12711,23 +13203,42 @@ function renderAuction(node) {
   };
 
   if (pub.phase === 'mode') {
+    /* الضيف مش بيتفرج على شاشة فاضية: بيشوف نفس اختيار المود معطّل بسببه،
+       ولو المضيف واقف بياخد هو القرار بعد المهلة. */
+    const host = isHost();
+    const graceLeft = auctionModeGraceLeft();
+    const canPick = host || graceLeft <= 0;
+    const dis = canPick ? '' : ' disabled';
+    const note = host
+      ? `كل واحد بيبدأ بـ ${arD(AUCTION_BUDGET)} مليون.`
+      : (canPick
+        ? 'المضيف لسه ما اختارش — اختار إنت وابدأ.'
+        : `المضيف بيختار المود. لو ما اختارش في ${arD(Math.max(1, Math.ceil(graceLeft / 1000)))} ثانية، تقدر تختار إنت.`);
     node.innerHTML = `${head}
-      ${isHost() ? `<div class="card">
-        <div class="bold">اختار مود المزاد</div>
-        <div class="tiny muted mt-8">كل واحد بيبدأ بـ ${arD(AUCTION_BUDGET)} مليون.</div>
+      <div class="card">
+        <div class="bold">${host ? 'اختار مود المزاد' : 'مود المزاد — المضيف بيختار'}</div>
+        <div class="tiny muted mt-8">${note}</div>
         <div class="row" style="gap:8px;margin-top:12px">
-          <button class="btn btn-primary grow" data-mode="classic">كلاسيك — ${arD(5)} لاعبين</button>
-          <button class="btn btn-mint grow" data-mode="promax">برو ماكس — ${arD(11)} لاعب</button>
+          <button class="btn btn-primary grow" data-mode="classic"${dis}>كلاسيك — ${arD(5)} لاعبين</button>
+          <button class="btn btn-mint grow" data-mode="promax"${dis}>برو ماكس — ${arD(11)} لاعب</button>
         </div>
         <div class="tiny muted mt-8">كلاسيك: حارس، مدافع، ٢ وسط، مهاجم. برو ماكس: تشكيلة كاملة ١١ لاعب.</div>
-      </div>` : `<div class="card center"><div style="font-size:40px">🔨</div><div class="bold mt-8">المضيف بيختار المود</div><div class="tiny muted mt-8">استنى لحظة</div></div>`}
+      </div>
       ${auctionSquadHTML(pub, players)}</div>`;
     const modeBtn = (e) => {
       if (e.target.closest('[data-act="guide"]')) { showGuide('auction'); return; }
       const b = e.target.closest('[data-mode]');
-      if (b) auctionStartMode(b.dataset.mode);
+      if (b && !b.disabled) auctionStartMode(b.dataset.mode);
     };
     node.onclick = modeBtn;
+    /* العدّاد بيتحرك مرة واحدة لما المهلة تخلص، عشان الزراير تتفتح للضيف */
+    if (auctionModeTick) { clearTimeout(auctionModeTick); auctionModeTick = null; }
+    if (!host && graceLeft > 0) {
+      auctionModeTick = setTimeout(() => {
+        auctionModeTick = null;
+        try { if (S.screen === 'play') renderPlay(); } catch (e) { }
+      }, graceLeft + 60);
+    }
     return;
   }
 
@@ -12744,9 +13255,16 @@ function renderAuction(node) {
         const ok = !lead && amt <= budget;
         return `<button class="btn ${inc === 1 ? 'btn-primary' : 'btn-ghost'} btn-sm" data-bid="${p.id}" data-amt="${amt}" title="+${arD(inc)} مليون فوق أعلى تزايد" ${ok ? '' : 'disabled'}>+${arD(inc)}</button>`;
       }).join('');
+      /* خانة الكتابة هي الأساس في التزايد، والأزرار اختصار سريع جنبها */
+      const draft = (S.aucDraft && S.aucDraft[p.id]) || '';
       return `<div class="row-between" style="gap:6px;margin-bottom:6px">
         <div class="small">${esc(p.name)} <span class="tiny muted">${arD(budget)} مليون</span>${lead ? ' <span class="chip mint" style="font-size:11px">إنت الأعلى</span>' : ''}</div>
-        <div class="row" style="gap:4px">${btns}</div></div>`;
+        <div class="row" style="gap:4px">${btns}</div></div>
+      <div class="row" style="gap:6px;margin:0 0 10px">
+        <input class="input" style="flex:1;min-width:0" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"
+          data-auc-in="${p.id}" value="${esc(draft)}" placeholder="اكتب المبلغ بالمليون" ${lead ? 'disabled' : ''} />
+        <button class="btn btn-mint btn-sm" data-auc-send="${p.id}" ${lead ? 'disabled' : ''}>زايد</button>
+      </div>`;
     }).join('');
     const others = players.filter(p => !mine.some(m => m.id === p.id));
     node.innerHTML = `${head}
@@ -12774,8 +13292,16 @@ function renderAuction(node) {
     const paint = () => { if (clock) clock.textContent = auctionClock(pub); };
     paint();
     auctionTick = setInterval(paint, 500);
+    node.oninput = (e) => {
+      const inp = e.target.closest('[data-auc-in]');
+      if (!inp) return;
+      S.aucDraft = S.aucDraft || {};
+      S.aucDraft[inp.dataset.aucIn] = inp.value;
+    };
     node.onclick = async (e) => {
       if (e.target.closest('[data-act="guide"]')) { showGuide('auction'); return; }
+      const send = e.target.closest('[data-auc-send]');
+      if (send && !send.disabled) { await auctionBidInput(send.dataset.aucSend); return; }
       const b = e.target.closest('[data-bid]');
       if (b && !b.disabled) await auctionBid(b.dataset.bid, Number(b.dataset.amt));
     };
@@ -12968,7 +13494,7 @@ async function impStartTalk() {
   if (!pub || pub.phase !== 'talk' || pub.deadline) return;
   if (!isHost()) return;
   const next = JSON.parse(JSON.stringify(pub));
-  next.deadline = nowMs() + IMP_TALK_MS;
+  next.deadline = nowMs() + diffMs(IMP_TALK_MS);
   await impWrite(next);
 }
 
@@ -13135,6 +13661,8 @@ async function impEndMatch() {
   await publishResults({
     winnerIds: winners, loserIds: losers,
     rows: players.map(p => ({ id: p.id, score: scores[p.id] || 0 })),
+    /* ٤–٤ بين اتنين = تعادل، ومحدش ياخد «أول فوز» */
+    tie: winners.length > 1,
     matchId: `imposter_${S.room.meta.startedAt}`
   });
   await S.db.update({
@@ -13871,7 +14399,10 @@ async function mysideGuess(idx) {
   const next = JSON.parse(JSON.stringify(pub));
   mysideGuessMode = false;
   next.phase = 'guesscheck';
-  next.guess = { by: next.asker, idx, ok: null };
+  /* علامة الانتظار قيمة صريحة مش null: فايربيز مش بيخزّن null، فكانت بترجع
+     undefined والتأكيد كان بيفضل معلّق للأبد على الأونلاين. */
+  next.guess = { by: next.asker, idx, ok: 'pending' };
+  upd[`rooms/${S.room.code}/players/${next.answerer}/mysideVerdict`] = null;
   const upd = {};
   upd[`rooms/${S.room.code}/state/pub`] = next;
   upd[`rooms/${S.room.code}/state/rev`] = (st.rev || 0) + 1;
@@ -13882,14 +14413,29 @@ async function mysideGuess(idx) {
 async function mysideResolveGuess() {
   const pub = mysidePub();
   if (!pub || pub.phase !== 'guesscheck') return;
-  if (!pub.guess || pub.guess.ok !== null) return;
+  if (!pub.guess || pub.guess.ok !== 'pending') return;
   if (!myPlayers().some(p => p.id === pub.answerer)) return;
   const truth = mysideSecret(pub.answerer);
   if (truth === null) return;
   if (!sgLock('myside-check:' + pub.round + ':' + pub.guess.idx)) return;
-  const st = S.room.state;
-  const next = JSON.parse(JSON.stringify(pub));
   const ok = pub.guess.idx === truth;
+  /* قواعد قاعدة البيانات بتسمح لصاحب الدور بس يكتب حالة الغرفة. الجهاز اللي
+     معاه السر ممكن يكون ضيف، فساعتها بيسيب حكمه على نود اللاعب نفسه، وصاحب
+     الدور بيطبقه. من غير كده المرحلة كانت بتفضل معلّقة للأبد على الأونلاين. */
+  if (isHost()) { await mysideApplyGuess(pub, ok); return; }
+  const upd = {};
+  upd[`rooms/${S.room.code}/players/${pub.answerer}/mysideVerdict`] = {
+    round: pub.round, idx: pub.guess.idx, ok, at: nowMs()
+  };
+  await S.db.update(upd);
+}
+
+/* تطبيق حكم التخمين على حالة الغرفة — بيتنفذ على الجهاز اللي ليه حق الكتابة */
+async function mysideApplyGuess(pub, ok) {
+  if (!pub || pub.phase !== 'guesscheck' || !pub.guess) return;
+  const code = S.room.code;
+  const st = S.room.state || {};
+  const next = JSON.parse(JSON.stringify(pub));
   const players = allPlayers();
   const answererP = players.find(p => p.id === next.answerer) || { name: 'الخصم' };
   const upd = {};
@@ -13897,24 +14443,32 @@ async function mysideResolveGuess() {
     mysideGuessMode = false;
     next.phase = 'done';
     next.guess = { by: next.asker, idx: pub.guess.idx, ok: true };
-    next.finishNote = `لاعب ${answererP.name} كان: ${mysideName(truth)}`;
-    upd[`rooms/${S.room.code}/state/phase`] = 'finished';
-    upd[`rooms/${S.room.code}/state/turnPlayerId`] = null;
-    await publishResults({
-      winnerIds: [next.asker],
-      loserIds: players.map(p => p.id).filter(id => id !== next.asker),
-      rows: players.map(p => ({ id: p.id, score: p.id === next.asker ? 1 : 0 })),
-      matchId: `myside_${S.room.meta.startedAt}`
-    });
+    next.finishNote = `لاعب ${answererP.name} كان: ${mysideName(pub.guess.idx)}`;
+    upd[`rooms/${code}/state/phase`] = 'finished';
+    upd[`rooms/${code}/state/turnPlayerId`] = null;
   } else {
     mysideGuessMode = false;
     next.phase = 'reveal';
     next.guess = { by: next.asker, idx: pub.guess.idx, ok: false };
     next.last = null;
   }
-  upd[`rooms/${S.room.code}/state/pub`] = next;
-  upd[`rooms/${S.room.code}/state/rev`] = (st.rev || 0) + 1;
+  upd[`rooms/${code}/state/pub`] = next;
+  upd[`rooms/${code}/state/rev`] = (st.rev || 0) + 1;
+  upd[`rooms/${code}/players/${pub.answerer}/mysideVerdict`] = null;
   await S.db.update(upd);
+  if (ok) {
+    try {
+      await publishResults({
+        winnerIds: [next.asker],
+        loserIds: players.map(p => p.id).filter(id => id !== next.asker),
+        rows: players.map(p => ({ id: p.id, score: p.id === next.asker ? 1 : 0 })),
+        orderIds: [next.asker].concat(players.map(p => p.id).filter(id => id !== next.asker)),
+        matchId: `myside_${S.room.meta.startedAt}`
+      });
+    } catch (e) {
+      console.warn('myside publish failed', e && (e.code || e.message));
+    }
+  }
 }
 
 function renderMyside(node) {
@@ -14145,6 +14699,12 @@ function renderMyside(node) {
       </div>
     </div>`;
     if (iCheck) setTimeout(() => { mysideResolveGuess().catch(() => { }); }, 0);
+    if (mine(pub.asker)) {
+      const v = ((S.room.players || {})[pub.answerer] || {}).mysideVerdict;
+      if (v && v.round === pub.round && v.idx === g.idx && typeof v.ok === 'boolean') {
+        setTimeout(() => { mysideApplyGuess(pub, v.ok).catch(() => { }); }, 0);
+      }
+    }
     return;
   }
 
