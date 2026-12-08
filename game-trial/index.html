@@ -2609,7 +2609,7 @@ const GAMES = {
       'الطاولة الأولى مفيش فيها ولد ولا ٧ الديناري ♦: لو ظهروا بيرجعوا للكوتشة وبيتسحب بدلهم.',
       'لما إيد اللاعبين تفضى، بنوزّع ٤ أوراق لكل لاعب لحد ما الورق يخلص.',
       'الورق اللي فاضل على الطاولة بيروح لآخر لاعب أخد ورق.',
-      'الحساب: البصرة (تكنيس الطاولة) = ١٠، كل آس = ١، كل ولد = ١، ٢ الكلب ♣ = ٢، ١٠ الديناري ♦ = ٣، وأكثر ورق = ٣٠.',
+      'الحساب: البصرة (تكنيس الطاولة) = ١٠، كل آس = ١، كل ولد = ١، ٢ الكلب ♣ = ٢، ١٠ الديناري ♦ = ٣، وأكثر ورق = ٣٠ (بتتحسب بس لو معاه ٢٧ ورقة أو أكتر، ولو اتنين معاهم نفس أكبر عدد محدش بياخدها).',
       'أول واحد/فريق يوصل لهدف النقاط بيكسب.'
     ],
     settings: {}
@@ -5288,7 +5288,7 @@ function renderMatchSettingsBase(meta) {
         <div class="opt-row">
           ${[51, 101, 151].map(t => `<button class="opt ${st.target === t ? 'on' : ''}" data-setting="target" data-value="${t}">${arD(t)}</button>`).join('')}
         </div>
-        <div class="tiny muted mt-12">الحساب: البصرة (كنس الطاولة) ١٠ · كل آس ١ · كل ولد ١ · ٢ الكلب ♣ = ٢ · ١٠ الديناري ♦ = ٣ · أكثر ورق ٣٠</div>
+        <div class="tiny muted mt-12">الحساب: البصرة (كنس الطاولة) ١٠ · كل آس ١ · كل ولد ١ · ٢ الكلب ♣ = ٢ · ١٠ الديناري ♦ = ٣ · أكثر ورق ٣٠ (بشرط ٢٧ ورقة أو أكتر، ومفيش تعادل)</div>
       </div>`;
   }
   if (gid === 'konkan' || gid === 'hand') {
@@ -9118,7 +9118,7 @@ function renderProverb(node) {
         <div class="muted" style="font-size:16px;line-height:1.6">${esc(given)}</div>
         <div class="tiny muted mt-12">التكملة الصح</div>
         <div class="bold mt-4" style="font-size:22px;line-height:1.5;color:#7c3aed">${esc(q.opts[q.a])}</div>
-        ${reveal.correct ? '' : `<div class="bold mt-12" style="color:#dc2626;font-size:15px">اختيارك: ${esc(picked || '')} ✗</div>`}
+        ${reveal.correct ? '' : `<div class="bold mt-12" style="color:#dc2626;font-size:15px">${myPlayers().some(p => p.id === order[reveal.seat]) ? 'اختيارك' : 'اختار'}: ${esc(picked || '')} ✗</div>`}
         <div class="bold mt-12" style="font-size:16px">${reveal.correct ? `+١ نقطة لـ ${esc(seatName)}` : `مفيش نقطة لـ ${esc(seatName)}`}</div>
       </div>
       ${isHost() ? `<button class="btn btn-primary btn-block mt-12" data-act="nextq">المثل اللي بعده</button>` : '<div class="tiny muted center mt-12">مستنيين المضيف</div>'}
@@ -9393,13 +9393,71 @@ async function startWink(players) {
   await S.db.update(upd);
 }
 
+/* القاتل ممكن يكون ضيف — فاختيار الضحية بيتكتب على مساره هو،
+   والمضيف هو اللي بيطبّقه على الحالة (نفس نمط winkVote) */
+let winkPickPending = null;
+let winkPickPoll = null;
+
 async function winkPick(victimId) {
   const pub = winkPub();
   if (!pub || (pub.phase !== 'murder' && pub.phase !== 'discuss')) return;
   if (!iAmMurderer(pub)) return;
   if (victimId === pub.murderer) return;
   if ((pub.alive || []).indexOf(victimId) < 0) return;
+  if (isHost()) { await winkApplyPick(victimId); return; }
+  await sendWinkPick(victimId);
+}
+
+async function sendWinkPick(victimId) {
+  const pub = winkPub();
+  if (!pub) return;
+  const mp = pub.murderer;
+  winkPickPending = { victim: victimId, round: (pub.victims || []).length };
+  await S.db.update({
+    [`rooms/${S.room.code}/players/${mp}/winkPick`]:
+      { victim: victimId, round: winkPickPending.round, at: nowMs() }
+  });
+  render();
+}
+
+async function winkRetryPick() {
+  if (!winkPickPending) return;
+  await sendWinkPick(winkPickPending.victim);
+}
+
+/* المضيف: بياخد اختيار القاتل من مساره ويطبّقه */
+async function winkApplyPicks() {
+  const cur = winkPub();
+  if (!cur || !isHost()) return;
+  if (cur.phase !== 'murder' && cur.phase !== 'discuss') return;
+  const mp = cur.murderer;
+  const node = (S.room.players || {})[mp] && S.room.players[mp].winkPick;
+  if (!node) return;
+  const round = (cur.victims || []).length;
+  const stale = node.round !== round || (cur.alive || []).indexOf(node.victim) < 0;
+  if (stale) {
+    await S.db.update({ [`rooms/${S.room.code}/players/${mp}/winkPick`]: null });
+    return;
+  }
+  await winkApplyPick(node.victim);
+  await S.db.update({ [`rooms/${S.room.code}/players/${mp}/winkPick`]: null });
+}
+
+function startWinkPickPoll() {
+  if (!isHost() || winkPickPoll) return;
+  setTimeout(() => { winkApplyPicks().catch(() => { }); }, 0);
+  winkPickPoll = setInterval(() => { winkApplyPicks().catch(() => { }); }, 600);
+  setTimeout(() => { clearInterval(winkPickPoll); winkPickPoll = null; }, 180000);
+}
+
+/* التنفيذ الفعلي — على جهاز المضيف */
+async function winkApplyPick(victimId) {
+  const pub = winkPub();
+  if (!pub || (pub.phase !== 'murder' && pub.phase !== 'discuss')) return;
+  if (victimId === pub.murderer) return;
+  if ((pub.alive || []).indexOf(victimId) < 0) return;
   if (!sgLock('wink:pick:' + (pub.victims || []).length)) return;
+  winkPickPending = null;
   const next = JSON.parse(JSON.stringify(pub));
   next.alive = (pub.alive || []).filter(id => id !== victimId);
   next.victims = (pub.victims || []).concat([victimId]);
@@ -9447,13 +9505,45 @@ async function winkToVote() {
   });
 }
 
+/* صوت الضيف بيتكتب على مساره هو، والمضيف هو اللي بيعدّه في الحالة —
+   القواعد بتسمح للمضيف أو صاحب الدور بس بالكتابة في حالة الغرفة */
 async function winkVote(seat, suspectId) {
   const pub = winkPub();
   if (!pub || pub.phase !== 'vote') return;
   if (pub.voter !== seat) return;
-  if (!sgLock('wink:vote:' + (pub.voteRound || 1) + ':' + seat)) return;
   const pid = (pub.voters || [])[seat];
   if (!pid || !myPlayers().some(x => x.id === pid)) return;
+  if (!sgLock('wink:vote:' + (pub.voteRound || 1) + ':' + seat)) return;
+  await S.db.update({
+    [`rooms/${S.room.code}/players/${pid}/winkVote`]:
+      { seat, target: suspectId, round: pub.voteRound || 1, at: nowMs() }
+  });
+  render();
+}
+
+/* المضيف: بياخد الأصوات من مسارات اللاعبين ويعدّها بالترتيب */
+async function winkApplyVotes() {
+  const cur0 = winkPub();
+  if (!cur0 || cur0.phase !== 'vote' || !isHost()) return;
+  const pls = S.room.players || {};
+  for (let i = 0; i < 12; i++) {
+    const cur = winkPub();
+    if (!cur || cur.phase !== 'vote') return;
+    const seat = cur.voter || 0;
+    const voterPid = (cur.voters || [])[seat];
+    if (!voterPid) return;
+    const v = pls[voterPid] && pls[voterPid].winkVote;
+    if (!v || v.round !== (cur.voteRound || 1) || v.seat !== seat) return;
+    await winkApplyVote(seat, v.target);
+    await S.db.update({ [`rooms/${S.room.code}/players/${voterPid}/winkVote`]: null });
+  }
+}
+
+/* التنفيذ الفعلي للصوت — بيتنادى من جهاز المضيف */
+async function winkApplyVote(seat, suspectId) {
+  const pub = winkPub();
+  if (!pub || pub.phase !== 'vote') return;
+  if (pub.voter !== seat) return;
   const next = JSON.parse(JSON.stringify(pub));
   next.votes = Object.assign({}, next.votes, { [seat]: suspectId });
   if (Object.keys(next.votes).length >= (next.voters || []).length) {
@@ -9489,6 +9579,7 @@ async function winkVote(seat, suspectId) {
 }
 
 async function winkFinish(caught, tally, basePub) {
+  if (!isHost()) return;
   const pub = basePub || winkPub();
   if (!pub || pub.phase === 'done') return;
   const players = allPlayers();
@@ -9549,6 +9640,7 @@ function renderWink(node) {
     <div class="row wrap" style="gap:4px">${winkAlive(pub).map(id => `<span class="chip" style="margin:3px;font-size:14px;padding:7px 12px">${esc(nameOf(id))}</span>`).join('')}</div>`;
 
   if (pub.phase === 'murder') {
+    startWinkPickPoll();
     const mine = iAmMurderer(pub);
     if (!mine) {
       node.innerHTML = `${head}
@@ -9566,6 +9658,17 @@ function renderWink(node) {
         await openGate(pub.murderer, 'secret');
         winkShown = true;
         renderWink(node);
+      };
+      return;
+    }
+    if (winkPickPending && winkPickPending.round === (pub.victims || []).length) {
+      node.innerHTML = `${head}
+        <div class="card center"><div style="font-size:40px">⏳</div>
+        <div class="bold mt-8">بعتنا اختيارك لـ ${esc(nameOf(winkPickPending.victim))}</div>
+        <div class="tiny muted mt-8">مستنيين المضيف يطبّقه. لو وقف أكتر من ثانيتين، ابعت تاني.</div>
+        <button class="btn btn-ghost btn-block mt-12" data-act="pickretry">ابعت تاني</button></div></div>`;
+      node.onclick = async (e) => {
+        if (e.target.closest('[data-act="pickretry"]')) await winkRetryPick();
       };
       return;
     }
@@ -9591,11 +9694,15 @@ function renderWink(node) {
   }
 
   if (pub.phase === 'discuss') {
+    startWinkPickPoll();
     const clock = winkClock(pub);
     const canWink = (pub.alive || []).length > 2;
     const winkCard = canWink ? `<div class="card">
         <div class="bold mb-8">غمزة سرية</div>
-        ${winkWinkGate
+        ${winkPickPending && winkPickPending.round === (pub.victims || []).length
+        ? `<div class="tiny muted">بعتنا الغمزة لـ ${esc(nameOf(winkPickPending.victim))} — مستنيين المضيف يطبّقها.
+             <button class="btn btn-ghost btn-sm mt-8" data-act="pickretry">ابعت تاني</button></div>`
+        : winkWinkGate
         ? `<div class="tiny muted mb-8">دوس على اسم الضحية الجديدة.</div>
              <div class="row wrap" style="gap:6px">${winkAlive(pub).filter(id => id !== pub.murderer).map(id => `<button class="btn btn-ghost btn-sm" data-victim="${id}">${esc(nameOf(id))}</button>`).join('')}</div>`
         : `<button class="btn btn-ghost btn-block" data-act="winkgate">غمز لواحد</button>`}
@@ -9615,6 +9722,7 @@ function renderWink(node) {
     node.onclick = async (e) => {
       if (e.target.closest('[data-act="tovote"]')) { await winkToVote(); return; }
       if (e.target.closest('[data-act="winkgate"]')) { winkWinkGate = true; renderWink(node); return; }
+      if (e.target.closest('[data-act="pickretry"]')) { await winkRetryPick(); return; }
       const b = e.target.closest('[data-victim]');
       if (b) { winkWinkGate = false; await winkPick(b.dataset.victim); }
     };
@@ -9622,6 +9730,12 @@ function renderWink(node) {
   }
 
   if (pub.phase === 'vote') {
+    /* المضيف بيعدّ أصوات اللاعبين من مساراتهم (الضيف مش بيكتب الحالة) */
+    if (isHost()) {
+      setTimeout(() => { winkApplyVotes().catch(() => { }); }, 0);
+      const wv = setInterval(() => { winkApplyVotes().catch(() => { }); }, 600);
+      setTimeout(() => clearInterval(wv), 180000);
+    }
     const seat = pub.voter || 0;
     const voters = pub.voters || winkAlive(pub);
     const voterPid = voters[seat];
@@ -9943,11 +10057,24 @@ async function startYesNo(players) {
     rev: 1, phase: 'playing', gameId: 'yesno', round: 1, turnPlayerId: order[0],
     pub: {
       kind: 'party', game: 'yesno', phase: 'turn', roundPhase: 'turn',
-      order, turn: 0, deadline: nowMs() + diffMs(YESNO_MS), qIdx: 0, deck: yesnoDeck(),
+      order, turn: 0, deadline: null, qIdx: 0, deck: yesnoDeck(),
       last: null, scores: Object.fromEntries(players.map(p => [p.id, 0]))
     }
   };
   await S.db.update(upd);
+}
+
+/* العدّاد بيبدأ لما اللي في الكرسي يبقى شايف السؤال فعلاً —
+   مش من أول اللعبة وهي لسه على شاشة «مرر الجهاز» */
+async function yesnoEnsureClock(pub) {
+  if (!pub || pub.deadline) return;
+  const hot = (pub.order || [])[pub.turn];
+  if (!hot || !myPlayers().some(p => p.id === hot)) return;
+  if (!sgLock('yesno:clock:' + pub.turn)) return;
+  await S.db.update({
+    [`rooms/${S.room.code}/state/pub/deadline`]: nowMs() + diffMs(YESNO_MS),
+    [`rooms/${S.room.code}/state/rev`]: (S.room.state.rev || 0) + 1
+  });
 }
 
 async function yesnoNextQ() {
@@ -10072,6 +10199,7 @@ function renderYesNo(node) {
       };
       return;
     }
+    yesnoEnsureClock(pub).catch(() => { });
     const q = (pub.deck || [])[pub.qIdx] || '';
     const others = players.filter(p => p.id !== hot);
     node.innerHTML = `${head}
@@ -13617,6 +13745,7 @@ async function impSettleVotes(pub, votes, phase) {
   await impWrite(next);
 }
 
+/* صوت الضيف بيتكتب على مساره، والمضيف هو اللي بيعدّه (نفس قاعدة القواعد) */
 async function impVote(seat, targetId) {
   const pub = impPub();
   if (!pub || (pub.phase !== 'vote' && pub.phase !== 'runoff')) return;
@@ -13626,6 +13755,38 @@ async function impVote(seat, targetId) {
   if (!pid || !myPlayers().some(x => x.id === pid)) return;
   if (!targetId || targetId === pid) return;
   if (pub.phase === 'runoff' && (pub.tied || []).indexOf(targetId) < 0) return;
+  await S.db.update({
+    [`rooms/${S.room.code}/players/${pid}/impVote`]:
+      { seat, target: targetId, round: pub.round, phase: pub.phase, at: nowMs() }
+  });
+  render();
+}
+
+/* المضيف: بياخد أصوات اللاعبين من مساراتهم ويعدّها بالترتيب */
+async function impApplyVotes() {
+  const c0 = impPub();
+  if (!c0 || (c0.phase !== 'vote' && c0.phase !== 'runoff') || !isHost()) return;
+  const pls = S.room.players || {};
+  for (let i = 0; i < 12; i++) {
+    const cur = impPub();
+    if (!cur || (cur.phase !== 'vote' && cur.phase !== 'runoff')) return;
+    const seat = cur.voter || 0;
+    const voterPid = (cur.voters || [])[seat];
+    if (!voterPid) return;
+    const v = pls[voterPid] && pls[voterPid].impVote;
+    if (!v || v.round !== cur.round || v.phase !== cur.phase || v.seat !== seat) return;
+    await impApplyVote(seat, v.target);
+    await S.db.update({ [`rooms/${S.room.code}/players/${voterPid}/impVote`]: null });
+  }
+}
+
+/* التنفيذ الفعلي — بيتنادى من جهاز المضيف */
+async function impApplyVote(seat, targetId) {
+  const pub = impPub();
+  if (!pub || (pub.phase !== 'vote' && pub.phase !== 'runoff')) return;
+  if ((pub.voter || 0) !== seat) return;
+  const pid = (pub.voters || [])[seat];
+  if (!pid) return;
   const votes = Object.assign({}, pub.votes || {}, { [seat]: targetId });
   const next = JSON.parse(JSON.stringify(pub));
   if (Object.keys(votes).length >= (pub.voters || []).length) {
@@ -13899,6 +14060,12 @@ function renderImposter(node) {
 
   /* ------------------------------ التصويت ------------------------------ */
   if (pub.phase === 'vote' || pub.phase === 'runoff') {
+    /* المضيف بيعدّ أصوات اللاعبين من مساراتهم */
+    if (isHost()) {
+      setTimeout(() => { impApplyVotes().catch(() => { }); }, 0);
+      const iv = setInterval(() => { impApplyVotes().catch(() => { }); }, 600);
+      setTimeout(() => clearInterval(iv), 180000);
+    }
     const seat = pub.voter || 0;
     const voterPid = (pub.voters || [])[seat];
     const voterP = voterPid ? playerById(voterPid) : null;
