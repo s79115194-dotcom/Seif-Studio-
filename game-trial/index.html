@@ -2063,6 +2063,37 @@ const GAMES = {
     ],
     settings: {}
   },
+  wink: {
+    guide: {
+      goal: 'الباقي بيحاولوا يمسكوا القاتل: لو مسكوه كسبوا، ولو الوقت خلص والقاتل مستخبي هو اللي كسب.',
+      players: 'من ٣ لـ ٨ لاعبين.',
+      deal: 'التطبيق بيوزّع دور القاتل سرًا، والقاتل بيختار ضحية من قايمة الأسماء.',
+      turn: ['القاتل بيغمز لواحد من اللاعبين.',
+        'اللي اتغمز له بيسيب اللعب، وممنوع يقول مين اللي غمز له.',
+        'الباقي بيتكلموا ويحاولوا يمسكوا القاتل.',
+        'بعد النقاش كل واحد بيصوّت سرّي على اللي شاكك فيه، ولو الأغلبية اختارت القاتل اللاعبين كسبوا.'],
+      scoring: 'مفيش نقط: الجولة كسبان وخسران.',
+      end: 'لو مسكوا القاتل اللاعبين كسبوا، ولو الوقت خلص والقاتل مستخبي هو اللي كسب.',
+      example: 'لو ٤ لاعبين و٣ منهم صوّتوا على نفس اللاعب وكان هو القاتل، اللاعبين كسبوا.',
+    },
+    id: 'wink',
+    name: 'غمازة',
+    icon: '🕵️',
+    cls: 'g3',
+    cat: 'ألعاب الخداع والأدوار السرية',
+    min: 3, max: 8,
+    duration: 'من ٥ لـ ١٠ دقيقة',
+    short: 'واحد فيكم قاتل، والباقي بيحاولوا يمسكوه قبل ما الوقت يخلص.',
+    howTo: [
+      'واحد فيكم قاتل، والباقي مش عارفين مين.',
+      'القاتل بيغمز لواحد من اللاعبين.',
+      'اللي اتغمز له بيسيب اللعب، وممنوع يقول مين اللي غمز له.',
+      'الباقي بيتكلموا ويحاولوا يمسكوا القاتل.',
+      'لو عرفتوا مين القاتل، إنتو كسبتوا.',
+      'لو الوقت خلص والقاتل لسه مستخبي، هو اللي كسب.'
+    ],
+    settings: {}
+  },
   shayeb: {
     guide: {
       goal: 'تتخلص من كل أوراقك، واللي يفضل معاه الملك في الآخر يخسر.',
@@ -2403,7 +2434,7 @@ function localGames() {
   return GAME_ORDER.filter(id => !isOnlineOnly(id));
 }
 
-const GAME_ORDER = ['shayeb', 'basra', 'tarneeb', 'estimation', 'raes', 'hokm', 'tarneeb41', 'konkan', 'hand', 'autobis', 'proverb', 'rather'];
+const GAME_ORDER = ['shayeb', 'basra', 'tarneeb', 'estimation', 'raes', 'hokm', 'tarneeb41', 'konkan', 'hand', 'autobis', 'proverb', 'rather', 'wink'];
 
 
 /* ==========================================================================
@@ -3972,10 +4003,16 @@ function attachRoom(code) {
     S.room[key] = key === 'state' ? normalizeRoomState(val) : val;
     onRoomChange(key);
     /* رجوع بعد إعادة تحميل: لو اللعبة شغالة وإحنا واقفين في اللوبي، ندخل الطاولة على طول */
-    if (key === 'state' && S.screen === 'room' && S.room.state && S.room.state.phase
-      && ['playing', 'roundEnd', 'finished'].indexOf(S.room.state.phase) >= 0
-      && myPlayers().some(p => S.room.players && S.room.players[p.id])) {
-      show('play', { replace: true });
+    /* كمان اللي واقف على شاشة النتيجة: لما المضيف يبدأ ماتش جديد لازم يرجع للطاولة،
+       مش يفضل على نتيجة الماتش القديم. (finished مش بتعدّي من شاشة النتيجة عشان
+       ما نعملش لفة بين شاشة اللعب وشاشة النتيجة) */
+    if (key === 'state' && S.room.state) {
+      const ph = S.room.state.phase;
+      const onOld = S.screen === 'room' || S.screen === 'results';
+      const goNow = ph === 'playing' || ph === 'roundEnd' || (ph === 'finished' && S.screen === 'room');
+      if (onOld && goNow && myPlayers().some(p => S.room.players && S.room.players[p.id])) {
+        show('play', { replace: true });
+      }
     }
   };
   subs.push(S.db.onValue(`rooms/${code}/meta`, v => set('meta', v)));
@@ -4488,6 +4525,7 @@ async function startMatch() {
     else if (g.id === 'basra') await startBasra(players);
     else if (g.id === 'proverb') await startProverb(players);
     else if (g.id === 'rather') await startRather(players);
+    else if (g.id === 'wink') await startWink(players);
     else if (g.id === 'autobis') await startAutobis(players);
     else if (g.id === 'war') await startWar(players);
     else if (TRICK_GAMES[g.id]) await startTrickGame(g.id, players);
@@ -4641,7 +4679,7 @@ function renderResults() {
             <div class="bold">${esc(p.name)}${tied[ranks[i]] > 1 ? ' <span class="tie-pill">تعادل</span>' : ''}</div>
             <div class="tiny muted">${entry.gameId === 'shayeb' ? (p.win ? 'فوز' : 'عليه العقاب 🎯') : (p.win ? 'فوز' : 'خسران')}</div>
           </div>
-          ${entry.gameId === 'shayeb' ? '' : `<div class="score-chip"><b>${arD(p.score)}</b> <span>نقطة</span></div>`}
+          ${(entry.gameId === 'shayeb' || entry.gameId === 'wink') ? '' : `<div class="score-chip"><b>${arD(p.score)}</b> <span>نقطة</span></div>`}
         </div>`).join('');
       })()}
     </div>
@@ -4887,6 +4925,7 @@ function renderPlay() {
   else if (gid === 'war') renderWar(node);
   else if (gid === 'proverb') renderProverb(node);
   else if (gid === 'rather') renderRather(node);
+  else if (gid === 'wink') renderWink(node);
   else node.innerHTML = `<div class="empty">اللعبة دي مش متاحة</div>`;
 }
 
@@ -7674,6 +7713,8 @@ async function startProverb(players) {
   const questions = proverbDeck(players, perPlayer, level);
   const upd = {};
   players.forEach(p => { upd[`rooms/${code}/players/${p.id}/score`] = 0; });
+  /* وقت البداية لازم يتكتب، وإلا رقم الماتش يفضل undefined والنتايج ما تتسجلش */
+  upd[`rooms/${code}/meta/startedAt`] = nowMs();
   upd[`rooms/${code}/state`] = {
     rev: 1,
     phase: 'playing',
@@ -7846,6 +7887,8 @@ async function startRather(players) {
   const order = shuffle(players.map(p => p.id), cryptoRng());
   const upd = {};
   players.forEach(p => { upd[`rooms/${code}/players/${p.id}/score`] = 0; });
+  /* وقت البداية لازم يتكتب، وإلا رقم الماتش يفضل undefined والنتايج ما تتسجلش */
+  upd[`rooms/${code}/meta/startedAt`] = nowMs();
   upd[`rooms/${code}/state`] = {
     rev: 1, phase: 'playing', gameId: 'rather', round: 1, turnPlayerId: order[0],
     pub: { kind: 'party', game: 'rather', round: 1, order, questions, qi: 0, voter: 0, votes: {}, phase: 'vote', result: null,
@@ -7976,6 +8019,279 @@ function renderRather(node) {
     if (!b || !mineVote) return;
     await ratherVote(pub.voter, parseInt(b.dataset.vote, 10));
   };
+}
+
+
+/* ============================ غمازة ============================ */
+const WINK_MS = 3 * 60 * 1000;
+let winkTick = null;
+let winkShown = false;
+
+async function startWink(players) {
+  const code = S.room.code;
+  const order = shuffle(players.map(p => p.id), cryptoRng());
+  const murderer = order[0];
+  winkShown = false;
+  const upd = {};
+  players.forEach(p => { upd[`rooms/${code}/players/${p.id}/score`] = 0; });
+  /* وقت البداية لازم يتكتب، وإلا رقم الماتش يفضل undefined والنتايج ما تتسجلش */
+  upd[`rooms/${code}/meta/startedAt`] = nowMs();
+  upd[`rooms/${code}/state`] = {
+    rev: 1, phase: 'playing', gameId: 'wink', round: 1, turnPlayerId: null,
+    pub: {
+      kind: 'party', game: 'wink', phase: 'murder', murderer, victim: null,
+      order, votes: {}, voter: 0, deadline: null, caught: null
+    }
+  };
+  await S.db.update(upd);
+}
+
+function winkPub() {
+  const pub = S.room && S.room.state && S.room.state.pub;
+  if (!pub || pub.kind !== 'party' || pub.game !== 'wink') return null;
+  return pub;
+}
+
+function iAmMurderer(pub) {
+  return myPlayers().some(p => p.id === pub.murderer);
+}
+
+function iAmVictim(pub) {
+  return !!(pub.victim && myPlayers().some(p => p.id === pub.victim));
+}
+
+async function winkPick(victimId) {
+  const pub = winkPub();
+  if (!pub || pub.phase !== 'murder') return;
+  if (!iAmMurderer(pub)) return;
+  if (victimId === pub.murderer) return;
+  if (!sgLock('wink:pick')) return;
+  const next = JSON.parse(JSON.stringify(pub));
+  next.victim = victimId;
+  next.phase = 'reveal';
+  await S.db.update({
+    [`rooms/${S.room.code}/state/pub`]: next,
+    [`rooms/${S.room.code}/state/rev`]: (S.room.state.rev || 0) + 1
+  });
+}
+
+async function winkAck() {
+  const pub = winkPub();
+  if (!pub || pub.phase !== 'reveal') return;
+  if (!iAmVictim(pub)) return;
+  const next = JSON.parse(JSON.stringify(pub));
+  next.phase = 'discuss';
+  await S.db.update({
+    [`rooms/${S.room.code}/state/pub`]: next,
+    [`rooms/${S.room.code}/state/rev`]: (S.room.state.rev || 0) + 1
+  });
+}
+
+async function winkStartTimer() {
+  const pub = winkPub();
+  if (!pub || pub.phase !== 'discuss' || pub.deadline) return;
+  if (!isHost()) return;
+  const next = JSON.parse(JSON.stringify(pub));
+  next.deadline = nowMs() + WINK_MS;
+  await S.db.update({
+    [`rooms/${S.room.code}/state/pub`]: next,
+    [`rooms/${S.room.code}/state/rev`]: (S.room.state.rev || 0) + 1
+  });
+}
+
+async function winkTimeUp() {
+  const pub = winkPub();
+  if (!pub || pub.phase !== 'discuss') return;
+  if (!isHost()) return;
+  await winkFinish(false);
+}
+
+async function winkToVote() {
+  const pub = winkPub();
+  if (!pub || pub.phase !== 'discuss') return;
+  if (!isHost()) return;
+  const voters = pub.order.filter(id => id !== pub.victim);
+  const next = JSON.parse(JSON.stringify(pub));
+  next.phase = 'vote';
+  next.votes = {};
+  next.voter = 0;
+  next.voters = voters;
+  await S.db.update({
+    [`rooms/${S.room.code}/state/pub`]: next,
+    [`rooms/${S.room.code}/state/rev`]: (S.room.state.rev || 0) + 1
+  });
+}
+
+async function winkVote(seat, suspectId) {
+  const pub = winkPub();
+  if (!pub || pub.phase !== 'vote') return;
+  if (pub.voter !== seat) return;
+  if (!sgLock('wink:vote:' + seat)) return;
+  const pid = (pub.voters || [])[seat];
+  if (!pid || !myPlayers().some(x => x.id === pid)) return;
+  const next = JSON.parse(JSON.stringify(pub));
+  next.votes = Object.assign({}, next.votes, { [seat]: suspectId });
+  if (Object.keys(next.votes).length >= (next.voters || []).length) {
+    const tally = {};
+    Object.keys(next.votes).forEach(k => { const v = next.votes[k]; tally[v] = (tally[v] || 0) + 1; });
+    const top = Object.keys(tally).sort((a, b) => tally[b] - tally[a])[0];
+    const caught = top === next.murderer && tally[top] > ((next.voters || []).length / 2);
+    await winkFinish(caught, tally);
+    return;
+  }
+  next.voter = seat + 1;
+  await S.db.update({
+    [`rooms/${S.room.code}/state/pub`]: next,
+    [`rooms/${S.room.code}/state/rev`]: (S.room.state.rev || 0) + 1
+  });
+}
+
+async function winkFinish(caught, tally) {
+  const pub = winkPub();
+  if (!pub || pub.phase === 'done') return;
+  const players = allPlayers();
+  const murderer = pub.murderer;
+  const winners = caught ? players.filter(p => p.id !== murderer).map(p => p.id) : [murderer];
+  const losers = players.filter(p => !winners.includes(p.id)).map(p => p.id);
+  const next = JSON.parse(JSON.stringify(pub));
+  next.phase = 'done';
+  next.caught = !!caught;
+  next.tally = tally || null;
+  const code = S.room.code;
+  await S.db.update({
+    [`rooms/${code}/state/pub`]: next,
+    [`rooms/${code}/state/rev`]: (S.room.state.rev || 0) + 1
+  });
+  await new Promise(r => setTimeout(r, 500));
+  await publishResults({
+    winnerIds: winners,
+    loserIds: losers,
+    orderIds: winners.concat(losers),
+    matchId: `wink_${S.room.meta.startedAt}`
+  });
+  await S.db.update({
+    [`rooms/${code}/state/phase`]: 'finished',
+    [`rooms/${code}/state/rev`]: (S.room.state.rev || 0) + 2
+  });
+}
+
+function winkClock(pub) {
+  if (!pub.deadline) return null;
+  const left = Math.max(0, Math.round((pub.deadline - nowMs()) / 1000));
+  const m = Math.floor(left / 60), sec = left % 60;
+  return `${arD(m)}:${sec < 10 ? '٠' + arD(sec) : arD(sec)}`;
+}
+
+function renderWink(node) {
+  const pub = winkPub();
+  const players = allPlayers();
+  const nameOf = (id) => { const p = players.find(x => x.id === id); return p ? p.name : ''; };
+  if (winkTick) { clearInterval(winkTick); winkTick = null; }
+  if (!pub) { node.innerHTML = '<div class="empty">بنجهز الجولة...</div>'; return; }
+  const head = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="ts" data-act="guide">؟ إزاي نلعب</button></div>`;
+
+  if (pub.phase === 'murder') {
+    const mine = iAmMurderer(pub);
+    if (!mine) {
+      node.innerHTML = `${head}
+        <div class="card center"><div style="font-size:44px">🤫</div><div class="bold mt-8">القاتل بيختار ضحيته</div>
+        <div class="tiny muted mt-8">متكلموش ولا تبصوا في شاشة حد.</div></div></div>`;
+      return;
+    }
+    if (!winkShown) {
+      node.innerHTML = `${head}
+        <div class="card center"><div style="font-size:44px">🔒</div><div class="bold mt-8">دورك انت القاتل</div>
+        <div class="tiny muted mt-8">خد الجهاز لوحدك، وحد تاني ميبصش.</div>
+        <button class="btn btn-primary btn-block mt-12" data-act="peek">وريني دوري</button></div></div>`;
+      node.onclick = async (e) => {
+        const b = e.target.closest('[data-act="peek"]');
+        if (!b) return;
+        await openGate(pub.murderer, 'secret');
+        winkShown = true;
+        renderWink(node);
+      };
+      return;
+    }
+    const others = players.filter(p => p.id !== pub.murderer);
+    node.innerHTML = `${head}
+      <div class="card"><div class="bold mb-8">انت القاتل 🕵️ — اختار ضحية</div>
+      ${others.map(p => `<button class="btn btn-ghost btn-block mt-8" data-victim="${p.id}">${esc(p.name)}</button>`).join('')}</div></div>`;
+    node.onclick = async (e) => {
+      const b = e.target.closest('[data-victim]');
+      if (!b) return;
+      await winkPick(b.dataset.victim);
+    };
+    return;
+  }
+
+  if (pub.phase === 'reveal') {
+    if (iAmVictim(pub)) {
+      node.innerHTML = `${head}
+        <div class="card center"><div style="font-size:44px">😵</div>
+        <div class="bold mt-8">انت اتغمزت</div>
+        <div class="tiny muted mt-8">اخرج من اللعب، وممنوع تقول مين اللي غمز لك.</div>
+        <button class="btn btn-primary btn-block mt-12" data-act="ack">فهمت</button></div></div>`;
+      node.onclick = async (e) => { if (e.target.closest('[data-act="ack"]')) await winkAck(); };
+      return;
+    }
+    node.innerHTML = `${head}
+      <div class="card center"><div style="font-size:44px">👀</div><div class="bold mt-8">بنبص مين اللي خرج</div>
+      <div class="tiny muted mt-8">اللي اتغمز هيسيب اللعب من غير ما يقول مين غمز له.</div></div></div>`;
+    return;
+  }
+
+  if (pub.phase === 'discuss') {
+    const clock = winkClock(pub);
+    node.innerHTML = `${head}
+      <div class="card center">
+        <div class="bold">اتكلموا وخلوا بالكم</div>
+        <div class="tiny muted mt-8">القاتل بينكم. اللي اتغمز خرج ومش هيتكلم.</div>
+        ${clock ? `<div style="font-size:40px;font-weight:700;margin-top:10px" class="mono">${clock}</div>` : '<div class="tiny muted mt-8">المضيف لسه مشغّلش الوقت.</div>'}
+        ${isHost() && !pub.deadline ? '<button class="btn btn-primary btn-block mt-12" data-act="timer">ابدأ الوقت (٣ دقايق)</button>' : ''}
+        ${isHost() ? '<button class="btn btn-ghost btn-block mt-8" data-act="tovote">يلا نصوّت</button>' : '<div class="tiny muted mt-8">المضيف بيشغّل الوقت وبيحوّل للتصويت</div>'}
+      </div></div>`;
+    node.onclick = async (e) => {
+      const b = e.target.closest('[data-act]');
+      if (!b) return;
+      if (b.dataset.act === 'timer') await winkStartTimer();
+      if (b.dataset.act === 'tovote') await winkToVote();
+    };
+    if (pub.deadline) {
+      const left = pub.deadline - nowMs();
+      winkTick = setInterval(() => {
+        if (!document.querySelector('#screen-play.active')) { clearInterval(winkTick); winkTick = null; return; }
+        if (nowMs() >= pub.deadline) { clearInterval(winkTick); winkTick = null; if (isHost()) winkTimeUp(); return; }
+        renderWink(node);
+      }, 1000);
+      if (left <= 0 && isHost()) winkTimeUp();
+    }
+    return;
+  }
+
+  if (pub.phase === 'vote') {
+    const seat = pub.voter || 0;
+    const voters = pub.voters || pub.order.filter(id => id !== pub.victim);
+    const voterPid = voters[seat];
+    const mine = voterPid && myPlayers().some(p => p.id === voterPid);
+    if (!mine) {
+      node.innerHTML = `${head}
+        <div class="card center"><div class="bold">دور ${esc(nameOf(voterPid))} في التصويت</div>
+        <div class="tiny muted mt-8">مستنيينه يختار مين شاكك فيه.</div></div></div>`;
+      return;
+    }
+    const suspects = players.filter(p => p.id !== voterPid && p.id !== pub.victim);
+    node.innerHTML = `${head}
+      <div class="card"><div class="bold mb-8">دور ${esc(nameOf(voterPid))} — مين القاتل في رأيك؟</div>
+      ${suspects.map(p => `<button class="btn btn-ghost btn-block mt-8" data-suspect="${p.id}">${esc(p.name)}</button>`).join('')}</div></div>`;
+    node.onclick = async (e) => {
+      const b = e.target.closest('[data-suspect]');
+      if (!b) return;
+      await winkVote(seat, b.dataset.suspect);
+    };
+    return;
+  }
+
+  node.innerHTML = `${head}<div class="card center"><div class="bold">خلصت الجولة</div></div></div>`;
 }
 
 
