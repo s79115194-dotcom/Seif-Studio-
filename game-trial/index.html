@@ -2006,13 +2006,14 @@ function autobisScoreRound(answers, catCount, letter, overrides, cfg) {
 const GAMES = {
   proverb: {
     guide: {
-      goal: 'تكمّل المثل قبل غيرك وتجمع أكتر نقط.',
-      players: 'من ٢ لـ٨ لاعبين، وكل واحد بيلعب في دوره.',
-      deal: 'كل لاعب بياخد ٣ أمثال.',
-      turn: 'المثل بيظهر لصاحب الدور بس، وهو اللي يختار التكملة.',
-      scoring: 'كل إجابة صح = نقطة واحدة، والغلط مفيش عليه خصم.',
+      goal: 'تكمّل المثل صح وتجمع أكتر نقط من الباقي.',
+      players: 'من ٢ لـ ٨ لاعبين، وكل واحد بيلعب في دوره.',
+      deal: '٣ أمثال لكل لاعب، وبيتسألوا واحد ورا التاني.',
+      turn: ['المثل بيظهر لصاحب الدور، وهو اللي يختار من ٤ تكملات.',
+        'لما يختار، الإجابة الصح بتظهر للكل، والمضيف بيدوس «المثل اللي بعده».'],
+      scoring: 'كل إجابة صح بتاخد نقطة، والغلط مفيش عليه خصم.',
       end: 'لما كل اللاعبين يخلصوا أمثلتهم، اللي معاه أكتر نقط يكسب.',
-      example: 'مثال: «القرد في عين أمه …» والتكملة الصح «غزال».',
+      example: '«القرد في عين أمه ...» والتكملة الصح «غزال».',
     },
     id: 'proverb',
     name: 'كمّل المثل',
@@ -2020,27 +2021,29 @@ const GAMES = {
     cls: 'g1',
     cat: 'ألعاب الذكاء والمعلومات',
     min: 2, max: 8,
-    duration: '٥–١٠ دقايق',
+    duration: '٥–١٠ دقيقة',
     short: 'مثل مصري ناقص آخره، اختار التكملة الصح وخد النقطة. ٣ مستويات: سهل ومتوسط وصعب.',
     howTo: [
       'قبل ما تبدأ اختار مستوى: سهل أو متوسط أو صعب، والمستوى بيفضل ثابت طول الماتش.',
-      'كل لاعب بياخد ٣ أمثال في دوره.',
+      '٣ أمثال لكل لاعب، وبيتسألوا واحد ورا التاني.',
       'المثل بيظهر ناقص آخره، وتحته ٤ تكملات.',
       'صاحب الدور بس هو اللي بيختار، والباقي مستنيين.',
-      'الإجابة الصح = نقطة، والغلط مفيش عليه خصم.',
+      'لما يختار، الإجابة الصح بتظهر للكل، والمضيف بيدوس «المثل اللي بعده».',
+      'كل إجابة صح بتاخد نقطة، والغلط مفيش عليه خصم.',
       'لما كل اللاعبين يخلصوا، اللي معاه أكتر نقط يكسب.'
     ],
     settings: {}
   },
   rather: {
     guide: {
-      goal: 'تختار نفس اختيار الأغلبية وتجمع أكتر نقط.',
-      players: 'من ٢ لـ٨ لاعبين، وكل واحد بيختار في دوره.',
-      deal: '٥ أسئلة في الماتش.',
-      turn: 'السؤال بيلف على اللاعبين واحد واحد، وكل واحد بيختار من غير ما يشوف اختيارات الباقي.',
+      goal: 'تختار زي أغلبية اللاعبين وتجمع أكتر نقط.',
+      players: 'من ٢ لـ ٨ لاعبين، وكل واحد بيختار في دوره.',
+      deal: '٥ أسئلة في الماتش، وكل سؤال فيه اختيارين.',
+      turn: ['السؤال بيلف على اللاعبين واحد واحد، وكل واحد بيختار من غير ما يشوف اختيارات الباقي.',
+        'لما الكل يختار، بيظهر عدد اللي اختاروا كل حاجة، والمضيف بيدوس «السؤال اللي بعده».'],
       scoring: 'اللي اختياره زي اختيار الأغلبية بياخد نقطة، ولو الاختيارين متعادلين مفيش نقط لحد.',
       end: 'بعد آخر سؤال، اللي معاه أكتر نقط يكسب.',
-      example: 'مثال: «لو خيروك بحر ولا جبل؟» لو ٣ اختاروا بحر وواحد جبل، التلاتة ياخدوا نقطة.',
+      example: '«لو خيروك بحر ولا جبل؟» لو ٣ اختاروا بحر وواحد جبل، التلاتة بياخدوا نقطة.',
     },
     id: 'rather',
     name: 'لو خيروك',
@@ -2048,13 +2051,13 @@ const GAMES = {
     cls: 'g2',
     cat: 'ألعاب الذكاء والمعلومات',
     min: 2, max: 8,
-    duration: '٥–١٠ دقايق',
+    duration: '٥–١٠ دقيقة',
     short: 'اختيارين في كل سؤال، واللي يختار زي الأغلبية بياخد النقطة.',
     howTo: [
       '٥ أسئلة في الماتش، وكل سؤال فيه اختيارين.',
       'السؤال بيلف على اللاعبين واحد واحد، وكل واحد بيختار في دوره.',
       'الاختيارات مش بتظهر للباقي قبل ما الكل يخلص.',
-      'لما الكل يختار، بيظهر عدد اللي اختاروا كل حاجة.',
+      'لما الكل يختار، بيظهر عدد اللي اختاروا كل حاجة، والمضيف بيدوس «السؤال اللي بعده».',
       'اللي اختياره زي الأغلبية بياخد نقطة، ولو تعادل مفيش نقط.',
       'بعد آخر سؤال، اللي معاه أكتر نقط يكسب.'
     ],
@@ -3044,20 +3047,28 @@ function guideSettingsLine(g) {
   if (g.id === 'hokm') return 'أول فريق يجيب ٧ لمسات بيكسب الجولة، وأول فريق يجيب ٧ جولات بيكسب.';
   if (g.id === 'basra') return `القواعد ${st.mode === 'classic' ? 'الكلاسيكية' : 'المصرية'}، والهدف ${arD(st.target)} نقطة.`;
   if (g.id === 'autobis') return `${arD(st.rounds)} جولات، ومن غير وقت — أول واحد يضغط «أتوبيس كومبليت» بيقفل الجولة.`;
+  if (g.id === 'proverb') return `٣ أمثال لكل لاعب، ومن غير وقت. المستوى: ${st.level === 'hard' ? 'صعب' : st.level === 'medium' ? 'متوسط' : 'سهل'}.`;
+  if (g.id === 'rather') return '٥ أسئلة، وكل سؤال فيه اختيارين، ومن غير وقت.';
   return '٥٢ ورقة، والسحب مع عقارب الساعة.';
 }
 
 function guideHTML(g) {
   const gd = g.guide || {};
   const row = (ico, t, body) => `<div class="g-row"><span class="g-ico">${ico}</span><div><b>${t}</b><div>${body}</div></div></div>`;
-  const turn = (gd.turn || []).length ? `<ol>${gd.turn.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : esc(gd.turn || '');
+  /* turn ممكن ييجي نص واحد أو مصفوفة خطوات — بنحوّله لمصفوفة دايمًا */
+  const turnList = Array.isArray(gd.turn) ? gd.turn : (gd.turn ? [gd.turn] : []);
+  const turn = turnList.length ? `<ol>${turnList.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : '';
+  /* «مثال:» مكتوبة في عنوان السطر، فبنشيلها من أول النص لو مكررة */
+  const exTxt = (gd.example || '').replace(/^\s*مثال\s*:\s*/, '');
+  /* ألعاب الأسئلة مالها توزيع ولا ورق، فالعنوان والأيقونة بيتغيروا */
+  const qGame = (g.id === 'proverb' || g.id === 'rather');
   return `<div class="guide">
     ${row('🎯', 'الهدف', esc(gd.goal || g.short || ''))}
     ${row('👥', 'عدد اللاعبين', esc(gd.players || ''))}
-    ${gd.deal ? row('🂠', 'التوزيع', esc(gd.deal)) : ''}
+    ${gd.deal ? (qGame ? row('❓', 'الأسئلة', esc(gd.deal)) : row('🂠', 'التوزيع', esc(gd.deal))) : ''}
     ${row('🔁', 'الدور بيمشي إزاي', turn)}
     ${gd.take ? row('🤏', 'إزاي تاخد أو تنزل', esc(gd.take)) : ''}
-    ${gd.example ? row('💡', 'مثال', esc(gd.example)) : ''}
+    ${exTxt ? row('💡', 'مثال', esc(exTxt)) : ''}
     ${row('🧮', 'النقاط', esc(gd.scoring || ''))}
     ${gd.end ? row('🏁', 'الجولة والمباراة بتخلص إمتى', esc(gd.end)) : ''}
     ${row('⚙️', 'إعدادات الغرفة', esc(guideSettingsLine(g)))}
@@ -4503,15 +4514,26 @@ async function publishResults({ winnerIds, loserIds, rows, orderIds, matchId }) 
   if (S.room.history && S.room.history[matchId]) return;
   const code = S.room.code;
   const players = allPlayers();
+  const scored = players.map(p => {
+    const row = (rows || []).find(x => x.id === p.id);
+    return { id: p.id, name: p.name, score: row ? (row.score || 0) : (p.score || 0) };
+  });
+  /* لو كل اللاعبين عندهم ٠ نقطة يبقى محدش كسب: اللعبة خلصت من غير نقط
+     (كل الأسئلة تعادلت مثلًا)، فما ينفعش الشاشة تقول «مبروك» ولا السجل
+     يسجل فوز مستحقوش. بنشيل الفوز هنا عشان كل الشاشات والسجل ياخدوا نفس الحكم. */
+  let winIds = (winnerIds || []).slice();
+  let loseIds = (loserIds || []).slice();
+  const allZero = scored.every(s => (s.score || 0) === 0);
+  if (players.length > 1 && allZero && winIds.length === players.length) {
+    winIds = [];
+    loseIds = players.map(p => p.id);
+  }
   const historyEntry = {
     matchId,
     gameId: S.room.meta.gameId,
     at: nowMs(),
-    players: players.map(p => {
-      const row = (rows || []).find(x => x.id === p.id);
-      return { id: p.id, name: p.name, score: row ? (row.score || 0) : (p.score || 0), win: winnerIds.includes(p.id) };
-    }),
-    winnerIds, loserIds,
+    players: scored.map(s => ({ id: s.id, name: s.name, score: s.score, win: winIds.includes(s.id) })),
+    winnerIds: winIds, loserIds: loseIds,
     order: (orderIds || []).slice()
   };
   const updates = {};
@@ -4557,15 +4579,28 @@ function renderResults() {
      مش على أي حد تاني على نفس الجهاز: الجهاز مايهنّيش صاحبه وهو خسران. */
   const primary = myPlayers()[0] || null;
   const primaryWin = !!(primary && (entry.winnerIds || []).includes(primary.id));
-  const mineWin = primaryWin;
-  const pluralWin = primaryWin && mineWinners.length > 1;
-  if (primaryWin) confetti();
+  /* مفيش كسبان = مفيش نقط لحد في المباراة (الكل ٠). مش بنحتفل ولا كأس. */
+  const nobodyScored = winners.length === 0 && entry.gameId !== 'shayeb';
+  const mineWin = primaryWin && !nobodyScored;
+  if (mineWin) confetti();
+  /* اسم الكسبان في العنوان نفسه، مش سطر صغير تحت. لو أكتر من واحد كسب
+     بيتكتبوا كلهم بالاسم. */
+  const winnerNames = winners.map(p => p.name);
+  const namesTxt = winnerNames.length > 1
+    ? winnerNames.slice(0, -1).join('، ') + ' و' + winnerNames[winnerNames.length - 1]
+    : (winnerNames[0] || '');
+  const headTxt = nobodyScored
+    ? 'محدش جاب نقطة'
+    : (mineWin
+      ? (winnerNames.length > 1 ? `مبروك! كسبتوا: ${namesTxt}` : `مبروك! كسب ${namesTxt}`)
+      : (winnerNames.length > 1 ? `كسبوا: ${namesTxt}` : `كسب: ${namesTxt}`));
+  const headIcon = nobodyScored ? '🤷' : (mineWin ? '🏆' : '🎈');
   const otherWinners = primaryWin ? [] : winners.map(p => p.name);
   node.innerHTML = `
     <div class="panel center" style="background:linear-gradient(160deg,${mineWin ? '#fff6d6, #fff' : '#efe9fe, #fff'})">
-      <div style="font-size:52px">${mineWin ? '🏆' : '🎈'}</div>
-      <h2>${mineWin ? (pluralWin ? 'مبروك! كسبتوا' : 'مبروك! كسبت') : 'خلصت المباراة'}</h2>
-      <p class="muted small">${esc(gameName(entry.gameId))}</p>
+      <div style="font-size:52px">${headIcon}</div>
+      <h2>${esc(headTxt)}</h2>
+      <p class="muted small">${nobodyScored ? 'خلصت المباراة من غير أي نقط' : esc(gameName(entry.gameId))}</p>
     </div>
 
     ${(() => {
@@ -4612,7 +4647,7 @@ function renderResults() {
         </div>`).join('');
       })()}
     </div>
-    ${otherWinners.length ? `<div class="tiny muted center mt-8">كسب: ${esc(otherWinners.join('، '))}</div>` : ''}
+    ${otherWinners.length && entry.gameId === 'shayeb' ? `<div class="tiny muted center mt-8">كسب: ${esc(otherWinners.join('، '))}</div>` : ''}
     ${entry.gameId === 'shayeb' ? '<div class="tiny muted center mt-8">اللي معاه الشايب هو اللي خسر.</div>' : ''}
 
     <div class="results-actions">
