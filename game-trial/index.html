@@ -1302,11 +1302,12 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
 .hand.fan.big { padding-top: 2px; }
 .hand.fan.big.many {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
-  gap: 4px;
+  /* ٧ في السطر زي إيد الانتظار: ١٣ كارت = ٧ + ٦ مش ٦ + ٦ + ١ */
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px 2px;
   justify-items: center;
 }
-.hand.fan.big.many .pcard { margin: 0; width: 100%; max-width: 54px; height: 66px; }
+.hand.fan.big.many .pcard { margin: 0; width: 100%; max-width: 46px; height: 66px; }
 .hand.fan.big .pcard { width: 52px; height: 82px; margin-left: -30px; border-radius: 8px; }
 .hand.fan.big .pcard:first-child { margin-left: 0; }
 .hand.fan.big .pcard .pc-rank { font-size: 16px; }
@@ -3739,16 +3740,24 @@ function presenceWatch() {
 
 /* رجوع الجهاز لغرفته: بنتأكد الأول إن الغرفة لسه موجودة، وبعدها ندخّله عليها.
    لو الغرفة ميتة بنمسح الكود المخزّن فورًا — ممنوع كود ميت يظهر للمستخدم. */
+function sgLog() {
+  try { console.log.apply(console, ['[resume]'].concat([].slice.call(arguments))); } catch (e) { }
+}
+
 async function resumeLastRoom() {
   const last = ST.lastRoom;
   const kill = () => { ST.lastRoom = null; writeLS(LS.lastRoom, null); renderResumeBanner(); };
+  sgLog('stored:', last && last.code ? last.code : '(مفيش)', '| age(min):', last && last.at ? Math.round((nowMs() - last.at) / 60000) : '-');
   if (!last || !last.code) { renderResumeBanner(); return; }
-  if (nowMs() - (last.at || 0) > 3 * 3600 * 1000) { kill(); return; }
-  if (!S.db && S.dbReady) { try { await S.dbReady; } catch (e) { } }
-  const db = S.deviceDb || S.db;
-  if (!db) { renderResumeBanner(); return; }
-  let alive = false;
-  try { alive = !!(await db.get(`rooms/${last.code}/meta`)); } catch (e) { alive = false; }
+  if (nowMs() - (last.at || 0) > 3 * 3600 * 1000) { sgLog('skip: الكود قديم أكتر من ٣ ساعات'); kill(); return; }
+  if (!S.db && S.dbReady) { try { await S.dbReady; } catch (e) { sgLog('dbReady error:', e && e.message); } }
+  /* الباك-إند ممكن يتأخر (فايربيز + تسجيل دخول) — بنستنى لحد ١٠ ثواني بدل ما نتخطى الدخول */
+  let db = S.deviceDb || S.db;
+  for (let i = 0; i < 40 && !db; i++) { await new Promise(r => setTimeout(r, 250)); db = S.deviceDb || S.db; }
+  if (!db) { sgLog('skip: مفيش باك-إند جاهز بعد ١٠ ثواني'); renderResumeBanner(); return; }
+  let alive = false, checkErr = '';
+  try { alive = !!(await db.get(`rooms/${last.code}/meta`)); } catch (e) { alive = false; checkErr = String(e && (e.message || e)); }
+  sgLog('verify:', alive ? 'الغرفة موجودة' : 'الغرفة مش موجودة', checkErr ? ('| error: ' + checkErr) : '');
   if (!alive) { kill(); return; }
   /* الغرفة عايشة: الكود يتعلّم إنه متحقق منه قبل أي بانر، وبعدها ندخل عليها على طول */
   ST.lastRoom = { code: last.code, at: nowMs(), alive: true };
@@ -3756,12 +3765,14 @@ async function resumeLastRoom() {
   renderResumeBanner();
   try {
     await enterRoom(last.code);
+    sgLog('entered:', last.code, '| screen:', S.screen);
     /* الدخول بيحصل والسبلاش لسه فوق التطبيق — لازم يتشال عشان المستخدم يشوف الغرفة */
     hideSplash();
     if (S.screen !== 'play' && S.room && S.room.state && ['playing', 'roundEnd', 'finished'].includes(S.room.state.phase)) {
       show('play', { replace: true });
     }
   } catch (e) {
+    sgLog('enter FAILED:', String(e && (e.message || e)));
     /* الغرفة اختفت بين الفحص والدخول — كود ميت ممنوع يفضل مخزّن */
     if (String(e && e.message) === 'NO_ROOM') { kill(); return; }
     /* مشكلة تانية (شبكة/صلاحيات): الكود حي، فالبانر يفضل معروض كطريق رجوع */
@@ -3783,6 +3794,7 @@ async function enterRoom(code, opts) {
   detachRoom();
   S.room = { code, meta: null, players: {}, state: null, devices: {}, answers: {}, submitted: {}, scores: {}, history: {}, hands: {}, rest: {} };
   S.seenRev = -1;
+  S.metaSeen = false;
   S.activePlayerId = null;
   renderResumeBanner();
 
@@ -3843,7 +3855,8 @@ function attachRoom(code) {
   const subs = [];
   const set = (key, val) => {
     /* الغرفة اتقفلت من صاحبها أو اتمسحت: الكود المخزّن بيتشال وبنرجع للرئيسية */
-    if (key === 'meta' && !val) { roomGone(); return; }
+    if (key === 'meta' && val) S.metaSeen = true;
+    if (key === 'meta' && !val) { if (S.metaSeen) roomGone(); return; }
     /* كل قراءة من السيرفر بتعدي على normalizeRoomState: مفيش undefined بعد كده */
     S.room[key] = key === 'state' ? normalizeRoomState(val) : val;
     onRoomChange(key);
