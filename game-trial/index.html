@@ -3193,6 +3193,7 @@ function avatarInner(av, photo) {
    ولو الحساب موجود قبل كده بيدخل عليه. البوب أب بيتقفل على أندرويد كروم
    فبنرجع لـ redirect. الدخول المجهول بيفضل شغال لو حصل أي مشكلة. */
 let SG_AUTH_STATE = { anonymous: true, email: '' };
+let SG_AUTH_ERR = '';
 async function sgGoogleSignIn() {
   const auth = window.__SG_AUTH__;
   if (!auth) { toast('محتاج نت الأول عشان تدخل بجوجل', 'err'); return; }
@@ -3200,7 +3201,14 @@ async function sgGoogleSignIn() {
   const provider = new m.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
   const cur = auth.currentUser;
-  const go = async (fn) => { await fn(); toast('تم — حسابك بقى بجوجل', 'ok'); setTimeout(() => location.reload(), 900); };
+  const go = async (fn) => {
+    const res = await fn();
+    const u = (res && res.user) || auth.currentUser;
+    SG_AUTH_ERR = '';
+    SG_AUTH_STATE = { anonymous: !!(u && u.isAnonymous), email: (u && u.email) || '' };
+    toast('تم — حسابك بقى بجوجل', 'ok');
+    try { render(); } catch (e) { }
+  };
   try {
     if (cur && cur.isAnonymous) await go(() => m.linkWithPopup(cur, provider));
     else await go(() => m.signInWithPopup(auth, provider));
@@ -3210,10 +3218,14 @@ async function sgGoogleSignIn() {
     if (code === 'auth/credential-already-in-use' || code === 'auth/email-already-in-use') {
       try { await go(() => m.signInWithPopup(auth, provider)); return; } catch (e2) { }
     }
-    if (code === 'auth/popup-blocked' || code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request' || code === 'auth/operation-not-supported-in-this-environment') {
-      try { await m.signInWithRedirect(auth, provider); return; } catch (e3) { }
+    if (code === 'auth/popup-blocked' || code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request' || code === 'auth/operation-not-supported-in-this-environment' || code === 'auth/web-storage-unsupported') {
+      try { await m.signInWithRedirect(auth, provider); return; } catch (e3) {
+        SG_AUTH_ERR = String((e3 && e3.code) || e3 || '').slice(0, 60);
+      }
     }
-    toast('معرفتش أدخل بجوجل — جرّب تاني', 'err');
+    SG_AUTH_ERR = code || 'unknown';
+    try { render(); } catch (e) { }
+    toast('الدخول بجوجل ما نجحش (' + (code || 'مش معروف') + ')', 'err');
   }
 }
 
@@ -3475,7 +3487,7 @@ async function sgTx(path, fn) {
 
 async function createFirebaseBackend() {
   const { initializeApp, getApps } = await import(SDK + 'firebase-app.js');
-  const { getAuth, signInAnonymously, onAuthStateChanged } = await import(SDK + 'firebase-auth.js');
+  const { getAuth, signInAnonymously, onAuthStateChanged, getRedirectResult } = await import(SDK + 'firebase-auth.js');
   const { getDatabase, ref, get, set, update, remove, onValue, goOffline, goOnline, onDisconnect, runTransaction } =
     await import(SDK + 'firebase-database.js');
 
@@ -3486,8 +3498,26 @@ async function createFirebaseBackend() {
   const db = getDatabase(app);
   /* بنسيب مرجع للمصادقة عشان زرار «ادخل بجوجل» يقدر يشتغل بعد كده */
   window.__SG_AUTH__ = auth;
+  /* بنسمع حالة الدخول من أول لحظة، عشان الواجهة تتحدّث لو الدخول رجع بـredirect */
+  try {
+    onAuthStateChanged(auth, u => {
+      SG_AUTH_STATE = { anonymous: !!(u && u.isAnonymous), email: (u && u.email) || '' };
+      try { if (S.screen === 'profile') render(); } catch (e) { }
+    });
+  } catch (e) { }
+
+  /* نتيجة الـredirect لازم تتقرا قبل أي دخول مجهول — وإلا بنعمل مستخدم جديد
+     ونضيّع الدخول اللي رجع من جوجل (ده اللي كان بيخلي الزرار يفضل زي ما هو) */
+  try {
+    const r = await getRedirectResult(auth);
+    if (r && r.user) SG_AUTH_STATE = { anonymous: !!r.user.isAnonymous, email: r.user.email || '' };
+  } catch (e) {
+    SG_AUTH_ERR = String((e && e.code) || e || '').slice(0, 60);
+  }
 
   const cred = await new Promise((resolve, reject) => {
+    /* لو فيه مستخدم أصلاً (داخل بجوجل أو راجع من redirect) مش بنعمل مجهول جديد */
+    if (auth.currentUser) { resolve(auth.currentUser); return; }
     const timer = setTimeout(() => reject(new Error('AUTH_TIMEOUT')), 5000);
     const unsub = onAuthStateChanged(auth, user => {
       if (user) { clearTimeout(timer); unsub(); resolve(user); }
@@ -3496,12 +3526,7 @@ async function createFirebaseBackend() {
   });
 
   const uid = cred.uid;
-  try {
-    auth.onAuthStateChanged(u => {
-      SG_AUTH_STATE = { anonymous: !!(u && u.isAnonymous), email: (u && u.email) || '' };
-      try { if (S.screen === 'profile') render(); } catch (e) { }
-    });
-  } catch (e) { }
+  SG_AUTH_STATE = { anonymous: !!(cred.isAnonymous), email: cred.email || '' };
   const serverOffset = { v: 0 };
   const offRef = ref(db, '.info/serverTimeOffset');
   onValue(offRef, snap => { serverOffset.v = snap.val() || 0; });
@@ -4194,6 +4219,7 @@ function renderProfile() {
          <button class="btn btn-primary btn-block mt-12" data-act="glogin">ادخل بجوجل</button>`
       : `<div class="bold">متصل بجوجل</div>
          <div class="tiny muted mt-8">${esc(SG_AUTH_STATE.email || 'حسابك مربوط')} — حسابك هيفضل معاك على أي جهاز.</div>`}
+      ${SG_AUTH_ERR ? `<div class="tiny" style="color:#c0392b;margin-top:8px">آخر محاولة فشلت: ${esc(SG_AUTH_ERR)}</div>` : ''}
     </div>
 
     <div class="section-title"><h3>إحصائياتك</h3></div>
