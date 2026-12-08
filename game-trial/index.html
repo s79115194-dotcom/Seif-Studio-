@@ -4617,7 +4617,9 @@ function renderResumeBanner() {
   if (!banner) return;
   const last = ST.lastRoom;
   /* ممنوع كود يظهر في البانر غير بعد ما نتأكد إن الغرفة لسه موجودة (alive) */
-  const fresh = !!(last && last.code && last.alive === true && (nowMs() - last.at) < 3 * 3600 * 1000);
+  /* مش بنتحقق من الغرفة تلقائيًا (ممنوع أي رجوع لوحده)، فالبانر بيظهر
+     إلا لو عرفنا إنها ميتة. الضغط على «ارجع» بيتعامل مع الغرفة الميتة بهدوء. */
+  const fresh = !!(last && last.code && last.alive !== false && (nowMs() - last.at) < 3 * 3600 * 1000);
   const showIt = fresh && !S.room;
   const code = showIt ? String(last.code) : '';
   if (banner.dataset.code === code && banner.dataset.on === (showIt ? '1' : '0')) return;
@@ -6860,7 +6862,9 @@ async function basraFinishRound() {
   const maxTeam = teamScores ? Math.max(teamScores.A, teamScores.B) : 0;
   const done = teamScores ? maxTeam >= target : maxSingle >= target;
 
-  upd[`rooms/${code}/state/pub/roundResult`] = { roundScores, totals, teamScores, target, tableLeft };
+  /* تفصيل الجولة: كل لاعب أخد كام آس/ولد/٢♣/١٠♦/بصرة وكام ورقة — عشان شاشة
+     نهاية الجولة تبيّن منين جت النقاط مش بس المجموع */
+  upd[`rooms/${code}/state/pub/roundResult`] = { roundScores, totals, teamScores, target, tableLeft, stats };
   upd[`rooms/${code}/state/pub/table`] = [];
   upd[`rooms/${code}/state/pub/roundOver`] = true;
   upd[`rooms/${code}/state/phase`] = done ? 'finished' : 'roundEnd';
@@ -6903,6 +6907,27 @@ function renderBasraRoundEnd(node) {
       </tr>`).join('')}
     </table>
     ${res.tableLeft && res.tableLeft.length ? `<div class="tiny muted mt-8">${cardsLabel(res.tableLeft.length)} فاضلة على الطاولة راحت لآخر واحد أخد.</div>` : ''}
+    ${res.stats ? `<div class="section-title"><h3>تفصيل الجولة</h3></div>
+    <table class="score-table">
+      <tr><th>اللاعب</th><th>آس</th><th>ولد</th><th>٢♣</th><th>١٠♦</th><th>بصرة</th><th>ورق</th></tr>
+      ${players.map(p => {
+        const s2 = (res.stats || {})[p.id] || {};
+        const n = s2.n || 0;
+        const nums = players.map(q => ((res.stats || {})[q.id] || {}).n || 0);
+        const top = Math.max(...nums, 0);
+        const most = top >= 27 && nums.filter(x => x === top).length === 1 && n === top;
+        return `<tr>
+          <td>${esc(p.name)}${most ? ' <span class="chip mint">أكثر ورق</span>' : ''}</td>
+          <td class="num">${arD(s2.a || 0)}</td>
+          <td class="num">${arD(s2.j || 0)}</td>
+          <td class="num">${arD(s2.c2 || 0)}</td>
+          <td class="num">${arD(s2.d10 || 0)}</td>
+          <td class="num">${arD(s2.basra || 0)}</td>
+          <td class="num">${arD(n)}</td>
+        </tr>`;
+      }).join('')}
+    </table>
+    <div class="tiny muted mt-8">الحساب: البصرة ١٠ · الآس ١ · الولد ١ · ٢♣ ٢ · ١٠♦ ٣ · أكثر ورق ٣٠ (٢٧ ورقة أو أكتر ومن غير تعادل).</div>` : ''}
     <div class="mt-16" style="display:grid;gap:10px">
       ${isHost() ? `<button class="btn btn-primary btn-lg btn-block" data-act="nextround">الجولة اللي بعدها</button>` : `<div class="banner info"><span>⏳</span><div>مستنيين المضيف يبدأ الجولة اللي بعدها.</div></div>`}
     </div>
@@ -11753,7 +11778,9 @@ async function retryFirebaseInBackground() {
   try { watchConnectivity(); } catch (e) { }
   if (wasLocal) toast('وصلنا للسيرفر ✨ — الغرف الأونلاين شغالة', 'ok');
   if (S.screen === 'create') { try { renderCreate(); } catch (e) { } }
-  if (ST.lastRoom && ST.lastRoom.code) { try { await resumeLastRoom(); } catch (e) { } }
+  /* ممنوع نرجّع الجهاز لغرفته لوحده — شاشة البداية تفضل لحد ما يدوس «يلا نلعب».
+     البانر في الرئيسية هو اللي بيعرض «فيه غرفة كنت فيها». */
+  try { renderResumeBanner(); } catch (e) { }
 }
 
 function hideSplash() {
@@ -11861,8 +11888,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   /* مراقب الحضور: بيشتغل طول ما فيه غرفة مفتوحة */
   setInterval(() => { try { presenceWatch(); } catch (e) { } }, 5000);
-  // الجهاز اللي كان في غرفة بيرجع عليها لو لسه موجودة، وإلا الكود القديم بيتمسح
-  resumeLastRoom().catch(() => renderResumeBanner());
+  /* كان هنا رجوع تلقائي للغرفة المحفوظة — اتشال بقرار سيف: السبلاش تفضل
+     لحد ما يدوس «يلا نلعب»، وبعدها بانر «فيه غرفة كنت فيها» اللي هو يدوس عليه */
+  try { renderResumeBanner(); } catch (e) { }
 });
 
 
