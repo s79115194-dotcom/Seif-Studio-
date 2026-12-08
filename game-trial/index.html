@@ -3061,6 +3061,21 @@ function renderConnPill() {
 
 /* ------------------------------ المكتبة ------------------------------ */
 
+/* الألعاب المستهدفة بالترتيب. أي لعبة تتعمل وتدخل GAMES بتشيل نفسها
+   من قسم «قريبًا» لوحدها، ومفيش أي لعبة هنا مش في القايمة دي. */
+const TARGET_GAMES = [
+  { id: 'yesno', name: 'متقولش أيوة ولا لأ', icon: '🙅' },
+  { id: 'imposter', name: 'إمبوستر', icon: '🕵️‍♂️' },
+  { id: 'katafilm', name: 'كاتافلام', icon: '🎬' },
+  { id: 'who', name: 'مين اللاعب؟', icon: '⚽' },
+  { id: 'act', name: 'تمثيل', icon: '🎭' },
+  { id: 'whoami', name: 'مين أنا', icon: '❓' },
+  { id: 'mafia', name: 'مافيا', icon: '🌙' },
+  { id: 'auction', name: 'المزاد', icon: '🔨' },
+  { id: 'myside', name: 'اقف في صفي', icon: '🧍' }
+];
+function comingSoonList() { return TARGET_GAMES.filter(g => !GAMES[g.id]); }
+
 function renderLibrary() {
   const node = $('#screen-library');
   const byCat = {};
@@ -3074,15 +3089,15 @@ function renderLibrary() {
       <div class="section-title"><h3>${esc(cat)}</h3></div>
       <div class="game-grid">${byCat[cat].map(gameCardHTML).join('')}</div>
     `).join('')}
-    <div class="section-title"><h3>قريبًا</h3></div>
+    ${comingSoonList().length ? `<div class="section-title"><h3>قريبًا</h3></div>
     <div class="game-grid">
-      ${COMING_SOON.map(g => `<div class="game-card soon">
+      ${comingSoonList().map(g => `<div class="game-card soon">
         <div class="gc-ico" style="opacity:.55">${g.icon}</div>
         <div class="gc-name" style="opacity:.7">${esc(g.name)}</div>
         ${g.mode === 'online' ? '<span class="gc-mode">🌐 أونلاين بس</span>' : ''}
         <span class="chip gray">قريبًا</span>
       </div>`).join('')}
-    </div>
+    </div>` : ''}
     <div class="tiny muted center mt-12">الألعاب اللي فوق جاهزة وبتتجرّب، واللي تحت لسه بتتبني.</div>
   `;
   node.onclick = e => {
