@@ -3651,6 +3651,28 @@ function renderResumeBanner() {
   };
 }
 
+/* ------------------------- الحضور والانقطاع ------------------------- */
+const AWAY_MS = 30000;
+/* كل جهاز بيكتب «آخر ظهور» كل ٨ ثواني، والباقي بيقروا منه مين غايب */
+function startPresence(code) {
+  if (S.timer) { clearInterval(S.timer); S.timer = null; }
+  const beat = () => {
+    if (!S.room || S.room.code !== code || !S.db) return;
+    try { S.db.update({ [`rooms/${code}/devices/${S.db.uid}/lastSeen`]: nowMs() }); } catch (e) { }
+  };
+  beat();
+  S.timer = setInterval(beat, 8000);
+}
+
+function playerAway(p) {
+  if (!p || !S.room) return false;
+  const dev = p.deviceUid && (S.room.devices || {})[p.deviceUid];
+  if (!dev) return false;
+  if (dev.online === false) return true;
+  const seen = dev.lastSeen || 0;
+  return seen > 0 && (nowMs() - seen) > AWAY_MS;
+}
+
 async function enterRoom(code, opts) {
   if (!S.db && S.dbReady) await S.dbReady;
   /* الانضمام بكود بيستخدم باك-إند الجهاز (سيرفر أو محلي)، إلا لو الغرفة محلية */
@@ -3667,6 +3689,7 @@ async function enterRoom(code, opts) {
   const meta = await S.db.get(`rooms/${code}/meta`);
   if (!meta) { S.room = null; throw new Error('NO_ROOM'); }
   S.room.meta = meta;
+  startPresence(code);
 
   // تسجيل الجهاز (أو استرجاع لاعبينه لو الصفحة اتعملت refresh)
   const uid = S.db.uid;
@@ -6033,7 +6056,7 @@ function trickTableHTML(pub, youSeat) {
     const cls = isYou ? 'seat you' : 'seat ' + spots[k++ % spots.length];
     const html = `<div class="${cls} ${pub.turn === i ? 'turn' : ''}">
       <span class="av">${esc(p.avatar || avatarFor(p.name))}</span>
-      <span>${esc(p.name)}<span class="tr"> ${arD(pub.tricks[i] || 0)} لمة</span></span>
+      <span>${esc(p.name)}<span class="tr"> ${playerAway(p) ? ' · خرج' : ' ' + arD(pub.tricks[i] || 0) + ' لمة'}</span></span>
     </div>`;
     if (isYou) botRow.push({ you: true, html });
     else if (cls.indexOf('top') !== -1) topRow.push({ you: false, html });
@@ -6075,6 +6098,10 @@ function renderTrick(node) {
   }
   const cfg = TRICK_GAMES[pub.game] || TRICK_GAMES.tarneeb;
   const players = trickSeats();
+  const goneNames = players.filter(playerAway).map(p => p.name);
+  const goneBanner = goneNames.length
+    ? `<div class="banner warn" style="margin-bottom:6px"><span>📴</span><div>${goneNames.map(esc).join(' و ')} ${goneNames.length > 1 ? 'خرجوا' : 'خرج'} من اللعبة — مستنيينه يرجع.</div></div>`
+    : '';
   const turnP = trickSeatPlayer(pub.turn);
   const mineTurn = pub.turn != null && trickIsMine(pub.turn);
 
@@ -6152,6 +6179,7 @@ function renderTrick(node) {
 
   node.innerHTML = `<div class="play-flex">
     ${trickStripHTML(pub)}
+    ${goneBanner}
     ${trickScoreLineHTML(pub, cfg)}
     ${trickTableHTML(pub, mineTurn ? pub.turn : meSeat)}
     <div style="margin-top:4px">${actions}</div>
