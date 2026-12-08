@@ -2097,6 +2097,36 @@ const GAMES = {
     ],
     settings: {}
   },
+  act: {
+    guide: {
+      goal: 'فريقك يخمّن أكبر عدد من الكلمات أو الأفلام اللي بتمثّلها قبل ما الـ٦٠ ثانية تخلص.',
+      players: 'فريقين. أقل حاجة واحد في كل فريق (٢ لاعبين)، والفريق ممكن ٤ أو أكتر.',
+      deal: 'اللاعب بيختار «كلمات عادية» أو «أفلام مصرية» قبل ما يبدأ دوره.',
+      turn: ['الدور ٦٠ ثانية.',
+        'الممثل بيمثّل من غير كلام: ممنوع يتكلم أو يحرك شفايفه أو يهجّي حروف.',
+        'الأصوات والتصفيق مسموحين.',
+        'إشارات مسموحة: عدد الكلمات بالصوابع، عدد المقاطع بالدق على الساعد، «صوتها زي» بشد الودن، و«أقصر» بتقريب الإيدين.'],
+      scoring: 'نقطة للفريق عن كل إجابة صح. الفريق اللي مخمّنش مبياخدش حاجة، ومفيش خصم من الخصم.',
+      end: 'كل لاعب بيمثّل مرة، وبعدها الفريق اللي معاه أكتر نقط يكسب.',
+      example: 'لو فريق أ خمّن ٥ وفريق ب خمّن ٣، فريق أ كسب ٥ مقابل ٣.',
+    },
+    id: 'act',
+    name: 'تمثيل',
+    icon: '🎭',
+    cls: 'g4',
+    cat: 'ألعاب التمثيل والضحك',
+    min: 2, max: 8,
+    duration: 'من ٥ لـ ١٠ دقايق',
+    short: 'فريقين، وكل دور واحد بيمثّل كلمات أو أفلام مصرية في ٦٠ ثانية وفريقه بيخمّن.',
+    howTo: [
+      'اللاعبين بيتقسموا فريقين، وكل دور واحد بيمثّل لفريقه.',
+      'قبل ما يبدأ، الممثل بيختار «كلمات عادية» أو «أفلام مصرية».',
+      'الدور ٦٠ ثانية، وكل إجابة صح بنقطة للفريق.',
+      'ممنوع الكلام أو تحريك الشفايف أو تهجّي الحروف — الأصوات والتصفيق مسموحين.',
+      'كل لاعب بيمثّل مرة، وبعدها الفريق اللي معاه أكتر نقط يكسب.'
+    ],
+    settings: {}
+  },
   yesno: {
     guide: {
       goal: 'تخلّي اللي في الكرسي يقول «أيوة» أو «لأ» — من غير ما تقولهم انت.',
@@ -2495,10 +2525,12 @@ function localGames() {
   return GAME_ORDER.filter(id => !isOnlineOnly(id));
 }
 
-const GAME_ORDER = ['shayeb', 'basra', 'tarneeb', 'estimation', 'raes', 'hokm', 'tarneeb41', 'konkan', 'hand', 'autobis', 'proverb', 'rather', 'wink', 'twotruths', 'yesno'];
+const GAME_ORDER = ['shayeb', 'basra', 'tarneeb', 'estimation', 'raes', 'hokm', 'tarneeb41', 'konkan', 'hand', 'autobis', 'proverb', 'rather', 'wink', 'twotruths', 'yesno', 'act'];
 
 
 const YESNO_QUESTIONS = ["بتنام بدري عادةً؟","بتعمل فطارك بنفسك؟","عندك أخ أكبر منك؟","بتساعد في غسيل الأطباق؟","أوضتك مرتبة على طول؟","بتقفل باب أوضتك؟","بتحب تزور قرايبك؟","عندك مفتاح للبيت؟","بتصحى من غير منبه؟","بتخاف من الظلمة في البيت؟","كنت بتحب الرياضيات؟","بتحب حصص العربي؟","بتتغدى مع زمايلك؟","بتذاكر في آخر لحظة؟","عمرك اتأخرت على محاضرة؟","بتحب تقعد قدام في الفصل؟","بتنسى واجبك في البيت؟","بتخاف من الامتحانات؟","بتنام في الحصة؟","بتاخد دروس خصوصية؟","بتحب الكشري؟","بتاكل بصل نيء؟","بتحط سكر كتير في الشاي؟","بتطبخ لنفسك؟","بتاكل في السرير؟","بتحب السمك؟","بتجرب أكل جديد؟","بتاكل قبل ما تنام؟","بتاكل حاجة مش بتحبها؟","بتشرب مياه كفاية في اليوم؟","بتحب تسافر بالطيارة؟","بتحزم شنطتك بدري؟","بتنام في المشاوير الطويلة؟","بتحب البحر أكتر من الجبل؟","بتخرج كل ويك اند؟","بتنسى حاجة في الفندق؟","بتحب تمشي كتير في السفر؟","بتحجز التذاكر أونلاين؟","بتاخد صور كتير في الخروجات؟","بتحب تسافر لوحدك؟","بتحرج لما حد يمدحك؟","بتنسى أسماء الناس بسرعة؟","بتضحك في مواقف جد؟","عمرك سلمت على حد غلط؟","بتتكلم وانت نايم؟","بتفتكر مواقف محرجة قبل النوم؟","بتقول رأيك بصراحة دايماً؟","بتعتذر لما تغلط؟","بتخبي تليفونك لو حد قرب؟","بتقاطع حد وهو بيتكلم؟","بتكلم نفسك في المراية؟","بتغني في الحمام؟","بتخاف من العناكب؟","بتاكل المكرونة بالملعقة؟","بتحط كاتشب على كل حاجة؟","بتضحك على نكت وحشة؟","بتشرب مياه من الحنفية؟","بتضحك من غير سبب؟","بتكلم الحيوانات في الشارع؟","بتنام وانت لابس شراب؟"];
+const ACT_WORDS = ["كشري","ملوخية","محشي","طعمية","فول مدمس","بامية","رقاق","بسبوسة","أم علي","كنافة","قطايف","فسيخ","رنجة","كبدة","حمام","ممبار","كوارع","فتة","فطير","مسقعة","بشاميل","شكشوكة","الهرم","أبو الهول","الكرنك","الأقصر","أسوان","أبو سمبل","سانت كاترين","شرم الشيخ","الغردقة","الفيوم","وادي الحيتان","خان الخليلي","السد العالي","دهب","العلمين","مكتبة الإسكندرية","النيل","مسجد محمد علي","رأس محمد","الإسكندرية","بورسعيد","القاهرة","كرة القدم","كرة اليد","كرة السلة","الكرة الطائرة","السباحة","الملاكمة","المصارعة","التايكوندو","التنس","الاسكواش","رفع الأثقال","الفروسية","الجودو","الجمباز","ألعاب القوى","الكاراتيه","تنس الطاولة","الهوكي","الدراجات","الغطس","الماراثون","الكريكيت","مترو","قطار","ترام","مركب","ميناء","مطار","أتوبيس","ميكروباص","توك توك","تاكسي","عجلة","موتوسيكل","حنطور","كارو","لوري","عربية إسعاف","عربية مطافي","عربية شرطة","فلوكة","يخت","طيارة","أسانسير","طبيب","مهندس","مدرس","محامي","قاضي","صيدلي","ممرض","حلاق","خباز","جزار","نجار","سباك","كهربائي","فلاح","صياد","فكهاني","بواب","خياط","حداد","خزاف","سواق توك توك","بائع جرنال","سبوع","كتب كتاب","زفة","حنة","فانوس رمضان","ياميش","كحك العيد","شم النسيم","خروف العيد","سحور","إفطار رمضان","المولد","العزا","عيد ميلاد","نزهة","مصيف","فطار جمعة","ضيافة شاي","قهوة على القهوة","طبلية أكل","حفلة","خروجة مع الصحاب","غسل الأسنان","تسريح الشعر","ربط الجزمة","كي القميص","طي الهدوم","غسيل المواعين","كنس الأرض","مسح البلاط","شحن الموبايل","الاستحمام","الحلاقة","لبس الجاكيت","زرار القميص","ربط الكرافتة","فتح مظلة","ركوب الأسانسير","الوقوف في الطابور","القراية في المترو","النوم","التثاؤب","العطس","السلام باليد","جمل","حمار","جاموسة","خروف","ماعز","قطة","كلب","فرخة","ديك","بطة","حمامة","عصفور","غراب","صقر","بلبل","سمكة","قرد","أسد","فيل","تمساح","ثعبان","عقرب"];
+const ACT_FILMS = [{"title":"الأرض","year":1970},{"title":"باب الحديد","year":1958},{"title":"الفتوة","year":1957},{"title":"شباب امرأة","year":1956},{"title":"بداية ونهاية","year":1960},{"title":"الحرام","year":1965},{"title":"الزوجة الثانية","year":1967},{"title":"ميرامار","year":1969},{"title":"المومياء","year":1969},{"title":"أبي فوق الشجرة","year":1969},{"title":"ثرثرة فوق النيل","year":1971},{"title":"العصفور","year":1972},{"title":"خلي بالك من زوزو","year":1972},{"title":"الحفيد","year":1974},{"title":"أميرة حبي أنا","year":1974},{"title":"عودة الابن الضال","year":1976},{"title":"إسكندرية ليه","year":1978},{"title":"المشبوه","year":1981},{"title":"سواق الأتوبيس","year":1982},{"title":"حدوتة مصرية","year":1982},{"title":"سعد اليتيم","year":1985},{"title":"الجوع","year":1986},{"title":"الحرافيش","year":1986},{"title":"البريء","year":1986},{"title":"الطوق والإسورة","year":1986},{"title":"الكيت كات","year":1991},{"title":"الإرهاب والكباب","year":1992},{"title":"الطريق إلى إيلات","year":1994},{"title":"ناصر ٥٦","year":1996},{"title":"الناظر","year":2000},{"title":"أفريكانو","year":2001},{"title":"ابن عز","year":2001},{"title":"عوكل","year":2004},{"title":"خالتي فرنسا","year":2004},{"title":"بوحة","year":2005},{"title":"زكي شان","year":2005},{"title":"سيد العاطفي","year":2005},{"title":"عيال حبيبة","year":2005},{"title":"الرهينة","year":2006},{"title":"عمارة يعقوبيان","year":2006},{"title":"الجزيرة","year":2007},{"title":"حين ميسرة","year":2007},{"title":"كده رضا","year":2007},{"title":"حسن ومرقص","year":2008},{"title":"بوشكاش","year":2008},{"title":"إبراهيم الأبيض","year":2009},{"title":"الكبار","year":2010},{"title":"عسل إسود","year":2010},{"title":"زهايمر","year":2010},{"title":"أسماء","year":2011},{"title":"الشوق","year":2011},{"title":"إكس لارج","year":2011},{"title":"تيتة رهيبة","year":2012},{"title":"الفيل الأزرق","year":2014},{"title":"واحد صعيدي","year":2014},{"title":"فتاة المصنع","year":2014},{"title":"ولاد رزق","year":2015},{"title":"هيبتا","year":2016},{"title":"اشتباك","year":2016},{"title":"كازابلانكا","year":2019}];
 
 
 /* ==========================================================================
@@ -4256,7 +4288,7 @@ function renderRoom() {
       <div class="row" style="gap:8px">
         <span class="conn-pill ${S.online ? '' : 'off'}"><span class="conn-dot"></span>${S.online ? 'متصل' : 'من غير إنترنت'}</span>
         <span class="chip gray">📱 ${arD(devices.length)} جهاز</span>
-        <span class="chip gray">👥 ${playersLabel(players.length)}</span>
+        <span class="chip gray">👥 ${arD(players.length)} من ${arD(Math.max(players.length, (S.room.meta && S.room.meta.expected) || (GAMES[S.room.meta.gameId] || {}).max || players.length))} لاعبين</span>
       </div>
       <span class="chip">${g.icon || ''} ${esc(g.name || '')}</span>
     </div>
@@ -4524,6 +4556,9 @@ async function addPlayersFlow() {
     if (b.dataset.act === 'ok') {
       const names = $$('#names-wrap input').map(i => i.value.trim()).filter(Boolean);
       if (!names.length) { toast('اكتب اسم لاعب واحد على الأقل', 'err'); return; }
+      const taken = allPlayers().map(p => (p.name || '').trim());
+      const dup = names.find(n => taken.includes(n)) || names.find((n, i) => names.indexOf(n) !== i);
+      if (dup) { toast(`الاسم «${dup}» موجود في الغرفة — غيّره`, 'err'); return; }
       host.classList.remove('open');
       await addLocalPlayers(names);
     }
@@ -4624,6 +4659,7 @@ async function startMatch() {
     else if (g.id === 'wink') await startWink(players);
     else if (g.id === 'twotruths') await startTwoTruths(players);
     else if (g.id === 'yesno') await startYesNo(players);
+    else if (g.id === 'act') await startAct(players);
     else if (g.id === 'autobis') await startAutobis(players);
     else if (g.id === 'war') await startWar(players);
     else if (TRICK_GAMES[g.id]) await startTrickGame(g.id, players);
@@ -4727,21 +4763,24 @@ function renderResults() {
     && allSameScore && topScore > 0;
   /* «محدش جاب نقطة» للحالة اللي مفيش فيها كسبان خالص (أو تعادل كله أصفار).
      لعبة زي غمازة مفيهاش نقط أصلًا لكن فيها كسبان — ما ينفعش تتكتب «محدش جاب نقطة». */
-  const nobodyScored = (winners.length === 0 && entry.gameId !== 'shayeb') || (isTie && topScore === 0);
+  const teamDraw = entry.gameId === 'act' && winners.length === 0;
+  const nobodyScored = ((winners.length === 0 && entry.gameId !== 'shayeb' && entry.gameId !== 'act') || (isTie && topScore === 0));
   const mineWin = primaryWin && !nobodyScored && !isTie;
   /* شاشة النتيجة من غير كونفيتي: كان بيرش على العنوان والأرقام ويصعّب قراءتها */
   /* اسم الكسبان في العنوان نفسه، مش سطر صغير تحت. لو أكتر من واحد كسب
      بيتكتبوا كلهم بالاسم. */
   const winnerNames = winners.map(p => p.name);
   const namesTxt = winnerNames.join(' و');
-  const headTxt = nobodyScored
+  const headTxt = teamDraw
+    ? 'تعادل بين الفريقين'
+    : nobodyScored
     ? 'محدش جاب نقطة'
     : (isTie
       ? `تعادل: ${namesTxt}`
       : (mineWin
         ? (winnerNames.length > 1 ? `مبروك! كسبتوا: ${namesTxt}` : `مبروك! كسب ${namesTxt}`)
         : (winnerNames.length > 1 ? `كسبوا: ${namesTxt}` : `كسب: ${namesTxt}`)));
-  const headIcon = nobodyScored ? '🤷' : (isTie ? '🤝' : (mineWin ? '🏆' : '🎈'));
+  const headIcon = teamDraw ? '🤝' : (nobodyScored ? '🤷' : (isTie ? '🤝' : (mineWin ? '🏆' : '🎈')));
   const otherWinners = primaryWin ? [] : winners.map(p => p.name);
   node.innerHTML = `
     <div class="panel center" style="background:linear-gradient(160deg,${mineWin ? '#fff6d6, #fff' : '#efe9fe, #fff'})">
@@ -4780,7 +4819,7 @@ function renderResults() {
           if (lastKey === null || key !== lastKey) { rank += 1; lastKey = key; }
           ranks.push(rank);
         });
-        const scoreless = entry.gameId === 'wink' || entry.gameId === 'shayeb';
+        const scoreless = entry.gameId === 'wink' || entry.gameId === 'shayeb' || entry.gameId === 'act';
         const tied = {};
         ranks.forEach(r => { tied[r] = (tied[r] || 0) + 1; });
         return sorted.map((p, i) => `
@@ -4789,9 +4828,9 @@ function renderResults() {
           <div class="avatar">${esc(avatarFor(p.name))}</div>
           <div class="grow">
             <div class="bold">${esc(p.name)}${(!scoreless && tied[ranks[i]] > 1) ? ' <span class="tie-pill">تعادل</span>' : ''}</div>
-            <div class="tiny muted">${entry.gameId === 'shayeb' ? (p.win ? 'فوز' : 'عليه العقاب 🎯') : (entry.gameId === 'wink' ? (p.win ? 'كسب مع اللاعبين' : 'كان القاتل') : (p.win ? 'فوز' : 'خسران'))}</div>
+            <div class="tiny muted">${entry.gameId === 'shayeb' ? (p.win ? 'فوز' : 'عليه العقاب 🎯') : (entry.gameId === 'wink' ? (p.win ? 'كسب مع اللاعبين' : 'كان القاتل') : (entry.gameId === 'act' ? (p.win ? 'فريق كسبان' : 'فريق خسران') : (p.win ? 'فوز' : 'خسران')))}</div>
           </div>
-          ${(entry.gameId === 'shayeb' || entry.gameId === 'wink') ? '' : `<div class="score-chip"><b>${arD(p.score)}</b> <span>نقطة</span></div>`}
+          ${(entry.gameId === 'shayeb' || entry.gameId === 'wink' || entry.gameId === 'act') ? '' : `<div class="score-chip"><b>${arD(p.score)}</b> <span>نقطة</span></div>`}
         </div>`).join('');
       })()}
     </div>
@@ -5040,6 +5079,7 @@ function renderPlay() {
   else if (gid === 'wink') renderWink(node);
   else if (gid === 'twotruths') renderTwoTruths(node);
   else if (gid === 'yesno') renderYesNo(node);
+  else if (gid === 'act') renderAct(node);
   else node.innerHTML = `<div class="empty">اللعبة دي مش متاحة</div>`;
 }
 
@@ -8931,6 +8971,242 @@ function renderYesNo(node) {
   node.onclick = async (e) => {
     if (e.target.closest('[data-act="ynnextturn"]')) await yesnoNextTurn();
   };
+}
+
+/* ============================== تمثيل ============================== */
+const ACT_MS = 60 * 1000;
+let actTick = null, actGateKey = null;
+
+function actPub() {
+  const p = S.room && S.room.state && S.room.state.pub;
+  return (p && p.kind === 'party' && p.game === 'act') ? p : null;
+}
+
+function actTeams(players) {
+  const order = shuffle(players.map(p => p.id), cryptoRng());
+  const teamOf = {}, teams = { a: [], b: [] };
+  order.forEach((id, i) => { const t = i % 2 === 0 ? 'a' : 'b'; teamOf[id] = t; teams[t].push(id); });
+  return { order, teamOf, teams };
+}
+
+function actDeck(category) {
+  if (category === 'films') return shuffle((ACT_FILMS || []).slice(), cryptoRng()).slice(0, 30);
+  return shuffle((ACT_WORDS || []).slice(), cryptoRng()).slice(0, 30);
+}
+
+async function startAct(players) {
+  const code = S.room.code;
+  const { order, teamOf, teams } = actTeams(players);
+  actGateKey = null;
+  const upd = {};
+  players.forEach(p => { upd[`rooms/${code}/players/${p.id}/score`] = 0; });
+  upd[`rooms/${code}/meta/startedAt`] = nowMs();
+  upd[`rooms/${code}/state`] = {
+    rev: 1, phase: 'playing', gameId: 'act', round: 1, turnPlayerId: order[0],
+    pub: {
+      kind: 'party', game: 'act', phase: 'pick', roundPhase: 'pick',
+      order, teamOf, teams, turn: 0, scores: { a: 0, b: 0 },
+      category: null, deck: [], idx: 0, deadline: null, last: null
+    }
+  };
+  await S.db.update(upd);
+}
+
+async function actPick(category) {
+  const pub = actPub();
+  if (!pub || pub.phase !== 'pick') return;
+  const next = JSON.parse(JSON.stringify(pub));
+  next.category = category;
+  next.deck = actDeck(category);
+  next.idx = 0;
+  /* في وضع الاختبار بس: تقصير المؤقت عشان ماتش كامل يخلص بسرعة */
+  const actMs = (window.__SG_TEST_BACKEND__ && window.__SG_ACT_MS__) ? window.__SG_ACT_MS__ : ACT_MS;
+  next.deadline = nowMs() + actMs;
+  next.phase = 'play';
+  next.roundPhase = 'play';
+  next.last = null;
+  await S.db.update({
+    [`rooms/${S.room.code}/state/pub`]: next,
+    [`rooms/${S.room.code}/state/rev`]: (S.room.state.rev || 0) + 1
+  });
+}
+
+async function actCorrect() {
+  const pub = actPub();
+  if (!pub || pub.phase !== 'play') return;
+  if (!sgLock('act:' + (pub.idx || 0))) return;
+  const code = S.room.code;
+  const actor = pub.order[pub.turn];
+  const team = pub.teamOf[actor];
+  const next = JSON.parse(JSON.stringify(pub));
+  next.scores = Object.assign({}, pub.scores || {});
+  next.scores[team] = (next.scores[team] || 0) + 1;
+  next.idx = (pub.idx || 0) + 1;
+  next.last = { ok: true, text: (pub.deck || [])[pub.idx] };
+  await S.db.update({
+    [`rooms/${code}/state/pub`]: next,
+    [`rooms/${code}/state/rev`]: (S.room.state.rev || 0) + 1
+  });
+}
+
+async function actEndTurn() {
+  const pub = actPub();
+  if (!pub || pub.phase !== 'play') return;
+  const next = JSON.parse(JSON.stringify(pub));
+  next.phase = 'turnEnd';
+  next.roundPhase = 'turnEnd';
+  next.deadline = null;
+  await S.db.update({
+    [`rooms/${S.room.code}/state/pub`]: next,
+    [`rooms/${S.room.code}/state/rev`]: (S.room.state.rev || 0) + 1
+  });
+}
+
+async function actNextTurn() {
+  const pub = actPub();
+  if (!pub || pub.phase !== 'turnEnd' || !isHost()) return;
+  const code = S.room.code;
+  const nextTurn = (pub.turn || 0) + 1;
+  if (nextTurn >= (pub.order || []).length) {
+    const players = allPlayers();
+    const sc = pub.scores || { a: 0, b: 0 };
+    const aWon = sc.a > sc.b, bWon = sc.b > sc.a;
+    const winners = aWon ? pub.teams.a.slice() : (bWon ? pub.teams.b.slice() : []);
+    const next = JSON.parse(JSON.stringify(pub));
+    next.phase = 'done'; next.roundPhase = 'done';
+    next.finishNote = aWon ? `فريق أ كسب ${arD(sc.a)} مقابل ${arD(sc.b)}`
+      : (bWon ? `فريق ب كسب ${arD(sc.b)} مقابل ${arD(sc.a)}` : `تعادل: فريق أ وفريق ب — ${arD(sc.a)} لكل فريق`);
+    await S.db.update({ [`rooms/${code}/state/pub`]: next, [`rooms/${code}/state/rev`]: (S.room.state.rev || 0) + 1 });
+    await new Promise(r => setTimeout(r, 400));
+    await publishResults({
+      winnerIds: winners,
+      loserIds: players.filter(p => !winners.includes(p.id)).map(p => p.id),
+      matchId: `act_${S.room.meta.startedAt}`
+    });
+    await S.db.update({ [`rooms/${code}/state/phase`]: 'finished', [`rooms/${code}/state/rev`]: (S.room.state.rev || 0) + 2 });
+    return;
+  }
+  const next = JSON.parse(JSON.stringify(pub));
+  next.phase = 'pick';
+  next.roundPhase = 'pick';
+  next.turn = nextTurn;
+  next.category = null;
+  next.deck = [];
+  next.idx = 0;
+  next.deadline = null;
+  next.last = null;
+  await S.db.update({
+    [`rooms/${code}/state/pub`]: next,
+    [`rooms/${code}/state/turnPlayerId`]: pub.order[nextTurn],
+    [`rooms/${code}/state/rev`]: (S.room.state.rev || 0) + 1
+  });
+}
+
+/* المؤقت بيقفل الدور لوحده */
+setInterval(() => {
+  try {
+    const pub = actPub();
+    if (!pub || pub.phase !== 'play' || !isHost()) return;
+    if (pub.deadline && nowMs() > pub.deadline) actEndTurn();
+  } catch (e) { }
+}, 1000);
+
+function actTeamRow(pub, players) {
+  const nameOf = (id) => { const p = players.find(x => x.id === id); return p ? p.name : ''; };
+  return `<div class="row" style="gap:6px;margin-top:6px">
+    <span class="chip mint bold" style="font-size:14px;padding:7px 12px">فريق أ: ${arD((pub.scores || {}).a || 0)}</span>
+    <span class="chip bold" style="font-size:14px;padding:7px 12px">فريق ب: ${arD((pub.scores || {}).b || 0)}</span>
+  </div>
+  <div class="tiny muted mt-8">فريق أ: ${esc((pub.teams.a || []).map(nameOf).join('، '))}</div>
+  <div class="tiny muted mt-4">فريق ب: ${esc((pub.teams.b || []).map(nameOf).join('، '))}</div>`;
+}
+
+function renderAct(node) {
+  if (actTick) { clearInterval(actTick); actTick = null; }
+  const pub = actPub();
+  const players = allPlayers();
+  const nameOf = (id) => { const p = players.find(x => x.id === id); return p ? p.name : ''; };
+  if (!pub) { node.innerHTML = '<div class="empty">بنجهز الجولة...</div>'; return; }
+  const actor = pub.order[pub.turn];
+  const team = pub.teamOf[actor];
+  const teamName = team === 'a' ? 'فريق أ' : 'فريق ب';
+  const head = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">؟ إزاي نلعب</button></div>
+    <div class="section-title"><h3>تمثيل</h3><span class="chip gray">${esc(teamName)}</span></div>`;
+
+  if (pub.phase === 'pick') {
+    const mine = myPlayers().some(p => p.id === actor);
+    const gateKey = 'p' + (pub.turn || 0);
+    if (!mine) {
+      node.innerHTML = `${head}
+        <div class="card center"><div style="font-size:44px">🎭</div>
+        <div class="bold mt-8">${esc(nameOf(actor))} بيختار الفئة</div>
+        <div class="tiny muted mt-8">هو اللي هيمثّل الدور ده.</div></div>
+        ${actTeamRow(pub, players)}</div>`;
+      return;
+    }
+    if (actGateKey !== gateKey) {
+      node.innerHTML = `${head}
+        <div class="card center"><div style="font-size:44px">📱</div>
+        <div class="bold mt-8">مرر الجهاز لـ ${esc(nameOf(actor))}</div>
+        <div class="tiny muted mt-8">هو اللي هيمثّل، والباقي بيخمّن.</div>
+        <button class="btn btn-primary btn-block mt-12" data-act="actgate">أنا ${esc(nameOf(actor))} — تمام</button></div></div>`;
+      node.onclick = (e) => {
+        if (!e.target.closest('[data-act="actgate"]')) return;
+        actGateKey = gateKey;
+        renderAct(node);
+      };
+      return;
+    }
+    node.innerHTML = `${head}
+      <div class="card">
+        <div class="bold mb-8">اختار الفئة قبل ما تبدأ</div>
+        <button class="btn btn-primary btn-block" data-cat="words">كلمات عادية</button>
+        <button class="btn btn-ghost btn-block mt-8" data-cat="films">أفلام مصرية</button>
+        <div class="tiny muted mt-8">الدور ٦٠ ثانية. ممنوع تتكلم أو تحرك شفايفك أو تهجّي حروف.</div>
+      </div>
+      ${actTeamRow(pub, players)}</div>`;
+    node.onclick = async (e) => {
+      const b = e.target.closest('[data-cat]');
+      if (b) { actGateKey = null; await actPick(b.dataset.cat); }
+    };
+    return;
+  }
+
+  if (pub.phase === 'play') {
+    const item = (pub.deck || [])[pub.idx];
+    const label = item && item.title ? `${item.title}${item.year ? ' — ' + arD(item.year) : ''}` : (item || '');
+    node.innerHTML = `${head}
+      <div class="card">
+        <div class="row-between"><div class="tiny muted">${esc(nameOf(actor))} بيمثّل</div><div class="chip bold" id="act-clock">—</div></div>
+        <div class="center" style="font-size:26px;font-weight:900;margin:14px 0">${esc(label)}</div>
+        <button class="btn btn-primary btn-block" data-act="actok">صح! الفريق خمّن</button>
+        <div class="tiny muted mt-8">${arD((pub.idx || 0) + 1)} من ${arD((pub.deck || []).length)}</div>
+      </div>
+      ${actTeamRow(pub, players)}</div>`;
+    const tEl = node.querySelector('#act-clock');
+    const paint = () => {
+      const left = Math.max(0, Math.round(((pub.deadline || 0) - nowMs()) / 1000));
+      if (tEl) tEl.textContent = `${arD(Math.floor(left / 60))}:${left % 60 < 10 ? '٠' + arD(left % 60) : arD(left % 60)}`;
+    };
+    paint();
+    actTick = setInterval(paint, 500);
+    node.onclick = async (e) => { if (e.target.closest('[data-act="actok"]')) await actCorrect(); };
+    return;
+  }
+
+  if (pub.phase === 'turnEnd') {
+    const sc = pub.scores || {};
+    node.innerHTML = `${head}
+      <div class="card center"><div style="font-size:40px">⏱️</div>
+        <div class="bold mt-8">خلص الوقت</div>
+        <div class="tiny muted mt-8">${esc(nameOf(actor))} مثّل لـ ${esc(teamName)}.</div></div>
+      ${actTeamRow(pub, players)}
+      ${isHost() ? `<button class="btn btn-primary btn-block mt-12" data-act="actnext">${(pub.turn + 1) >= (pub.order || []).length ? 'النتيجة' : 'اللاعب اللي بعده'}</button>` : '<div class="tiny muted center mt-12">مستنيين المضيف</div>'}</div>`;
+    node.onclick = async (e) => { if (e.target.closest('[data-act="actnext"]')) await actNextTurn(); };
+    return;
+  }
+
+  node.innerHTML = `${head}<div class="card center"><div class="bold">خلصت الجولة</div></div></div>`;
 }
 
 
