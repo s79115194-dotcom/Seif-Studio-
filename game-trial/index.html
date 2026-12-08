@@ -805,6 +805,9 @@ body.text-xl #screen-settings .switch.on::after { transform: translateX(-30px); 
 
 /* قاعدة: التحكم الأساسي في الدور يفضل ظاهر فوق شريط التنقل من غير سكرول */
 .content:has(#screen-play.active) { overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: calc(var(--nav-h) + 14px); }
+/* «مين اللاعب؟»: زر «اللاعب اللي بعده» ملزوق تحت شاشة اللعب فوق شريط التنقل،
+   عشان يفضل ظاهر حتى لو التلات تلميحات + كارت الكشف طوال شاشة الموبايل */
+.play-cta { position: sticky; bottom: 0; z-index: 6; padding: 8px 0 2px; background: var(--bg); }
 #screen-play.active {
   display: flex;
   flex-direction: column;
@@ -868,7 +871,7 @@ body.text-xl #screen-settings .switch.on::after { transform: translateX(-30px); 
   .modal { border-radius: var(--r-lg); }
 }
 .modal h3 { font-size: 18px; margin-bottom: 6px; }
-.modal .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+.modal .modal-actions { display: flex; gap: 10px; margin-top: 16px; position: sticky; bottom: 0; background: var(--card); padding: 10px 0 2px; }
 .modal .modal-actions .btn { flex: 1; }
 
 /* ------------------------------------------------------------------ *
@@ -1374,6 +1377,11 @@ body.text-xl #screen-settings .switch.on::after { transform: translateX(-30px); 
 .guide .g-ico { font-size: 17px; line-height: 1.4; }
 .guide b { display: block; font-size: 14px; color: #5b3fa8; margin-bottom: 2px; }
 .guide ol { margin: 4px 0 0; padding-inline-start: 18px; }
+/* خطوات مرقّمة: الرقم في أول السطر (يمين) والنص بعده. مش <ol> لأن ماركر
+   الليستة في RTL بيطلع في آخر السطر على الشمال مهما اتغيّر list-style-position */
+.g-steps { display: grid; gap: 4px; margin: 4px 0 0; }
+.g-step { display: flex; gap: 6px; align-items: flex-start; }
+.g-step .g-num { flex: 0 0 auto; font-weight: 800; color: var(--violet-700); }
 .guide li { margin-bottom: 3px; }
 
 /* وقت اللعب التوست يطلع فوق، عشان ما يغطّيش الورق */
@@ -1615,6 +1623,99 @@ body.dark #screen-room.myside-room .chip.yellow { background: #453919; color: #f
 /* الوضع الليلي في كل الألعاب: شريط «متصل» وبانر النجاح كانوا فاتحين جدًا */
 body.dark .banner.ok{background:#173f35;color:#8bf3c8;border-color:#23594a}
 body.dark .conn-pill{background:#17453a;color:#8bf3c8}
+
+/* ------------------------------------------------------------------ *
+ * إصلاحات الشاشات المشتركة (بتمس كل الـ٢٣ لعبة)
+ * ------------------------------------------------------------------ */
+
+/* ١) الوضع الداكن — كارت «تفاصيل اللعبة»:
+   التدرّج الأصلي بيخلص #fff ثابت عند ٦٠٪، وفي الوضع الداكن ده بيخلي نص الكارت
+   أبيض على خلفية بيضا. هنا التدرّج بيخلص على لون الكارت في الثيم الحالي.
+   متسكوب على شاشة التفاصيل بس (شاشات تانية بتستخدم .panel برضه). */
+body.dark #screen-details .panel {
+  background: linear-gradient(160deg, var(--violet-100), var(--card) 60%);
+}
+/* الشيبس جوه نفس الكارت ألوانها كانت محسوبة على كارت أبيض */
+body.dark #screen-details .panel .chip { color: #d9cdf3; }
+body.dark #screen-details .panel .chip.mint { color: #8bf3c8; }
+body.dark #screen-details .panel .chip.pink { color: #ffb9d5; }
+body.dark #screen-details .panel .chip.yellow { color: #ffdf8a; }
+body.dark #screen-details .panel .chip.gray { color: #d9cdf3; }
+
+/* صفوف الشرح (مكوّن مشترك: شاشة التفاصيل وشيت «إزاي نلعب؟») في الوضع الداكن
+   كانت كروت بيضا بخلفية #fff ثابتة ونص غامق. بقيت كروت غامقة بنفس المقاس
+   والمسافات، لون بس، والوضع العادي زي ما هو. */
+body.dark .guide .g-row {
+  background: var(--violet-100);
+  border-color: var(--line);
+  color: var(--ink-soft);
+}
+body.dark .guide b { color: #c9b3ff; }
+
+/* ٢) «غرفة جديدة» — صف عدد اللاعبين:
+   كان بيلف فخيار ٨ يقع لوحده على ٣٦٠px. بقى صف واحد: أعمدة ٤٤px (أقل مقاس
+   لمس مريح في التطبيق) بتتوزع على عرض الشاشة، وأي عدد أكبر بيلف عادي. */
+#screen-create #count-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, 44px);
+  justify-content: space-between;
+  gap: 8px 0;
+}
+#screen-create #count-row .opt {
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+}
+
+/* ٣) شيت «إزاي نلعب؟» — إغلاق ظاهر دايمًا:
+   X في هيدر ثابت فوق و«تمام» مثبت تحت، والمحتوى هو اللي بيتحرك بينهم.
+   :has بتسكوب الشكل ده على الشيت اللي فيه .guide-head بس، فباقي المودالات زي ما هي. */
+#modal-box:has(> .guide-head) {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+.guide-head {
+  display: flex; align-items: center; gap: 10px;
+  flex: 0 0 auto;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.guide-head h3 { flex: 1; min-width: 0; margin: 0; font-size: 17px; }
+.guide-x {
+  flex: 0 0 auto;
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+.guide-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 12px 16px;
+}
+.guide-foot {
+  flex: 0 0 auto;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+}
+.guide-foot .modal-actions { margin-top: 0; }
+
 
 </style>
 </head>
@@ -2768,10 +2869,10 @@ const GAMES = {
       players: 'من ٢ لـ ٨ لاعبين، وكل واحد بيلعب في دوره.',
       turn: ['كل دور بيطلع لاعب كورة، وبيظهر أول تلميح عنه لوحده.',
         'صاحب الدور بيكتب اسم اللاعب ويخمّن، والباقي مستنيين.',
-        'لو التخمين غلط، أو دوس على «اديني تلميح تاني»، التلميح اللي بعده بيظهر.',
+        'لو التخمين غلط، أو دوس على «إدّيني تلميح تاني»، التلميح اللي بعده بيظهر.',
         'لما يعرف اللاعب، اسمه بيظهر للكل، والمضيف بيدوس «اللاعب اللي بعده».'],
       scoring: '٥ نقط من أول تلميح، ٤ من التاني، ٣ من التالت. ولو التلات تلميحات خلصوا ولسه مش عارف، مفيش نقط.',
-      end: '٣ لاعبين لكل واحد، وبعدهم اللي معاه أكتر نقط يكسب.',
+      end: '٣ أدوار لكل لاعب، وبعدهم اللي معاه أكتر نقط يكسب.',
       example: 'عرفه من أول تلميح = ٥ نقط. غلط مرة وعرفه من التاني = ٤ نقط. خلص التلات تلميحات من غير ما يعرفه = ٠.',
     },
     id: 'who',
@@ -2784,12 +2885,12 @@ const GAMES = {
     short: 'تلميحات عن لاعب كورة واحد بتظهر واحدة ورا التانية — خمّن اسمه بدري وخد نقط أكتر.',
     howTo: [
       'كل دور بيطلع لاعب كورة، وبيظهر أول تلميح عنه لوحده.',
-      'التلميح الأول بيوصف مركزه وجيله، وبعده النادي اللي لعب فيه، وبعده بلده.',
-      'صاحب الدور بيكتب اسم اللاعب ويخمّن. لو غلط، أو دوس على «اديني تلميح تاني»، التلميح اللي بعده بيظهر.',
+      'التلميح الأول بيوصف مركزه وجيله، وبعده النادي اللي لعب فيه، وبعده جنسيته (مصري، سنغالي...).',
+      'صاحب الدور بيكتب اسم اللاعب ويخمّن. لو غلط، أو دوس على «إدّيني تلميح تاني»، التلميح اللي بعده بيظهر.',
       'النقط: ٥ من أول تلميح، ٤ من التاني، ٣ من التالت.',
       'لو التلات تلميحات خلصوا ولسه مش عارف، الدور بيخلص من غير نقط واسم اللاعب بيظهر.',
-      'الدور بيلف على اللاعبين، ٣ لاعبين لكل واحد.',
-      'التلميحات مكتوبة ومتراجعة من بيانات اللاعبين على ويكيبيديا.'
+      'الدور بيلف على اللاعبين، ٣ أدوار لكل لاعب.',
+      'التلميحات مكتوبة ومُراجَعة من بيانات اللاعبين على ويكيبيديا.'
     ],
     settings: {}
   },
@@ -3379,7 +3480,9 @@ const S = {
   gate: null,
   timer: null,
   seenRev: 0,
-  lastRenderKey: ''
+  lastRenderKey: '',
+  roomHold: false,     // اللاعب داس رجوع من شاشة اللعب: شاشة الغرفة تفضل مفتوحة مهما وصل تحديث
+  lastPhase: null      // آخر مرحلة شوفناها للغرفة: منها بنعرف إن الماتش خلص دلوقتي
 };
 
 /* ------------------------------- التنقل ------------------------------- */
@@ -3503,7 +3606,7 @@ function renderHome() {
         <div class="lr-title">${esc(last.gameName)}</div>
         <div class="lr-sub">${fmtDate(last.at)} · ${playersLabel(last.playerCount)}</div>
       </div>
-      <span class="chip ${last.result === 'win' ? 'mint' : 'gray'}">${last.result === 'win' ? 'فوز' : 'خسارة'}</span>
+      <span class="chip ${last.result === 'win' ? 'mint' : 'gray'}">${last.result === 'win' ? 'فوز' : last.result === 'tie' ? 'تعادل' : 'خسارة'}</span>
     </div>` : `
     <div class="mt-24 empty">
       <div class="em-ico">🎈</div>
@@ -3626,7 +3729,7 @@ function guideSettingsLine(g) {
   if (g.id === 'autobis') return `${arD(st.rounds)} جولات، ومن غير وقت — الجولة بتقفل لما الكل يسلّم (في الأونلاين أول واحد يدوس الزرار بيقفلها للكل).`;
   if (g.id === 'proverb') return `٣ أمثال لكل لاعب، ومن غير وقت. المستوى: ${st.level === 'hard' ? 'صعب' : st.level === 'medium' ? 'متوسط' : 'سهل'}.`;
   if (g.id === 'rather') return '٥ أسئلة، وكل سؤال فيه اختيارين، ومن غير وقت.';
-  if (g.id === 'who') return 'من غير وقت. ٣ لاعبين لكل واحد، والنقط ٥ أو ٤ أو ٣ على حسب التلميح اللي عرف منه اللاعب.';
+  if (g.id === 'who') return 'من غير وقت. النقط ٥ أو ٤ أو ٣ على حسب التلميح اللي عرف منه اللاعب.';
   if (g.id === 'act') return 'لعبة فريقين، وكل دور ٦٠ ثانية. مفيش إعدادات تانية في الغرفة.';
   if (g.id === 'imposter') return 'إمبوستر واحد، وجولة لكل لاعب، والكلام لفّتين. المضيف يقدر يقفل الماتش في أي وقت.';
   if (g.id === 'kataflam') return '١٠ أسئلة، ٢٥ ثانية للسؤال، ومن غير إعدادات تانية.';
@@ -3634,6 +3737,14 @@ function guideSettingsLine(g) {
   if (g.id === 'whoami') return 'اسم مشهور على جبهة كل لاعب، من غير وقت. الماتش بيخلص لما كل اللاعبين يعرفوا أسماءهم، وأول واحد عرف هو الكسبان.';
   if (g.id === 'auction') return 'المضيف بيختار المود، وكل واحد بيبدأ بميزانية ١٠٠ مليون، و٣٠ ثانية لكل كارت. مفيش إعدادات تانية في الغرفة.';
   return '٥٢ ورقة، والسحب مع عقارب الساعة.';
+}
+
+/* قايمة مرقّمة بأرقام عربية: كل خطوة في صف، والرقم في أوله (يمين) */
+function stepsHTML(list, style) {
+  const items = (list || []).filter(Boolean);
+  if (!items.length) return '';
+  return `<div class="g-steps"${style ? ` style="${style}"` : ''}>${items.map((t, i) =>
+    `<div class="g-step"><span class="g-num">${arD(i + 1)}.</span><span>${esc(t)}</span></div>`).join('')}</div>`;
 }
 
 function guideHTML(g) {
@@ -3644,7 +3755,7 @@ function guideHTML(g) {
   const row = (ico, t, body) => `<div class="g-row"><span class="g-ico">${ico}</span><div><b>${t}</b><div>${body}</div></div></div>`;
   /* turn ممكن ييجي نص واحد أو مصفوفة خطوات — بنحوّله لمصفوفة دايمًا */
   const turnList = Array.isArray(gd.turn) ? gd.turn : (gd.turn ? [gd.turn] : []);
-  const turn = turnList.length ? `<ol>${turnList.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : '';
+  const turn = stepsHTML(turnList);
   /* «مثال:» مكتوبة في عنوان السطر، فبنشيلها من أول النص لو مكررة */
   const exTxt = (gd.example || '').replace(/^\s*مثال\s*:\s*/, '');
   /* ألعاب الأسئلة مالها توزيع ولا ورق، فالعنوان والأيقونة بيتغيروا */
@@ -3666,8 +3777,15 @@ function showGuide(gid) {
   const g = GAMES[gid];
   if (!g) return;
   const host = $('#modal-host');
-  $('#modal-box').innerHTML = `<h3>${esc(g.name)} — إزاي نلعب</h3>${guideHTML(g)}
-    <div class="modal-actions"><button class="btn btn-primary" data-act="ok">تمام</button></div>`;
+  /* زر الإغلاق (X) فوق و«تمام» تحت مثبتين بره منطقة التمرير، فالشيت بيتقفل
+     من غير ما حد ينزل لآخر المحتوى. المحتوى نفسه (guideHTML) زي ما هو. */
+  $('#modal-box').innerHTML = `
+    <div class="guide-head">
+      <h3>${esc(g.name)} — إزاي نلعب</h3>
+      <button class="guide-x" data-act="ok" aria-label="إغلاق">✕</button>
+    </div>
+    <div class="guide-body">${guideHTML(g)}</div>
+    <div class="guide-foot"><div class="modal-actions"><button class="btn btn-primary" data-act="ok">تمام</button></div></div>`;
   host.classList.add('open');
   $('#modal-box').onclick = e => {
     const b = e.target.closest('[data-act]');
@@ -3748,7 +3866,7 @@ function renderCreate() {
       ? 'غرفة أونلاين: هيتعمل كود تبعته لأصحابك، وكل واحد يفتح اللعبة على جهازه.'
       : (g.min === g.max
         ? `لعب على الجهاز ده: ${arD(g.min)} لاعبين على نفس الشاشة.`
-        : `لعب على الجهاز ده: كل اللاعبين هيشاركوا نفس الشاشة (من ${arD(g.min)} لـ ${arD(g.max)} لاعب).`)}</div>
+        : `لعب على الجهاز ده: كل اللاعبين هيشاركوا نفس الشاشة (من ${arD(g.min)} لـ ${arD(g.max)} لاعبين).`)}</div>
     </div>
 
     <div class="field">
@@ -4139,9 +4257,7 @@ function renderRules() {
   $('#screen-rules').innerHTML = `
     <div class="panel"><h2>${g.icon} ${esc(g.name)}</h2><p class="muted small mb-0">القواعد المستخدمة في اللعبة</p></div>
     <div class="card mt-16">
-      <ol style="margin:0;padding-inline-start:20px;line-height:1.9;font-size:14.5px">
-        ${((S.room && S.room.meta && S.room.meta.mode === 'local' && g.howToLocal) ? g.howToLocal : g.howTo).map(l => `<li>${esc(l)}</li>`).join('')}
-      </ol>
+      ${stepsHTML((S.room && S.room.meta && S.room.meta.mode === 'local' && g.howToLocal) ? g.howToLocal : g.howTo, 'line-height:1.9;font-size:14.5px')}
     </div>
   `;
 }
@@ -4229,7 +4345,6 @@ function isHost() {
 
 function playersLabel(n) {
   if (n === 1) return 'لاعب واحد';
-  if (n === 2) return 'لاعبين';
   if (n >= 11) return arD(n) + ' لاعب';
   return arD(n) + ' لاعبين';
 }
@@ -4599,7 +4714,7 @@ function attachRoom(code) {
       const ph = S.room.state.phase;
       const onOld = S.screen === 'room' || S.screen === 'results';
       const goNow = ph === 'playing' || ph === 'roundEnd' || (ph === 'finished' && S.screen === 'room');
-      if (onOld && goNow && myPlayers().some(p => S.room.players && S.room.players[p.id])) {
+      if (!S.roomHold && onOld && goNow && myPlayers().some(p => S.room.players && S.room.players[p.id])) {
         show('play', { replace: true });
       }
     }
@@ -4656,6 +4771,8 @@ function refreshMyHandSubscriptions() {
 }
 
 function detachRoom() {
+  /* القفل بتاع «وقفة في الغرفة» بيتفك مع كل خروج أو دخول لغرفة */
+  S.roomHold = false;
   (S.unsubs || []).forEach(fn => { try { fn(); } catch (e) { } });
   S.unsubs = [];
   Object.values(S.handUnsubs || {}).forEach(fn => { try { fn(); } catch (e) { } });
@@ -4689,7 +4806,16 @@ function onRoomChange(key) {
     renderQueued = false;
     if (!S.room) return;
     const phase = S.room.state && S.room.state.phase;
-    if (S.screen === 'room' && phase && ['playing', 'roundEnd', 'finished'].includes(phase)) {
+    /* القفل بيتفك لما الغرفة ترجع للانتظار، أو لما الماتش يخلص وإحنا لسه واقفين في
+       الغرفة (عشان شاشة النتيجة تظهر) — بس مش لما اللاعب راجع من النتيجة بنفسه */
+    const prevPhase = S.lastPhase;
+    S.lastPhase = phase;
+    /* «مين اللاعب؟»: لو الدور واقف على لاعب خرج، المضيف ينقله للي بعده —
+       حتى لو هو واقف في الغرفة مش في شاشة اللعب */
+    if (phase === 'playing' && isHost() && S.room.meta && S.room.meta.gameId === 'who') whoSkipGoneTurn();
+    if (phase !== 'playing' && phase !== 'roundEnd' && phase !== 'finished') S.roomHold = false;
+    if (phase === 'finished' && prevPhase && prevPhase !== 'finished') S.roomHold = false;
+    if (S.screen === 'room' && phase && ['playing', 'roundEnd', 'finished'].includes(phase) && !S.roomHold) {
       show('play', { replace: true });
       return;
     }
@@ -4864,7 +4990,7 @@ function renderRoom() {
       if (S.room.meta && S.room.meta.status === 'playing') { toast('المباراة شغالة — مش بنضيف لاعبين في نصها', 'err'); return; }
       addPlayersFlow(); return;
     }
-    if (act === 'resume') { show('play', { replace: true }); }
+    if (act === 'resume') { S.roomHold = false; show('play', { replace: true }); }
     if (act === 'start') startMatch();
     if (act === 'leave') {
       const playing = !!(S.room && S.room.meta && S.room.meta.status === 'playing');
@@ -5193,6 +5319,7 @@ async function startMatch() {
     else if (MELD_GAMES[g.id]) await startMeldGame(g.id, players);
     /* الغرفة تعرف إن الماتش بدأ: بيمنع «ابدأ المباراة» و«إزالة» وسط اللعب */
     try { await S.db.update({ [`rooms/${S.room.code}/meta/status`]: 'playing' }); } catch (e) { }
+    S.roomHold = false;
     show('play', { replace: true });
   } catch (e) {
     console.error(e);
@@ -5413,7 +5540,11 @@ function renderResults() {
 
     ${!isHost() && entry.gameId === 'myside' ? '<div class="tiny muted center mt-8">المضيف هو اللي بيبدأ مباراة تانية من زرار «العبوا تاني».</div>' : ''}
     <div class="results-actions">
-      ${isHost() ? `<button class="btn btn-primary btn-lg btn-block" data-act="again">العبوا تاني</button>` : ''}
+      ${isHost()
+        ? `<button class="btn btn-primary btn-lg btn-block" data-act="again">العبوا تاني</button>`
+        : (entry.gameId === 'who'
+          ? `<div class="banner info"><span>⏳</span><div>المضيف هو اللي يعيد المباراة. استنى، وهتلاقي جولة جديدة لما يبدأها.</div></div>`
+          : '')}
       <div class="results-minor">
         <button class="btn btn-ghost btn-sm" data-act="history">سجل مبارياتك</button>
         <button class="btn btn-ghost btn-sm" data-act="home">رجوع للرئيسية</button>
@@ -9617,13 +9748,17 @@ function renderYesNo(node) {
 
 /* ========================= مين اللاعب؟ ========================= */
 /* القواعد من لعبة «مين اللاعب؟» (egyptaway): تلميحات عن لاعب كورة واحد بتظهر
-   واحدة ورا التانية، وكل غلطة أو دوسة على «اديني تلميح تاني» بتفتح التلميح اللي
+   واحدة ورا التانية، وكل غلطة أو دوسة على «إدّيني تلميح تاني» بتفتح التلميح اللي
    بعده، والنقط بتقل كل ما اللاعب يتعرف متأخر. التلميحات من بنك مكتوب ومتراجع
    من بيانات اللاعبين على ويكيبيديا — من غير صور. */
 
-const WHO_HINTS = 3;            /* ٣ تلميحات لكل لاعب: الوصف، النادي، البلد */
-const WHO_ROUNDS = 3;           /* ٣ لاعبين لكل واحد في الماتش */
+const WHO_HINTS = 3;            /* ٣ تلميحات لكل لاعب: الوصف، النادي، الجنسية */
+const WHO_ROUNDS = 3;           /* ٣ أدوار لكل لاعب في الماتش */
 const WHO_POINTS = [5, 4, 3];   /* نقط التلميح الأول والتاني والتالت */
+/* لافتة كل تلميح: الأول وصف اللاعب، والتاني النادي، والتالت الجنسية */
+const WHO_HINT_LABEL = ['', 'النادي', 'الجنسية'];
+/* ترتيب التلميح بالكلام بدل الرقم: «من التلميح التالت» مش «من التلميح ٣» */
+const WHO_HINT_ORD = ['الأول', 'التاني', 'التالت'];
 
 const WHO_PLAYERS = [
   { n: "محمد صلاح", h: ["جناح بيلعب على اليمين، فاز بدوري أبطال أوروبا وكأس العالم للأندية، ومن أفضل اللاعبين في تاريخ الدوري الإنجليزي.", "ليفربول", "مصري"] },
@@ -9634,7 +9769,7 @@ const WHO_PLAYERS = [
   { n: "يايا توريه", h: ["لاعب وسط قوي جدًا، فاز بدوري أبطال أوروبا والدوري في إنجلترا وإسبانيا، وسجل أهداف حاسمة في الماتشات الكبيرة.", "مانشستر سيتي", "إيفواري"] },
   { n: "جورج ويا", h: ["مهاجم سريع، فاز بالكرة الذهبية سنة ١٩٩٥ وأفضل لاعب في العالم في نفس السنة.", "ميلان", "ليبيري"] },
   { n: "روجيه ميلا", h: ["مهاجم رقص عند الراية في كأس العالم ١٩٩٠، وسجل في المونديال وهو عنده ٤٢ سنة.", "مونبلييه", "كاميروني"] },
-  { n: "نواكوو كانو", h: ["مهاجم طويل، فاز بدوري أبطال أوروبا وهو صغير مع فريق هولندي، وكسب أولمبياد ١٩٩٦ مع منتخبه.", "أرسنال", "نيجيري"] },
+  { n: "نوانكو كانو", h: ["مهاجم طويل، فاز بدوري أبطال أوروبا وهو صغير مع فريق هولندي، وكسب أولمبياد ١٩٩٦ مع منتخبه.", "أرسنال", "نيجيري"] },
   { n: "جاي جاي أوكوتشا", h: ["لاعب وسط فنّان، كسب أولمبياد ١٩٩٦ وكان قائد منتخبه.", "بولتون", "نيجيري"] },
   { n: "عبيدي بيليه", h: ["لاعب وسط مهاجم، فاز بدوري أبطال أوروبا ١٩٩٣ واختير أفضل لاعب في القارة ٣ مرات ورا بعض.", "مارسيليا", "غاني"] },
   { n: "محمد أبو تريكة", h: ["صانع ألعاب فاز بكأس الأمم الأفريقية مرتين، وسجل هدف التتويج في نهائي ٢٠٠٨.", "الأهلي", "مصري"] },
@@ -9650,9 +9785,9 @@ const WHO_PLAYERS = [
   { n: "أحمد حسن", h: ["لاعب وسط عنده أكبر عدد مباريات دولية في تاريخ منتخبه، وفاز بكأس الأمم الأفريقية ٤ مرات.", "الأهلي", "مصري"] },
   { n: "وائل جمعة", h: ["قلب دفاع صلب، فاز بكأس الأمم الأفريقية ٣ مرات ورا بعض مع منتخبه.", "الأهلي", "مصري"] },
   { n: "محمد بركات", h: ["لاعب وسط مهاجم معروف بالمراوغة، فاز بكأس الأمم الأفريقية ٢٠٠٦ وكان أساسي في تشكيل منتخبه في البطولة.", "الأهلي", "مصري"] },
-  { n: "عماد متعب", h: ["مهاجم صريح بيعرف يضرب بالراس، فاز بكأس الأمم الأفريقية ٣ مرات ورا بعض، وكان من أهم مهاجمي جيله في بلده.", "الأهلي", "مصري"] },
+  { n: "عماد متعب", h: ["مهاجم صريح بيعرف يضرب بالرأس، فاز بكأس الأمم الأفريقية ٣ مرات ورا بعض، وكان من أهم مهاجمي جيله في بلده.", "الأهلي", "مصري"] },
   { n: "أحمد فتحي", h: ["ظهير أيمن بيلعب في أي مركز، فاز بكأس الأمم الأفريقية ٣ مرات ورا بعض، ولعب في الدوري الإنجليزي.", "الأهلي", "مصري"] },
-  { n: "وليد سليمان", h: ["بدأ من أندية صغيرة (بتروجيت وإنبي) ووصل لناديه الكبير متأخر، وفاز معاه بدوري أبطال أفريقيا كذا مرة.", "الأهلي", "مصري"] },
+  { n: "وليد سليمان", h: ["جناح بدأ من أندية صغيرة (بتروجيت وإنبي) ووصل لناديه الكبير متأخر، وفاز معاه بدوري أبطال أفريقيا كذا مرة.", "الأهلي", "مصري"] },
   { n: "عبد الله السعيد", h: ["صانع ألعاب شاطر في الكرات الثابتة، فاز بدوري أبطال أفريقيا مع ناديه، ولعب في فنلندا شهرين على سبيل الإعارة سنة ٢٠١٨.", "الأهلي", "مصري"] },
   { n: "شيكابالا", h: ["جناح مهاري قائد فريقه وأكتر لاعب تتويجًا في تاريخه، وفاز معاه بالدوري ٤ مرات.", "الزمالك", "مصري"] },
   { n: "حازم إمام", h: ["صانع ألعاب لعب في الدوري الإيطالي في التسعينيات (أودينيزي)، وقضى أغلب مسيرته في نادي واحد في بلده.", "الزمالك", "مصري"] },
@@ -9664,7 +9799,7 @@ const WHO_PLAYERS = [
   { n: "الحاج ضيوف", h: ["مهاجم وجناح لعب في إنجلترا سنين، واختير أفضل لاعب في القارة مرتين، ووصل لنهائي كأس الأمم ٢٠٠٢.", "ليفربول", "سنغالي"] },
   { n: "محمد كالون", h: ["مهاجم لعب في إيطاليا سنين طويلة وسجل في الكالتشيو كتير، وكان من أشهر مهاجمي القارة في بداية الألفينات.", "إنتر ميلان", "سيراليوني"] },
   { n: "أسامواه جيان", h: ["مهاجم سريع، هداف تاريخي لمنتخبه، وسجل في كأس العالم ٢٠١٠.", "سندرلاند", "غاني"] },
-  { n: "سولي مونتاري", h: ["لاعب وسط قوي، فاز بدوري أبطال أوروبا ٢٠١٠ ووصل مع منتخبه لدور الـ٨ في كأس العالم ٢٠١٠.", "إنتر ميلان", "غاني"] },
+  { n: "سولي مونتاري", h: ["لاعب وسط قوي، فاز بدوري أبطال أوروبا ٢٠١٠ ووصل مع منتخبه لدور الـ ٨ في كأس العالم ٢٠١٠.", "إنتر ميلان", "غاني"] },
   { n: "توني يبواه", h: ["مهاجم قوي سجل أهداف جميلة في الدوري الإنجليزي في التسعينيات، ولعب في ألمانيا سنين.", "ليدز يونايتد", "غاني"] },
   { n: "حسام عشور", h: ["لاعب وسط مدافع قضى ١٧ سنة في نادي واحد وفاز بدوري أبطال أفريقيا كذا مرة.", "الأهلي", "مصري"] },
   { n: "سيد معوض", h: ["ظهير أيسر لعب ٤ شهور في الدوري التركي، وفاز بكأس الأمم الأفريقية ٢٠٠٨ و٢٠١٠، ولعب كأس العالم للأندية ٣ مرات.", "الأهلي", "مصري"] },
@@ -9677,7 +9812,7 @@ const WHO_PLAYERS = [
   { n: "طارق السعيد", h: ["صانع ألعاب لعب في بلجيكا موسم واحد، وفاز بالبطولة العربية مع نادي واحد ودوري أبطال أفريقيا مع التاني.", "الزمالك", "مصري"] },
   { n: "أحمد عيد عبد الملك", h: ["لاعب وسط مهاجم قضى ٨ سنين في نادي صغير في بلده، وفاز بكأس مصر مرتين.", "حرس الحدود", "مصري"] },
   { n: "شريف إكرامي", h: ["حارس مرمى لعب في هولندا وتركيا، ورجع بلده وفاز بدوري أبطال أفريقيا.", "الأهلي", "مصري"] },
-  { n: "عماد سليمان", h: ["مهاجم لعب في السبعينات والتمانينات والتسعينات، وقضى ١٧ سنة في نادي واحد في بلده.", "الإسماعيلي", "مصري"] },
+  { n: "عماد سليمان", h: ["مهاجم لعب في السبعينات والثمانينات والتسعينات، وقضى ١٧ سنة في نادي واحد في بلده.", "الإسماعيلي", "مصري"] },
   { n: "محمد ناجي جدو", h: ["مهاجم سجل هدف التتويج بكأس الأمم الأفريقية ٢٠١٠، ولعب في دوري الدرجة الأولى الإنجليزي على سبيل الإعارة (هال سيتي ٢٠١٣).", "الأهلي", "مصري"] },
   { n: "فلافيو أمارو", h: ["مهاجم رأس حربة، كان هداف الدوري في بلد عربي في موسم، وفاز مع ناديه بألقاب محلية وقارية.", "الأهلي", "أنغولي"] },
   { n: "جيلبرتو", h: ["لاعب وسط وجناح أيسر لعب ٨ سنين في نادي واحد في بلد عربي، ولعب كأس العالم للأندية مرتين ورا بعض.", "الأهلي", "أنغولي"] },
@@ -9706,8 +9841,8 @@ function whoTurnPid(pub) {
   return order[(pub.turn || 0) % order.length];
 }
 
-/* بنقارن الاسم بعد ما نشيل التشكيل ونوحّد الحروف، وبنقبل اسم العيلة لوحده
-   (مثلًا «صلاح» لمحمد صلاح) عشان الخمّان ما يتعاقبش على الإملاء. */
+/* بنقارن الاسم بعد ما نشيل التشكيل ونوحّد الحروف (أ/ا، ة/ه، ى/ي) عشان الخمّان
+   ما يتعاقبش على الإملاء — بس لازم الاسم كامل. جزء من الاسم مش تخمين صح. */
 function whoNorm(s) {
   return String(s == null ? '' : s)
     .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
@@ -9724,10 +9859,7 @@ function whoNorm(s) {
 function whoMatch(guess, answer) {
   const g = whoNorm(guess), a = whoNorm(answer);
   if (!g || !a) return false;
-  if (g === a) return true;
-  if (g.replace(/ /g, '').length >= 3 && a.endsWith(' ' + g)) return true;
-  if (g.endsWith(' ' + a)) return true;
-  return false;
+  return g === a;
 }
 
 async function startWho(players) {
@@ -9765,6 +9897,11 @@ async function whoGuess(text) {
   if (guess.length < 2) { toast('اكتب اسم اللاعب الأول', 'err'); return; }
   const hintIdx = pub.hintIdx || 0;
   const tries = pub.tries || [];
+  /* نفس الاسم الغلط ما يتقبلش تاني: التكرار مش بياخد تلميح ولا نقط */
+  if (tries.some(t => whoNorm(t) === whoNorm(guess))) {
+    toast('الاسم ده جربته خلاص — جرّب اسم تاني', 'err');
+    return;
+  }
   if (!sgLock('who:g:' + (pub.turn || 0) + ':' + hintIdx + ':' + tries.length)) return;
   const code = S.room.code;
   const next = JSON.parse(JSON.stringify(pub));
@@ -9795,7 +9932,7 @@ async function whoGuess(text) {
   await S.db.update(upd);
 }
 
-/* «اديني تلميح تاني» — تلميح جديد من غير تخمين */
+/* «إدّيني تلميح تاني» — تلميح جديد من غير تخمين */
 async function whoMoreHint() {
   const pub = whoPub();
   if (!pub || pub.phase !== 'guess') return;
@@ -9814,30 +9951,69 @@ async function whoMoreHint() {
   });
 }
 
+/* الدور اللي بعده على الترتيب، مع تخطي أي لاعب خرج من الغرفة */
+function whoNextLiveTurn(pub, liveIds) {
+  const order = pub.order || [], deck = pub.deck || [];
+  const n = order.length;
+  if (!n) return (pub.turn || 0);
+  let t = (pub.turn || 0) + 1;
+  while (t < deck.length && !liveIds.includes(order[t % n])) t += 1;
+  return t;
+}
+
+/* قفل الماتش: الكسبان (أو التعادل) وكتابة النتيجة */
+async function whoFinishMatch(pub) {
+  const code = S.room.code;
+  const players = allPlayers();
+  const sc = pub.scores || {};
+  const next = JSON.parse(JSON.stringify(pub));
+  next.phase = 'done'; next.roundPhase = 'done';
+  await S.db.update({ [`rooms/${code}/state/pub`]: next, [`rooms/${code}/state/rev`]: (S.room.state.rev || 0) + 1 });
+  if (!players.length) return;
+  const best = Math.max.apply(null, players.map(p => sc[p.id] || 0));
+  const winners = players.filter(p => (sc[p.id] || 0) === best).map(p => p.id);
+  await new Promise(r => setTimeout(r, 400));
+  await publishResults({
+    winnerIds: winners,
+    loserIds: players.filter(p => !winners.includes(p.id)).map(p => p.id),
+    rows: players.map(p => ({ id: p.id, score: sc[p.id] || 0 })),
+    matchId: `who_${S.room.meta.startedAt}`,
+    /* تعادل: أكتر من واحد على أعلى نقطة — مفيش كسبان، فمفيش فوز يتسجل.
+       ولو الكل على ٠ بردو تعادل، مش فوز ولا خسارة. */
+    tie: winners.length > 1
+  });
+  await S.db.update({ [`rooms/${code}/state/phase`]: 'finished', [`rooms/${code}/state/rev`]: (S.room.state.rev || 0) + 2 });
+}
+
+/* الدور واقف على لاعب خرج من الغرفة: بننقله للي بعده على طول، وإلا الشاشة
+   بتفضل «دور ...» من غير خانة كتابة ولا زرار، والماتش بيتجمّد للأبد */
+async function whoSkipGoneTurn() {
+  const pub = whoPub();
+  if (!pub || pub.phase !== 'guess' || !isHost()) return;
+  const pid = whoTurnPid(pub);
+  const live = allPlayers().map(p => p.id);
+  if (!pid || live.includes(pid) || !live.length) return;
+  if (!sgLock('who:skip:' + (pub.turn || 0), 1500)) return;
+  const t = whoNextLiveTurn(pub, live);
+  if (t >= (pub.deck || []).length) { await whoFinishMatch(pub); return; }
+  const next = JSON.parse(JSON.stringify(pub));
+  next.turn = t; next.phase = 'guess'; next.roundPhase = 'guess';
+  next.hintIdx = 0; next.tries = []; next.last = { kind: 'skip' };
+  whoDraft = '';
+  await S.db.update({
+    [`rooms/${S.room.code}/state/pub`]: next,
+    [`rooms/${S.room.code}/state/turnPlayerId`]: whoTurnPid(next),
+    [`rooms/${S.room.code}/state/rev`]: (S.room.state.rev || 0) + 1
+  });
+}
+
 async function whoNext() {
   const pub = whoPub();
   if (!pub || pub.phase !== 'reveal' || !isHost()) return;
   const code = S.room.code;
   const deck = pub.deck || [];
-  const nextTurn = (pub.turn || 0) + 1;
-  if (nextTurn >= deck.length) {
-    const players = allPlayers();
-    const sc = pub.scores || {};
-    const best = Math.max.apply(null, players.map(p => sc[p.id] || 0));
-    const winners = players.filter(p => (sc[p.id] || 0) === best).map(p => p.id);
-    const next = JSON.parse(JSON.stringify(pub));
-    next.phase = 'done'; next.roundPhase = 'done';
-    await S.db.update({ [`rooms/${code}/state/pub`]: next, [`rooms/${code}/state/rev`]: (S.room.state.rev || 0) + 1 });
-    await new Promise(r => setTimeout(r, 400));
-    await publishResults({
-      winnerIds: winners,
-      loserIds: players.filter(p => !winners.includes(p.id)).map(p => p.id),
-      rows: players.map(p => ({ id: p.id, score: sc[p.id] || 0 })),
-      matchId: `who_${S.room.meta.startedAt}`
-    });
-    await S.db.update({ [`rooms/${code}/state/phase`]: 'finished', [`rooms/${code}/state/rev`]: (S.room.state.rev || 0) + 2 });
-    return;
-  }
+  const nextTurn = whoNextLiveTurn(pub, allPlayers().map(p => p.id));
+  if (nextTurn >= deck.length) { await whoFinishMatch(pub); return; }
   const next = JSON.parse(JSON.stringify(pub));
   next.phase = 'guess'; next.roundPhase = 'guess';
   next.turn = nextTurn;
@@ -9864,35 +10040,49 @@ function renderWho(node) {
   const mine = myPlayers().some(p => p.id === pid);
   const card = whoCard(pub);
   const hintIdx = pub.hintIdx || 0;
+  /* الدور واقف على لاعب خرج من الغرفة: المضيف بينقله للي بعده على طول */
+  if (pub.phase === 'guess' && pid && !turnP && isHost()) whoSkipGoneTurn();
   const pts = WHO_POINTS[Math.min(hintIdx, WHO_POINTS.length - 1)];
   const tries = pub.tries || [];
   if (whoDraftTurn !== turn) { whoDraft = ''; whoDraftTurn = turn; }
-  const scoreRow = players.map(p => `<span class="chip" style="margin:3px;font-size:14px;padding:7px 12px">${esc(p.name)} <b style="font-size:16px">${arD(((pub.scores || {})[p.id]) || 0)}</b> نقطة</span>`).join('');
+  const scoreRow = players.map(p => `<span class="chip" style="margin:3px;font-size:14px;padding:7px 12px">${esc(p.name)} <b style="font-size:16px">${arD(((pub.scores || {})[p.id]) || 0)}</b> نقط</span>`).join('');
   const head = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">إزاي نلعب؟</button></div>
     <div class="section-title"><h3>مين اللاعب؟</h3><span class="chip gray">دور ${esc(turnName)} · ${arD(turn + 1)} من ${arD(deck.length)}</span></div>`;
+  /* التلميح التاني والتالت بيطلعوا كلمة واحدة (النادي/الجنسية)، فبنكتب اللافتة
+     جنب الكلمة نفسها عشان تبقى مفهومة من غير ما ترجع للدليل */
   const hintsHTML = card ? card.h.slice(0, hintIdx + 1).map((h, i) => `
     <div class="card mt-8">
       <div class="tiny muted">تلميح ${arD(i + 1)}</div>
-      <div class="bold mt-4" style="line-height:1.8;font-size:16px">${esc(h)}</div>
+      <div class="bold mt-4" style="line-height:1.8;font-size:16px">${WHO_HINT_LABEL[i] ? `${WHO_HINT_LABEL[i]}: ` : ''}${esc(h)}</div>
     </div>`).join('') : '';
 
   if (pub.phase === 'guess') {
+    /* وضع الجهاز الواحد: بوابة «مرر الجهاز» قبل ما تفتح خانة الكتابة، عشان اللي
+       ماسك الموبايل ما يكتبش بدل صاحب الدور (زي باقي الألعاب) */
+    if (mine && S.activePlayerId !== pid) {
+      S.activePlayerId = pid;
+      if (!S.gate) openGate(pid, 'turn').then(() => renderPlay());
+    }
+    if (!mine && S.activePlayerId) S.activePlayerId = null;
+    const canGuess = mine && S.activePlayerId === pid && !S.gate;
+    const skipNote = (pub.last && pub.last.kind === 'skip')
+      ? `<div class="banner info"><span>👋</span><div>لاعب خرج من المباراة — الدور اتخطاه.</div></div>` : '';
     const triesTxt = tries.length ? tries.join('، ') : '';
     const lastHint = hintIdx + 1 >= WHO_HINTS;
-    const body = mine
+    const body = canGuess
       ? `<div class="card">
-          <div class="row-between"><div class="bold">خمّن اسم اللاعب</div><span class="chip mint">${arD(pts)} نقطة</span></div>
+          <div class="row-between"><div class="bold">خمّن اسم اللاعب</div><span class="chip mint">${arD(pts)} نقط</span></div>
           <input class="input mt-8" id="who-in" maxlength="40" placeholder="اكتب الاسم هنا" autocomplete="off" autocorrect="off" spellcheck="false" value="${esc(whoDraft)}">
           <button class="btn btn-primary btn-block mt-8" data-act="wguess">خمّن</button>
-          ${lastHint ? '' : `<button class="btn btn-ghost btn-block mt-8" data-act="whint">اديني تلميح تاني (تلميح ${arD(hintIdx + 2)})</button>`}
+          ${lastHint ? '' : `<button class="btn btn-ghost btn-block mt-8" data-act="whint">إدّيني تلميح تاني (تلميح ${arD(hintIdx + 2)})</button>`}
           ${triesTxt ? `<div class="tiny muted mt-8">جربت: ${esc(triesTxt)} — مش هو.</div>` : ''}
-          <div class="tiny muted mt-8">${lastHint ? 'ده آخر تلميح — لو غلطت الدور بيخلص من غير نقط.' : `لو عرفته من التلميح ده تاخد ${arD(pts)} نقطة، ولو استنيت اللي بعده تاخد ${arD(pts - 1)}.`}</div>
+          <div class="tiny muted mt-8">${lastHint ? 'ده آخر تلميح — لو غلطت الدور بيخلص من غير نقط.' : `لو عرفته من التلميح ده تاخد ${arD(pts)} نقط، ولو استنيت اللي بعده تاخد ${arD(pts - 1)} نقط.`}</div>
         </div>`
       : `<div class="card center"><div style="font-size:40px">⚽</div>
-          <div class="bold mt-8">${esc(turnName)} بيخمّن</div>
-          <div class="tiny muted mt-8">مستنيينه يعرف اسم اللاعب.</div>
+          <div class="bold mt-8">دور ${esc(turnName)}</div>
+          <div class="tiny muted mt-8">مستنيين التخمين.</div>
           ${triesTxt ? `<div class="tiny muted mt-8">جرب: ${esc(triesTxt)}</div>` : ''}</div>`;
-    node.innerHTML = `${head}${hintsHTML}${body}
+    node.innerHTML = `${head}${skipNote}${hintsHTML}${body}
       <div class="section-title" style="margin-top:6px"><h3>النقاط</h3></div>
       <div class="row wrap" style="gap:4px">${scoreRow}</div></div>`;
     node.onclick = async (e) => {
@@ -9915,19 +10105,32 @@ function renderWho(node) {
 
   const last = pub.last || { kind: 'out', answer: card ? card.n : '' };
   const ans = last.answer || (card ? card.n : '');
-  const verdict = last.kind === 'hit'
-    ? `<div class="card center"><div style="font-size:44px">🎯</div>
-        <div class="bold mt-8">${esc(turnName)} عرفه</div>
-        <div class="bold mt-8" style="font-size:20px">${esc(ans)}</div>
-        <div class="tiny muted mt-8">خد ${arD(last.pts || 0)} نقطة من التلميح ${arD((last.hintIdx || 0) + 1)}.</div></div>`
-    : `<div class="card center"><div style="font-size:44px">🤷</div>
-        <div class="bold mt-8">${esc(turnName)} معرفش</div>
-        <div class="bold mt-8" style="font-size:20px">اللاعب: ${esc(ans)}</div>
-        <div class="tiny muted mt-8">التلات تلميحات خلصوا، والدور من غير نقط.</div></div>`;
-  node.innerHTML = `${head}${hintsHTML}${verdict}
-    ${isHost() ? `<button class="btn btn-primary btn-block mt-12" data-act="whonext">${(turn + 1) >= deck.length ? 'النتيجة' : 'اللاعب اللي بعده'}</button>` : '<div class="tiny muted center mt-12">مستنيين المضيف</div>'}
+  /* الماتش خلص وهو بيكتب النتيجة: بدل ما نعرض كارت كشف مش حقيقي، نقول بنجهز النتيجة */
+  if (pub.phase === 'done') {
+    node.innerHTML = `${head}<div class="card center mt-12"><div class="tiny muted">بنجهز النتيجة...</div></div></div>`;
+    return;
+  }
+  /* كارت الكشف شكله واحد في الحالتين: أيقونة، سطر النتيجة، اسم اللاعب، والملاحظة.
+     صف واحد بدل كارت طويل، عشان زر «اللاعب اللي بعده» يفضل ظاهر */
+  const hit = last.kind === 'hit';
+  const verdict = `<div class="card">
+      <div class="row" style="gap:10px;align-items:center">
+        <div style="font-size:34px;line-height:1">${hit ? '🎯' : '🤷'}</div>
+        <div class="grow">
+          <div class="bold">${esc(turnName)} — ${hit ? 'إجابة صح' : 'مفيش إجابة'}</div>
+          <div class="bold" style="font-size:20px">اللاعب: ${esc(ans)}</div>
+        </div>
+      </div>
+      <div class="tiny muted mt-8">${hit
+        ? `خد ${arD(last.pts || 0)} نقط من التلميح ${WHO_HINT_ORD[Math.min(last.hintIdx || 0, WHO_HINT_ORD.length - 1)]}.`
+        : 'التلات تلميحات خلصوا، والدور من غير نقط.'}</div></div>`;
+  /* على شاشة الكشف مفيش تلميحات: التلميحات خدمت غرضها، والمساحة بتاعت شاشة
+     الموبايل محتاجة لاسم اللاعب وزر «اللاعب اللي بعده» — واللي بعده مايشوفش
+     تلميحات اللي قبله */
+  node.innerHTML = `${head}${verdict}
     <div class="section-title" style="margin-top:6px"><h3>النقاط</h3></div>
-    <div class="row wrap" style="gap:4px">${scoreRow}</div></div>`;
+    <div class="row wrap" style="gap:4px">${scoreRow}</div>
+    ${isHost() ? `<div class="play-cta"><button class="btn btn-primary btn-block" data-act="whonext">${(turn + 1) >= deck.length ? 'النتيجة' : 'اللاعب اللي بعده'}</button></div>` : '<div class="tiny muted center mt-12">مستنيين المضيف</div>'}</div>`;
   node.onclick = async (e) => {
     if (e.target.closest('[data-act="whonext"]')) await whoNext();
   };
@@ -10834,7 +11037,17 @@ function wireChrome() {
     const b = e.target.closest && e.target.closest('[data-act="guide"]');
     if (b && S.room && S.room.meta) showGuide(S.room.meta.gameId);
   }, true);
-  $('#btn-back').onclick = () => { if (S.screen === 'play') { leaveToRoom(); } else back(); };
+  $('#btn-back').onclick = () => {
+    if (S.screen === 'play') { leaveToRoom(); return; }
+    /* «مين اللاعب؟»: الرجوع من شاشة النتيجة بيرجع لأوضة الماتش، مش لصفحة تفاصيل
+       اللعبة — الغرفة بتفضل مفتوحة وأهلها بيعيدوا منها */
+    if (S.screen === 'results' && S.room && S.room.meta && S.room.meta.gameId === 'who') {
+      S.roomHold = true;
+      show('room', { replace: true });
+      return;
+    }
+    back();
+  };
   $('#conn-state').onclick = () => { if (!S.online) toast('من غير إنترنت — مفيش اتصال متاح', 'err'); };
   const nav = $('#bottomnav');
   nav.onclick = e => {
@@ -10847,7 +11060,9 @@ function wireChrome() {
 }
 
 function leaveToRoom() {
-  if (S.room) show('room', { replace: true });
+  /* رجوع من شاشة اللعب: بنعلّم إن اللاعب واقف في الغرفة بقصده، عشان تحديث
+     الحالة اللي بييجي بعدها ما يرجّعهوش للطاولة على طول (كان بيمسح الرجوع) */
+  if (S.room) { S.roomHold = true; show('room', { replace: true }); }
   else show('home', { replace: true });
 }
 
