@@ -1346,10 +1346,10 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
 .guide .g-row {
   display: flex; gap: 9px; align-items: flex-start;
   background: #fff; border: 1px solid #ece6f7; border-radius: 14px; padding: 10px 11px;
-  font-size: 13.5px; line-height: 1.75; color: #3a2c56;
+  font-size: 14.5px; line-height: 1.75; color: #3a2c56;
 }
 .guide .g-ico { font-size: 17px; line-height: 1.4; }
-.guide b { display: block; font-size: 13px; color: #5b3fa8; margin-bottom: 2px; }
+.guide b { display: block; font-size: 14px; color: #5b3fa8; margin-bottom: 2px; }
 .guide ol { margin: 4px 0 0; padding-inline-start: 18px; }
 .guide li { margin-bottom: 3px; }
 
@@ -1477,6 +1477,15 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
   padding: 0 16px 24px;
 }
 .abandon-pad .abandon-note { text-align: center; font-size: 13px; color: var(--muted, #6b6480); }
+
+/* شاشة تفاصيل اللعبة طويلة (٧ خانات + المثال + الإعدادات) — لازم تتزحلق
+   جوه مساحة الشاشة بدل ما الجزء اللي تحت يتقص ورا الناف بار */
+#screen-details {
+  max-height: calc(100vh - 150px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 18px;
+}
 
 </style>
 </head>
@@ -2234,7 +2243,7 @@ const GAMES = {
       goal: 'تجيب إجابات صح ومش مكررة أكتر من الباقي.',
       players: 'من ٢ لـ ٦، وكل واحد بيلعب على تليفونه في نفس الوقت.',
       deal: 'بنطلع حرف، وكل واحد يكتب كلمة لكل خانة بتبدأ بالحرف، زي ولد وبنت وبلد وحيوان.',
-      turn: ['الكل بيكتب في نفس اللحظة، وأول واحد يضغط «أتوبيس كومبليت» يقفل الجولة على الكل.'],
+      turn: ['الكل بيكتب في نفس الوقت، وأول واحد يضغط «أتوبيس كومبليت» يقفل الجولة على الكل.'],
       take: 'بتسلّم إجاباتك ومش مسموح تعدّلها بعد كده.',
       scoring: 'إجابة صح ولوحدك بتيجي ١٠ نقط، وصح ومكررة مع حد بتيجي ٥، وغلط أو فاضية صفر.',
       end: 'الجولة بتخلص أول ما حد يضغط الزرار، وبعد ٣ جولات بنشوف النتيجة.',
@@ -2249,7 +2258,7 @@ const GAMES = {
     duration: '١٠–٢٠ دقيقة',
     short: 'حرف عشوائي وخانات: ولد، بنت، بلد... اللي يكتب إجابة فريدة ياخد ١٠.',
     howTo: [
-      'اللعبة دي أونلاين بس: كل واحد بيلعب على تليفونه في نفس اللحظة.',
+      'اللعبة دي أونلاين بس: كل واحد بيلعب على تليفونه في نفس الوقت.',
       'بنختار حرف عشوائي، وكل لاعب يبدأ يكتب إجابة لكل خانة بتبدأ بالحرف ده.',
       'كل واحد بيضغط «أتوبيس كومبليت» لما يخلص.',
       'أول واحد يضغط بيقفل الجولة للكل، وكل اللي اتكتب بيتحفظ زي ما هو.',
@@ -2931,11 +2940,11 @@ function renderConnPill() {
   const host = $('#home-conn');
   if (!host) return;
   if (S.online) {
-    host.innerHTML = `<div class="banner ok"><span class="conn-dot"></span> متصل بالسيرفر — تقدر تلعب مع ناس على أجهزة تانية</div>`;
+    host.innerHTML = `<div class="banner ok"><span class="conn-dot"></span> متصل — تقدر تلعب مع ناس على أجهزة تانية</div>`;
   } else {
     host.innerHTML = `<div class="banner warn">
       <span>⚠️</span>
-      <div>مش متصل بالسيرفر دلوقتي، فبتلعب على الجهاز ده لوحده.${S.db && S.db.reason === 'no-anon' ? ' (لتفعيل اللعب الأونلاين: فعّل الدخول المجهول Anonymous في Firebase)' : ''}</div>
+      <div>من غير إنترنت دلوقتي، فبتلعب على الجهاز ده لوحده.${S.db && S.db.reason === 'no-anon' ? ' (لتفعيل اللعب الأونلاين: فعّل الدخول المجهول Anonymous في Firebase)' : ''}</div>
     </div>`;
   }
 }
@@ -3108,7 +3117,7 @@ function renderCreate() {
 
     <div class="field">
       <label>عدد اللاعبين المتوقع (<bdi>${rangeAr(g.min, g.max)}</bdi>)</label>
-      <div class="opt-row" id="count-row">
+      <div class="opt-row" id="count-row"${g.min === g.max ? ' style="display:none"' : ''}>
         ${Array.from({ length: g.max - g.min + 1 }, (_, i) => g.min + i).map(n => `
           <button class="opt ${createDraft.playerCount === n ? 'on' : ''}" data-count="${n}">${arD(n)}</button>`).join('')}
       </div>
@@ -3144,7 +3153,7 @@ async function startCreateRoom() {
     return;
   }
   if (!ST.profile.name) {
-    const n = await promptBox('اسمك إيه؟', 'اكتب اسمك اللي هيظهر للاعبين', '', 'اسمك');
+    const n = await promptBox('اسمك إيه؟', 'الاسم اللي هيظهر للاعبين', '', 'اسمك');
     if (!n) return;
     ST.profile.name = n;
     ST.profile.avatar = avatarFor(n);
@@ -3217,7 +3226,7 @@ async function doJoin() {
     return;
   }
   if (!ST.profile.name) {
-    const n = await promptBox('اسمك إيه؟', 'اكتب اسمك اللي هيظهر للاعبين', '', 'اسمك');
+    const n = await promptBox('اسمك إيه؟', 'الاسم اللي هيظهر للاعبين', '', 'اسمك');
     if (!n) return;
     ST.profile.name = n;
     ST.profile.avatar = avatarFor(n);
@@ -3257,7 +3266,7 @@ function renderProfile() {
     <div class="panel center">
       <div class="avatar lg" style="margin:0 auto 10px">${esc(p.avatar || '🦊')}</div>
       <h2>${esc(p.name || 'من غير اسم')}</h2>
-      <div class="tiny muted">${S.online ? 'متصل بالسيرفر' : 'وضع الجهاز المحلي'}</div>
+      <div class="tiny muted">${S.online ? 'متصل' : 'من غير إنترنت'}</div>
       <div class="row mt-12" style="justify-content:center;gap:8px">
         <button class="btn btn-sm btn-ghost" data-act="editname">تعديل الاسم</button>
         <button class="btn btn-sm btn-ghost" data-act="editavatar">تغيير الصورة</button>
@@ -4036,7 +4045,7 @@ function renderRoom() {
 
     <div class="row-between mt-12">
       <div class="row" style="gap:8px">
-        <span class="conn-pill ${S.online ? '' : 'off'}"><span class="conn-dot"></span>${S.online ? 'متصل' : 'أوفلاين'}</span>
+        <span class="conn-pill ${S.online ? '' : 'off'}"><span class="conn-dot"></span>${S.online ? 'متصل' : 'من غير إنترنت'}}</span>
         <span class="chip gray">📱 ${arD(devices.length)} جهاز</span>
         <span class="chip gray">👥 ${playersLabel(players.length)}</span>
       </div>
@@ -4444,7 +4453,7 @@ function renderResults() {
   node.innerHTML = `
     <div class="panel center" style="background:linear-gradient(160deg,${mineWin ? '#fff6d6, #fff' : '#efe9fe, #fff'})">
       <div style="font-size:52px">${mineWin ? '🏆' : '🎈'}</div>
-      <h2>${mineWin ? 'مبروك! كسبتوا' : 'خلصت المباراة'}</h2>
+      <h2>${mineWin ? (myPlayers().length > 1 ? 'مبروك! كسبتوا' : 'مبروك! كسبت') : 'خلصت المباراة'}</h2>
       <p class="muted small">${esc(gameName(entry.gameId))}</p>
     </div>
 
@@ -4475,7 +4484,7 @@ function renderResults() {
           <div class="avatar">${esc(avatarFor(p.name))}</div>
           <div class="grow">
             <div class="bold">${esc(p.name)}${tied[ranks[i]] > 1 ? ' <span class="tie-pill">تعادل</span>' : ''}</div>
-            <div class="tiny muted">${entry.gameId === 'shayeb' ? (p.win ? 'فايز' : 'عليه العقاب 🎯') : (p.win ? 'فايز' : 'خسران')}</div>
+            <div class="tiny muted">${entry.gameId === 'shayeb' ? (p.win ? 'فوز' : 'عليه العقاب 🎯') : (p.win ? 'فوز' : 'خسران')}</div>
           </div>
           ${entry.gameId === 'shayeb' ? '' : `<div class="score-chip"><b>${arD(p.score)}</b> <span>نقطة</span></div>`}
         </div>`).join('');
@@ -6365,7 +6374,7 @@ function renderTrick(node) {
         })).join('')}
       </div>`;
   } else if (pub.phase === 'roundEnd') {
-    actions = `<div class="banner ok"><span>🧮</span><div>خلصت الجولة. النتايج اتحدثت فوق.</div></div>
+    actions = `<div class="banner ok"><span>🧮</span><div>خلصت الجولة. النتائج اتحدثت فوق.</div></div>
       ${isHost() ? '<button class="btn btn-primary btn-block mt-8" data-act="nextround">الجولة اللي بعدها</button>' : '<div class="tiny muted center mt-8">المضيف هو اللي هيبدأ الجولة اللي بعدها</div>'}`;
   } else if (!mineTurn && pub.phase !== 'roundEnd') {
     actions = `<div class="turn-banner"><span class="tb-avatar">${turnP ? esc(turnP.avatar || avatarFor(turnP.name)) : '⏳'}</span>
@@ -7388,7 +7397,7 @@ function setOnlineState(isOnline, reason) {
   const pill = $('#conn-state');
   if (pill) {
     pill.className = 'conn-pill ' + (isOnline ? '' : 'off');
-    pill.innerHTML = `<span class="conn-dot"></span>${isOnline ? 'متصل' : 'أوفلاين'}`;
+    pill.innerHTML = `<span class="conn-dot"></span>${isOnline ? 'متصل' : 'من غير إنترنت'}`;
   }
   if (S.screen === 'home') renderConnPill();
 }
@@ -7494,7 +7503,7 @@ function hideSplash() {
 async function enterApp() {
   hideSplash();
   if (!ST.profile.name) {
-    const n = await promptBox('اسمك إيه؟', 'اكتب اسمك اللي هيظهر لأصحابك', '', 'اسمك');
+    const n = await promptBox('اسمك إيه؟', 'الاسم اللي هيظهر لأصحابك', '', 'اسمك');
     if (n) { ST.profile.name = n; ST.profile.avatar = avatarFor(n); saveProfile(); }
   }
   render();
@@ -7512,7 +7521,7 @@ function wireChrome() {
     if (b && S.room && S.room.meta) showGuide(S.room.meta.gameId);
   }, true);
   $('#btn-back').onclick = () => { if (S.screen === 'play') { leaveToRoom(); } else back(); };
-  $('#conn-state').onclick = () => { if (!S.online) toast('وضع الجهاز المحلي — مفيش سيرفر متاح', 'err'); };
+  $('#conn-state').onclick = () => { if (!S.online) toast('من غير إنترنت — مفيش اتصال متاح', 'err'); };
   const nav = $('#bottomnav');
   nav.onclick = e => {
     const b = e.target.closest('.nav-item');
