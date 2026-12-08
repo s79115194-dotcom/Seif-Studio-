@@ -112,6 +112,8 @@ body.text-lg { font-size: 18px; }
 body.text-xl { font-size: 20px; }
 
 h1, h2, h3, h4 { margin: 0; line-height: 1.35; font-weight: 800; }
+/* أرقام البنود بالعربي (١. ٢. ٣.) مش لاتيني وسط نص عربي */
+ol { list-style-type: arabic-indic; list-style-position: inside; padding-inline-start: 0; }
 p { margin: 0 0 10px; }
 a { color: var(--violet-600); }
 button { font-family: inherit; }
@@ -3010,6 +3012,14 @@ function renderDetails() {
 const createDraft = { gameId: 'shayeb', roomName: '', playerCount: 3, mode: 'online', names: [] };
 
 function renderCreate() {
+  /* ممكن يكون فيه عدد محفوظ من لعبة تانية (٣ مثلًا) واللعبة دي ٤-٤، فبنظبطه على حدود اللعبة */
+  {
+    const gNow = GAMES[createDraft.gameId] || GAMES[GAME_ORDER[0]];
+    const lo = gNow.min || 2, hi = gNow.max || 6;
+    if (!createDraft.playerCount || createDraft.playerCount < lo || createDraft.playerCount > hi) {
+      createDraft.playerCount = Math.min(Math.max(createDraft.playerCount || lo, lo), hi);
+    }
+  }
   const node = $('#screen-create');
   const mode = S.createMode || createDraft.mode;
   createDraft.mode = mode;
@@ -5939,7 +5949,10 @@ function trickStripHTML(pub) {
   const cfgS = TRICK_GAMES[pub.game] || {};
   const trumpSuit = pub.trump || cfgS.fixedTrump || null;
   const trump = trumpSuit
-    ? (trumpSuit === 'NT' ? 'بلا طرنيب' : `طرنيب ${SUIT_SYMBOL[trumpSuit]} ${SUIT_NAME[trumpSuit]}`)
+    ? (trumpSuit === 'NT' ? 'بلا طرنيب'
+      : (cfgS.id === 'tarneeb41'
+        ? `طرنيب ${SUIT_SYMBOL[trumpSuit]} كبة`
+        : `طرنيب ${SUIT_SYMBOL[trumpSuit]} ${SUIT_NAME[trumpSuit]}`))
     : 'مفيش طرنيب';
   return `<div class="table-strip">
     <span class="ts">الجولة ${arD(pub.round || 1)}</span>
