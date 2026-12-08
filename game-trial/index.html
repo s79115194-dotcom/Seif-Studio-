@@ -2184,7 +2184,7 @@ const GAMES = {
       example: 'لو سألت «أنا راجل؟» والجواب أيوة، تسأل تاني. ولو سألت «أنا لاعب كورة؟» والجواب لأ، الدور يروح للي على شمالك.',
     },
     id: 'whoami',
-    name: 'مين أنا',
+    name: 'مين أنا؟',
     icon: '❓',
     cls: 'g3',
     cat: 'ألعاب المجموعات والتحديات العائلية',
@@ -3429,7 +3429,7 @@ function renderLibrary() {
     (byCat[g.cat] = byCat[g.cat] || []).push(g);
   });
   node.innerHTML = `
-    <div class="banner info"><span>🎲</span><div>دلوقتي فيه ${arD(GAME_ORDER.length)} ${GAME_ORDER.length === 1 ? 'لعبة جاهزة' : 'ألعاب جاهزة'} للعب فعلًا. أي لعبة مش موجودة هنا لسه بتتبني.</div></div>
+    <div class="banner info"><span>🎲</span><div>دلوقتي فيه ${arD(GAME_ORDER.length)} ${GAME_ORDER.length === 1 ? 'لعبة جاهزة' : 'لعبة جاهزة'} للعب فعلًا.</div></div>
     ${Object.keys(byCat).map(cat => `
       <div class="section-title"><h3>${esc(cat)}</h3></div>
       <div class="game-grid">${byCat[cat].map(gameCardHTML).join('')}</div>
@@ -3443,7 +3443,6 @@ function renderLibrary() {
         <span class="chip gray">قريبًا</span>
       </div>`).join('')}
     </div>` : ''}
-    <div class="tiny muted center mt-12">الألعاب اللي فوق جاهزة وبتتجرّب، واللي تحت لسه بتتبني.</div>
   `;
   node.onclick = e => {
     const gc = e.target.closest('[data-game]');
@@ -3944,7 +3943,6 @@ function renderAbout() {
     </div>
     <div class="section-title"><h3>ملاحظات</h3></div>
     <div class="card">
-      <p class="small">الألعاب التانية (طرنيب، كوت بو، خداع وأدوار سرية... إلخ) لسه بتتبني ومش معروضة في المكتبة لحد ما تبقى جاهزة فعلًا.</p>
       <p class="small mb-0">الأوراق السرية مش بتتبعت للأجهزة التانية أصلًا — مش مخفية بالتصميم، لكن ممنوعة في قواعد قاعدة البيانات.</p>
     </div>
   `;
@@ -4144,7 +4142,7 @@ async function createRoom({ gameId, name, expected, mode }) {
     [`rooms/${code}/state`]: { rev: 0, phase: 'waiting', round: 0, turnPlayerId: null, gameId, pub: {}, msg: null }
   });
   S.localPlayers = [{ id: pid, name: player.name }];
-  ST.lastRoom = { code, at: nowMs(), alive: true };
+  ST.lastRoom = { code, at: nowMs(), alive: true, kind: S.backendKind || null };
   writeLS(LS.lastRoom, ST.lastRoom);
   return code;
 }
@@ -4257,6 +4255,10 @@ function sgLog() {
 async function resumeLastRoom() {
   const last = ST.lastRoom;
   const kill = () => { ST.lastRoom = null; writeLS(LS.lastRoom, null); renderResumeBanner(); };
+  /* الغرفة ممكن تكون على فايربيز والتطبيق لسه على الباك-إند المحلي (تسجيل الدخول
+     بيتأخر). في الحالة دي ممنوع نمسح الكود: بنستنى ونحاول تاني. */
+  const kindMismatch = !!(last && last.kind && S.backendKind && last.kind !== S.backendKind);
+  const waitForBackend = (ms) => new Promise(r => setTimeout(r, ms));
   sgLog('stored:', last && last.code ? last.code : '(مفيش)', '| age(min):', last && last.at ? Math.round((nowMs() - last.at) / 60000) : '-');
   if (!last || !last.code) { renderResumeBanner(); return; }
   if (nowMs() - (last.at || 0) > 3 * 3600 * 1000) { sgLog('skip: الكود قديم أكتر من ٣ ساعات'); kill(); return; }
@@ -4274,7 +4276,19 @@ async function resumeLastRoom() {
   }
   sgLog('verify:', alive === true ? 'الغرفة موجودة' : alive === false ? 'الغرفة مش موجودة' : 'مش قادر أتأكد',
     checkErr ? ('| error: ' + checkErr) : '');
-  if (alive === false) { kill(); return; }
+  if (alive === false) {
+    if (kindMismatch) {
+      /* مش نفس الباك-إند اللي الغرفة اتفتحت عليه: الكود يفضل، ونحاول تاني بعد شوية */
+      sgLog('alive=false على باك-إند تاني (' + S.backendKind + ' بدل ' + last.kind + ') — الكود بيفضل');
+      ST.lastRoom = { code: last.code, at: last.at || nowMs(), alive: false, kind: last.kind };
+      writeLS(LS.lastRoom, ST.lastRoom);
+      renderResumeBanner();
+      S.resumeTries = (S.resumeTries || 0) + 1;
+      if (S.resumeTries <= 6) setTimeout(() => { try { resumeLastRoom(); } catch (e) { } }, 3000);
+      return;
+    }
+    kill(); return;
+  }
   if (alive === null) {
     /* مش متأكدين: الكود يفضل مخزّن، مفيش بانر بكود مش متحقق منه، ونعيد المحاولة بعد شوية */
     ST.lastRoom = { code: last.code, at: last.at || nowMs(), alive: false };
@@ -4285,7 +4299,7 @@ async function resumeLastRoom() {
     return;
   }
   /* الغرفة عايشة: الكود يتعلّم إنه متحقق منه قبل أي بانر، وبعدها ندخل عليها على طول */
-  ST.lastRoom = { code: last.code, at: nowMs(), alive: true };
+  ST.lastRoom = { code: last.code, at: nowMs(), alive: true, kind: S.backendKind || last.kind };
   writeLS(LS.lastRoom, ST.lastRoom);
   renderResumeBanner();
   try {
@@ -4300,6 +4314,8 @@ async function resumeLastRoom() {
     sgLog('enter FAILED:', String(e && (e.message || e)));
     /* الغرفة اختفت بين الفحص والدخول — كود ميت ممنوع يفضل مخزّن */
     if (String(e && e.message) === 'NO_ROOM') { kill(); return; }
+    /* اتشال من الغرفة: بننضّف التخزين ونروّحه الرئيسية بهدوء */
+    if (String(e && e.message) === 'REMOVED') { kill(); try { show('home', { replace: true }); } catch (err) { } return; }
     /* مشكلة تانية (شبكة/صلاحيات): الكود حي، فالبانر يفضل معروض كطريق رجوع */
     renderResumeBanner();
   }
@@ -4327,7 +4343,7 @@ async function enterRoom(code, opts) {
   if (!meta) { S.room = null; throw new Error('NO_ROOM'); }
   S.room.meta = meta;
   /* الكود بيتخزن بعد التأكد إن الغرفة موجودة — ممنوع كود ميت يوصل للتخزين */
-  ST.lastRoom = { code, at: nowMs(), alive: true };
+  ST.lastRoom = { code, at: nowMs(), alive: true, kind: S.backendKind || null };
   writeLS(LS.lastRoom, ST.lastRoom);
   renderResumeBanner();
   startPresence(code);
@@ -4336,6 +4352,9 @@ async function enterRoom(code, opts) {
   const uid = S.db.uid;
   const existing = await S.db.get(`rooms/${code}/devices/${uid}`);
   let playerIds = existing && existing.playerIds ? existing.playerIds : null;
+  /* الماتش شغال والجهاز ده مش من لاعبين الغرفة: يبقى اتشال — مش بنعمل لاعب جديد
+     في نص ماتش قايم (ده كان بيبوّظ الفرق والنقط) */
+  if ((!playerIds || !playerIds.length) && meta && meta.status === 'playing') throw new Error('REMOVED');
   if (!playerIds || !playerIds.length) {
     const pid = randomId('p_');
     const playersSnap = await S.db.get(`rooms/${code}/players`) || {};
@@ -4583,7 +4602,7 @@ function renderRoom() {
 
     <div class="section-title">
       <h3>اللاعبين</h3>
-      <button class="link" data-act="addplayers">+ ضيف لاعبين على الجهاز</button>
+      ${(S.room.meta && S.room.meta.status === 'playing') ? '' : '<button class="link" data-act="addplayers">+ ضيف لاعبين على الجهاز</button>'}
     </div>
     <div class="list">
       ${players.map(p => {
@@ -4647,7 +4666,11 @@ function renderRoom() {
         toast(ok ? 'اتنسخ لينك الدعوة' : 'معرفتش أنسخ اللينك', ok ? 'ok' : 'err');
       }
     }
-    if (act === 'addplayers') addPlayersFlow();
+    if (act === 'addplayers') {
+      /* ممنوع ضم لاعب جديد في نص ماتش شغال — باب تلاعب في النتيجة */
+      if (S.room.meta && S.room.meta.status === 'playing') { toast('المباراة شغالة — مش بنضيف لاعبين في نصها', 'err'); return; }
+      addPlayersFlow(); return;
+    }
     if (act === 'resume') { show('play', { replace: true }); }
     if (act === 'start') startMatch();
     if (act === 'leave') {
@@ -5523,7 +5546,7 @@ function renderShayeb(node) {
     <div class="row-between mb-12">
       <span class="chip">الجولة ${arD(st.round || 1)}</span>
       <span class="chip gray">${playersLabel(activeIds.length)} لسه في اللعب</span>
-      <button class="ts" data-act="guide">؟ إزاي نلعب</button>
+      <button class="ts" data-act="guide">إزاي نلعب؟</button>
     </div>
 
     <div class="turn-banner ${mineTurn ? 'mine' : ''}">
@@ -5797,7 +5820,7 @@ function renderBasra(node) {
       <span class="chip">الجولة ${arD(st.round || 1)}</span>
       <span class="chip gray">الورق الفاضل: ${arD(pub.deckCount || 0)}</span>
       <span class="chip ${(pub.mode === 'egyptian') ? 'mint' : ''}">${pub.mode === 'egyptian' ? 'قواعد مصرية' : 'قواعد كلاسيكية'}</span>
-      <button class="ts" data-act="guide">؟ إزاي نلعب</button>
+      <button class="ts" data-act="guide">إزاي نلعب؟</button>
     </div>
 
     <div class="turn-banner ${mineTurn ? 'mine' : ''}">
@@ -6237,7 +6260,7 @@ function renderAutobis(node) {
     <div class="row-between mb-12">
       <span class="chip">جولة ${arD(round)} من ${arD(pub.rounds || 3)}</span>
       <span class="chip gray">${playersLabel(players.length)}</span>
-      <button class="ts" data-act="guide">؟ إزاي نلعب</button>
+      <button class="ts" data-act="guide">إزاي نلعب؟</button>
     </div>
     ${body}
     <div class="section-title"><h3>اللاعبين</h3></div>
@@ -6910,7 +6933,7 @@ function trickStripHTML(pub) {
     <span class="ts">الجولة ${arD(pub.round || 1)}</span>
     <span class="ts mint">${trump}</span>
     <span class="ts">الهدف ${arD(pub.target || 0)}</span>
-    <button class="ts" data-act="guide" style="border:0;cursor:pointer">؟ إزاي نلعب</button>
+    <button class="ts" data-act="guide" style="border:0;cursor:pointer">إزاي نلعب؟</button>
   </div>`;
 }
 
@@ -7348,7 +7371,7 @@ function renderShed(node) {
       <span class="ts">${esc(gameName(pub.game))}</span>
       <span class="ts mint">${pub.order && pub.order.length ? 'خلصوا ' + arD(pub.order.length) : 'ولا واحد خلص'}</span>
       ${pub.lead ? `<span class="ts">آخر نزول: ${esc((players[pub.lead.seat] || {}).name || '')}</span>` : ''}
-      <button class="ts" data-act="guide" style="border:0;cursor:pointer">؟ إزاي نلعب</button>
+      <button class="ts" data-act="guide" style="border:0;cursor:pointer">إزاي نلعب؟</button>
     </div>
     <div class="ptable${players.length > 2 ? ' has-you' : ''}">${rowHTML(topRow)}<div class="trick-center">${centre}</div>${rowHTML(botRow)}</div>
     ${mineTurn && pub.phase === 'play' ? `<div class="row-between" style="margin-bottom:2px">
@@ -7796,7 +7819,7 @@ function renderMeld(node) {
       <span class="ts mint">الجولة ${arD(pub.round || 1)}</span>
       <span class="ts">لـ ${arD(cfg.target)} نقطة</span>
       ${needOpen ? `<span class="ts">الفتح ${arD(cfg.openMin)} نقطة</span>` : ''}
-      <button class="ts" data-act="guide" style="border:0;cursor:pointer">؟ إزاي نلعب</button>
+      <button class="ts" data-act="guide" style="border:0;cursor:pointer">إزاي نلعب؟</button>
     </div>
 
     <div class="meld-board">${meldRows}</div>
@@ -7943,7 +7966,7 @@ function renderWar(node) {
     <div class="row-between mb-12">
       <span class="chip">الجولة ${arD(st.round || 1)}</span>
       <span class="chip gray">${playersLabel(players.length)} لاعب</span>
-      <button class="ts" data-act="guide">؟ إزاي نلعب</button>
+      <button class="ts" data-act="guide">إزاي نلعب؟</button>
     </div>
 
     ${pub.lastEvent ? `<div class="banner info mt-12"><span>📣</span><div>${esc(pub.lastEvent)}</div></div>` : ''}
@@ -8300,7 +8323,7 @@ function renderProverb(node) {
     const picked = q.opts[reveal.picked];
     const given = q.q.replace('...', '').trim();
     const seatName = (players.find(p => p.id === order[reveal.seat]) || {}).name || '';
-    node.innerHTML = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">؟ إزاي نلعب</button></div>
+    node.innerHTML = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">إزاي نلعب؟</button></div>
       <div class="section-title"><h3>${reveal.correct ? 'صح!' : 'غلط'}</h3><span class="chip gray">دور ${esc(seatName)}</span></div>
       <div class="card">
         <div class="muted" style="font-size:16px;line-height:1.6">${esc(given)}</div>
@@ -8322,7 +8345,7 @@ function renderProverb(node) {
 
   const opts = q.opts.map((o, i) => `<button class="btn btn-ghost btn-block mt-6" data-ans="${i}">${esc(o)}</button>`).join('');
   const turnName = turnP ? turnP.name : '...';
-  node.innerHTML = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">؟ إزاي نلعب</button></div>
+  node.innerHTML = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">إزاي نلعب؟</button></div>
     <div class="section-title"><h3>كمّل المثل</h3><span class="chip gray">${pub.level === 'hard' ? 'صعب' : pub.level === 'medium' ? 'متوسط' : 'سهل'}</span></div>
     ${mineTurn ? `
       <div class="card">
@@ -8489,7 +8512,7 @@ function renderRather(node) {
         <div class="tiny muted mt-4">${who[i].length ? esc(who[i].join('، ')) : 'محدش'}</div></div>
         <span class="chip mint bold">${arD(r.count[i])} ${r.count[i] === 1 ? 'صوت' : 'أصوات'}</span>
       </div>`;
-    node.innerHTML = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">؟ إزاي نلعب</button></div>
+    node.innerHTML = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">إزاي نلعب؟</button></div>
       ${head}
       <div class="card">
         ${line(0, q.a)}
@@ -8507,7 +8530,7 @@ function renderRather(node) {
 
   const gateKey = (pub.qi || 0) + ':' + (pub.voter || 0);
   if (mineVote && ratherGateKey !== gateKey) {
-    node.innerHTML = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">؟ إزاي نلعب</button></div>
+    node.innerHTML = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">إزاي نلعب؟</button></div>
       ${head}
       <div class="card center">
         <div style="font-size:44px">📱</div>
@@ -8527,7 +8550,7 @@ function renderRather(node) {
     };
     return;
   }
-  node.innerHTML = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">؟ إزاي نلعب</button></div>
+  node.innerHTML = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">إزاي نلعب؟</button></div>
     ${head}
     ${mineVote ? `<div class="card">
         <div class="bold mb-8">دور ${esc(voterP.name)} — اختار</div>
@@ -8730,7 +8753,7 @@ function renderWink(node) {
   const nameOf = (id) => { const p = players.find(x => x.id === id); return p ? p.name : ''; };
   if (winkTick) { clearInterval(winkTick); winkTick = null; }
   if (!pub) { node.innerHTML = '<div class="empty">بنجهز الجولة...</div>'; return; }
-  const head = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">؟ إزاي نلعب</button></div>`;
+  const head = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">إزاي نلعب؟</button></div>`;
   const aliveRow = `<div class="section-title" style="margin-top:6px"><h3>اللي لسه في اللعبة</h3></div>
     <div class="row wrap" style="gap:4px">${winkAlive(pub).map(id => `<span class="chip" style="margin:3px;font-size:14px;padding:7px 12px">${esc(nameOf(id))}</span>`).join('')}</div>`;
 
@@ -8981,7 +9004,7 @@ function renderTwoTruths(node) {
   const stmts = (pub.statements || {})[writer] || null;
   const myWriter = myPlayers().some(p => p.id === writer);
   const scoreRow = players.map(p => `<span class="chip" style="margin:3px;font-size:14px;padding:7px 12px">${esc(p.name)} <b style="font-size:16px">${arD(((pub.scores || {})[p.id]) || 0)}</b> نقطة</span>`).join('');
-  const head = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">؟ إزاي نلعب</button></div>
+  const head = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">إزاي نلعب؟</button></div>
     <div class="section-title"><h3>حقيقتين وكذبة</h3><span class="chip gray">دور ${esc(writerName)}</span></div>`;
 
   if (pub.phase === 'write') {
@@ -9231,7 +9254,7 @@ function renderYesNo(node) {
   const hotName = hotP ? hotP.name : '...';
   const mine = myPlayers().some(p => p.id === hot);
   const scoreRow = players.map(p => `<span class="chip" style="margin:3px;font-size:14px;padding:7px 12px">${esc(p.name)} <b style="font-size:16px">${arD(((pub.scores || {})[p.id]) || 0)}</b> نقطة</span>`).join('');
-  const head = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">؟ إزاي نلعب</button></div>
+  const head = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">إزاي نلعب؟</button></div>
     <div class="section-title"><h3>متقولش أيوة ولا لأ</h3><span class="chip gray">الكرسي: ${esc(hotName)}</span></div>`;
 
   if (pub.phase === 'turn') {
@@ -9568,7 +9591,7 @@ function renderWho(node) {
   const tries = pub.tries || [];
   if (whoDraftTurn !== turn) { whoDraft = ''; whoDraftTurn = turn; }
   const scoreRow = players.map(p => `<span class="chip" style="margin:3px;font-size:14px;padding:7px 12px">${esc(p.name)} <b style="font-size:16px">${arD(((pub.scores || {})[p.id]) || 0)}</b> نقطة</span>`).join('');
-  const head = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">؟ إزاي نلعب</button></div>
+  const head = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">إزاي نلعب؟</button></div>
     <div class="section-title"><h3>مين اللاعب؟</h3><span class="chip gray">دور ${esc(turnName)} · ${arD(turn + 1)} من ${arD(deck.length)}</span></div>`;
   const hintsHTML = card ? card.h.slice(0, hintIdx + 1).map((h, i) => `
     <div class="card mt-8">
@@ -9909,7 +9932,7 @@ function renderKataflam(node) {
   const answers = pub.answers || {};
   const nameOf = id => { const p = players.find(x => x.id === id); return p ? p.name : ''; };
   const scoreRow = players.map(p => `<span class="chip" style="margin:3px;font-size:14px;padding:7px 12px">${esc(p.name)} <b style="font-size:16px">${arD(scores[p.id] || 0)}</b> نقطة</span>`).join('');
-  const head = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">؟ إزاي نلعب</button></div>
+  const head = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">إزاي نلعب؟</button></div>
     <div class="section-title"><h3>كاتافلام</h3><span class="chip gray">سؤال ${arD((pub.qi || 0) + 1)} من ${arD(total)}</span></div>`;
 
   /* ---------- كشف الإجابة ---------- */
@@ -10045,10 +10068,18 @@ function whoamiNorm(v) {
 }
 
 function whoamiSame(guess, target) {
-  const g = whoamiNorm(guess).replace(/\s/g, '');
-  const t = whoamiNorm(target).replace(/\s/g, '');
+  const g = whoamiNorm(guess);
+  const t = whoamiNorm(target);
   if (!g || !t) return false;
-  return g === t || g.indexOf(t) >= 0;
+  const gt = g.replace(/\s/g, '');
+  const tt = t.replace(/\s/g, '');
+  if (gt === tt) return true;
+  const gw = g.split(' ').filter(Boolean);
+  const tw = t.split(' ').filter(Boolean);
+  /* جزء من الاسم نافع: «وليد» بتعرف «وليد سليمان» والعكس، بشرط ٣ حروف على الأقل */
+  if (gw.length === 1 && gw[0].length >= 3 && tw.indexOf(gw[0]) >= 0) return true;
+  if (tw.length === 1 && tw[0].length >= 3 && gw.indexOf(tw[0]) >= 0) return true;
+  return gt.length >= 3 && tt.length >= 3 && (gt.indexOf(tt) >= 0 || tt.indexOf(gt) >= 0);
 }
 
 /* الدور بيتنقل لأول لاعب لسه ما عرفش اسمه (اللي على الشمال) */
@@ -10085,30 +10116,38 @@ async function startWhoAmI(players) {
 }
 
 async function whoamiAnswer(kind) {
-  const pub = whoamiPub();
-  if (!pub || pub.phase !== 'turn') return;
-  const order = pub.order || [];
-  if (!order.length) return;
-  const cur = order[pub.turn];
-  if (!sgLock('whoami:ans:' + pub.turn + ':' + (pub.asked || 0) + ':' + kind, 700)) return;
+  const code = S.room.code;
+  const pub0 = whoamiPub();
+  if (!pub0 || pub0.phase !== 'turn') return;
+  if (!sgLock('whoami:ans:' + kind, 700)) return;
   if (nowMs() - whoamiActAt < 400) return;
   whoamiActAt = nowMs();
-  const next = JSON.parse(JSON.stringify(pub));
-  if (kind === 'yes') {
-    next.asked = (pub.asked || 0) + 1;
-    next.last = { kind: 'yes', pid: cur, n: next.asked };
-    next.roundPhase = 'turn:' + next.turn + ':' + next.asked;
-  } else {
-    next.asked = 0;
-    next.turn = whoamiNextTurn(pub, pub.turn);
-    next.last = { kind: 'no', pid: cur, to: order[next.turn] };
-    next.roundPhase = 'turn:' + next.turn + ':no' + (pub.roundPhase || '');
-  }
-  const upd = {};
-  upd[`rooms/${S.room.code}/state/pub`] = next;
-  upd[`rooms/${S.room.code}/state/turnPlayerId`] = order[next.turn];
-  upd[`rooms/${S.room.code}/state/rev`] = (S.room.state.rev || 0) + 1;
-  await S.db.update(upd);
+  /* التعديل كله جوه transaction: ضغطتين من جهازين ما بيضيعوش سؤال */
+  const res = await sgTx(`rooms/${code}/state/pub`, (cur) => {
+    const pub = (cur && cur.kind === 'party' && cur.game === 'whoami' && cur.phase === 'turn') ? cur : null;
+    if (!pub) return undefined;
+    const order = pub.order || [];
+    if (!order.length) return undefined;
+    const curPid = order[pub.turn];
+    if (kind === 'yes') {
+      pub.asked = (pub.asked || 0) + 1;
+      pub.last = { kind: 'yes', pid: curPid, n: pub.asked };
+      pub.roundPhase = 'turn:' + pub.turn + ':' + pub.asked;
+    } else {
+      pub.asked = 0;
+      pub.turn = whoamiNextTurn(pub, pub.turn);
+      pub.last = { kind: 'no', pid: curPid, to: order[pub.turn] };
+      pub.roundPhase = 'turn:' + pub.turn + ':no' + (pub.roundPhase || '');
+    }
+    return pub;
+  });
+  if (!res || !res.committed) return;
+  const val = res.val || {};
+  const order = val.order || [];
+  await S.db.update({
+    [`rooms/${code}/state/turnPlayerId`]: order[val.turn] || null,
+    [`rooms/${code}/state/rev`]: (S.room.state.rev || 0) + 1
+  });
 }
 
 async function whoamiGuess(text) {
@@ -10138,36 +10177,39 @@ async function whoamiGuess(text) {
 
 /* لاعب عرف اسمه: اسمه بيتكشف، بياخد نقط حسب ترتيبه، وبيخرج من دور الأسئلة */
 async function whoamiSolved(pid, guess) {
-  const pub = whoamiPub();
-  if (!pub || pub.phase !== 'turn') return;
-  const players = allPlayers();
-  const solved = Object.assign({}, pub.solved || {});
-  const place = Object.keys(solved).length + 1;
-  solved[pid] = place;
-  const n = players.length;
-  const next = JSON.parse(JSON.stringify(pub));
-  next.solved = solved;
-  next.scores = Object.assign({}, pub.scores || {});
-  next.scores[pid] = n - place + 1;
-  next.asked = 0;
-  next.last = { kind: 'solved', pid, name: (pub.names || {})[pid] || '', place, to: null };
   const code = S.room.code;
-  const upd = {};
-  upd[`rooms/${code}/players/${pid}/score`] = next.scores[pid];
-  if (place >= n) {
-    upd[`rooms/${code}/state/pub`] = next;
-    upd[`rooms/${code}/state/rev`] = (S.room.state.rev || 0) + 1;
-    await S.db.update(upd);
-    await whoamiFinishMatch(next);
-    return;
-  }
-  next.turn = whoamiNextTurn(next, pub.turn);
-  next.last.to = next.order[next.turn];
-  next.roundPhase = 'turn:' + next.turn + ':solved' + place;
-  upd[`rooms/${code}/state/pub`] = next;
-  upd[`rooms/${code}/state/turnPlayerId`] = next.order[next.turn];
-  upd[`rooms/${code}/state/rev`] = (S.room.state.rev || 0) + 1;
+  const n = allPlayers().length;
+  /* النقط والترتيب بيتحسبوا جوه transaction، فلو اتنين عرفوا في نفس اللحظة
+     كل واحد بياخد مركزه الصح ومحدش بياخد نقط التاني */
+  const res = await sgTx(`rooms/${code}/state/pub`, (cur) => {
+    const pub = (cur && cur.kind === 'party' && cur.game === 'whoami' && cur.phase === 'turn') ? cur : null;
+    if (!pub) return undefined;
+    const solved = Object.assign({}, pub.solved || {});
+    if (solved[pid]) return undefined;
+    const place = Object.keys(solved).length + 1;
+    solved[pid] = place;
+    pub.solved = solved;
+    pub.scores = Object.assign({}, pub.scores || {});
+    pub.scores[pid] = n - place + 1;
+    pub.asked = 0;
+    pub.last = { kind: 'solved', pid, name: (pub.names || {})[pid] || '', place, to: null };
+    if (place < n) {
+      pub.turn = whoamiNextTurn(pub, pub.turn);
+      pub.last.to = (pub.order || [])[pub.turn];
+      pub.roundPhase = 'turn:' + pub.turn + ':solved' + place;
+    }
+    return pub;
+  });
+  if (!res || !res.committed || !res.val) return;
+  const val = res.val;
+  const place = (val.solved || {})[pid];
+  const upd = {
+    [`rooms/${code}/players/${pid}/score`]: (val.scores || {})[pid],
+    [`rooms/${code}/state/rev`]: (S.room.state.rev || 0) + 1
+  };
+  if (place < n) upd[`rooms/${code}/state/turnPlayerId`] = (val.order || [])[val.turn];
   await S.db.update(upd);
+  if (place >= n) await whoamiFinishMatch(val);
 }
 
 /* قفل الماتش: لما الكل يعرف، أو لما المجموعة تقرر تقفله */
@@ -10244,8 +10286,8 @@ function renderWhoAmI(node) {
   const nameOf = (id) => { const p = players.find(x => x.id === id); return p ? p.name : ''; };
   const scoreRow = players.map(p => `<span class="chip" style="margin:3px;font-size:14px;padding:7px 12px">${esc(p.name)} <b style="font-size:16px">${arD(((pub.scores || {})[p.id]) || 0)}</b></span>`).join('');
 
-  const head = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">؟ إزاي نلعب</button></div>
-    <div class="section-title"><h3>مين أنا</h3><span class="chip gray">دور ${esc(curName)}</span></div>`;
+  const head = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">إزاي نلعب؟</button></div>
+    <div class="section-title"><h3>مين أنا؟</h3><span class="chip gray">دور ${esc(curName)}</span></div>`;
 
   let lastHTML = '';
   if (last && last.kind === 'yes') lastHTML = `<div class="banner ok mt-8"><span>✅</span><div>أيوة — ${esc(nameOf(last.pid))} بيكمّل ويسأل تاني.</div></div>`;
@@ -10465,8 +10507,22 @@ async function initBackend() {
     S.deviceDb = S.db;
     S.backendKind = 'local';
     setOnlineState(false);
+    /* تسجيل الدخول ساعات بيتأخر (أول فتحة على الموبايل). بنحاول تاني في الخلفية،
+       ولو نجح بنرجع للغرفة اللي الجهاز كان فيها — من غير ما نلمس ماتش شغال محليًا. */
+    setTimeout(() => { try { retryFirebaseInBackground(); } catch (e) { } }, 4000);
   }
   watchConnectivity();
+}
+
+async function retryFirebaseInBackground() {
+  if (S.backendKind === 'firebase' || S.room) return;
+  if (location.protocol === 'file:') return;
+  let b = null;
+  try { b = await createFirebaseBackend(); } catch (e) { return; }
+  if (!b || S.room) return;
+  S.db = b; S.deviceDb = b; S.backendKind = 'firebase'; S.online = true;
+  try { setOnlineState(true); } catch (e) { }
+  if (ST.lastRoom && ST.lastRoom.code) { try { await resumeLastRoom(); } catch (e) { } }
 }
 
 function hideSplash() {
@@ -10950,7 +11006,7 @@ function renderMafia(node) {
 
   const head = `<div class="content-pad">
     <div class="row" style="justify-content:flex-start;margin-bottom:6px;gap:6px">
-      <button class="btn btn-ghost btn-sm" data-act="guide">؟ إزاي نلعب</button>
+      <button class="btn btn-ghost btn-sm" data-act="guide">إزاي نلعب؟</button>
       ${pub.day ? `<span class="chip gray">🌙 الليلة ${arD(pub.day)}</span>` : ''}
     </div>`;
 
@@ -11499,7 +11555,7 @@ function renderAct(node) {
   const actor = pub.order[pub.turn];
   const team = pub.teamOf[actor];
   const teamName = team === 'a' ? 'فريق أ' : 'فريق ب';
-  const head = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">؟ إزاي نلعب</button></div>
+  const head = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">إزاي نلعب؟</button></div>
     <div class="section-title"><h3>تمثيل</h3><span class="chip gray">${esc(teamName)}</span></div>`;
 
   if (pub.phase === 'pick') {
@@ -11918,7 +11974,7 @@ function renderAuction(node) {
   const players = allPlayers();
   if (!pub) { node.innerHTML = '<div class="empty">بنجهز المزاد...</div>'; return; }
   const nameOf = (id) => { const p = players.find(x => x.id === id); return p ? p.name : ''; };
-  const head = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">؟ إزاي نلعب</button></div>
+  const head = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">إزاي نلعب؟</button></div>
     <div class="section-title"><h3>المزاد</h3><span class="chip gray">${pub.mode ? AUCTION_MODES[pub.mode].label : 'اختيار المود'}</span></div>`;
   const guideBtnBind = (n) => {
     n.onclick = (e) => {
@@ -12396,7 +12452,7 @@ function renderImposter(node) {
   if (!pub) { node.innerHTML = '<div class="empty">بنجهز الجولة...</div>'; return; }
   const sc = pub.scores || {};
   const scoreRow = players.map(p => `<span class="chip" style="margin:3px;font-size:14px;padding:7px 12px">${esc(p.name)} <b style="font-size:16px">${arD(sc[p.id] || 0)}</b> نقطة</span>`).join('');
-  const head = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">؟ إزاي نلعب</button></div>
+  const head = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">إزاي نلعب؟</button></div>
     <div class="section-title"><h3>إمبوستر</h3><span class="chip gray">جولة ${arD(pub.round || 1)} من ${arD(pub.total || 1)}</span></div>`;
 
   /* ---------------------------- توزيع الكروت ---------------------------- */
@@ -13052,7 +13108,7 @@ function renderMyside(node) {
   const mine = pid => myPlayers().some(p => p.id === pid);
   const askerName = nm(pub.asker), answererName = nm(pub.answerer);
   const myGrid = mine(pub.asker) ? mysideGrid(pub, pub.asker) : mysideGrid(pub, (myPlayers()[0] || {}).id);
-  const guideBtn = '<div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">؟ إزاي نلعب</button></div>';
+  const guideBtn = '<div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">إزاي نلعب؟</button></div>';
   const head = `<div class="section-title"><h3>اقف في صفي</h3><span class="chip">🧍 ${esc(askerName)} بيسأل ${esc(answererName)}</span></div>`;
 
   /* ------------------------------ السر ------------------------------ */
