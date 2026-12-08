@@ -6,6 +6,9 @@
 <meta name="theme-color" content="#6b3fa0">
 <meta name="description" content="اللعبة الحلوة — لعبة اجتماعية عائلية: كوتشينة مصرية وألعاب ذكاء، على نفس الجهاز أو أونلاين.">
 <title>اللعبة الحلوة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%AC%3C/text%3E%3C/svg%3E">
 <style>
 /* ==========================================================================
@@ -1318,7 +1321,7 @@ body:has(#screen-play.active) #toast-host { top: 74px; bottom: auto; }
 <div id="toast-host"></div>
 <div id="confetti"></div>
 
-<script>
+<script type="module">
 /*!
  * اللعبة الحلوة — The Sweet Game
  * Created & Developed by Seif
@@ -2749,18 +2752,27 @@ async function startCreateRoom() {
   }
   const btn = $('[data-act="go"]');
   if (btn) { btn.disabled = true; btn.textContent = 'بيجهز الغرفة...'; }
+  let code = null;
   try {
-    const code = await createRoom({
+    code = await createRoom({
       gameId: createDraft.gameId,
       name: createDraft.roomName || `غرفة ${ST.profile.name}`,
       expected: createDraft.playerCount,
       mode: createDraft.mode
     });
     if (!code) throw new Error('CREATE_FAILED');
+  } catch (err) {
+    /* التفاصيل في الكونسول للمطور، واللاعب بيشوف رسالة بسيطة */
+    console.error('[create] createRoom failed:', (err && (err.code || err.message)) || err, err);
+    toast('معرفتش أعمل الغرفة. جرب تاني.', 'err');
+    if (btn) { btn.disabled = false; btn.textContent = 'اعمل الغرفة وابدأ'; }
+    return;
+  }
+  try {
     await enterRoom(code);
   } catch (err) {
-    console.error(err);
-    toast('معرفتش أعمل الغرفة. جرب تاني.', 'err');
+    console.error('[create] enterRoom failed for ' + code + ':', (err && (err.code || err.message)) || err, err);
+    toast('الغرفة اتعملت بس مش عارف أدخلها. جرب تدخل بالكود ' + code, 'err');
     if (btn) { btn.disabled = false; btn.textContent = 'اعمل الغرفة وابدأ'; }
   }
 }
@@ -3186,6 +3198,7 @@ async function createRoom({ gameId, name, expected, mode }) {
   const code = randomCode(6);
   const uid = S.db.uid;
   const pid = randomId('p_');
+  const settings = defaultMatchSettings(gameId);
   const meta = {
     code,
     name: name || 'غرفة جديدة',
@@ -3195,16 +3208,16 @@ async function createRoom({ gameId, name, expected, mode }) {
     expected: expected || GAMES[gameId].min,
     mode: mode || 'online',
     createdAt: nowMs(),
-    updatedAt: nowMs()
+    updatedAt: nowMs(),
+    /* الإعدادات جوّه meta نفسها: فايربيز بيرفض تحديث فيه مسار ومسار فرعي ليه مع بعض */
+    settings
   };
-  const settings = defaultMatchSettings(gameId);
   const player = {
     id: pid, name: ST.profile.name || 'لاعب', avatar: ST.profile.avatar || '🦊',
     deviceUid: uid, seat: 0, out: false, cardCount: 0, score: 0, joinedAt: nowMs()
   };
   await S.db.update({
     [`rooms/${code}/meta`]: meta,
-    [`rooms/${code}/meta/settings`]: settings,
     [`rooms/${code}/players/${pid}`]: player,
     [`rooms/${code}/devices/${uid}`]: { name: ST.profile.name || 'جهاز', playerIds: [pid], online: true, lastSeen: nowMs() },
     [`rooms/${code}/state`]: { rev: 0, phase: 'waiting', round: 0, turnPlayerId: null, gameId, pub: {}, msg: null }
@@ -6299,6 +6312,17 @@ document.addEventListener('DOMContentLoaded', async () => {
   wireChrome();
   $('#btn-start').onclick = () => { sfx('win'); enterApp(); };
   S.dbReady = initBackend();
+  /* خطاف تشخيص: يشتغل بس لو العنوان فيه ?debug=1 */
+  if (new URLSearchParams(location.search).get('debug') === '1') {
+    window.__SG_LIVE__ = {
+      state: () => S,
+      kind: () => S.backendKind,
+      db: () => S.db,
+      online: () => S.online,
+      pub: () => (S.room && S.room.state ? S.room.state.pub : null),
+      room: () => S.room
+    };
+  }
   /* خطاف للاختبارات بس — بيشتغل وقت ما يكون باك-إند الاختبار مركّب */
   if (window.__SG_TEST_BACKEND__) {
     window.__SG_DEBUG__ = {
