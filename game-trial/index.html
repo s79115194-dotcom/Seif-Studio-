@@ -2095,6 +2095,35 @@ const GAMES = {
     ],
     settings: {}
   },
+  yesno: {
+    guide: {
+      goal: 'تخلّي اللي في الكرسي يقول «أيوة» أو «لأ» — من غير ما تقولهم انت.',
+      players: 'من ٢ لـ ٨ لاعبين.',
+      deal: 'كل دور واحد بيقعد في الكرسي، والباقي بيسألوه أسئلة من البنك.',
+      turn: ['المؤقت دقيقة واحدة وبيبدأ لوحده أول الدور.',
+        'اللي في الكرسي لازم يجاوب من غير ما ينطق «أيوة» ولا «لأ» ولا يهزّ راسه.',
+        'أول ما يحصل كده، اللي سأل السؤال بيدوس على اسمه في «مين اللي وقّعه؟» والدور يخلص.'],
+      scoring: 'صمد الدقيقة كلها → ٣ نقاط للكرسي. اللي وقّعه بسؤاله → نقطة واحدة له.',
+      end: 'جولة واحدة لكل لاعب، وبعدها اللي معاه أكتر نقاط يكسب.',
+      example: 'لو ٤ لاعبين وكل واحد قعد مرة: واحد صمد خد ٣ نقاط، وواحد اتوقّع خد السائل نقطة واحدة.',
+    },
+    id: 'yesno',
+    name: 'متقولش أيوة ولا لأ',
+    icon: '🙅',
+    cls: 'g1',
+    cat: 'ألعاب المجموعات والتحديات العائلية',
+    min: 2, max: 8,
+    duration: 'من ٥ لـ ١٠ دقايق',
+    short: 'واحد في الكرسي، والباقي بيحاولوا يخلّوه يقول «أيوة» أو «لأ» قبل ما الدقيقة تخلص.',
+    howTo: [
+      'واحد بيقعد في الكرسي، والباقي بيسألوه أي أسئلة.',
+      'ممنوع اللي في الكرسي يقول «أيوة» أو «لأ»، وممنوع يهزّ راسه بالموافقة أو الرفض.',
+      'المؤقت دقيقة واحدة، وبيبدأ لوحده.',
+      'اللي يقدر يخلّيه ينطق «أيوة» أو «لأ» يدوس على اسمه، والدور يخلص.',
+      'صمد الدقيقة كلها = ٣ نقاط. اللي وقّعه = نقطة واحدة.'
+    ],
+    settings: {}
+  },
   twotruths: {
     guide: {
       goal: 'تعرف الكذب في عبارات الباقي، وتخدعهم في عباراتك.',
@@ -2464,7 +2493,10 @@ function localGames() {
   return GAME_ORDER.filter(id => !isOnlineOnly(id));
 }
 
-const GAME_ORDER = ['shayeb', 'basra', 'tarneeb', 'estimation', 'raes', 'hokm', 'tarneeb41', 'konkan', 'hand', 'autobis', 'proverb', 'rather', 'wink', 'twotruths'];
+const GAME_ORDER = ['shayeb', 'basra', 'tarneeb', 'estimation', 'raes', 'hokm', 'tarneeb41', 'konkan', 'hand', 'autobis', 'proverb', 'rather', 'wink', 'twotruths', 'yesno'];
+
+
+const YESNO_QUESTIONS = ["بتنام بدري عادةً؟","بتعمل فطارك بنفسك؟","عندك أخ أكبر منك؟","بتساعد في غسيل الأطباق؟","أوضتك مرتبة على طول؟","بتقفل باب أوضتك؟","بتحب تزور قرايبك؟","عندك مفتاح للبيت؟","بتصحى من غير منبه؟","بتخاف من الظلمة في البيت؟","كنت بتحب الرياضيات؟","بتحب حصص العربي؟","بتتغدى مع زمايلك؟","بتذاكر في آخر لحظة؟","عمرك اتأخرت على محاضرة؟","بتحب تقعد قدام في الفصل؟","بتنسى واجبك في البيت؟","بتخاف من الامتحانات؟","بتنام في الحصة؟","بتاخد دروس خصوصية؟","بتحب الكشري؟","بتاكل بصل نيء؟","بتحط سكر كتير في الشاي؟","بتطبخ لنفسك؟","بتاكل في السرير؟","بتحب السمك؟","بتجرب أكل جديد؟","بتاكل قبل ما تنام؟","بتاكل حاجة مش بتحبها؟","بتشرب مياه كفاية في اليوم؟","بتحب تسافر بالطيارة؟","بتحزم شنطتك بدري؟","بتنام في المشاوير الطويلة؟","بتحب البحر أكتر من الجبل؟","بتخرج كل ويك اند؟","بتنسى حاجة في الفندق؟","بتحب تمشي كتير في السفر؟","بتحجز التذاكر أونلاين؟","بتاخد صور كتير في الخروجات؟","بتحب تسافر لوحدك؟","بتحرج لما حد يمدحك؟","بتنسى أسماء الناس بسرعة؟","بتضحك في مواقف جد؟","عمرك سلمت على حد غلط؟","بتتكلم وانت نايم؟","بتفتكر مواقف محرجة قبل النوم؟","بتقول رأيك بصراحة دايماً؟","بتعتذر لما تغلط؟","بتخبي تليفونك لو حد قرب؟","بتقاطع حد وهو بيتكلم؟","بتكلم نفسك في المراية؟","بتغني في الحمام؟","بتخاف من العناكب؟","بتاكل المكرونة بالملعقة؟","بتحط كاتشب على كل حاجة؟","بتضحك على نكت وحشة؟","بتشرب مياه من الحنفية؟","بتضحك من غير سبب؟","بتكلم الحيوانات في الشارع؟","بتنام وانت لابس شراب؟"];
 
 
 /* ==========================================================================
@@ -4589,6 +4621,7 @@ async function startMatch() {
     else if (g.id === 'rather') await startRather(players);
     else if (g.id === 'wink') await startWink(players);
     else if (g.id === 'twotruths') await startTwoTruths(players);
+    else if (g.id === 'yesno') await startYesNo(players);
     else if (g.id === 'autobis') await startAutobis(players);
     else if (g.id === 'war') await startWar(players);
     else if (TRICK_GAMES[g.id]) await startTrickGame(g.id, players);
@@ -5003,6 +5036,7 @@ function renderPlay() {
   else if (gid === 'rather') renderRather(node);
   else if (gid === 'wink') renderWink(node);
   else if (gid === 'twotruths') renderTwoTruths(node);
+  else if (gid === 'yesno') renderYesNo(node);
   else node.innerHTML = `<div class="empty">اللعبة دي مش متاحة</div>`;
 }
 
@@ -8686,6 +8720,201 @@ function renderTwoTruths(node) {
     <div class="row wrap" style="gap:4px">${scoreRow}</div>`;
   node.onclick = async (e) => {
     if (e.target.closest('[data-act="ttnext"]')) await ttNext();
+  };
+}
+
+/* ========================= متقولش أيوة ولا لأ ========================= */
+const YESNO_MS = 60 * 1000;
+let yesnoTick = null, yesnoGateKey = null;
+
+function yesnoPub() {
+  const p = S.room && S.room.state && S.room.state.pub;
+  return (p && p.kind === 'party' && p.game === 'yesno') ? p : null;
+}
+
+function yesnoDeck() { return shuffle(YESNO_QUESTIONS.slice(), cryptoRng()); }
+
+async function startYesNo(players) {
+  const code = S.room.code;
+  const order = shuffle(players.map(p => p.id), cryptoRng());
+  yesnoGateKey = null;
+  const upd = {};
+  players.forEach(p => { upd[`rooms/${code}/players/${p.id}/score`] = 0; });
+  upd[`rooms/${code}/meta/startedAt`] = nowMs();
+  upd[`rooms/${code}/state`] = {
+    rev: 1, phase: 'playing', gameId: 'yesno', round: 1, turnPlayerId: order[0],
+    pub: {
+      kind: 'party', game: 'yesno', phase: 'turn', roundPhase: 'turn',
+      order, turn: 0, deadline: nowMs() + YESNO_MS, qIdx: 0, deck: yesnoDeck(),
+      last: null, scores: Object.fromEntries(players.map(p => [p.id, 0]))
+    }
+  };
+  await S.db.update(upd);
+}
+
+async function yesnoNextQ() {
+  const pub = yesnoPub();
+  if (!pub || pub.phase !== 'turn') return;
+  if (!sgLock('yesno:q:' + pub.turn + ':' + pub.qIdx)) return;
+  const next = JSON.parse(JSON.stringify(pub));
+  next.qIdx = ((pub.qIdx || 0) + 1) % (pub.deck || []).length;
+  await S.db.update({
+    [`rooms/${S.room.code}/state/pub`]: next,
+    [`rooms/${S.room.code}/state/rev`]: (S.room.state.rev || 0) + 1
+  });
+}
+
+async function yesnoEnd(kind, catcherId) {
+  const pub = yesnoPub();
+  if (!pub || pub.phase !== 'turn') return;
+  const code = S.room.code;
+  const hot = pub.order[pub.turn];
+  const next = JSON.parse(JSON.stringify(pub));
+  next.scores = Object.assign({}, pub.scores || {});
+  const upd = {};
+  if (kind === 'caught' && catcherId) {
+    next.scores[catcherId] = (next.scores[catcherId] || 0) + 1;
+    upd[`rooms/${code}/players/${catcherId}/score`] = next.scores[catcherId];
+    next.last = { kind: 'caught', pid: hot, catcher: catcherId };
+  } else {
+    next.scores[hot] = (next.scores[hot] || 0) + 3;
+    upd[`rooms/${code}/players/${hot}/score`] = next.scores[hot];
+    next.last = { kind: 'survived', pid: hot };
+  }
+  next.phase = 'reveal';
+  next.roundPhase = 'reveal';
+  upd[`rooms/${code}/state/pub`] = next;
+  upd[`rooms/${code}/state/rev`] = (S.room.state.rev || 0) + 1;
+  await S.db.update(upd);
+}
+
+async function yesnoNextTurn() {
+  const pub = yesnoPub();
+  if (!pub || pub.phase !== 'reveal' || !isHost()) return;
+  const code = S.room.code;
+  const nextTurn = (pub.turn || 0) + 1;
+  if (nextTurn >= (pub.order || []).length) {
+    const players = allPlayers();
+    const sc = pub.scores || {};
+    const best = Math.max.apply(null, players.map(p => sc[p.id] || 0));
+    const winners = players.filter(p => (sc[p.id] || 0) === best).map(p => p.id);
+    const next = JSON.parse(JSON.stringify(pub));
+    next.phase = 'done'; next.roundPhase = 'done';
+    await S.db.update({ [`rooms/${code}/state/pub`]: next, [`rooms/${code}/state/rev`]: (S.room.state.rev || 0) + 1 });
+    await new Promise(r => setTimeout(r, 400));
+    await publishResults({
+      winnerIds: winners,
+      loserIds: players.filter(p => !winners.includes(p.id)).map(p => p.id),
+      rows: players.map(p => ({ id: p.id, score: sc[p.id] || 0 })),
+      matchId: `yesno_${S.room.meta.startedAt}`
+    });
+    await S.db.update({ [`rooms/${code}/state/phase`]: 'finished', [`rooms/${code}/state/rev`]: (S.room.state.rev || 0) + 2 });
+    return;
+  }
+  const next = JSON.parse(JSON.stringify(pub));
+  next.phase = 'turn'; next.roundPhase = 'turn';
+  next.turn = nextTurn;
+  next.deadline = nowMs() + YESNO_MS;
+  next.qIdx = 0;
+  next.deck = yesnoDeck();
+  next.last = null;
+  await S.db.update({
+    [`rooms/${code}/state/pub`]: next,
+    [`rooms/${code}/state/turnPlayerId`]: pub.order[nextTurn],
+    [`rooms/${code}/state/rev`]: (S.room.state.rev || 0) + 1
+  });
+}
+
+/* المضيف هو اللي بيقفل الدور لما الدقيقة تخلص */
+setInterval(() => {
+  try {
+    const pub = yesnoPub();
+    if (!pub || pub.phase !== 'turn' || !isHost()) return;
+    if (nowMs() > (pub.deadline || 0)) yesnoEnd('survived', null);
+  } catch (e) { }
+}, 1000);
+
+function renderYesNo(node) {
+  if (yesnoTick) { clearInterval(yesnoTick); yesnoTick = null; }
+  const pub = yesnoPub();
+  const players = allPlayers();
+  if (!pub) { node.innerHTML = '<div class="empty">بنجهز الجولة...</div>'; return; }
+  const hot = pub.order[pub.turn];
+  const hotP = players.find(p => p.id === hot) || null;
+  const hotName = hotP ? hotP.name : '...';
+  const mine = myPlayers().some(p => p.id === hot);
+  const scoreRow = players.map(p => `<span class="chip" style="margin:3px;font-size:14px;padding:7px 12px">${esc(p.name)} <b style="font-size:16px">${arD(((pub.scores || {})[p.id]) || 0)}</b> نقطة</span>`).join('');
+  const head = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">؟ إزاي نلعب</button></div>
+    <div class="section-title"><h3>متقولش أيوة ولا لأ</h3><span class="chip gray">الكرسي: ${esc(hotName)}</span></div>`;
+
+  if (pub.phase === 'turn') {
+    const gateKey = 't' + (pub.turn || 0);
+    if (!mine) {
+      node.innerHTML = `${head}
+        <div class="card center"><div style="font-size:44px">🙅</div>
+        <div class="bold mt-8">${esc(hotName)} في الكرسي</div>
+        <div class="tiny muted mt-8">الباقي بيسألوه من غير «أيوة» ولا «لأ».</div></div>
+        <div class="section-title" style="margin-top:6px"><h3>النقاط</h3></div>
+        <div class="row wrap" style="gap:4px">${scoreRow}</div></div>`;
+      return;
+    }
+    if (yesnoGateKey !== gateKey) {
+      node.innerHTML = `${head}
+        <div class="card center"><div style="font-size:44px">📱</div>
+        <div class="bold mt-8">مرر الجهاز لـ ${esc(hotName)}</div>
+        <div class="tiny muted mt-8">هو اللي في الكرسي — والباقي بيسألوه.</div>
+        <button class="btn btn-primary btn-block mt-12" data-act="yngate">أنا ${esc(hotName)} — تمام</button></div></div>`;
+      node.onclick = (e) => {
+        if (!e.target.closest('[data-act="yngate"]')) return;
+        yesnoGateKey = gateKey;
+        renderYesNo(node);
+      };
+      return;
+    }
+    const q = (pub.deck || [])[pub.qIdx] || '';
+    const others = players.filter(p => p.id !== hot);
+    node.innerHTML = `${head}
+      <div class="card">
+        <div class="row-between"><div class="tiny muted">السؤال ${arD((pub.qIdx || 0) + 1)}</div><div class="chip bold" id="yn-clock">—</div></div>
+        <div class="bold mt-8" style="font-size:18px">${esc(q)}</div>
+        <button class="btn btn-ghost btn-block mt-12" data-act="ynnext">السؤال اللي بعده</button>
+      </div>
+      <div class="card">
+        <div class="bold mb-8">مين اللي وقّعه؟</div>
+        <div class="tiny muted mb-8">دوس على اسمك انت لو انت اللي سألت السؤال اللي خلّاه يقول «أيوة» أو «لأ».</div>
+        <div class="row wrap" style="gap:6px">
+          ${others.map(p => `<button class="btn btn-ghost btn-sm" data-catcher="${p.id}">${esc(p.name)}</button>`).join('')}
+        </div>
+      </div>
+      <div class="section-title" style="margin-top:6px"><h3>النقاط</h3></div>
+      <div class="row wrap" style="gap:4px">${scoreRow}</div></div>`;
+    const tEl = node.querySelector('#yn-clock');
+    const paint = () => {
+      const left = Math.max(0, Math.round(((pub.deadline || 0) - nowMs()) / 1000));
+      if (tEl) tEl.textContent = `${arD(Math.floor(left / 60))}:${left % 60 < 10 ? '٠' + arD(left % 60) : arD(left % 60)}`;
+    };
+    paint();
+    yesnoTick = setInterval(paint, 500);
+    node.onclick = async (e) => {
+      if (e.target.closest('[data-act="ynnext"]')) { await yesnoNextQ(); return; }
+      const b = e.target.closest('[data-catcher]');
+      if (b) await yesnoEnd('caught', b.dataset.catcher);
+    };
+    return;
+  }
+
+  const last = pub.last || { kind: 'survived', pid: hot };
+  const nameOf = (id) => { const p = players.find(x => x.id === id); return p ? p.name : ''; };
+  const body = last.kind === 'survived'
+    ? `<div class="card center"><div style="font-size:44px">🎉</div><div class="bold mt-8">${esc(nameOf(last.pid))} صمد الدقيقة</div><div class="tiny muted mt-8">٣ نقاط للكرسي.</div></div>`
+    : `<div class="card center"><div style="font-size:44px">🎯</div><div class="bold mt-8">${esc(nameOf(last.catcher))} وقّع ${esc(nameOf(last.pid))}</div><div class="tiny muted mt-8">نقطة للسائل، والدور خلص.</div></div>`;
+  node.innerHTML = `${head}
+    ${body}
+    ${isHost() ? `<button class="btn btn-primary btn-block mt-12" data-act="ynnextturn">${(pub.turn + 1) >= (pub.order || []).length ? 'النتيجة' : 'اللاعب اللي بعده'}</button>` : '<div class="tiny muted center mt-12">مستنيين المضيف</div>'}
+    <div class="section-title" style="margin-top:6px"><h3>النقاط</h3></div>
+    <div class="row wrap" style="gap:4px">${scoreRow}</div></div>`;
+  node.onclick = async (e) => {
+    if (e.target.closest('[data-act="ynnextturn"]')) await yesnoNextTurn();
   };
 }
 
