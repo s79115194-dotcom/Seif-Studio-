@@ -1249,9 +1249,11 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
 .hand.fan .pcard { margin-left: -19px; }
 .hand.fan .pcard:first-child { margin-left: 0; }
 /* إيد «مستني دورك»: صف واحد رفيع بدل ما تطلع تحت شريط التنقل */
-.hand.fan.waiting { display: flex; justify-content: center; align-items: flex-start; overflow: hidden; max-height: 80px; }
-.hand.fan.waiting .pcard { margin-left: 0; margin-inline-start: -31px; }
-.hand.fan.waiting .pcard:first-child { margin-inline-start: 0; }
+/* إيد «مستني دورك»: صفّين (٧ + ٦) بكروت أوضح، وبتفضل فوق شريط التنقل */
+.hand.fan.waiting { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px 2px; justify-items: center; overflow: visible; }
+.hand.fan.waiting .wcell { height: 62px; width: 100%; display: flex; justify-content: center; }
+.hand.fan.waiting .pcard { margin: 0; transform: scale(.68); transform-origin: top center; }
+.play-flex:has(.hand.waiting) .ptable { min-height: 108px; }
 .hand.fan .pcard.selected { transform: translateY(-8px); z-index: 6; }
 .hand.fan .pcard.playable:active { transform: translateY(-6px); }
 
@@ -2196,8 +2198,6 @@ const GAMES = {
       scoring: 'إجابة صحيحة ولوحدك = ١٠، صحيحة ومكررة مع لاعب تاني = ٥، غلط أو فاضية = صفر.'
     },
     id: 'autobis',
-    /* أونلاين بس: الكل بيكتب في نفس اللحظة، وأول واحد يخلص بيقفل الجولة */
-    mode: 'online',
     name: 'أتوبيس كومبليت',
     icon: '🚌',
     cls: 'g3',
@@ -3671,6 +3671,36 @@ function playerAway(p) {
   if (dev.online === false) return true;
   const seen = dev.lastSeen || 0;
   return seen > 0 && (nowMs() - seen) > AWAY_MS;
+}
+
+/* لو صاحب الدور غايب ٣٠ ثانية، المضيف بيلغي الجولة — مفيش طريقة نلعب كارت مكانه
+   لأن أوراق كل لاعب مقفولة على جهازه. */
+async function abandonRound(tp) {
+  if (!S.room) return;
+  const st = S.room.state, pub = st && st.pub;
+  if (!pub || pub.phase === 'abandoned') return;
+  const next = JSON.parse(JSON.stringify(pub));
+  next.phase = 'abandoned';
+  next.abandonedName = (tp && tp.name) || '';
+  try {
+    await S.db.update({
+      [`rooms/${S.room.code}/state/pub`]: next,
+      [`rooms/${S.room.code}/state/rev`]: (st.rev || 0) + 1
+    });
+  } catch (e) { }
+}
+
+function presenceWatch() {
+  if (!S.room || !S.room.state) { S.awaySince = null; S.awayTurnId = null; return; }
+  const st = S.room.state, pub = st.pub || {};
+  const busy = pub.phase === 'play' || pub.phase === 'bidding' || pub.phase === 'trump';
+  const tpId = busy ? st.turnPlayerId : null;
+  if (!tpId) { S.awaySince = null; S.awayTurnId = null; return; }
+  const tp = S.room.players && S.room.players[tpId];
+  if (!tp || !playerAway(tp)) { S.awaySince = null; S.awayTurnId = null; return; }
+  if (S.awayTurnId !== tpId) { S.awayTurnId = tpId; S.awaySince = nowMs(); return; }
+  /* أي جهاز لسه حاضر يقدر يلغي — الإلغاء عملية واحدة، وأول واحد يكتب هو اللي يمشي */
+  if (nowMs() - (S.awaySince || nowMs()) >= 30000) abandonRound(tp);
 }
 
 async function enterRoom(code, opts) {
@@ -5811,7 +5841,7 @@ async function trickChooseTrump(suit) {
   await trickCommit(next);
 }
 
-async function trickRedeal() {
+async function trickRedeal(opts) {
   /* أي جهاز يقدر يوزّع تاني — مش شرط المضيف، وإلا الجولة بتقف لو المضيف مش موجود */
   const code = S.room.code;
   const st = S.room.state, pub = st && st.pub;
@@ -5820,9 +5850,11 @@ async function trickRedeal() {
   const hakemMode = cfg && cfg.mode === 'hakem';
   const players = trickSeats();
   const hands = trickDeal(cryptoRng());
+  if (!sgLock('redeal')) return;
   const rev = (st.rev || 0) + 1;
   const next = JSON.parse(JSON.stringify(pub));
   next.phase = hakemMode ? 'trump' : 'bidding';
+  if (opts && opts.bump) next.round = (next.round || 1) + 1;
   next.redealReason = null;
   next.bids = {};
   next.high = { amount: 0, seat: null };
@@ -6099,7 +6131,7 @@ function renderTrick(node) {
   const cfg = TRICK_GAMES[pub.game] || TRICK_GAMES.tarneeb;
   const players = trickSeats();
   const goneNames = players.filter(playerAway).map(p => p.name);
-  const goneBanner = goneNames.length
+  const goneBanner = (goneNames.length && pub.phase !== 'abandoned')
     ? `<div class="banner warn" style="margin-bottom:6px"><span>📴</span><div>${goneNames.map(esc).join(' و ')} ${goneNames.length > 1 ? 'خرجوا' : 'خرج'} من اللعبة — مستنيينه يرجع.</div></div>`
     : '';
   const turnP = trickSeatPlayer(pub.turn);
@@ -6126,12 +6158,15 @@ function renderTrick(node) {
     (pub.phase === 'play' || pub.phase === 'bidding' || pub.phase === 'trump'))
     ? `<div class="tiny muted center" style="margin-top:6px">ورقك — مستني دورك</div>
       <div class="hand fan waiting">
-        ${myIds.map(id => cardHTML(id, { small: true, cls: 'dim' })).join('')}
+        ${myIds.map(id => `<span class="wcell">${cardHTML(id, { small: true, cls: 'dim' })}</span>`).join('')}
       </div>`
     : '';
 
   let actions = '';
-  if (pub.phase === 'redeal') {
+  if (pub.phase === 'abandoned') {
+    actions = `<div class="banner warn"><span>📴</span><div>الجولة اتلغت — ${esc(pub.abandonedName || 'لاعب')} خرج ومردش خلال ٣٠ ثانية.</div></div>
+      <button class="btn btn-primary btn-block mt-8" data-act="newround">جولة جديدة</button>`;
+  } else if (pub.phase === 'redeal') {
     const redealMsg = pub.redealReason === 'low'
       ? `مجموع الإعلانات ${arD(pub.redealSum || 0)} وده أقل من ${arD(cfg.minDeclareSum || 11)}، فالجولة ما بتتلعبش. لازم توزيع جديد.`
       : 'كلكم قلتم بس، فمحدش طلب. لازم توزيع جديد.';
@@ -6200,6 +6235,7 @@ function renderTrick(node) {
     const act = e.target.closest('[data-act]');
     if (!act) return;
     if (act.dataset.act === 'redeal') await trickRedeal();
+    if (act.dataset.act === 'newround') await trickRedeal({ bump: true });
     if (act.dataset.act === 'nextround') await trickNextRound();
     if (act.dataset.act === 'guide') showGuide(pub.game);
   };
@@ -6401,7 +6437,7 @@ function renderShed(node) {
   const waitHand = (!showHand && soloDevice && pub.phase === 'play' && ids.length)
     ? `<div class="tiny muted center" style="margin-top:6px">ورقك — مستني دورك</div>
       <div class="hand fan waiting">
-        ${ids.map(id => cardHTML(id, { small: true, cls: 'dim' })).join('')}
+        ${ids.map(id => `<span class="wcell">${cardHTML(id, { small: true, cls: 'dim' })}</span>`).join('')}
       </div>`
     : '';
   const combo = shedCombo(sel);
@@ -6790,7 +6826,7 @@ function renderMeld(node) {
   const waitHand = (!showHand && soloDevice && ids.length)
     ? `<div class="tiny muted center" style="margin-top:6px">ورقك — مستني دورك</div>
       <div class="hand fan waiting">
-        ${ids.map(id => cardHTML(id, { small: true, cls: 'dim' })).join('')}
+        ${ids.map(id => `<span class="wcell">${cardHTML(id, { small: true, cls: 'dim' })}</span>`).join('')}
       </div>`
     : '';
   const meld = sel.length >= 3 ? meldCheck(sel) : null;
@@ -7291,6 +7327,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       render: () => { if (S.room) renderPlay(); }
     };
   }
+  /* مراقب الحضور: بيشتغل طول ما فيه غرفة مفتوحة */
+  setInterval(() => { try { presenceWatch(); } catch (e) { } }, 5000);
   // لو المباراة كانت شغالة واتعمل refresh، منرجعش تلقائيًا — بس بنسأل
   renderResumeBanner();
 });
