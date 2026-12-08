@@ -1433,6 +1433,14 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
 #screen-play.mafia-play .content-pad > :nth-child(2) { margin-top: auto; }
 #screen-play.mafia-play .content-pad > :last-child { margin-bottom: auto; }
 
+/* إمبوستر: الشاشات القصيرة (تمرير الجهاز، كارت اللاعب، التصويت، التخمين)
+   الكارت في نص الطول بدل ما يقع فوق ويسيب باقي الشاشة فاضي. نفس فكرة مافيا،
+   بس متقيّدة بكلاس imp-center اللي بيتحط على الشاشات القصيرة بس. */
+#screen-play .content-pad.imp-center { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+#screen-play .content-pad.imp-center > :first-child { margin-top: 0; }
+#screen-play .content-pad.imp-center > :nth-child(2) { margin-top: auto; }
+#screen-play .content-pad.imp-center > :last-child { margin-bottom: auto; }
+
 /* شاشة النتيجة: مساحة سفلية كفاية عشان أزرارها تبان فوق شريط التنقل */
 #screen-results { padding-bottom: 96px; }
 #screen-results .podium-row .bold { line-height: 1.5; }
@@ -3273,11 +3281,16 @@ function setScreenVisible(name) {
     if (node) node.classList.toggle('active', s === name);
   });
   const title = $('#tb-title');
-  if (title) title.textContent = TITLES[name] || 'اللعبة الحلوة';
+  /* في إمبوستر الشريط العلوي بيقول اسم اللعبة صراحةً بدل «اللعب» العام،
+     عشان اللاعب يبان له على طول إنه جوّه إمبوستر */
+  const impPlay = name === 'play' && S.room && S.room.meta && S.room.meta.gameId === 'imposter';
+  if (title) title.textContent = impPlay ? 'إمبوستر' : (TITLES[name] || 'اللعبة الحلوة');
   const sub = $('#tb-sub');
   if (sub) {
-    sub.textContent = S.room && ['room', 'play', 'results'].includes(name)
-      ? `${gameName(S.room.meta && S.room.meta.gameId)}${(S.room.meta && S.room.meta.mode === 'local') ? '' : ' · ' + S.room.code}` : '';
+    sub.textContent = impPlay
+      ? ((S.room.meta && S.room.meta.mode === 'local') ? 'اللعب على الجهاز ده' : 'اللعب · ' + S.room.code)
+      : (S.room && ['room', 'play', 'results'].includes(name)
+        ? `${gameName(S.room.meta && S.room.meta.gameId)}${(S.room.meta && S.room.meta.mode === 'local') ? '' : ' · ' + S.room.code}` : '');
   }
   const backBtn = $('#btn-back');
   if (backBtn) backBtn.classList.toggle('hidden', name === 'home');
@@ -3464,6 +3477,9 @@ function renderLibrary() {
 
 function openDetails(gameId) {
   S.detailsGame = gameId;
+  /* اختيار اللعبة من صفحة تفاصيلها لازم يوصل لإنشاء نفس اللعبة: بنثبّت الاختيار
+     هنا كمان، فمش بيتحسب على زرار معيّن في الصفحة ينسى يحدّده */
+  if (GAMES[gameId]) createDraft.gameId = gameId;
   show('details');
 }
 
@@ -3581,7 +3597,13 @@ function renderCreate() {
   /* على الجهاز الواحد الألعاب الأونلاين بس مش بتظهر خالص */
   /* الألعاب اللي بتتلعب على جهاز واحد بس (زي مافيا) مش بتظهر في قايمة الأونلاين */
   const gameList = mode === 'local' ? localGames() : GAME_ORDER.filter(id => !(GAMES[id] && GAMES[id].mode === 'local'));
-  if (!gameList.includes(createDraft.gameId)) createDraft.gameId = gameList[0];
+  if (!gameList.includes(createDraft.gameId)) {
+    /* لو اللعبة المختارة مش متاحة في الوضع ده، نرجّع لاختيار صفحة التفاصيل
+       قبل ما نقع على أول لعبة في القايمة — الوقوع على gameList[0] كان بيحوّل
+       الاختيار للشايب */
+    const wanted = S.detailsGame;
+    createDraft.gameId = (wanted && gameList.includes(wanted)) ? wanted : gameList[0];
+  }
   const g = GAMES[createDraft.gameId];
   const maxP = g.max;
   node.innerHTML = `
@@ -12489,7 +12511,7 @@ function impCardFaceHTML(pub, pid) {
   return `<div style="min-height:150px;display:flex;flex-direction:column;justify-content:center">
       ${row('الفئة', esc(pub.cat), false)}
       ${isImp
-      ? row('الكلمة', '؟؟؟', true) + `<div class="tiny muted" style="margin-top:12px">انت الإمبوستر. مفيش كلمة عندك — اسمع كلامهم وخمّن.</div>`
+      ? row('الكلمة', '؟؟؟', true) + `<div class="tiny muted" style="margin-top:12px">إنت الإمبوستر. مفيش كلمة عندك — اسمع كلامهم وخمّن.</div>`
       : row('الكلمة', esc(pub.word), true) + `<div class="tiny muted" style="margin-top:12px">متقولش الكلمة بصوت عالي، ومتقولهاش لحد.</div>`}
     </div>`;
 }
@@ -12501,7 +12523,7 @@ function renderImposter(node) {
   if (!pub) { node.innerHTML = '<div class="empty">بنجهز الجولة...</div>'; return; }
   const sc = pub.scores || {};
   const scoreRow = players.map(p => `<span class="chip" style="margin:3px;font-size:14px;padding:7px 12px">${esc(p.name)} <b style="font-size:16px">${arD(sc[p.id] || 0)}</b> نقطة</span>`).join('');
-  const head = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">إزاي نلعب؟</button></div>
+  const head = (cls) => `<div class="content-pad ${cls || ''}"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">إزاي نلعب؟</button></div>
     <div class="section-title"><h3>إمبوستر</h3><span class="chip gray">جولة ${arD(pub.round || 1)} من ${arD(pub.total || 1)}</span></div>`;
 
   /* ---------------------------- توزيع الكروت ---------------------------- */
@@ -12511,7 +12533,7 @@ function renderImposter(node) {
     const curName = curP ? curP.name : '...';
     const mine = cur && myPlayers().some(p => p.id === cur);
     if (!mine) {
-      node.innerHTML = `${head}
+      node.innerHTML = `${head('imp-center')}
         <div class="card center"><div style="font-size:44px">🃏</div>
         <div class="bold mt-8">${esc(curName)} بيشوف كارته</div>
         <div class="tiny muted mt-8">مستنيينه يخلص — والباقي ميبصش في الشاشة.</div>
@@ -12520,7 +12542,7 @@ function renderImposter(node) {
     }
     const gateKey = 'd' + pub.round + ':' + pub.dealIdx;
     if (impGateKey !== gateKey) {
-      node.innerHTML = `${head}
+      node.innerHTML = `${head('imp-center')}
         <div class="card center"><div style="font-size:44px">📱</div>
         <div class="bold mt-8">مرر الجهاز لـ ${esc(curName)}</div>
         <div class="tiny muted mt-8">كل واحد بيشوف كارته لوحده.</div>
@@ -12532,7 +12554,7 @@ function renderImposter(node) {
       };
       return;
     }
-    node.innerHTML = `${head}
+    node.innerHTML = `${head('imp-center')}
       <div class="card center" id="imp-card">
         <div class="tiny muted">كارت ${esc(curName)}</div>
         <div id="imp-cover" style="min-height:150px;display:flex;align-items:center;justify-content:center;border:2px dashed var(--line,#d8cfe8);border-radius:14px;margin-top:10px">
@@ -12577,7 +12599,7 @@ function renderImposter(node) {
           </div>
         </details>`
       : '';
-    node.innerHTML = `${head}
+    node.innerHTML = `${head('imp-center')}
       <div class="card center">
         <div class="row-between"><span class="chip">لفة ${arD(lap)} من ٢</span><span class="chip gray">الفئة: ${esc(pub.cat)}</span></div>
         <div style="font-size:40px;margin-top:8px">💬</div>
@@ -12598,7 +12620,7 @@ function renderImposter(node) {
   /* ------------------------------- النقاش ------------------------------- */
   if (pub.phase === 'talk') {
     const clock = impClock(pub);
-    node.innerHTML = `${head}
+    node.innerHTML = `${head()}
       <div class="card center">
         <div class="bold">اتكلموا شوية</div>
         <div class="tiny muted mt-8">اسألوا بعض ليه قلنا الكلام ده. اللي مش عارف الكلمة بيداري.</div>
@@ -12632,14 +12654,14 @@ function renderImposter(node) {
     const mine = voterPid && myPlayers().some(p => p.id === voterPid);
     const isRunoff = pub.phase === 'runoff';
     if (!mine) {
-      node.innerHTML = `${head}
+      node.innerHTML = `${head('imp-center')}
         <div class="card center"><div class="bold">دور ${esc(voterP ? voterP.name : '...')} في التصويت</div>
         <div class="tiny muted mt-8">${isRunoff ? 'إعادة تصويت بين المتعادلين.' : 'التصويت سرّي — مستنيينه يختار.'}</div></div></div>`;
       return;
     }
     const gateKey = 'v' + pub.round + ':' + pub.phase + ':' + seat;
     if (impGateKey !== gateKey) {
-      node.innerHTML = `${head}
+      node.innerHTML = `${head('imp-center')}
         <div class="card center"><div style="font-size:44px">📱</div>
         <div class="bold mt-8">مرر الجهاز لـ ${esc(voterP ? voterP.name : '...')}</div>
         <div class="tiny muted mt-8">التصويت سرّي — حد تاني ميبصش.</div>
@@ -12654,7 +12676,7 @@ function renderImposter(node) {
     const suspects = isRunoff
       ? players.filter(p => (pub.tied || []).indexOf(p.id) >= 0)
       : players.filter(p => p.id !== voterPid);
-    node.innerHTML = `${head}
+    node.innerHTML = `${head('imp-center')}
       <div class="card">
         <div class="bold mb-8">${esc(voterP ? voterP.name : '')} — مين الإمبوستر في رأيك؟</div>
         ${isRunoff ? '<div class="tiny muted mb-8">الأصوات اتعدلت، فبنعيد التصويت بين المتعادلين بس.</div>' : '<div class="tiny muted mb-8">مين اللي شكله مش عارف الكلمة؟</div>'}
@@ -12673,7 +12695,7 @@ function renderImposter(node) {
     const impName = impNameOf(pub.imposter);
     const mine = myPlayers().some(p => p.id === pub.imposter);
     if (!mine) {
-      node.innerHTML = `${head}
+      node.innerHTML = `${head('imp-center')}
         <div class="card center"><div style="font-size:44px">🤔</div>
         <div class="bold mt-8">${esc(impName)} هو الإمبوستر</div>
         <div class="tiny muted mt-8">مسكتوه! بس ليه محاولة واحدة يخمّن بيها الكلمة السرية.</div></div></div>`;
@@ -12681,7 +12703,7 @@ function renderImposter(node) {
     }
     const gateKey = 'g' + pub.round;
     if (impGateKey !== gateKey) {
-      node.innerHTML = `${head}
+      node.innerHTML = `${head('imp-center')}
         <div class="card center"><div style="font-size:44px">📱</div>
         <div class="bold mt-8">مرر الجهاز لـ ${esc(impName)}</div>
         <div class="tiny muted mt-8">مسكوك. عندك محاولة واحدة تخمّن بيها الكلمة.</div>
@@ -12693,7 +12715,7 @@ function renderImposter(node) {
       };
       return;
     }
-    node.innerHTML = `${head}
+    node.innerHTML = `${head('imp-center')}
       <div class="card">
         <div class="bold mb-8">${esc(impName)} — خمّن الكلمة السرية</div>
         <div class="tiny muted mb-8">الفئة كانت: ${esc(pub.cat)}. خمّنت صح = الجولة ليك، غلط = الجولة للمدنيين.</div>
@@ -12745,7 +12767,7 @@ function renderImposter(node) {
     const awards = last.awards || {};
     const awardLines = Object.keys(awards).filter(k => awards[k]).map(k => `<span class="chip mint" style="margin:3px">${esc(impNameOf(k))} +${arD(awards[k])}</span>`).join('');
     const nextLabel = (pub.round >= pub.total) ? 'النتيجة' : 'الجولة اللي بعدها';
-    node.innerHTML = `${head}
+    node.innerHTML = `${head()}
       <div class="card">
         <div class="bold">${esc(verdict)}</div>
         <div class="tiny muted mt-4">${esc(sub)}</div>
@@ -12766,7 +12788,7 @@ function renderImposter(node) {
     return;
   }
 
-  node.innerHTML = `${head}<div class="card center"><div class="bold">خلصت المباراة</div>
+  node.innerHTML = `${head()}<div class="card center"><div class="bold">خلصت المباراة</div>
     <div class="tiny muted mt-8">الترتيب على شاشة النتايج.</div></div></div>`;
 }
 
