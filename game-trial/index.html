@@ -1352,7 +1352,9 @@ body.dark .diff-tip.diff-guide { color: #d9c9ff; }
   justify-items: stretch;
 }
 .hand.fan.big.many .pcard { margin: 0; width: 100%; max-width: none; height: 66px; }
-.hand.fan.big .pcard { width: 52px; height: 82px; margin-left: -30px; border-radius: 8px; }
+.hand.fan.big .pcard { width: 52px; height: 82px; margin-left: -22px; border-radius: 8px; }
+/* التراكب ما يغطيش نص الكارت: نص الكارت لازم يفضل قابل للضغط، وإلا الضغطة
+   بتروح على الورقة اللي فوقها وده اللي كان بيخلي الاختيار «يعلق». */
 .hand.fan.big .pcard:first-child { margin-left: 0; }
 .hand.fan.big .pcard .pc-rank { font-size: 16px; }
 .hand.fan.big .pcard .pc-suit { font-size: 13px; }
@@ -5047,6 +5049,8 @@ function onRoomChange(key) {
     if (phase === 'playing' && isHost() && S.room.meta && S.room.meta.gameId === 'who') whoSkipGoneTurn();
     if (phase !== 'playing' && phase !== 'roundEnd' && phase !== 'finished') S.roomHold = false;
     if (phase === 'finished' && prevPhase && prevPhase !== 'finished') S.roomHold = false;
+    /* الرئيس: النتيجة بتتكتب من المضيف لو الضيف هو اللي قفل الماتش */
+    if (phase === 'finished' && isHost()) shedEnsureResults();
     if (S.screen === 'room' && phase && ['playing', 'roundEnd', 'finished'].includes(phase) && !S.roomHold) {
       show('play', { replace: true });
       return;
@@ -5095,8 +5099,13 @@ async function maybeClaimHost() {
   const meta = S.room.meta;
   const devices = S.room.devices || {};
   const hostDev = devices[meta.hostUid];
-  const hostAlive = hostDev && hostDev.online !== false;
-  if (hostAlive) return;
+  /* المضيف مايتنقلش إلا لما جهازه يبان «خرج» فعلًا: لازم العقدة تكون موجودة،
+     ومكتوب عليها online = false، وبقالها فترة ما اتحدثتش. قبل كده كان غياب
+     العقدة (لسه ما وصلتش في السناب شوت) بيتفسر إن المضيف خرج، فاللي داخل
+     بالكود كان بياخد المضيفية. */
+  if (!hostDev) return;
+  if (hostDev.online !== false) return;
+  if (hostDev.lastSeen && (nowMs() - hostDev.lastSeen) < 20000) return;
   const me = devices[S.db.uid];
   if (!me || me.online === false) return;
   const onlineUids = Object.keys(devices).filter(u => devices[u] && devices[u].online !== false).sort();
@@ -8155,7 +8164,11 @@ async function shedPlay(cardIds) {
   extra[`rooms/${code}/state/pub`] = next;
   extra[`rooms/${code}/state/rev`] = ((st.rev) || 0) + 1;
   extra[`rooms/${code}/state/turnPlayerId`] = players[next.turn].id;
-  await S.db.update(extra);
+  try {
+    await S.db.update(extra);
+  } catch (e) {
+    toast('الورق ما نزلش — جرب تاني', 'err');
+  }
 }
 
 async function shedPass() {
@@ -8192,6 +8205,30 @@ async function shedPass() {
 
 /* ------------------------------ الواجهة ------------------------------ */
 
+/* نتيجة الرئيس لازم تتكتب حتى لو اللي قفل الماتش ضيف. القواعد بتسمح للمضيف بس
+   يكتب history، فالمضيف بيكتبها أول ما يشوف phase = finished. */
+let shedPublishKey = null;
+async function shedEnsureResults() {
+  if (!isHost() || !S.room) return;
+  const pub = S.room.state && S.room.state.pub;
+  if (!pub || pub.kind !== 'shed' || pub.phase !== 'finished') return;
+  const key = `${pub.game}_${(S.room.meta || {}).startedAt}`;
+  if (shedPublishKey === key) return;
+  if (S.room.history && S.room.history[key]) { shedPublishKey = key; return; }
+  shedPublishKey = key;
+  const players = allPlayers();
+  const orderIds = (pub.order || []).map(seat => (players[seat] || {}).id).filter(Boolean);
+  const loserId = orderIds[orderIds.length - 1] || null;
+  try {
+    await publishResults({
+      winnerIds: orderIds.filter(id => id !== loserId),
+      loserIds: loserId ? [loserId] : [],
+      orderIds,
+      matchId: key
+    });
+  } catch (e) { shedPublishKey = null; }
+}
+
 function renderShed(node) {
   const st = S.room.state;
   const pub = st && st.pub;
@@ -8216,8 +8253,16 @@ function renderShed(node) {
   const turnP = players[pub.turn];
   const mineTurn = !!turnP && myPlayers().some(p => p.id === turnP.id);
 
+  /* جهاز لاعب واحد: البوابة مش محتاجة تفتح، وبنحط الدور فورًا. قبل كده كانت
+     بتتحل بعد الرسم (microtask) فكانت بتمسح الورق اللي اللاعب اختاره قبلها
+     ويعيد الرسم — فالضغطات كانت بتضيع أحيانًا. */
   if (mineTurn && S.activePlayerId !== turnP.id) {
-    openGate(turnP.id, 'turn').then(() => { S.activePlayerId = turnP.id; S.shedSel = []; renderPlay(); });
+    if (myPlayers().length <= 1) {
+      S.activePlayerId = turnP.id;
+      S.shedSel = [];
+    } else {
+      openGate(turnP.id, 'turn').then(() => { S.activePlayerId = turnP.id; S.shedSel = []; renderPlay(); });
+    }
   }
   if (!mineTurn && S.activePlayerId) { S.activePlayerId = null; S.shedSel = []; }
   const showHand = mineTurn && S.activePlayerId === turnP.id;
