@@ -9,6 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%AC%3C/text%3E%3C/svg%3E">
 <style>
 /* ==========================================================================
@@ -1806,6 +1808,16 @@ body.dark .guide b { color: #c9b3ff; }
 
 <div class="modal-host" id="modal-host"><div class="modal" id="modal-box"></div></div>
 <div id="confetti"></div>
+
+<script>
+/* تسجيل الـservice worker: وجوده هو اللي بيسمح لكروم يعرض «تثبيت التطبيق».
+   لو المتصفح مش داعم أو الصفحة مفتوحة من ملف محلي، بنكمل عادي من غيره. */
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () { });
+  });
+}
+</script>
 
 <script type="module">
 /*!
