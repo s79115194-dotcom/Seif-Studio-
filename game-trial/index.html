@@ -2064,7 +2064,8 @@ function basraIsBasra(playedId, tableIds, mode) {
 /* الطرنيب: الطالب يجيب طلبه ياخد اللمات اللي كسبها فعلاً والخصم صفر.
    ما يجيبوش: يتخصم منه قيمة الطلب، والخصم ياخد لماته.
    الكبوت: طلب أقل من ١٣ وكسب الـ١٣ = ١٦، طلب ١٣ وكسبهم = ٢٦،
-   طلب ١٣ وفشل = -١٦ والخصم ياخد ضعف لماته. */
+   والفشل = −قيمة الطلب (أو نصها لو إعداد العقوبة نص)، والخصم ياخد لماته زي ما هي
+   من غير أي مضاعفة، ولو الخصم كسب الـ١٣ ياخد ١٦. */
 function tarneebScore(tricks, contract, penalty) {
   const t0 = (tricks[0] || 0) + (tricks[2] || 0);
   const t1 = (tricks[1] || 0) + (tricks[3] || 0);
@@ -2081,9 +2082,9 @@ function tarneebScore(tricks, contract, penalty) {
   } else if (made) {
     bidPts = bidTricks;
   } else {
-    bidPts = -(bid >= 13 ? 16 : (penalty === 'half' ? Math.ceil(bid / 2) : bid));
+    bidPts = -(penalty === 'half' ? Math.ceil(bid / 2) : bid);
     /* لو الخصم هو اللي كنس الـ١٣، ده كبوت برضه = ١٦ لأي فريق عمل الكبوت */
-    oppPts = oppTricks === 13 ? 16 : (bid >= 13 ? oppTricks * 2 : oppTricks);
+    oppPts = oppTricks === 13 ? 16 : oppTricks;
   }
   const delta = [0, 0];
   delta[bidTeam] = bidPts;
@@ -2690,7 +2691,7 @@ const GAMES = {
     duration: 'من ١٠ لـ ٢٠ دقيقة',
     short: 'اللي يخلص ورقـه الأول هو الرئيس، واللي يفضل معاه ورق في الآخر هو الخسران.',
     howTo: [
-      'بنوزّع الشدة كلها على اللاعبين.',
+      'بنوزّع الشدة كلها على اللاعبين، وأول جولة بتبدأ باللي معاه ٣♣.',
       'في دورك بتنزّل ورقة واحدة أو مجموعة بنفس القيمة (٧ و٧ مثلًا).',
       'اللي بعدك لازم ينزّل نفس عدد الورق بقيمة أعلى، أو يقول «بس».',
       '٢ أعلى ورقة، وبعدها الآس، والآس أعلى من الملك.',
@@ -2700,7 +2701,7 @@ const GAMES = {
     guide: {
       goal: 'تتخلص من ورقك قبل الباقي، واللي يخلص الأول هو الرئيس.',
       players: 'من ٢ لـ ٤، كل واحد بيلعب لنفسه.',
-      deal: 'بنوزّع الشدة كلها على اللاعبين.',
+      deal: 'بنوزّع الشدة كلها على اللاعبين، وأول جولة بتبدأ باللي معاه ٣♣.',
       turn: ['بتنزل ورقة أو مجموعة بنفس القيمة، واللي بعدك لازم ينزل نفس عدد الورق بقيمة أعلى أو يقول «بس».'],
       take: '٢ أعلى ورقة وبعده الآس، ولما الكل يمرر اللي نزل آخر مرة يبدأ من جديد ويقدر ينزل أي ورقة.',
       scoring: 'مفيش نقاط، الترتيب هو النتيجة.',
@@ -4696,7 +4697,7 @@ function renderAwayBar(name, pid) {
     bar.querySelector('#away-cancel').addEventListener('click', () => {
       const id = bar.dataset.pid;
       const tp = (S.room && S.room.players) ? S.room.players[id] : null;
-      if (tp) abandonRound(tp);
+      if (tp) gact('abandon', [tp.id]);
     });
   }
   bar.dataset.pid = pid || '';
@@ -4728,7 +4729,7 @@ function presenceWatch() {
   if (tpId && !myPlayers().some(p => p.id === tpId)) renderAwayBar(tp.name || 'اللاعب', tpId);
   else renderAwayBar(null);
   /* أي جهاز لسه حاضر يقدر يلغي — الإلغاء عملية واحدة، وأول واحد يكتب هو اللي يمشي */
-  if (nowMs() - (S.awaySince || nowMs()) >= 30000) abandonRound(tp);
+  if (nowMs() - (S.awaySince || nowMs()) >= 30000) gact('abandon', [tp.id]);
 }
 
 /* رجوع الجهاز لغرفته: بنتأكد الأول إن الغرفة لسه موجودة، وبعدها ندخّله عليها.
@@ -6123,7 +6124,54 @@ function cardAssist(node) {
    الجزء الثالث: الألعاب التلاتة (الشايب، البصرة، أتوبيس كومبليت)
    ========================================================================== */
 
+/* ------------- ترحيل أوامر الضيف للمضيف (ألعاب مختلفة، نفس النمط) ------------- */
+/* القواعد: الحالة بتتكتب من المضيف أو صاحب الدور بس. أي أمر مش من صاحب الدور
+   بيتكتب في players/<pid>/gact والمضيف بيطبّقه. */
+let gactPoll = null;
+
+const GACT = {
+  ab: (a) => autobisStopRound(playerById(a[0]), true, !!a[1]),
+  ynCaught: (a) => yesnoEnd('caught', a[0]),
+  ynSilent: () => yesnoEnd('silent', null),
+  basraBatch: () => basraDealNextBatch(),
+  basraFinish: () => basraFinishRound(),
+  actPick: (a) => actPick(a[0], !!a[1]),
+  redeal: (a) => trickRedeal(a[0] ? { bump: true } : {}),
+  shedNew: (a) => startShedGame(a[0], allPlayers()),
+  abandon: (a) => { const tp = playerById(a[0]); if (tp) return abandonRound(tp); },
+  aucMode: (a) => auctionStartMode(a[0])
+};
+
+async function gact(fn, args) {
+  if (!GACT[fn]) return;
+  if (isHost()) { await GACT[fn](args || []); return; }
+  const me = myPlayers()[0];
+  if (!me) return;
+  await S.db.update({
+    [`rooms/${S.room.code}/players/${me.id}/gact`]: { fn, args: args || [], at: nowMs() }
+  });
+  render();
+}
+
+async function gactApply() {
+  if (!isHost()) return;
+  const pls = S.room.players || {};
+  for (const pid of Object.keys(pls)) {
+    const a = pls[pid] && pls[pid].gact;
+    if (!a || !a.fn) continue;
+    await S.db.update({ [`rooms/${S.room.code}/players/${pid}/gact`]: null });
+    const run = GACT[a.fn];
+    if (run) await run(a.args || []);
+  }
+}
+
+function startGactPoll() {
+  if (!isHost() || gactPoll) return;
+  gactPoll = setInterval(() => { gactApply().catch(() => { }); }, 700);
+}
+
 function renderPlay() {
+  startGactPoll();
   renderPlayBase();
   cardAssist($('#screen-play'));
 }
@@ -6717,8 +6765,8 @@ async function basraPlay(meId, cardId, takeIds) {
   const handsEmpty = allPlayers().every(p => (p.id === meId ? myCount : (p.cardCount || 0)) === 0);
   if (handsEmpty) {
     /* التوزيع وقفل الجولة لأي جهاز، مش للمضيف بس */
-    if ((pub.deckCount || 0) > 0) await basraDealNextBatch();
-    else await basraFinishRound();
+    if ((pub.deckCount || 0) > 0) await gact('basraBatch');
+    else await gact('basraFinish');
   }
 }
 
@@ -7123,7 +7171,17 @@ function renderAutobis(node) {
   node.onclick = async e => {
     const act = e.target.closest('[data-act]');
     if (act) {
-      if (act.dataset.act === 'submit') await autobisStopRound(me);
+      if (act.dataset.act === 'submit') {
+        const stillLocal = myPlayers().filter(p => p.id !== me.id && !autobisSubmitted(round, p.id));
+        if (!isHost()) {
+          /* إجاباته اتكتبت من جهازه، وعلامة التسليم كمان لازم تطلع منه */
+          try {
+            await S.db.update({ [`rooms/${S.room.code}/submitted/${round}/${me.id}`]: true });
+          } catch (e) { }
+        }
+        await gact('ab', [me.id, stillLocal.length ? 0 : 1]);
+        return;
+      }
       if (act.dataset.act === 'score') await autobisScore(round);
       if (act.dataset.act === 'nextround') await autobisNextRound(round);
     }
@@ -7146,7 +7204,7 @@ function renderAutobis(node) {
   };
 }
 
-async function autobisStopRound(me) {
+async function autobisStopRound(me, byRelay, lastLocal) {
   if (!me) return;
   const st = S.room.state;
   const pub = st.pub || {};
@@ -7154,14 +7212,24 @@ async function autobisStopRound(me) {
   const code = S.room.code;
   const round = st.round || 1;
   const upd = {};
-  $$('[data-cat-input]').forEach(inp => {
+  /* على جهاز المضيف اللي بيطبّق أمر ضيف: الإجابات اتكتبت أصلاً من جهاز صاحبها */
+  if (!byRelay) $$('[data-cat-input]').forEach(inp => {
     const i = parseInt(inp.dataset.catInput, 10);
     const v = inp.value.trim().slice(0, 30);
     upd[`rooms/${code}/answers/${round}/${me.id}/${i}`] = v || null;
   });
-  upd[`rooms/${code}/submitted/${round}/${me.id}`] = true;
-  /* في اللعب المشترك: الجولة مابتتقفلش غير لما كل اللاعبين على الجهاز يكتبوا */
-  const stillHere = myPlayers().filter(p => p.id !== me.id && !autobisSubmitted(round, p.id));
+  /* submitted/<round>/<pid> بيكتبها صاحب النود بس (قواعد فايربيز) —
+     فالضيف بيكتبها بنفسه قبل ما يبعت الأمر، والمضيف مايحاولش يكتبها عنه */
+  if (!byRelay) upd[`rooms/${code}/submitted/${round}/${me.id}`] = true;
+  /* أمر مترحّل من ضيف عنده لاعيبة تانيين لسه ما سلّموش: نسجّل إجابته بس،
+     والجولة تتقفل لما آخر واحد على جهازه يسلّم */
+  if (byRelay && !lastLocal) {
+    await S.db.update(upd);
+    return;
+  }
+  /* في اللعب المشترك: الجولة مابتتقفلش غير لما كل اللاعبين على الجهاز يكتبوا.
+     لكن لو المضيف بيطبّق أمر ضيف، مفيش «لسه بيكتب» على جهاز المضيف — الجولة تتقفل. */
+  const stillHere = byRelay ? [] : myPlayers().filter(p => p.id !== me.id && !autobisSubmitted(round, p.id));
   if (stillHere.length) {
     upd[`rooms/${code}/state/rev`] = (st.rev || 0) + 1;
     await S.db.update(upd);
@@ -7909,8 +7977,8 @@ function renderTrick(node) {
     if (card) { await trickPlay(card.dataset.play); return; }
     const act = e.target.closest('[data-act]');
     if (!act) return;
-    if (act.dataset.act === 'redeal') await trickRedeal();
-    if (act.dataset.act === 'newround') await trickRedeal({ bump: true });
+    if (act.dataset.act === 'redeal') await gact('redeal', [0]);
+    if (act.dataset.act === 'newround') await gact('redeal', [1]);
     if (act.dataset.act === 'nextround') await trickNextRound();
     if (act.dataset.act === 'guide') showGuide(pub.game);
   };
@@ -8104,7 +8172,7 @@ function renderShed(node) {
       if (!b) return;
       /* ضغطة واحدة بس: الضغط المكرر ما يعملش توزيع كذا مرة */
       if (!sgLock('shed-newround')) return;
-      await startShedGame(pub.game, allPlayers());
+      await gact('shedNew', [pub.game]);
     };
     return;
   }
@@ -10158,7 +10226,8 @@ setInterval(() => {
   try {
     const pub = yesnoPub();
     if (!pub || pub.phase !== 'turn' || !isHost()) return;
-    if (nowMs() > (pub.deadline || 0)) yesnoEnd('survived', null);
+    /* deadline فاضي = العدّاد لسه مابدا، مش إن الوقت خلص */
+    if (pub.deadline && nowMs() > pub.deadline) yesnoEnd('survived', null);
   } catch (e) { }
 }, 1000);
 
@@ -10222,7 +10291,9 @@ function renderYesNo(node) {
       <div class="row wrap" style="gap:4px">${scoreRow}</div></div>`;
     const tEl = node.querySelector('#yn-clock');
     const paint = () => {
-      const left = Math.max(0, Math.round(((pub.deadline || 0) - nowMs()) / 1000));
+      const p2 = yesnoPub() || pub;
+      if (!p2.deadline) { if (tEl) tEl.textContent = '—'; return; }
+      const left = Math.max(0, Math.round((p2.deadline - nowMs()) / 1000));
       if (tEl) {
         tEl.textContent = `${arD(Math.floor(left / 60))}:${left % 60 < 10 ? '٠' + arD(left % 60) : arD(left % 60)}`;
         tEl.classList.toggle('danger', left <= 10);
@@ -10232,9 +10303,9 @@ function renderYesNo(node) {
     yesnoTick = setInterval(paint, 500);
     node.onclick = async (e) => {
       if (e.target.closest('[data-act="ynnext"]')) { await yesnoNextQ(); return; }
-      if (e.target.closest('[data-act="ynsilent"]')) { await yesnoEnd('silent', null); return; }
+      if (e.target.closest('[data-act="ynsilent"]')) { await gact('ynSilent'); return; }
       const b = e.target.closest('[data-catcher]');
-      if (b) await yesnoEnd('caught', b.dataset.catcher);
+      if (b) await gact('ynCaught', [b.dataset.catcher]);
     };
     return;
   }
@@ -10819,6 +10890,56 @@ function kataflamDeck() {
 
 function kataflamCorrectIdx(q) { return (q.opts || []).indexOf(q.a); }
 
+/* إجابة الضيف بتتكتب في players/<pid>/kataflamAns والمضيف بيعملها transaction */
+let kataflamAnsPoll = null;
+let kataflamLocal = { qi: -1, pids: {} };
+
+function kataflamMarkLocal(qi, pid) {
+  if (kataflamLocal.qi !== qi) kataflamLocal = { qi, pids: {} };
+  kataflamLocal.pids[pid] = true;
+}
+
+function kataflamIsLocal(qi, pid) {
+  return kataflamLocal.qi === qi && !!kataflamLocal.pids[pid];
+}
+
+async function kataflamSubmit(pid, idx) {
+  const pub = kataflamPub();
+  if (!pub) return;
+  const qi = pub.qi || 0;
+  if (isHost()) { await kataflamAnswer(pid, idx); return; }
+  const me = myPlayers()[0];
+  if (!me) return;
+  kataflamMarkLocal(qi, pid);
+  await S.db.update({
+    [`rooms/${S.room.code}/players/${me.id}/kataflamAns`]: { qi, idx, pid, at: nowMs() }
+  });
+  render();
+}
+
+async function kataflamApplyAnswers() {
+  if (!isHost()) return;
+  const pub = kataflamPub();
+  if (!pub || pub.phase !== 'q') return;
+  const pls = S.room.players || {};
+  for (const key of Object.keys(pls)) {
+    const a = pls[key] && pls[key].kataflamAns;
+    if (!a) continue;
+    await S.db.update({ [`rooms/${S.room.code}/players/${key}/kataflamAns`]: null });
+    if ((a.qi || 0) !== (pub.qi || 0)) continue;
+    await kataflamAnswer(a.pid || key, a.idx);
+  }
+}
+
+function startKataflamPoll() {
+  if (!isHost() || kataflamAnsPoll) return;
+  kataflamAnsPoll = setInterval(() => { kataflamApplyAnswers().catch(() => { }); }, 500);
+}
+
+function stopKataflamPoll() {
+  if (kataflamAnsPoll) { clearInterval(kataflamAnsPoll); kataflamAnsPoll = null; }
+}
+
 async function startKataflam(players) {
   const code = S.room.code;
   const order = players.map(p => p.id);
@@ -10951,6 +11072,7 @@ setInterval(() => {
 
 function renderKataflam(node) {
   if (kataflamTick) { clearInterval(kataflamTick); kataflamTick = null; }
+  startKataflamPoll();
   const pub = kataflamPub();
   const players = allPlayers();
   if (!pub || !(pub.qs || []).length) {
@@ -10972,6 +11094,7 @@ function renderKataflam(node) {
 
   /* ---------- كشف الإجابة ---------- */
   if (pub.phase === 'reveal' || pub.phase === 'done') {
+    stopKataflamPoll();
     const winName = pub.winnerId ? nameOf(pub.winnerId) : '';
     const correct = kataflamCorrectIdx(q);
     const wrongNames = (pub.order || [])
@@ -11005,7 +11128,7 @@ function renderKataflam(node) {
 
   /* ---------- السؤال شغال ---------- */
   const mySeats = players.filter(p => myPlayers().some(x => x.id === p.id) && (pub.order || []).indexOf(p.id) >= 0);
-  const openSeats = mySeats.filter(p => answers[p.id] == null);
+  const openSeats = mySeats.filter(p => answers[p.id] == null && !kataflamIsLocal(pub.qi || 0, p.id));
   let active = null;
   if (openSeats.length) {
     active = openSeats.some(p => p.id === kataflamSeat) ? kataflamSeat : openSeats[0].id;
@@ -11047,7 +11170,7 @@ function renderKataflam(node) {
     if (seatBtn) { kataflamSeat = seatBtn.dataset.seat; renderKataflam(node); return; }
     const b = e.target.closest('[data-opt]');
     if (!b || !openSeats.length || !active) return;
-    await kataflamAnswer(active, parseInt(b.dataset.opt, 10));
+    await kataflamSubmit(active, parseInt(b.dataset.opt, 10));
   };
 }
 
@@ -11854,6 +11977,63 @@ async function mafiaSet(mut) {
   });
 }
 
+/* ------------------- ترحيل أوامر الضيوف للمضيف (مافيا) ------------------- */
+/* القواعد الحقيقية: الحالة بتتكتب من المضيف أو صاحب الدور بس، والمافيا ملهاش
+   صاحب دور. فالضيف بيكتب أمره في players/<pid>/mafiaAct والمضيف بيطبّقه. */
+let mafiaActPoll = null;
+let mafiaActPending = null;
+
+const MAFIA_ACT = {
+  cfg: (a) => mafiaSetCfg(a[0], a[1]),
+  setup: () => mafiaApplySetup(),
+  deal: () => mafiaDealNext(),
+  mafia: (a) => mafiaPickMafia(a[0], true),
+  doctor: (a) => mafiaPickDoctor(a[0], true),
+  discuss: () => mafiaToDiscuss(),
+  tovote: () => mafiaToVote(),
+  vote: (a) => mafiaCastVote(a[0], a[1], true),
+  night: () => mafiaNextNight(),
+  finish: () => mafiaFinish()
+};
+
+async function mafiaAct(fn, args) {
+  if (!MAFIA_ACT[fn]) return;
+  if (isHost()) { await MAFIA_ACT[fn](args || []); return; }
+  const me = myPlayers()[0];
+  if (!me) return;
+  mafiaActPending = { fn, at: nowMs() };
+  await S.db.update({
+    [`rooms/${S.room.code}/players/${me.id}/mafiaAct`]: { fn, args: args || [], at: nowMs() }
+  });
+  render();
+  setTimeout(() => {
+    if (mafiaActPending && (nowMs() - mafiaActPending.at) > 7000) { mafiaActPending = null; render(); }
+  }, 8000);
+}
+
+/* المضيف: بياخد أوامر اللاعبين ويطبّقها بالترتيب */
+async function mafiaApplyActs() {
+  if (!isHost()) return;
+  if (!mafiaPub()) return;
+  const pls = S.room.players || {};
+  for (const pid of Object.keys(pls)) {
+    const a = pls[pid] && pls[pid].mafiaAct;
+    if (!a || !a.fn) continue;
+    await S.db.update({ [`rooms/${S.room.code}/players/${pid}/mafiaAct`]: null });
+    const run = MAFIA_ACT[a.fn];
+    if (run) await run(a.args || []);
+  }
+}
+
+function startMafiaActPoll() {
+  if (!isHost() || mafiaActPoll) return;
+  mafiaActPoll = setInterval(() => { mafiaApplyActs().catch(() => { }); }, 700);
+}
+
+function stopMafiaActPoll() {
+  if (mafiaActPoll) { clearInterval(mafiaActPoll); mafiaActPoll = null; }
+}
+
 /* ------------------------------ بدء المباراة ------------------------------ */
 
 async function startMafia(players) {
@@ -11956,22 +12136,22 @@ function mafiaNextStepAfterMafia(p) {
   if (p.night.step === 'resolve') mafiaResolveNight(p);
 }
 
-async function mafiaPickMafia(target) {
+async function mafiaPickMafia(target, byRelay) {
   const pub = mafiaPub();
   if (!pub || pub.phase !== 'night' || pub.night.step !== 'mafia') return;
-  if (!mafiaGate) return;
-  mafiaGate = null;
+  if (!byRelay && sharedDevice() && !mafiaGate) return;
+  if (!byRelay) mafiaGate = null;
   await mafiaSet(p => {
     p.night.mafiaTarget = target;
     mafiaNextStepAfterMafia(p);
   });
 }
 
-async function mafiaPickDoctor(target) {
+async function mafiaPickDoctor(target, byRelay) {
   const pub = mafiaPub();
   if (!pub || pub.phase !== 'night' || pub.night.step !== 'doctor') return;
-  if (!mafiaGate) return;
-  mafiaGate = null;
+  if (!byRelay && sharedDevice() && !mafiaGate) return;
+  if (!byRelay) mafiaGate = null;
   await mafiaSet(p => {
     const docs = mafiaDoctorsAlive(p);
     const idx = p.night.doctorIdx || 0;
@@ -12019,11 +12199,11 @@ async function mafiaToVote() {
   });
 }
 
-async function mafiaCastVote(voterPid, target) {
+async function mafiaCastVote(voterPid, target, byRelay) {
   const pub = mafiaPub();
   if (!pub || pub.phase !== 'vote') return;
-  if (!mafiaGate) return;
-  mafiaGate = null;
+  if (!byRelay && sharedDevice() && !mafiaGate) return;
+  if (!byRelay) mafiaGate = null;
   await mafiaSet(p => {
     p.votes = Object.assign({}, p.votes, { [voterPid]: target });
     p.voteIdx = (p.voteIdx || 0) + 1;
@@ -12076,6 +12256,7 @@ async function mafiaFinish() {
   const mafiaNames = players.filter(p => mafiaTeamIds.indexOf(p.id) >= 0).map(p => p.name).join(' و ');
   const rolesTxt = players.map(p => `${p.name}: ${mafiaRoleName(mafiaRole(pub, p.id))}`).join(' · ');
   if (mafiaTick) { clearInterval(mafiaTick); mafiaTick = null; }
+  stopMafiaActPoll();
   const note = (pub.winner === 'mafia' ? 'المافيا كسبت. ' : 'المدينة كسبت. ')
     + `المافيا كانوا: ${mafiaNames}.`
     + (pub.winner === 'mafia' ? ' وصل عددهم لعدد المدينة.' : ' خرجوا كلهم من اللعبة.');
@@ -12129,6 +12310,7 @@ function mafiaNotesHTML(pub, skipLast) {
 
 function renderMafia(node) {
   try { node.classList.add('mafia-play'); } catch (e) { }
+  startMafiaActPoll();
   const st = S.room && S.room.state;
   const pub = mafiaPub();
   if (mafiaTick) { clearInterval(mafiaTick); mafiaTick = null; }
@@ -12138,6 +12320,7 @@ function renderMafia(node) {
     <div class="row" style="justify-content:flex-start;margin-bottom:6px;gap:6px">
       <button class="btn btn-ghost btn-sm" data-act="guide">إزاي نلعب؟</button>
       ${pub.day ? `<span class="chip gray">${['dawn', 'discuss', 'vote', 'voteResult'].includes(pub.phase) ? '☀️ النهار' : '🌙 الليلة'} ${arD(pub.day)}</span>` : ''}
+      ${mafiaActPending ? '<span class="chip gray">بعتنا للمضيف…</span>' : ''}
     </div>`;
 
   /* ---------------------------- إعداد المافيا ---------------------------- */
@@ -12173,12 +12356,12 @@ function renderMafia(node) {
       </div>`;
     node.onclick = async (e) => {
       if (e.target.closest('[data-act="guide"]')) { showGuide('mafia'); return; }
-      if (e.target.closest('[data-act="m-dec"]')) { await mafiaSetCfg(cfg.mafia - 1, cfg.doctor); return; }
-      if (e.target.closest('[data-act="m-inc"]')) { await mafiaSetCfg(cfg.mafia + 1, cfg.doctor); return; }
-      if (e.target.closest('[data-act="d-dec"]')) { await mafiaSetCfg(cfg.mafia, cfg.doctor - 1); return; }
-      if (e.target.closest('[data-act="d-inc"]')) { await mafiaSetCfg(cfg.mafia, cfg.doctor + 1); return; }
-      if (e.target.closest('[data-act="suggest"]')) { const s = mafiaSuggested(n); await mafiaSetCfg(s.mafia, s.doctor); return; }
-      if (e.target.closest('[data-act="start"]')) { await mafiaApplySetup(); }
+      if (e.target.closest('[data-act="m-dec"]')) { await mafiaAct('cfg', [cfg.mafia - 1, cfg.doctor]); return; }
+      if (e.target.closest('[data-act="m-inc"]')) { await mafiaAct('cfg', [cfg.mafia + 1, cfg.doctor]); return; }
+      if (e.target.closest('[data-act="d-dec"]')) { await mafiaAct('cfg', [cfg.mafia, cfg.doctor - 1]); return; }
+      if (e.target.closest('[data-act="d-inc"]')) { await mafiaAct('cfg', [cfg.mafia, cfg.doctor + 1]); return; }
+      if (e.target.closest('[data-act="suggest"]')) { const s = mafiaSuggested(n); await mafiaAct('cfg', [s.mafia, s.doctor]); return; }
+      if (e.target.closest('[data-act="start"]')) { await mafiaAct('setup'); }
     };
     return;
   }
@@ -12228,7 +12411,7 @@ function renderMafia(node) {
       </div></div>`;
     node.onclick = async (e) => {
       if (e.target.closest('[data-act="guide"]')) { showGuide('mafia'); return; }
-      if (e.target.closest('[data-act="next"]')) { mafiaGate = null; await mafiaDealNext(); }
+      if (e.target.closest('[data-act="next"]')) { mafiaGate = null; await mafiaAct('deal'); }
     };
     return;
   }
@@ -12272,7 +12455,7 @@ function renderMafia(node) {
       node.onclick = async (e) => {
         if (e.target.closest('[data-act="guide"]')) { showGuide('mafia'); return; }
         const b = e.target.closest('[data-victim]');
-        if (b) await mafiaPickMafia(b.dataset.victim);
+        if (b) await mafiaAct('mafia', [b.dataset.victim]);
       };
       return;
     }
@@ -12314,7 +12497,7 @@ function renderMafia(node) {
       node.onclick = async (e) => {
         if (e.target.closest('[data-act="guide"]')) { showGuide('mafia'); return; }
         const b = e.target.closest('[data-protect]');
-        if (b) await mafiaPickDoctor(b.dataset.protect);
+        if (b) await mafiaAct('doctor', [b.dataset.protect]);
       };
       return;
     }
@@ -12344,8 +12527,8 @@ function renderMafia(node) {
       </div>`;
     node.onclick = async (e) => {
       if (e.target.closest('[data-act="guide"]')) { showGuide('mafia'); return; }
-      if (e.target.closest('[data-act="discuss"]')) { await mafiaToDiscuss(); return; }
-      if (e.target.closest('[data-act="finish"]')) { await mafiaFinish(); }
+      if (e.target.closest('[data-act="discuss"]')) { await mafiaAct('discuss'); return; }
+      if (e.target.closest('[data-act="finish"]')) { await mafiaAct('finish'); }
     };
     return;
   }
@@ -12369,7 +12552,7 @@ function renderMafia(node) {
     }, 500);
     node.onclick = async (e) => {
       if (e.target.closest('[data-act="guide"]')) { showGuide('mafia'); return; }
-      if (e.target.closest('[data-act="tovote"]')) { await mafiaToVote(); }
+      if (e.target.closest('[data-act="tovote"]')) { await mafiaAct('tovote'); }
     };
     return;
   }
@@ -12408,7 +12591,7 @@ function renderMafia(node) {
     node.onclick = async (e) => {
       if (e.target.closest('[data-act="guide"]')) { showGuide('mafia'); return; }
       const b = e.target.closest('[data-suspect]');
-      if (b) await mafiaCastVote(voter, b.dataset.suspect);
+      if (b) await mafiaAct('vote', [voter, b.dataset.suspect]);
     };
     return;
   }
@@ -12446,7 +12629,7 @@ function renderMafia(node) {
       </div>`;
     node.onclick = async (e) => {
       if (e.target.closest('[data-act="guide"]')) { showGuide('mafia'); return; }
-      if (e.target.closest('[data-act="nextnight"]')) { await mafiaNextNight(); return; }
+      if (e.target.closest('[data-act="nextnight"]')) { await mafiaAct('night'); return; }
       if (e.target.closest('[data-act="finish"]')) { await mafiaFinish(); }
     };
     return;
@@ -12460,7 +12643,7 @@ function renderMafia(node) {
       ${pub.winner ? `<button class="btn btn-primary btn-block mt-12" data-act="finish">شوف النتيجة</button>` : ''}
     </div></div>`;
   node.onclick = async (e) => {
-    if (e.target.closest('[data-act="finish"]')) await mafiaFinish();
+    if (e.target.closest('[data-act="finish"]')) await mafiaAct('finish');
   };
 }
 
@@ -12691,7 +12874,7 @@ setInterval(() => {
     if (pub.phase === 'pick') {
       if (!pub.pickDeadline || nowMs() <= pub.pickDeadline) return;
       if (!sgLock('act:pick:' + (pub.turn || 0))) return;
-      actPick('words', true);
+      gact('actPick', ['words', 1]);
       return;
     }
     if (pub.phase !== 'play') return;
@@ -12759,7 +12942,7 @@ function renderAct(node) {
       ${actTeamRow(pub, players)}</div>`;
     node.onclick = async (e) => {
       const b = e.target.closest('[data-cat]');
-      if (b) { actGateKey = null; await actPick(b.dataset.cat); }
+      if (b) { actGateKey = null; await gact('actPick', [b.dataset.cat, 0]); }
     };
     return;
   }
@@ -13415,7 +13598,7 @@ function renderAuction(node) {
     const modeBtn = (e) => {
       if (e.target.closest('[data-act="guide"]')) { showGuide('auction'); return; }
       const b = e.target.closest('[data-mode]');
-      if (b && !b.disabled) auctionStartMode(b.dataset.mode);
+      if (b && !b.disabled) gact('aucMode', [b.dataset.mode]);
     };
     node.onclick = modeBtn;
     /* العدّاد بيتحرك مرة واحدة لما المهلة تخلص، عشان الزراير تتفتح للضيف */
