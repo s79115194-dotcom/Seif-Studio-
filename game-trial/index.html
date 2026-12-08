@@ -1305,10 +1305,11 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
   display: grid;
   /* ٧ في السطر زي إيد الانتظار: ١٣ كارت = ٧ + ٦ مش ٦ + ٦ + ١ */
   grid-template-columns: repeat(7, 1fr);
-  gap: 3px 2px;
-  justify-items: center;
+  /* الكروت بتلزق في بعضها أفقيًا: مفيش فراغ ميت بين ورقتين الضغطة تضيع فيه */
+  gap: 4px 0;
+  justify-items: stretch;
 }
-.hand.fan.big.many .pcard { margin: 0; width: 100%; max-width: 46px; height: 66px; }
+.hand.fan.big.many .pcard { margin: 0; width: 100%; max-width: none; height: 66px; }
 .hand.fan.big .pcard { width: 52px; height: 82px; margin-left: -30px; border-radius: 8px; }
 .hand.fan.big .pcard:first-child { margin-left: 0; }
 .hand.fan.big .pcard .pc-rank { font-size: 16px; }
@@ -2003,6 +2004,61 @@ function autobisScoreRound(answers, catCount, letter, overrides, cfg) {
    ========================================================================== */
 
 const GAMES = {
+  proverb: {
+    guide: {
+      goal: 'تكمّل المثل قبل غيرك وتجمع أكتر نقط.',
+      players: 'من ٢ لـ٨ لاعبين، وكل واحد بيلعب في دوره.',
+      deal: 'كل لاعب بياخد ٣ أمثال.',
+      turn: 'المثل بيظهر لصاحب الدور بس، وهو اللي يختار التكملة.',
+      scoring: 'كل إجابة صح = نقطة واحدة، والغلط مفيش عليه خصم.',
+      end: 'لما كل اللاعبين يخلصوا أمثلتهم، اللي معاه أكتر نقط يكسب.',
+      example: 'مثال: «القرد في عين أمه …» والتكملة الصح «غزال».',
+    },
+    id: 'proverb',
+    name: 'كمّل المثل',
+    icon: '💬',
+    cls: 'g1',
+    cat: 'ألعاب الذكاء والمعلومات',
+    min: 2, max: 8,
+    duration: '٥–١٠ دقايق',
+    short: 'مثل مصري ناقص آخره، اختار التكملة الصح وخد النقطة.',
+    howTo: [
+      'كل لاعب بياخد ٣ أمثال في دوره.',
+      'المثل بيظهر ناقص آخره، وتحته ٤ تكملات.',
+      'صاحب الدور بس هو اللي بيختار، والباقي مستنيين.',
+      'الإجابة الصح = نقطة، والغلط مفيش عليه خصم.',
+      'لما كل اللاعبين يخلصوا، اللي معاه أكتر نقط يكسب.'
+    ],
+    settings: {}
+  },
+  rather: {
+    guide: {
+      goal: 'تختار نفس اختيار الأغلبية وتجمع أكتر نقط.',
+      players: 'من ٢ لـ٨ لاعبين، وكل واحد بيختار في دوره.',
+      deal: '٥ أسئلة في الماتش.',
+      turn: 'السؤال بيلف على اللاعبين واحد واحد، وكل واحد بيختار من غير ما يشوف اختيارات الباقي.',
+      scoring: 'اللي اختياره زي اختيار الأغلبية بياخد نقطة، ولو الاختيارين متعادلين مفيش نقط لحد.',
+      end: 'بعد آخر سؤال، اللي معاه أكتر نقط يكسب.',
+      example: 'مثال: «لو خيروك بحر ولا جبل؟» لو ٣ اختاروا بحر وواحد جبل، التلاتة ياخدوا نقطة.',
+    },
+    id: 'rather',
+    name: 'لو خيروك',
+    icon: '🤔',
+    cls: 'g2',
+    cat: 'ألعاب الذكاء والمعلومات',
+    min: 2, max: 8,
+    duration: '٥–١٠ دقايق',
+    short: 'اختيارين في كل سؤال، واللي يختار زي الأغلبية بياخد النقطة.',
+    howTo: [
+      '٥ أسئلة في الماتش، وكل سؤال فيه اختيارين.',
+      'السؤال بيلف على اللاعبين واحد واحد، وكل واحد بيختار في دوره.',
+      'الاختيارات مش بتظهر للباقي قبل ما الكل يخلص.',
+      'لما الكل يختار، بيظهر عدد اللي اختاروا كل حاجة.',
+      'اللي اختياره زي الأغلبية بياخد نقطة، ولو تعادل مفيش نقط.',
+      'بعد آخر سؤال، اللي معاه أكتر نقط يكسب.'
+    ],
+    settings: {}
+  },
   shayeb: {
     guide: {
       goal: 'تتخلص من كل أوراقك، واللي يفضل معاه الملك في الآخر يخسر.',
@@ -2343,7 +2399,7 @@ function localGames() {
   return GAME_ORDER.filter(id => !isOnlineOnly(id));
 }
 
-const GAME_ORDER = ['shayeb', 'basra', 'tarneeb', 'estimation', 'raes', 'hokm', 'tarneeb41', 'konkan', 'hand', 'autobis'];
+const GAME_ORDER = ['shayeb', 'basra', 'tarneeb', 'estimation', 'raes', 'hokm', 'tarneeb41', 'konkan', 'hand', 'autobis', 'proverb', 'rather'];
 
 
 /* ==========================================================================
@@ -3880,15 +3936,34 @@ function roomGone() {
   show('home', { replace: true });
 }
 
+/* تأكيد قبل الحكم على الغرفة إنها خلصت */
+async function verifyRoomGone(code) {
+  if (S._goneCheck) return;
+  S._goneCheck = true;
+  await new Promise(r => setTimeout(r, 1500));
+  let meta = null;
+  try { meta = await (S.deviceDb || S.db).get(`rooms/${code}/meta`); } catch (e) { meta = undefined; }
+  S._goneCheck = false;
+  if (meta === null && S.room && S.room.code === code) roomGone();
+}
+
 function attachRoom(code) {
   const subs = [];
   const set = (key, val) => {
-    /* الغرفة اتقفلت من صاحبها أو اتمسحت: الكود المخزّن بيتشال وبنرجع للرئيسية */
+    /* الغرفة اتقفلت من صاحبها أو اتمسحت: الكود المخزّن بيتشال وبنرجع للرئيسية.
+       قبل ما نحكم إنها اتقفلت بنتأكد تاني: قراءة فاشلة واحدة (شبكة أو تسجيل دخول
+       لسه بيتم) مش دليل إن الغرفة خلصت، ومش صح نرمي اللاعب على الرئيسية بسببها. */
     if (key === 'meta' && val) S.metaSeen = true;
-    if (key === 'meta' && !val) { if (S.metaSeen) roomGone(); return; }
+    if (key === 'meta' && !val) { if (S.metaSeen) verifyRoomGone(code); return; }
     /* كل قراءة من السيرفر بتعدي على normalizeRoomState: مفيش undefined بعد كده */
     S.room[key] = key === 'state' ? normalizeRoomState(val) : val;
     onRoomChange(key);
+    /* رجوع بعد إعادة تحميل: لو اللعبة شغالة وإحنا واقفين في اللوبي، ندخل الطاولة على طول */
+    if (key === 'state' && S.screen === 'room' && S.room.state && S.room.state.phase
+      && ['playing', 'roundEnd', 'finished'].indexOf(S.room.state.phase) >= 0
+      && myPlayers().some(p => S.room.players && S.room.players[p.id])) {
+      show('play', { replace: true });
+    }
   };
   subs.push(S.db.onValue(`rooms/${code}/meta`, v => set('meta', v)));
   subs.push(S.db.onValue(`rooms/${code}/players`, v => set('players', v || {})));
@@ -4199,7 +4274,11 @@ function renderMatchSettings(meta) {
         <div class="opt-row">
           ${[41, 51, 61].map(t => `<button class="opt ${st.target === t ? 'on' : ''}" data-setting="target" data-value="${t}">${arD(t)}</button>`).join('')}
         </div>
-        <div class="tiny muted mt-12">اللي يجيب تقديره بالظبط ياخد ١٠ + تقديره، وغير كده صفر.</div>
+        <div class="bold mb-8 mt-16">حد أقصى للجولات</div>
+        <div class="opt-row">
+          ${[5, 10, 15].map(t => `<button class="opt ${(st.roundsMax || 10) === t ? 'on' : ''}" data-setting="roundsMax" data-value="${t}">${arD(t)}</button>`).join('')}
+        </div>
+        <div class="tiny muted mt-12">اللي يجيب تقديره بالظبط ياخد ١٠ + تقديره، وغير كده صفر. لو محدش وصل الهدف بعد آخر جولة، اللي نقاطه أعلى بيكسب.</div>
       </div>`;
   }
   if (gid === 'autobis') {
@@ -4381,6 +4460,8 @@ async function startMatch() {
   try {
     if (g.id === 'shayeb') await startShayeb(players);
     else if (g.id === 'basra') await startBasra(players);
+    else if (g.id === 'proverb') await startProverb(players);
+    else if (g.id === 'rather') await startRather(players);
     else if (g.id === 'autobis') await startAutobis(players);
     else if (g.id === 'war') await startWar(players);
     else if (TRICK_GAMES[g.id]) await startTrickGame(g.id, players);
@@ -4453,14 +4534,26 @@ function renderResults() {
   recordMyResult(entry);
   const winners = entry.players.filter(p => p.win);
   const losers = entry.players.filter(p => !p.win);
-  const mineWin = myPlayers().some(p => (entry.winnerIds || []).includes(p.id));
-  if (mineWin) confetti();
+  const mineWinners = myPlayers().filter(p => (entry.winnerIds || []).includes(p.id));
+  /* اللاعب الأساسي = أول كرسي على الجهاز. الاحتفال بيتبني عليه هو،
+     مش على أي حد تاني على نفس الجهاز: الجهاز مايهنّيش صاحبه وهو خسران. */
+  const primary = myPlayers()[0] || null;
+  const primaryWin = !!(primary && (entry.winnerIds || []).includes(primary.id));
+  const mineWin = primaryWin;
+  const pluralWin = primaryWin && mineWinners.length > 1;
+  if (primaryWin) confetti();
+  const otherWinners = primaryWin ? [] : winners.map(p => p.name);
   node.innerHTML = `
     <div class="panel center" style="background:linear-gradient(160deg,${mineWin ? '#fff6d6, #fff' : '#efe9fe, #fff'})">
       <div style="font-size:52px">${mineWin ? '🏆' : '🎈'}</div>
-      <h2>${mineWin ? (myPlayers().length > 1 ? 'مبروك! كسبتوا' : 'مبروك! كسبت') : 'خلصت المباراة'}</h2>
+      <h2>${mineWin ? (pluralWin ? 'مبروك! كسبتوا' : 'مبروك! كسبت') : 'خلصت المباراة'}</h2>
       <p class="muted small">${esc(gameName(entry.gameId))}</p>
     </div>
+
+    ${(() => {
+      const pn = S.room && S.room.state && S.room.state.pub;
+      return pn && pn.finishNote ? `<div class="banner info mt-8"><div>${esc(pn.finishNote)}</div></div>` : '';
+    })()}
 
     <div id="results-notices"></div>
 
@@ -4501,6 +4594,8 @@ function renderResults() {
         </div>`).join('');
       })()}
     </div>
+    ${otherWinners.length ? `<div class="tiny muted center mt-8">كسب: ${esc(otherWinners.join('، '))}</div>` : ''}
+    ${entry.gameId === 'shayeb' ? '<div class="tiny muted center mt-8">اللي معاه الشايب هو اللي خسر.</div>' : ''}
 
     <div class="results-actions">
       ${isHost() ? `<button class="btn btn-primary btn-lg btn-block" data-act="again">العبوا تاني</button>` : ''}
@@ -4739,6 +4834,8 @@ function renderPlay() {
   else if (gid === 'basra') renderBasra(node);
   else if (gid === 'autobis') renderAutobis(node);
   else if (gid === 'war') renderWar(node);
+  else if (gid === 'proverb') renderProverb(node);
+  else if (gid === 'rather') renderRather(node);
   else node.innerHTML = `<div class="empty">اللعبة دي مش متاحة</div>`;
 }
 
@@ -5866,7 +5963,8 @@ async function startTrickGame(gid, players) {
     trump: null, trick: [], lead: null, lastTrick: null,
     tricks: { 0: 0, 1: 0, 2: 0, 3: 0 },
     totals: cfg.partners ? { 0: 0, 1: 0 } : { 0: 0, 1: 0, 2: 0, 3: 0 },
-    target, allowNoTrump: settings.noTrump !== false, roundInfo: null
+    target, allowNoTrump: settings.noTrump !== false, roundInfo: null,
+    roundsMax: Number(settings.roundsMax || cfg.roundsMaxDefault || 10)
   };
   const upd = {};
   upd[`rooms/${code}/meta/startedAt`] = nowMs();
@@ -6148,6 +6246,14 @@ async function trickFinishRound(next, extra) {
 
   const target = next.target || cfg.targetDefault;
   let reached = Object.keys(totals).some(k => (totals[k] || 0) >= target);
+  /* حد الجولات: لو محدش وصل الهدف بعد آخر جولة، الماتش بيقفل والأعلى نقاط بيكسب */
+  const roundsMax = Number(next.roundsMax || 10);
+  const byLimit = !reached && cfg.id === 'estimation' && (next.round || 1) >= roundsMax;
+  if (byLimit) {
+    reached = true;
+    next.finishNote = `الماتش خلص بحد الجولات (${roundsMax} جولات) — محدش وصل ${target}. اللي نقاطه أعلى كسب.`;
+    next.roundInfo = Object.assign({}, next.roundInfo || {}, { limitReached: true });
+  }
   if (cfg.perSeat) {
     /* طرنيب ٤١: الفوز لما لاعب يوصل الهدف وشريكه فوق الصفر */
     reached = [0, 1, 2, 3].some(s2 => (totals[s2] || 0) >= target && (totals[(s2 + 2) % 4] || 0) > 0);
@@ -7184,10 +7290,10 @@ function renderMeldRoundEnd(node, pub, players, cfg) {
     <div class="section-title"><h3>${done ? 'خلصت اللعبة' : 'الجولة خلصت'}</h3></div>
     <div class="card">
       ${pub.deckOut
-        ? `<div class="bold mb-8">خلص الورق — الجولة خلصت</div>
-           <div class="muted small">محدش قفل الجولة. كل ورقة فاضلة في الإيد اتحسبت نقطة على صاحبها.</div>`
+        ? `<div class="bold mb-8">الجولة خلصت بخلصان الكومة</div>
+           <div class="muted small">محدش قفل الجولة. الورق الفاضل = نقطة لكل ورقة في إيد صاحبها.</div>`
         : `<div class="bold mb-8">${esc((closer || {}).name || 'حد')} قفل الجولة</div>
-           <div class="muted small">خد ${arD(pub.roundTotal || 0)} نقطة من الأوراق اللي فضلت في إيد الباقي.</div>`}
+           <div class="muted small">القافل خد مجموع قيم الورق اللي فضل في إيد الباقي — ${arD(pub.roundTotal || 0)} نقطة.</div>`}
       <div class="list mt-12">${rows}</div>
     </div>
     ${done
@@ -7361,6 +7467,350 @@ async function warFlip() {
     return;
   }
   renderPlay();
+}
+
+
+/* ==========================================================================
+   الجزء السابع: ألعاب القعدة (كمّل المثل ...)
+   ========================================================================== */
+
+const PARTY_GAMES = {
+  proverb: { id: 'proverb', name: 'كمّل المثل', seatsMin: 2, seatsMax: 8 },
+  rather: { id: 'rather', name: 'لو خيروك', seatsMin: 2, seatsMax: 8 }
+};
+
+/* أمثال مصرية معروفة. كل سؤال: النص ناقص آخره + الاختيارات + رقم الصح */
+const PROVERBS = [
+  { q: 'اللى فات ...', a: 'مات', w: ['رجع تاني', 'اتحسب', 'ابتدي'] },
+  { q: 'اللى على راسه بطحة ...', a: 'يحسس عليها', w: ['يسكت خالص', 'يضحك عليها', 'يبعد عنها'] },
+  { q: 'زى القطط ...', a: 'بسبع أرواح', w: ['بتسع أرواح', 'بألف حياة', 'بلا رجعة'] },
+  { q: 'الجوع ...', a: 'كافر', w: ['صابر', 'بيعلّم', 'بيخليك تشبع'] },
+  { q: 'اللى يخاف من العفريت ...', a: 'يطلع له', w: ['يهرب منه', 'ينام بدري', 'يسكت عنه'] },
+  { q: 'ابن الوز ...', a: 'عوام', w: ['طيار', 'شجاع', 'غالي'] },
+  { q: 'البعيد عن العين ...', a: 'بعيد عن القلب', w: ['قريب من القلب', 'دايمًا في البال', 'بيتنسي بسرعة'] },
+  { q: 'على قد لحافك ...', a: 'مد رجليك', w: ['نام بدري', 'غطي راسك', 'قوم بدري'] },
+  { q: 'إيد واحدة ...', a: 'ما تسقفش', w: ['ما تكسبش', 'ما تبطش', 'ما تتعبش'] },
+  { q: 'اللى يعيش ...', a: 'ياما يشوف', w: ['ياما يسمع', 'ياما يخسر', 'ياما يسافر'] },
+  { q: 'الباب اللى يجيلك منه الريح ...', a: 'سده واستريح', w: ['افتحه وارتاح', 'سيبه وشوف', 'حاول تقفله'] },
+  { q: 'اللى اختشوا ...', a: 'ماتوا', w: ['كسبوا', 'عاشوا', 'اتعلموا'] },
+  { q: 'القرد في عين أمه ...', a: 'غزال', w: ['قرد', 'أسد', 'أرنب'] },
+  { q: 'الجار قبل ...', a: 'الدار', w: ['الفلوس', 'الأهل', 'الصاحب'] },
+  { q: 'اسأل مجرب ولا تسأل ...', a: 'طبيب', w: ['حكيم', 'صاحب', 'غريب'] },
+  { q: 'اللى ما يعرف الصقر ...', a: 'يشويه', w: ['يبيعه', 'يشتريه', 'يسيبه'] },
+  { q: 'خد الأصيلة ...', a: 'ونام على الحصيرة', w: ['واقعد في البيت', 'وسيبك من الغالي', 'وابيعها بسرعة'] },
+  { q: 'القرش الأبيض ينفع في اليوم ...', a: 'الأسود', w: ['الحلو', 'الكبير', 'الجديد'] },
+  { q: 'المية تكدب ...', a: 'الغطاس', w: ['السباح', 'الصياد', 'المركب'] },
+  { q: 'مش كل مرة ...', a: 'تسلم الجرة', w: ['تكسب الجولة', 'تربح اللعبة', 'تخلص بسرعة'] }
+];
+
+/* ترتيب عشوائي للأمثال والاختيارات: كل اللاعبين بيشوفوا نفس الترتيب */
+function proverbDeck(players, perPlayer) {
+  const idx = shuffle(PROVERBS.map((_, i) => i), cryptoRng());
+  const total = perPlayer * players.length;
+  const list = [];
+  for (let i = 0; i < total; i++) {
+    const p = PROVERBS[idx[i % idx.length]];
+    const opts = shuffle([p.a].concat(p.w), cryptoRng());
+    list.push({ q: p.q, opts, a: opts.indexOf(p.a) });
+  }
+  return list;
+}
+
+async function startProverb(players) {
+  const code = S.room.code;
+  const perPlayer = 3;
+  const order = shuffle(players.map(p => p.id), cryptoRng());
+  const questions = proverbDeck(players, perPlayer);
+  const upd = {};
+  players.forEach(p => { upd[`rooms/${code}/players/${p.id}/score`] = 0; });
+  upd[`rooms/${code}/state`] = {
+    rev: 1,
+    phase: 'playing',
+    gameId: 'proverb',
+    round: 1,
+    turnPlayerId: order[0],
+    pub: {
+      kind: 'party', game: 'proverb', round: 1, turn: 0, order,
+      questions, qi: 0, asked: 0, perPlayer,
+      phase: 'ask', reveal: null
+    }
+  };
+  await S.db.update(upd);
+}
+
+async function proverbAnswer(seat, idx) {
+  const st = S.room.state, pub = st && st.pub;
+  if (!pub || pub.kind !== 'party' || pub.phase !== 'ask') return;
+  if (pub.turn !== seat) return;
+  if (!sgLock('proverb:' + pub.asked)) return;
+  const players = allPlayers();
+  const pid = pub.order[seat];
+  const me = players.find(p => p.id === pid);
+  if (!me || !myPlayers().some(x => x.id === me.id)) return;
+  const q = pub.questions[pub.qi];
+  if (!q) return;
+  const correct = idx === q.a;
+  const next = JSON.parse(JSON.stringify(pub));
+  next.phase = 'reveal';
+  next.reveal = { seat, picked: idx, correct, answer: q.a };
+  const upd = {};
+  upd[`rooms/${S.room.code}/state/pub`] = next;
+  upd[`rooms/${S.room.code}/state/rev`] = (st.rev || 0) + 1;
+  if (correct) upd[`rooms/${S.room.code}/players/${pid}/score`] = (me.score || 0) + 1;
+  await S.db.update(upd);
+}
+
+async function proverbNext() {
+  const st = S.room.state, pub = st && st.pub;
+  if (!pub || pub.kind !== 'party' || pub.phase !== 'reveal') return;
+  if (!isHost()) return;
+  const code = S.room.code;
+  const total = pub.perPlayer * pub.order.length;
+  const next = JSON.parse(JSON.stringify(pub));
+  next.asked = (pub.asked || 0) + 1;
+  next.qi = (pub.qi || 0) + 1;
+  next.reveal = null;
+  next.phase = 'ask';
+  next.turn = (pub.turn + 1) % pub.order.length;
+  const upd = {};
+  if (next.asked >= total) {
+    const players = allPlayers();
+    const best = Math.max.apply(null, players.map(p => p.score || 0));
+    const winners = players.filter(p => (p.score || 0) === best).map(p => p.id);
+    next.phase = 'done';
+    upd[`rooms/${code}/state/pub`] = next;
+    upd[`rooms/${code}/state/phase`] = 'finished';
+    upd[`rooms/${code}/state/turnPlayerId`] = null;
+    upd[`rooms/${code}/state/rev`] = (st.rev || 0) + 1;
+    await S.db.update(upd);
+    await publishResults({
+      winnerIds: winners,
+      loserIds: players.map(p => p.id).filter(id => winners.indexOf(id) === -1),
+      matchId: `proverb_${S.room.meta.startedAt}`
+    });
+    return;
+  }
+  upd[`rooms/${code}/state/pub`] = next;
+  upd[`rooms/${code}/state/turnPlayerId`] = next.order[next.turn];
+  upd[`rooms/${code}/state/rev`] = (st.rev || 0) + 1;
+  await S.db.update(upd);
+}
+
+function renderProverb(node) {
+  const st = S.room.state, pub = st.pub || {};
+  const players = allPlayers();
+  const order = pub.order || [];
+  const turnPid = order[pub.turn] || null;
+  const turnP = players.find(p => p.id === turnPid) || null;
+  const mineTurn = !!(turnP && myPlayers().some(p => p.id === turnP.id));
+  const q = (pub.questions || [])[pub.qi] || null;
+  const reveal = pub.reveal || null;
+  const scoreRow = players.map(p => `<div class="list-row">
+      <div class="avatar">${esc(p.avatar || avatarFor(p.name))}</div>
+      <div class="lr-main"><div class="lr-title">${esc(p.name)}</div></div>
+      <div class="score-chip"><b>${arD(p.score || 0)}</b> <span>نقطة</span></div>
+    </div>`).join('');
+
+  if (!q) { node.innerHTML = '<div class="empty">بنجهز الأسئلة...</div>'; return; }
+
+  if (reveal) {
+    const picked = q.opts[reveal.picked];
+    node.innerHTML = `<div class="content-pad">
+      <div class="section-title"><h3>${reveal.correct ? 'صح!' : 'مش صح'}</h3></div>
+      <div class="card center">
+        <div class="bold" style="font-size:18px;line-height:1.6">${esc(q.q.replace('...', ''))}<span class="mint">${esc(q.opts[q.a])}</span></div>
+        <div class="tiny muted mt-8">${reveal.correct ? `+١ لـ ${esc((players.find(p => p.id === order[reveal.seat]) || {}).name || '')}` : `اللي اخترته: ${esc(picked || '')}`}</div>
+      </div>
+      ${isHost() ? `<button class="btn btn-primary btn-block mt-12" data-act="nextq">السؤال اللي بعده</button>` : '<div class="tiny muted center mt-12">مستنيين المضيف</div>'}
+      <div class="section-title"><h3>النقط</h3></div>
+      <div class="list">${scoreRow}</div>
+    </div>`;
+    node.onclick = async (e) => {
+      const b = e.target.closest('[data-act="nextq"]');
+      if (b) await proverbNext();
+    };
+    return;
+  }
+
+  const opts = q.opts.map((o, i) => `<button class="btn btn-ghost btn-block mt-8" data-ans="${i}">${esc(o)}</button>`).join('');
+  node.innerHTML = `<div class="content-pad">
+    <div class="section-title"><h3>كمّل المثل</h3></div>
+    ${mineTurn ? `
+      <div class="card">
+        <div class="bold" style="font-size:18px;line-height:1.7">${esc(q.q)}</div>
+        <div class="tiny muted mt-8">اختار التكملة الصح</div>
+        ${opts}
+      </div>` : `
+      <div class="card center">
+        <div class="bold">دور ${esc(turnP ? turnP.name : '...')}</div>
+        <div class="tiny muted mt-8">استنى دورك</div>
+      </div>`}
+    <div class="section-title"><h3>النقط</h3></div>
+    <div class="list">${scoreRow}</div>
+  </div>`;
+  node.onclick = async (e) => {
+    const b = e.target.closest('[data-ans]');
+    if (!b || !mineTurn) return;
+    await proverbAnswer(pub.turn, parseInt(b.dataset.ans, 10));
+  };
+}
+
+/* ------------------------------ لو خيروك ------------------------------ */
+
+const RATHER = [
+  { a: 'تعيش من غير نت', b: 'تعيش من غير قهوة وشاي' },
+  { a: 'تسافر كل سنة مرة', b: 'تخرج كل أسبوع مرة' },
+  { a: 'تشتغل من البيت', b: 'تشتغل في مكتب قريب' },
+  { a: 'تسمع أغاني قديمة بس', b: 'تسمع أغاني جديدة بس' },
+  { a: 'تطبخ كل يوم', b: 'تغسل المواعين كل يوم' },
+  { a: 'تنام بدري وتصحى بدري', b: 'تسهر وتصحى متأخر' },
+  { a: 'مكالمة فيديو', b: 'رسالة صوتية' },
+  { a: 'بحر', b: 'جبل' },
+  { a: 'تنسى موبايلك في البيت', b: 'تنسى محفظتك في البيت' },
+  { a: 'أكل بيتي', b: 'أكل مطعم' },
+  { a: 'فيلم في السينما', b: 'فيلم في البيت' },
+  { a: 'تصحى من غير منبه', b: 'تصحى على ٥ منبهات' },
+  { a: 'شاي', b: 'قهوة' },
+  { a: 'تمشي نص ساعة', b: 'تستنى الأتوبيس نص ساعة' },
+  { a: 'عزومة عند ناس', b: 'قعدة في البيت' },
+  { a: 'تشتري حاجة غالية مرة', b: 'تشتري حاجات رخيصة كتير' },
+  { a: 'موسيقى وأنت شغال', b: 'هدوء تام وأنت شغال' },
+  { a: 'مصيف في الصيف', b: 'رحلة في الشتا' },
+  { a: 'لعبة ورق', b: 'لعبة أسئلة' },
+  { a: 'صاحب بيهزر كتير', b: 'صاحب بيسكت كتير' }
+];
+
+async function startRather(players) {
+  const code = S.room.code;
+  const idx = shuffle(RATHER.map((_, i) => i), cryptoRng());
+  const questions = idx.slice(0, 5).map(i => ({ a: RATHER[i].a, b: RATHER[i].b }));
+  const order = shuffle(players.map(p => p.id), cryptoRng());
+  const upd = {};
+  players.forEach(p => { upd[`rooms/${code}/players/${p.id}/score`] = 0; });
+  upd[`rooms/${code}/state`] = {
+    rev: 1, phase: 'playing', gameId: 'rather', round: 1, turnPlayerId: order[0],
+    pub: { kind: 'party', game: 'rather', round: 1, order, questions, qi: 0, voter: 0, votes: {}, phase: 'vote', result: null }
+  };
+  await S.db.update(upd);
+}
+
+async function ratherVote(seat, choice) {
+  const st = S.room.state, pub = st && st.pub;
+  if (!pub || pub.kind !== 'party' || pub.game !== 'rather' || pub.phase !== 'vote') return;
+  if (pub.voter !== seat) return;
+  if (!sgLock('rather:' + pub.qi + ':' + seat)) return;
+  const pid = pub.order[seat];
+  const me = allPlayers().find(p => p.id === pid);
+  if (!me || !myPlayers().some(x => x.id === me.id)) return;
+  const next = JSON.parse(JSON.stringify(pub));
+  next.votes = Object.assign({}, next.votes, { [seat]: choice });
+  const voted = Object.keys(next.votes).length;
+  const upd = {};
+  if (voted >= next.order.length) {
+    const count = [0, 0];
+    Object.keys(next.votes).forEach(k => { count[next.votes[k]] += 1; });
+    const tie = count[0] === count[1];
+    next.phase = 'reveal';
+    next.result = { count, tie };
+    allPlayers().forEach(p => {
+      const seatOf = next.order.indexOf(p.id);
+      if (seatOf < 0) return;
+      if (!tie && next.votes[seatOf] === (count[0] > count[1] ? 0 : 1)) {
+        upd[`rooms/${S.room.code}/players/${p.id}/score`] = (p.score || 0) + 1;
+      }
+    });
+  } else {
+    next.voter = (seat + 1) % next.order.length;
+    upd[`rooms/${S.room.code}/state/turnPlayerId`] = next.order[next.voter];
+  }
+  upd[`rooms/${S.room.code}/state/pub`] = next;
+  upd[`rooms/${S.room.code}/state/rev`] = (st.rev || 0) + 1;
+  await S.db.update(upd);
+}
+
+async function ratherNext() {
+  const st = S.room.state, pub = st && st.pub;
+  if (!pub || pub.kind !== 'party' || pub.game !== 'rather' || pub.phase !== 'reveal') return;
+  if (!isHost()) return;
+  const code = S.room.code;
+  const next = JSON.parse(JSON.stringify(pub));
+  next.qi = (pub.qi || 0) + 1;
+  next.votes = {};
+  next.voter = 0;
+  next.result = null;
+  next.phase = 'vote';
+  const upd = {};
+  if (next.qi >= (pub.questions || []).length) {
+    const players = allPlayers();
+    const best = Math.max.apply(null, players.map(p => p.score || 0));
+    const winners = players.filter(p => (p.score || 0) === best).map(p => p.id);
+    next.phase = 'done';
+    upd[`rooms/${code}/state/pub`] = next;
+    upd[`rooms/${code}/state/phase`] = 'finished';
+    upd[`rooms/${code}/state/turnPlayerId`] = null;
+    upd[`rooms/${code}/state/rev`] = (st.rev || 0) + 1;
+    await S.db.update(upd);
+    await publishResults({
+      winnerIds: winners,
+      loserIds: players.map(p => p.id).filter(id => winners.indexOf(id) === -1),
+      matchId: `rather_${S.room.meta.startedAt}`
+    });
+    return;
+  }
+  upd[`rooms/${code}/state/pub`] = next;
+  upd[`rooms/${code}/state/turnPlayerId`] = next.order[0];
+  upd[`rooms/${code}/state/rev`] = (st.rev || 0) + 1;
+  await S.db.update(upd);
+}
+
+function renderRather(node) {
+  const st = S.room.state, pub = st.pub || {};
+  const players = allPlayers();
+  const order = pub.order || [];
+  const q = (pub.questions || [])[pub.qi] || null;
+  if (!q) { node.innerHTML = '<div class="empty">بنجهز الأسئلة...</div>'; return; }
+  const voterPid = order[pub.voter];
+  const voterP = players.find(p => p.id === voterPid) || null;
+  const mineVote = !!(voterP && myPlayers().some(p => p.id === voterP.id));
+  const scoreRow = players.map(p => `<div class="list-row">
+      <div class="avatar">${esc(p.avatar || avatarFor(p.name))}</div>
+      <div class="lr-main"><div class="lr-title">${esc(p.name)}</div></div>
+      <div class="score-chip"><b>${arD(p.score || 0)}</b> <span>نقطة</span></div>
+    </div>`).join('');
+  const head = `<div class="section-title"><h3>لو خيروك — سؤال ${arD((pub.qi || 0) + 1)} من ${arD((pub.questions || []).length)}</h3></div>`;
+
+  if (pub.phase === 'reveal') {
+    const r = pub.result || { count: [0, 0], tie: true };
+    node.innerHTML = `<div class="content-pad">
+      ${head}
+      <div class="card">
+        <div class="row-between"><span class="chip">${esc(q.a)}</span><b>${arD(r.count[0])}</b></div>
+        <div class="row-between mt-8"><span class="chip">${esc(q.b)}</span><b>${arD(r.count[1])}</b></div>
+        <div class="tiny muted mt-12">${r.tie ? 'تعادل — مفيش نقط في السؤال ده.' : 'اللي اختار الأغلبية أخد نقطة.'}</div>
+      </div>
+      ${isHost() ? `<button class="btn btn-primary btn-block mt-12" data-act="nextq">السؤال اللي بعده</button>` : '<div class="tiny muted center mt-12">مستنيين المضيف</div>'}
+      <div class="section-title"><h3>النقط</h3></div>
+      <div class="list">${scoreRow}</div>
+    </div>`;
+    node.onclick = async (e) => { const b = e.target.closest('[data-act="nextq"]'); if (b) await ratherNext(); };
+    return;
+  }
+
+  node.innerHTML = `<div class="content-pad">
+    ${head}
+    ${mineVote ? `<div class="card">
+        <div class="bold mb-8">دور ${esc(voterP.name)} — اختار</div>
+        <button class="btn btn-ghost btn-block" data-vote="0">${esc(q.a)}</button>
+        <button class="btn btn-ghost btn-block mt-8" data-vote="1">${esc(q.b)}</button>
+      </div>` : `<div class="card center"><div class="bold">دور ${esc(voterP ? voterP.name : '...')}</div><div class="tiny muted mt-8">مستنيين اختياره</div></div>`}
+    <div class="section-title"><h3>النقط</h3></div>
+    <div class="list">${scoreRow}</div>
+  </div>`;
+  node.onclick = async (e) => {
+    const b = e.target.closest('[data-vote]');
+    if (!b || !mineVote) return;
+    await ratherVote(pub.voter, parseInt(b.dataset.vote, 10));
+  };
 }
 
 
