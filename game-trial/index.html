@@ -1425,6 +1425,14 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
 .ts { font-size: 12px; }
 .gc-meta, .game-card .gc-meta { font-size: 12px; }
 
+/* شاشات مافيا القصيرة (الإعداد، تسليم الدور، الصبح): الكارت في نص الطول
+   بدل ما يقع فوق ويسيب نص الشاشة فاضي. margin:auto مابيقصّش المحتوى الطويل. */
+#screen-play.mafia-play .content-pad { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+/* زرار الدليل وشارة الليل/النهار يفضلوا فوق، والباقي يتوسّط */
+#screen-play.mafia-play .content-pad > :first-child { margin-top: 0; }
+#screen-play.mafia-play .content-pad > :nth-child(2) { margin-top: auto; }
+#screen-play.mafia-play .content-pad > :last-child { margin-bottom: auto; }
+
 /* شاشة النتيجة: مساحة سفلية كفاية عشان أزرارها تبان فوق شريط التنقل */
 #screen-results { padding-bottom: 96px; }
 #screen-results .podium-row .bold { line-height: 1.5; }
@@ -11017,6 +11025,7 @@ function mafiaNotesHTML(pub, skipLast) {
 }
 
 function renderMafia(node) {
+  try { node.classList.add('mafia-play'); } catch (e) { }
   const st = S.room && S.room.state;
   const pub = mafiaPub();
   if (mafiaTick) { clearInterval(mafiaTick); mafiaTick = null; }
@@ -11339,7 +11348,11 @@ function renderMafia(node) {
   const baseRenderPlay = renderPlay;
   renderPlay = function () {
     const gid = S.room && S.room.meta && S.room.meta.gameId;
-    if (gid !== 'mafia') return baseRenderPlay.apply(this, arguments);
+    if (gid !== 'mafia') {
+      const n0 = document.getElementById('screen-play');
+      if (n0) n0.classList.remove('mafia-play');
+      return baseRenderPlay.apply(this, arguments);
+    }
     const st = S.room && S.room.state;
     const node = document.getElementById('screen-play');
     if (!st) { if (node) node.innerHTML = '<div class="empty">بنجهز اللعبة...</div>'; return; }
