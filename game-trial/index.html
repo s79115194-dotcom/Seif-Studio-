@@ -3163,12 +3163,16 @@ function avatarPickBox(current) {
         const img = new Image();
         img.onload = () => {
           try {
-            const max = 160;
+            /* مصغّرة قبل الحفظ: أقصى ١٢٨×١٢٨، وننزّل الجودة لحد ما تنزل تحت ٢٠ كيلوبايت */
+            const max = 128;
             const k = Math.min(1, max / Math.max(img.width, img.height));
             const cv = document.createElement('canvas');
-            cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+            cv.width = Math.max(1, Math.round(img.width * k));
+            cv.height = Math.max(1, Math.round(img.height * k));
             cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-            done({ photo: cv.toDataURL('image/jpeg', 0.75) });
+            let q = 0.72, out = cv.toDataURL('image/jpeg', q);
+            while (out.length > 20000 && q > 0.24) { q -= 0.12; out = cv.toDataURL('image/jpeg', q); }
+            done({ photo: out });
           } catch (err) { done(null); }
         };
         img.onerror = () => done(null);
@@ -3178,6 +3182,36 @@ function avatarPickBox(current) {
     };
     host.onclick = e => { if (e.target === host) done(null); };
   });
+}
+
+/* صورة اللاعب في الغرف: بتتخزن مصغّرة في نود اللاعب نفسه (خانة photo)
+   عشان كل اللاعبين يشوفوها من غير أي ملفات على التخزين */
+function avatarHTML(p) {
+  const ph = p && p.photo;
+  if (ph && typeof ph === 'string' && ph.indexOf('data:image') === 0) {
+    return `<img src="${esc(ph)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+  }
+  return esc((p && p.avatar) || avatarFor(p && p.name));
+}
+
+/* بنبعت الصورة لنود اللاعب بعد ما ينضم — لو فايربيز رفض، بنقول للمستخدم
+   بالكود بدل ما نسكت، والحيوان بيفضل شغال */
+async function pushPhotoToMyPlayers() {
+  const ph = ST.profile.photo || '';
+  if (!ph || !S.room || !S.db || !S.room.players) return;
+  const mine = Object.keys(S.room.players).filter(id => {
+    const pl = S.room.players[id];
+    return pl && pl.deviceUid === S.db.uid;
+  });
+  for (const id of mine) {
+    try {
+      await S.db.update({ [`rooms/${S.room.code}/players/${id}/photo`]: ph });
+    } catch (e) {
+      const code = String((e && (e.code || e.message)) || e).slice(0, 80);
+      toast('فايربيز رفض حفظ الصورة (' + code + ')', 'err');
+      return;
+    }
+  }
 }
 
 /* الشكل في الواجهة: صورة لو فيه صورة محفوظة، وإلا الإيموجي */
@@ -4259,7 +4293,12 @@ function renderProfile() {
       const pick = await avatarPickBox(ST.profile.avatar);
       if (pick && pick.avatar) { ST.profile.avatar = pick.avatar; ST.profile.photo = ''; }
       if (pick && pick.photo) ST.profile.photo = pick.photo;
-      if (pick) { saveProfile(); try { pushProfileToCloud(); } catch (e) { } render(); }
+      if (pick) {
+        saveProfile();
+        try { pushProfileToCloud(); } catch (e) { }
+        try { pushPhotoToMyPlayers(); } catch (e) { }
+        render();
+      }
     }
     if (b.dataset.act === 'glogin') await sgGoogleSignIn();
     if (b.dataset.act === 'history') show('history');
@@ -4452,7 +4491,8 @@ async function pushProfileToCloud() {
   try {
     await S.db.update({
       [`users/${S.db.uid}/profile`]: {
-        name: ST.profile.name || '', avatar: ST.profile.avatar || '🦊', updatedAt: nowMs()
+        name: ST.profile.name || '', avatar: ST.profile.avatar || '🦊', updatedAt: nowMs(),
+        photo: ST.profile.photo || null
       },
       [`users/${S.db.uid}/stats`]: ST.stats
     });
@@ -4636,6 +4676,7 @@ async function createRoom({ gameId, name, expected, mode, code: wantedCode }) {
   };
   const player = {
     id: pid, name: ST.profile.name || 'لاعب', avatar: ST.profile.avatar || '🦊',
+    photo: ST.profile.photo || null,
     deviceUid: uid, seat: 0, out: false, cardCount: 0, score: 0, joinedAt: nowMs()
   };
   await withTimeout(S.db.update({
@@ -5259,7 +5300,7 @@ function renderRoom() {
     const hostFirstPid = (hostDev.playerIds || [])[0];
     const isHostPlayer = p.id === hostFirstPid;
     return `<div class="list-row ${mine ? 'me' : ''}">
-          <div class="avatar">${esc(p.avatar || avatarFor(p.name))}</div>
+          <div class="avatar">${avatarHTML(p)}</div>
           <div class="lr-main">
             <div class="lr-title">${esc(p.name)} ${isHostPlayer ? '<span class="chip yellow tiny">المضيف</span>' : ''}</div>
             <div class="lr-sub">${mine ? 'على الجهاز ده' : 'جهاز تاني'}${p.cardCount ? ` · ${cardsLabel(p.cardCount)}` : ''}</div>
@@ -5877,7 +5918,7 @@ function renderResults() {
         return sorted.map((p, i) => `
         <div class="podium-row ${p.win ? 'win' : 'lose'}">
           ${scoreless ? '' : `<div class="rank-badge r${ranks[i]}">${arD(ranks[i])}</div>`}
-          <div class="avatar">${esc(p.avatar || avatarFor(p.name))}</div>
+          <div class="avatar">${avatarHTML(p)}</div>
           <div class="grow">
             <div class="bold">${esc(p.name)}${(!scoreless && !teamGame && !isTie && tied[ranks[i]] > 1) ? ' <span class="tie-pill">تعادل</span>' : ''}</div>
             <div class="tiny muted">${entry.gameId === 'shayeb' ? (p.win ? 'فوز' : 'عليه العقاب 🎯') : (entry.gameId === 'wink' ? (p.win ? 'كسب مع اللاعبين' : 'كان القاتل') : (entry.gameId === 'act' ? (teamDraw ? 'تعادل' : (p.win ? 'فريق كسبان' : 'فريق خسران')) : ((isTie && p.win) ? 'تعادل' : (p.win ? 'فوز' : 'خسران'))))}</div>
@@ -6336,7 +6377,7 @@ function playersBarHTML(highlightId, opts) {
     const dev = (S.room.devices || {})[p.deviceUid];
     const online = dev ? dev.online !== false : false;
     return `<div class="list-row ${turn ? 'turn' : ''}">
-      <div class="avatar">${esc(p.avatar || avatarFor(p.name))}</div>
+      <div class="avatar">${avatarHTML(p)}</div>
       <div class="lr-main">
         <div class="lr-title">${esc(p.name)} ${mine ? '<span class="tiny muted">(جهازك)</span>' : ''}</div>
         <div class="lr-sub">
@@ -6760,7 +6801,7 @@ function renderBasra(node) {
       </div>` : ''}
     <div class="list">
       ${players.map(p => `<div class="list-row ${p.id === turn ? 'turn' : ''}">
-        <div class="avatar">${esc(p.avatar || avatarFor(p.name))}</div>
+        <div class="avatar">${avatarHTML(p)}</div>
         <div class="lr-main">
           <div class="lr-title">${esc(p.name)}</div>
           <div class="lr-sub">${cardsLabel(p.cardCount || 0)} في الإيد · أخد ${(p.cap && p.cap.n) || 0}${p.cap && p.cap.basra ? ` · بصرة ${arD(p.cap.basra)}` : ''}</div>
@@ -7215,7 +7256,7 @@ function renderAutobis(node) {
     <div class="section-title"><h3>اللاعبين</h3></div>
     <div class="list">
       ${players.map(p => `<div class="list-row ${autobisSubmitted(round, p.id) ? 'me' : ''}">
-        <div class="avatar">${esc(p.avatar || avatarFor(p.name))}</div>
+        <div class="avatar">${avatarHTML(p)}</div>
         <div class="lr-main">
           <div class="lr-title">${esc(p.name)}</div>
           <div class="lr-sub">${playerStatus(p)}</div>
