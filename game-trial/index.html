@@ -8456,15 +8456,22 @@ async function meldDealRound(players, roundNo, resetScores) {
   for (let k = 0; k < cfg.cards; k++) {
     for (const p of players) hands[p.id].push(deck[i++]);
   }
-  const disc = [deck[i++].id];
+  const disc = [deck[i++]];
   const rest = deck.slice(i);
   const rev0 = (S.room.state && S.room.state.rev) || 0;
 
+  /* التوزيع على مرحلتين: القواعد بتسمح للمضيف يكتب ورق لاعب تاني بس لما
+     phase === 'dealing'. من غير كده الطلب كله بيترفض (403) واللعبة ما بتبدأش. */
+  await S.db.update({
+    [`rooms/${code}/state/phase`]: 'dealing',
+    [`rooms/${code}/state/rev`]: rev0 + 1,
+    [`rooms/${code}/meta/startedAt`]: (S.room.meta && S.room.meta.startedAt) || nowMs(),
+    [`rooms/${code}/meta/status`]: 'playing'
+  });
+
   const upd = {};
-  upd[`rooms/${code}/meta/startedAt`] = (S.room.meta && S.room.meta.startedAt) || nowMs();
-  upd[`rooms/${code}/meta/status`] = 'playing';
   upd[`rooms/${code}/state`] = {
-    rev: rev0 + 1,
+    rev: rev0 + 2,
     phase: 'playing',
     round: roundNo,
     gameId: gid,
