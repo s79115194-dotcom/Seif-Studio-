@@ -839,7 +839,7 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
   backdrop-filter: blur(3px);
   padding: 0;
 }
-.modal-host.open { display: flex; animation: fadeIn .2s var(--ease) both; }
+.modal-host.open { display: flex; animation: fadeIn .2s var(--ease); }
 .modal {
   width: 100%;
   max-width: 520px;
@@ -847,7 +847,7 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
   border-radius: var(--r-lg) var(--r-lg) 0 0;
   padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
   box-shadow: var(--shadow-lg);
-  animation: sheetUp .28s var(--ease) both;
+  animation: sheetUp .28s var(--ease);
   max-height: 86vh;
   overflow: auto;
 }
@@ -2094,6 +2094,35 @@ const GAMES = {
     ],
     settings: {}
   },
+  twotruths: {
+    guide: {
+      goal: 'تعرف الكذب في عبارات الباقي، وتخدعهم في عباراتك.',
+      players: 'من ٢ لـ ٨ لاعبين.',
+      deal: 'كل لاعب بيكتب ٣ عبارات عن نفسه: اتنين صح وواحدة كذب، ويحدد أنهي واحدة الكذب.',
+      turn: ['الدور بيلف على اللاعبين، وكل واحد بيكتب عباراته في دوره.',
+        'التلات عبارات بتظهر للباقي بأرقام ١ و٢ و٣، وكل واحد يصوّت سرّي على اللي فاكره الكذب.',
+        'بعد التصويت بتظهر الإجابة الصح: اللي عرف الكذب بياخد نقطة، وصاحب العبارات بياخد نقطة عن كل واحد اتخدع.'],
+      scoring: 'اللي يعرف الكذب بياخد نقطة، وصاحب العبارات بياخد نقطة عن كل واحد خدعه.',
+      end: 'جولة واحدة لكل لاعب، وبعدها اللي معاه أكتر نقط يكسب.',
+      example: 'لو ٣ لاعبين صوّتوا: واحد عرف الكذب واتنين اتخدعوا، اللي عرف ياخد نقطة، وصاحب العبارات ياخد ٢.',
+    },
+    id: 'twotruths',
+    name: 'حقيقتين وكذبة',
+    icon: '🤥',
+    cls: 'g2',
+    cat: 'ألعاب المجموعات والتحديات العائلية',
+    min: 2, max: 8,
+    duration: 'من ٥ لـ ١٠ دقيقة',
+    short: 'كل واحد بيكتب تلات عبارات عن نفسه، واحدة بس كذب — والباقي يكتشفوها.',
+    howTo: [
+      'كل لاعب بيقول ٣ عبارات عن نفسه: اتنين صح وواحدة كذب، بأي ترتيب.',
+      'الباقي بيحاولوا يعرفوا الكذب.',
+      'صاحب العبارات بيكشف الكذب في آخر دوره.',
+      'الدور بيلف على كل اللاعبين، وجولة واحدة لكل واحد كفاية.',
+      'اللي يعرف الكذب بياخد نقطة، وصاحب العبارات بياخد نقطة عن كل واحد خدعه.'
+    ],
+    settings: {}
+  },
   shayeb: {
     guide: {
       goal: 'تتخلص من كل أوراقك، واللي يفضل معاه الملك في الآخر يخسر.',
@@ -2434,7 +2463,7 @@ function localGames() {
   return GAME_ORDER.filter(id => !isOnlineOnly(id));
 }
 
-const GAME_ORDER = ['shayeb', 'basra', 'tarneeb', 'estimation', 'raes', 'hokm', 'tarneeb41', 'konkan', 'hand', 'autobis', 'proverb', 'rather', 'wink'];
+const GAME_ORDER = ['shayeb', 'basra', 'tarneeb', 'estimation', 'raes', 'hokm', 'tarneeb41', 'konkan', 'hand', 'autobis', 'proverb', 'rather', 'wink', 'twotruths'];
 
 
 /* ==========================================================================
@@ -4407,10 +4436,10 @@ async function addPlayersFlow() {
   const roomLeft = Math.max(0, (g.max || 6) - current);
   if (roomLeft <= 0) { toast(`اللعبة دي بتاخد ${arD(g.max)} لاعبين بالكتير`, 'err'); return; }
   const mine = myPlayers().length;
-  if (mine >= 6) { toast('الحد الأقصى ٦ لاعبين على الجهاز الواحد', 'err'); return; }
+  if (mine >= 8) { toast('الحد الأقصى ٨ لاعبين على الجهاز الواحد', 'err'); return; }
 
   const host = $('#modal-host');
-  const maxAdd = Math.min(6 - mine, roomLeft, 5);
+  const maxAdd = Math.min(8 - mine, roomLeft, 7);
   $('#modal-box').innerHTML = `
     <h3>ضيف لاعبين على الجهاز ده</h3>
     <p class="muted small">تقدر تضيف لحد ${arD(maxAdd)} لاعب كمان. كل واحد له اسمه ونقاطه لوحده.</p>
@@ -4421,6 +4450,15 @@ async function addPlayersFlow() {
       <button class="btn btn-primary" data-act="ok">ضيف</button>
     </div>`;
   host.classList.add('open');
+  /* شبكة أمان: لو أي حالة CSS سايبة المودال مخفي أو بحجم صفر، بنفرض الحجم
+     والظهور على العنصر نفسه — المودال لازم يبان ويتكتب فيه مهما حصل */
+  if (!host.getBoundingClientRect().height) {
+    host.style.position = 'fixed'; host.style.inset = '0'; host.style.display = 'flex';
+    host.style.alignItems = 'flex-end'; host.style.justifyContent = 'center';
+    host.style.zIndex = '90'; host.style.background = 'rgba(42,20,69,.45)';
+  }
+  const boxEl = $('#modal-box');
+  if (boxEl && !boxEl.getBoundingClientRect().height) { boxEl.style.width = '100%'; boxEl.style.background = 'var(--card)'; boxEl.style.padding = '20px 18px'; boxEl.style.borderRadius = 'var(--r-lg) var(--r-lg) 0 0'; }
   const wrap = $('#names-wrap');
   const addField = () => {
     if (wrap.children.length >= maxAdd) return;
@@ -4534,6 +4572,7 @@ async function startMatch() {
     else if (g.id === 'proverb') await startProverb(players);
     else if (g.id === 'rather') await startRather(players);
     else if (g.id === 'wink') await startWink(players);
+    else if (g.id === 'twotruths') await startTwoTruths(players);
     else if (g.id === 'autobis') await startAutobis(players);
     else if (g.id === 'war') await startWar(players);
     else if (TRICK_GAMES[g.id]) await startTrickGame(g.id, players);
@@ -4629,11 +4668,14 @@ function renderResults() {
   const SCORE_GAMES = ['proverb', 'rather', 'basra', 'autobis', 'konkan', 'hand', 'estimation', 'tarneeb41', 'war'];
   const topScore = entry.players.reduce((m, p) => Math.max(m, p.score || 0), 0);
   /* تعادل: أكتر من كسبان بنفس النقط في لعبة بالنقط (مش فريق في لعبة فرق) */
+  /* تعادل: كل اللاعبين على نفس النقط (٢–٢ أو ٣–٣) → مفيش كأس ولا كونفيتي ولا «مبروك» */
+  const allSameScore = entry.players.every(p => (p.score || 0) === topScore);
   const isTie = SCORE_GAMES.indexOf(entry.gameId) >= 0 && winners.length > 1
-    && winners.length < entry.players.length
-    && winners.every(p => (p.score || 0) === topScore);
+    && allSameScore && topScore > 0;
+  /* «محدش جاب نقطة» للحالة اللي مفيش فيها كسبان خالص (أو تعادل كله أصفار).
+     لعبة زي غمازة مفيهاش نقط أصلًا لكن فيها كسبان — ما ينفعش تتكتب «محدش جاب نقطة». */
   const nobodyScored = (winners.length === 0 && entry.gameId !== 'shayeb') || (isTie && topScore === 0);
-  const mineWin = primaryWin && !nobodyScored;
+  const mineWin = primaryWin && !nobodyScored && !isTie;
   if (mineWin) confetti();
   /* اسم الكسبان في العنوان نفسه، مش سطر صغير تحت. لو أكتر من واحد كسب
      بيتكتبوا كلهم بالاسم. */
@@ -4942,6 +4984,7 @@ function renderPlay() {
   else if (gid === 'proverb') renderProverb(node);
   else if (gid === 'rather') renderRather(node);
   else if (gid === 'wink') renderWink(node);
+  else if (gid === 'twotruths') renderTwoTruths(node);
   else node.innerHTML = `<div class="empty">اللعبة دي مش متاحة</div>`;
 }
 
@@ -8048,9 +8091,10 @@ function renderRather(node) {
       <div class="section-title" style="margin-top:6px"><h3>النقاط</h3></div>
       <div class="row wrap" style="gap:4px">${scoreRow}</div>
     </div>`;
-    node.onclick = async (e) => {
+    /* الضغطة على «أنا X — تمام» هي التأكيد نفسه: مفيش بوابة تانية بعدها،
+       عشان ما يبقاش فيه خطوتين على نفس الشاشة واللاعب يفضل مستني. */
+    node.onclick = (e) => {
       if (!e.target.closest('[data-act="gate"]')) return;
-      await openGate(voterPid, 'secret');
       ratherGateKey = gateKey;
       renderRather(node);
     };
@@ -8077,6 +8121,7 @@ function renderRather(node) {
 /* ============================ غمازة ============================ */
 const WINK_MS = 3 * 60 * 1000;
 let winkTick = null;
+let winkVoteGate = null;
 let winkShown = false;
 
 async function startWink(players) {
@@ -8165,6 +8210,7 @@ async function winkToVote() {
   const voters = pub.order.filter(id => id !== pub.victim);
   const next = JSON.parse(JSON.stringify(pub));
   next.phase = 'vote';
+  next.roundPhase = 'vote';
   next.votes = {};
   next.voter = 0;
   next.voters = voters;
@@ -8209,6 +8255,9 @@ async function winkFinish(caught, tally) {
   next.phase = 'done';
   next.caught = !!caught;
   next.tally = tally || null;
+  /* لعبة استنتاج: شاشة النتيجة لازم تقول مين كان القاتل ومين الضحية */
+  const nameOf = (id) => { const p = players.find(x => x.id === id); return p ? p.name : ''; };
+  next.finishNote = `القاتل كان ${nameOf(murderer)} — الضحية ${nameOf(pub.victim)}`;
   const code = S.room.code;
   await S.db.update({
     [`rooms/${code}/state/pub`]: next,
@@ -8256,8 +8305,7 @@ function renderWink(node) {
         <div class="tiny muted mt-8">خد الجهاز لوحدك، وحد تاني ميبصش.</div>
         <button class="btn btn-primary btn-block mt-12" data-act="peek">وريني دوري</button></div></div>`;
       node.onclick = async (e) => {
-        const b = e.target.closest('[data-act="peek"]');
-        if (!b) return;
+        if (!e.target.closest('[data-act="peek"]')) return;
         await openGate(pub.murderer, 'secret');
         winkShown = true;
         renderWink(node);
@@ -8331,6 +8379,21 @@ function renderWink(node) {
         <div class="tiny muted mt-8">مستنيينه يختار مين شاكك فيه.</div></div></div>`;
       return;
     }
+    /* بوابة تمرير واحدة قبل كل صوت — التصويت سرّي */
+    const vGateKey = 'v' + (pub.voter || 0);
+    if (winkVoteGate !== vGateKey) {
+      node.innerHTML = `${head}
+        <div class="card center"><div style="font-size:44px">📱</div>
+        <div class="bold mt-8">مرر الجهاز لـ ${esc(nameOf(voterPid))}</div>
+        <div class="tiny muted mt-8">التصويت سرّي — حد تاني ميبصش.</div>
+        <button class="btn btn-primary btn-block mt-12" data-act="wgate">أنا ${esc(nameOf(voterPid))} — تمام</button></div></div>`;
+      node.onclick = (e) => {
+        if (!e.target.closest('[data-act="wgate"]')) return;
+        winkVoteGate = vGateKey;
+        renderWink(node);
+      };
+      return;
+    }
     const suspects = players.filter(p => p.id !== voterPid && p.id !== pub.victim);
     node.innerHTML = `${head}
       <div class="card"><div class="bold mb-8">دور ${esc(nameOf(voterPid))} — مين القاتل في رأيك؟</div>
@@ -8344,6 +8407,261 @@ function renderWink(node) {
   }
 
   node.innerHTML = `${head}<div class="card center"><div class="bold">خلصت الجولة</div></div></div>`;
+}
+
+/* ========================= حقيقتين وكذبة ========================= */
+let ttGateKey = null;
+
+async function startTwoTruths(players) {
+  const code = S.room.code;
+  const order = shuffle(players.map(p => p.id), cryptoRng());
+  ttGateKey = null;
+  const upd = {};
+  players.forEach(p => { upd[`rooms/${code}/players/${p.id}/score`] = 0; });
+  upd[`rooms/${code}/meta/startedAt`] = nowMs();
+  upd[`rooms/${code}/state`] = {
+    rev: 1, phase: 'playing', gameId: 'twotruths', round: 1, turnPlayerId: order[0],
+    pub: {
+      kind: 'party', game: 'twotruths', phase: 'write', roundPhase: 'write', order, turn: 0,
+      statements: {}, lie: {}, voter: 0, votes: {}, voters: [], last: null,
+      scores: Object.fromEntries(players.map(p => [p.id, 0]))
+    }
+  };
+  await S.db.update(upd);
+}
+
+function ttPub() {
+  const pub = S.room && S.room.state && S.room.state.pub;
+  if (!pub || pub.kind !== 'party' || pub.game !== 'twotruths') return null;
+  return pub;
+}
+
+async function ttSubmit(texts, lieIdx) {
+  const pub = ttPub();
+  if (!pub || pub.phase !== 'write') return;
+  const writer = pub.order[pub.turn];
+  if (!myPlayers().some(p => p.id === writer)) return;
+  const act = document.activeElement; if (act && act.blur) act.blur();
+  const clean = texts.map(t => (t || '').trim());
+  if (clean.some(t => t.length < 2)) { toast('اكتب التلات عبارات الأول', 'err'); return; }
+  if (lieIdx < 0 || lieIdx > 2) { toast('حدد أنهي واحدة الكذب', 'err'); return; }
+  const next = JSON.parse(JSON.stringify(pub));
+  next.statements = Object.assign({}, next.statements, { [writer]: clean });
+  next.lie = Object.assign({}, next.lie, { [writer]: lieIdx });
+  next.phase = 'vote';
+  next.votes = {};
+  next.voters = pub.order.filter(id => id !== writer);
+  next.voter = 0;
+  next.last = null;
+  await S.db.update({
+    [`rooms/${S.room.code}/state/pub`]: next,
+    [`rooms/${S.room.code}/state/rev`]: (S.room.state.rev || 0) + 1
+  });
+}
+
+async function ttVote(seat, idx) {
+  const pub = ttPub();
+  if (!pub || pub.phase !== 'vote') return;
+  if (pub.voter !== seat) return;
+  if (!sgLock('tt:vote:' + (pub.turn || 0) + ':' + seat)) return;
+  const pid = (pub.voters || [])[seat];
+  if (!pid || !myPlayers().some(x => x.id === pid)) return;
+  const next = JSON.parse(JSON.stringify(pub));
+  next.votes = Object.assign({}, next.votes, { [seat]: idx });
+  const code = S.room.code;
+  const upd = {};
+  if (Object.keys(next.votes).length >= (next.voters || []).length) {
+    const writer = pub.order[pub.turn];
+    const trueLie = (pub.lie || {})[writer];
+    const correct = [], fooled = [];
+    (next.voters || []).forEach((vid, i) => {
+      if (next.votes[i] === trueLie) correct.push(vid); else fooled.push(vid);
+    });
+    next.scores = Object.assign({}, next.scores || {});
+    correct.forEach(id => { next.scores[id] = (next.scores[id] || 0) + 1; upd[`rooms/${code}/players/${id}/score`] = next.scores[id]; });
+    if (fooled.length) {
+      next.scores[writer] = (next.scores[writer] || 0) + fooled.length;
+      upd[`rooms/${code}/players/${writer}/score`] = next.scores[writer];
+    }
+    next.phase = 'reveal';
+    next.roundPhase = 'reveal';
+    next.last = { correct, fooled, lie: trueLie };
+  } else {
+    next.voter = seat + 1;
+  }
+  upd[`rooms/${code}/state/pub`] = next;
+  upd[`rooms/${code}/state/rev`] = (S.room.state.rev || 0) + 1;
+  await S.db.update(upd);
+}
+
+async function ttNext() {
+  const pub = ttPub();
+  if (!pub || pub.phase !== 'reveal' || !isHost()) return;
+  const nextTurn = (pub.turn || 0) + 1;
+  const code = S.room.code;
+  if (nextTurn >= (pub.order || []).length) {
+    const players = allPlayers();
+    const sc = pub.scores || {};
+    const best = Math.max.apply(null, players.map(p => sc[p.id] || 0));
+    const winners = players.filter(p => (sc[p.id] || 0) === best).map(p => p.id);
+    const next = JSON.parse(JSON.stringify(pub));
+    next.phase = 'done';
+    next.roundPhase = 'done';
+    await S.db.update({ [`rooms/${code}/state/pub`]: next, [`rooms/${code}/state/rev`]: (S.room.state.rev || 0) + 1 });
+    await new Promise(r => setTimeout(r, 400));
+    await publishResults({
+      winnerIds: winners,
+      loserIds: players.filter(p => !winners.includes(p.id)).map(p => p.id),
+      rows: players.map(p => ({ id: p.id, score: sc[p.id] || 0 })),
+      matchId: `twotruths_${S.room.meta.startedAt}`
+    });
+    await S.db.update({ [`rooms/${code}/state/phase`]: 'finished', [`rooms/${code}/state/rev`]: (S.room.state.rev || 0) + 2 });
+    return;
+  }
+  const next = JSON.parse(JSON.stringify(pub));
+  next.phase = 'write';
+  next.roundPhase = 'write';
+  next.turn = nextTurn;
+  next.votes = {};
+  next.voters = [];
+  next.voter = 0;
+  next.last = null;
+  await S.db.update({
+    [`rooms/${code}/state/pub`]: next,
+    [`rooms/${code}/state/turnPlayerId`]: pub.order[nextTurn],
+    [`rooms/${code}/state/rev`]: (S.room.state.rev || 0) + 1
+  });
+}
+
+function renderTwoTruths(node) {
+  const pub = ttPub();
+  const players = allPlayers();
+  if (!pub) { node.innerHTML = '<div class="empty">بنجهز الجولة...</div>'; return; }
+  const writer = pub.order[pub.turn];
+  const writerP = players.find(p => p.id === writer) || null;
+  const writerName = writerP ? writerP.name : '...';
+  const stmts = (pub.statements || {})[writer] || null;
+  const myWriter = myPlayers().some(p => p.id === writer);
+  const scoreRow = players.map(p => `<span class="chip" style="margin:3px;font-size:14px;padding:7px 12px">${esc(p.name)} <b style="font-size:16px">${arD(((pub.scores || {})[p.id]) || 0)}</b> نقطة</span>`).join('');
+  const head = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">؟ إزاي نلعب</button></div>
+    <div class="section-title"><h3>حقيقتين وكذبة</h3><span class="chip gray">دور ${esc(writerName)}</span></div>`;
+
+  if (pub.phase === 'write') {
+    const gateKey = 'w' + (pub.turn || 0);
+    if (!myWriter) {
+      node.innerHTML = `${head}
+        <div class="card center"><div style="font-size:44px">✍️</div>
+        <div class="bold mt-8">${esc(writerName)} بيكتب عباراته</div>
+        <div class="tiny muted mt-8">مستنيينه يخلص.</div></div>
+        <div class="section-title" style="margin-top:6px"><h3>النقاط</h3></div>
+        <div class="row wrap" style="gap:4px">${scoreRow}</div></div>`;
+      return;
+    }
+    if (ttGateKey !== gateKey) {
+      node.innerHTML = `${head}
+        <div class="card center"><div style="font-size:44px">📱</div>
+        <div class="bold mt-8">مرر الجهاز لـ ${esc(writerName)}</div>
+        <div class="tiny muted mt-8">هو اللي هيكتب عباراته — حد تاني ميبصش.</div>
+        <button class="btn btn-primary btn-block mt-12" data-act="ttgate">أنا ${esc(writerName)} — تمام</button></div></div>`;
+      node.onclick = (e) => {
+        if (!e.target.closest('[data-act="ttgate"]')) return;
+        ttGateKey = gateKey;
+        renderTwoTruths(node);
+      };
+      return;
+    }
+    node.innerHTML = `${head}
+      <div class="card">
+        <div class="bold mb-8">اكتب ٣ عبارات عنك: اتنين صح وواحدة كذب</div>
+        <input class="input mt-8" data-tt="0" maxlength="60" placeholder="العبارة ١" autocomplete="off">
+        <input class="input mt-8" data-tt="1" maxlength="60" placeholder="العبارة ٢" autocomplete="off">
+        <input class="input mt-8" data-tt="2" maxlength="60" placeholder="العبارة ٣" autocomplete="off">
+        <div class="bold mt-12 mb-8">أنهي واحدة الكذب؟</div>
+        <div class="row wrap" style="gap:6px">
+          ${[0, 1, 2].map(i => `<button class="btn btn-ghost btn-sm" data-lie="${i}">${arD(i + 1)}</button>`).join('')}
+        </div>
+        <div class="tiny muted mt-8" id="tt-lie-note">اختار رقم العبارة الكذب.</div>
+        <button class="btn btn-primary btn-block mt-12" data-act="ttsend">خلصت — اعرض للباقي</button>
+      </div>`;
+    let liePick = -1;
+    node.onclick = async (e) => {
+      const lb = e.target.closest('[data-lie]');
+      if (lb) {
+        liePick = parseInt(lb.dataset.lie, 10);
+        node.querySelectorAll('[data-lie]').forEach(b => b.classList.toggle('on', b === lb));
+        const note = node.querySelector('#tt-lie-note');
+        if (note) note.textContent = 'الكذب هي العبارة ' + arD(liePick + 1);
+        return;
+      }
+      if (!e.target.closest('[data-act="ttsend"]')) return;
+      const texts = [...node.querySelectorAll('[data-tt]')].map(i => i.value);
+      await ttSubmit(texts, liePick);
+    };
+    return;
+  }
+
+  if (pub.phase === 'vote') {
+    const seat = pub.voter || 0;
+    const voterPid = (pub.voters || [])[seat];
+    const voterP = players.find(p => p.id === voterPid) || null;
+    const mine = voterPid && myPlayers().some(p => p.id === voterPid);
+    const list = (stmts || []).map((t, i) => `<div class="row-between mt-8"><div class="grow"><b>${arD(i + 1)}.</b> ${esc(t)}</div></div>`).join('');
+    if (!mine) {
+      node.innerHTML = `${head}
+        <div class="card"><div class="tiny muted">عبارات ${esc(writerName)}</div>${list}</div>
+        <div class="card center mt-12"><div class="bold">دور ${esc(voterP ? voterP.name : '...')} في التصويت</div>
+        <div class="tiny muted mt-8">مستنيينه يختار الكذبة.</div></div>`;
+      return;
+    }
+    const gateKey = 'v' + (pub.turn || 0) + ':' + seat;
+    if (ttGateKey !== gateKey) {
+      node.innerHTML = `${head}
+        <div class="card center"><div style="font-size:44px">📱</div>
+        <div class="bold mt-8">مرر الجهاز لـ ${esc(voterP.name)}</div>
+        <div class="tiny muted mt-8">التصويت سرّي.</div>
+        <button class="btn btn-primary btn-block mt-12" data-act="ttgate2">أنا ${esc(voterP.name)} — تمام</button></div></div>`;
+      node.onclick = (e) => {
+        if (!e.target.closest('[data-act="ttgate2"]')) return;
+        ttGateKey = gateKey;
+        renderTwoTruths(node);
+      };
+      return;
+    }
+    node.innerHTML = `${head}
+      <div class="card">
+        <div class="bold mb-8">دور ${esc(voterP.name)} — أنهي عبارة الكذب؟</div>
+        ${(stmts || []).map((t, i) => `<button class="btn btn-ghost btn-block mt-8" data-ttpick="${i}">${arD(i + 1)}. ${esc(t)}</button>`).join('')}
+      </div>`;
+    node.onclick = async (e) => {
+      const b = e.target.closest('[data-ttpick]');
+      if (!b) return;
+      await ttVote(seat, parseInt(b.dataset.ttpick, 10));
+    };
+    return;
+  }
+
+  const last = pub.last || { lie: 0, correct: [], fooled: [] };
+  const nameOf = (id) => { const p = players.find(x => x.id === id); return p ? p.name : ''; };
+  const list = (stmts || []).map((t, i) => `<div class="card mt-8" style="${i === last.lie ? 'border:2px solid #dc2626' : ''}">
+      <div class="bold">${arD(i + 1)}. ${esc(t)}</div>
+      ${i === last.lie ? '<div class="tiny bold mt-4" style="color:#dc2626">دي الكذبة</div>' : ''}
+    </div>`).join('');
+  const correctTxt = (last.correct || []).length ? (last.correct || []).map(nameOf).join('، ') : 'محدش';
+  const fooledTxt = (last.fooled || []).length ? (last.fooled || []).map(nameOf).join('، ') : 'محدش';
+  node.innerHTML = `${head}
+    ${list}
+    <div class="card mt-12">
+      <div class="bold">عرفوا الكذبة: ${esc(correctTxt)}</div>
+      <div class="tiny muted mt-4">خدوا نقطة لكل واحد.</div>
+      <div class="bold mt-8">اتخدعوا: ${esc(fooledTxt)}</div>
+      <div class="tiny muted mt-4">كل واحد فيهم بيدي نقطة لـ ${esc(writerName)}.</div>
+    </div>
+    ${isHost() ? `<button class="btn btn-primary btn-block mt-12" data-act="ttnext">${(pub.turn + 1) >= (pub.order || []).length ? 'النتيجة' : 'اللاعب اللي بعده'}</button>` : '<div class="tiny muted center mt-12">مستنيين المضيف</div>'}
+    <div class="section-title" style="margin-top:6px"><h3>النقاط</h3></div>
+    <div class="row wrap" style="gap:4px">${scoreRow}</div>`;
+  node.onclick = async (e) => {
+    if (e.target.closest('[data-act="ttnext"]')) await ttNext();
+  };
 }
 
 
