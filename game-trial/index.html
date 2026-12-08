@@ -4281,8 +4281,10 @@ function renderShayeb(node) {
   if (showHand && fromId) ensureSteal(fromId);
   /* صف الأوراق المقلوبة يبان كامل — بنزحلق عليه بعد الرسم */
   if (showHand) setTimeout(() => {
+    const c = document.querySelector('.content');
+    if (c) c.scrollTop = 0;
     const row = document.querySelector('.steal-row');
-    if (row) row.scrollIntoView({ block: 'nearest' });
+    if (row && row.getBoundingClientRect().bottom > innerHeight) row.scrollIntoView({ block: 'center' });
   }, 60);
   const hand = (S.room.hands && S.room.hands[turn]) || {};
 
@@ -4298,20 +4300,23 @@ function renderShayeb(node) {
       <div>${mineTurn ? 'دورك انت!' : `دور ${esc(turnP ? turnP.name : '...')}`}</div>
     </div>
 
-    ${st.pub && st.pub.lastEvent ? `<div class="banner info mt-12"><span>📣</span><div>${esc(st.pub.lastEvent)}</div></div>` : ''}
-
     ${showHand ? `
-      <div class="section-title"><h3>أوراقك (${arD(handCount(hand))})</h3></div>
-      <div class="hand">
-        ${sortHand(hand).map(id => cardHTML(id)).join('') || '<div class="muted small">إيدك فاضية — انت بره الجولة</div>'}
-      </div>
-      <div class="mt-16">
+      <div class="mt-12 steal-block">
         <div class="bold mb-8">اختار ورقة من إيد ${esc(fromP ? fromP.name : '...')}</div>
         ${handCount(hand) ? (stealCache.fromId === fromId && stealCache.ids.length
         ? `<div class="steal-row">${stealCache.ids.map(id => `<button class="steal-card" data-steal="${esc(id)}" aria-label="اختار ورقة">🂠</button>`).join('')}</div>`
         : `<div class="tiny muted center">بنجهز أوراقه...</div>`)
         : `<div class="tiny muted center">إيدك فاضية — انت بره الجولة</div>`}
         <div class="tiny muted center mt-8">أوراقه مقلوبة. المس ورقة تنقلب وتاخدها.</div>
+      </div>
+    ` : ''}
+
+    ${st.pub && st.pub.lastEvent ? `<div class="banner info mt-12"><span>📣</span><div>${esc(st.pub.lastEvent)}</div></div>` : ''}
+
+    ${showHand ? `
+      <div class="section-title"><h3>أوراقك (${arD(handCount(hand))})</h3></div>
+      <div class="hand">
+        ${sortHand(hand).map(id => cardHTML(id)).join('') || '<div class="muted small">إيدك فاضية — انت بره الجولة</div>'}
       </div>
     ` : `
       <div class="mt-16 empty">
