@@ -9860,10 +9860,49 @@ function whoNorm(s) {
     .trim();
 }
 
+/* مسافة التعديل: الخمّان مش امتحان إملاء — حرف أو حرفين غلط بيمشّوا */
+function whoLev(a, b) {
+  const m = a.length, n = b.length;
+  if (!m) return n;
+  if (!n) return m;
+  let prev = new Array(n + 1), cur = new Array(n + 1);
+  for (let j = 0; j <= n; j++) prev[j] = j;
+  for (let i = 1; i <= m; i++) {
+    cur[0] = i;
+    for (let j = 1; j <= n; j++) {
+      const cost = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+    }
+    const t = prev; prev = cur; cur = t;
+  }
+  return prev[n];
+}
+
 function whoMatch(guess, answer) {
   const g = whoNorm(guess), a = whoNorm(answer);
   if (!g || !a) return false;
-  return g === a;
+  if (g === a) return true;
+  const gs = g.replace(/\s+/g, ''), as = a.replace(/\s+/g, '');
+  if (!gs || !as) return false;
+  /* حرف أو حرفين غلط — التسامح بيكبر مع طول الاسم */
+  const maxLev = as.length <= 6 ? 1 : 2;
+  if (whoLev(gs, as) <= maxLev) return true;
+  /* اسم ناقص: التخمين بادئة للاسم الكامل، ٤ حروف على الأقل */
+  if (gs.length >= 4 && as.startsWith(gs)) return true;
+  /* كل كلمات التخمين موجودة في الاسم الكامل — اسم مركب أو جزء مميز منه */
+  const gTok = g.split(' ').filter(Boolean);
+  const aTok = a.split(' ').filter(Boolean);
+  if (gTok.length && gTok.every(t => aTok.some(x => x === t || (t.length >= 3 && whoLev(t, x) <= 1)))) return true;
+  return false;
+}
+
+/* لو التخمين ينفع كمان للاعب تاني في نفس الماتش، ما نعدّهوش صح —
+   التسامح ما يخلّيش إجابة لاعب تتحسب لصاحبها */
+function whoAmbiguous(guess, answer, deck) {
+  const an = whoNorm(answer);
+  if (!an) return false;
+  const names = (deck || []).map(i => (WHO_PLAYERS[i] || {}).n).filter(Boolean);
+  return names.some(nm => whoNorm(nm) !== an && whoMatch(guess, nm));
 }
 
 async function startWho(players) {
@@ -9910,7 +9949,10 @@ async function whoGuess(text) {
   const code = S.room.code;
   const next = JSON.parse(JSON.stringify(pub));
   const upd = {};
-  if (whoMatch(guess, card.n)) {
+  /* المطابقة بالحرف أولًا (بتتقبل دايمًا)، وبعدها التسامح بشرط ما يكون
+     التخمين ينفع لاسم لاعب تاني في نفس الماتش */
+  const exactHit = whoNorm(guess) === whoNorm(card.n);
+  if (exactHit || (whoMatch(guess, card.n) && !whoAmbiguous(guess, card.n, pub.deck))) {
     const pts = WHO_POINTS[Math.min(hintIdx, WHO_POINTS.length - 1)];
     next.scores = Object.assign({}, pub.scores || {});
     next.scores[pid] = (next.scores[pid] || 0) + pts;
@@ -11107,6 +11149,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       card: (id, o) => cardHTML(id, o),
       back: (o) => cardBackHTML(o),
       meld: (ids) => meldCheck(ids),
+      whoAnswer: () => { const c = whoCard(whoPub()); return c ? c.n : null; },
+      whoDeck: () => ((whoPub() || {}).deck || []).map(i => (WHO_PLAYERS[i] || {}).n).filter(Boolean),
       render: () => { if (S.room) renderPlay(); }
     };
   }
