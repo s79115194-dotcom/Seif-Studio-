@@ -2251,6 +2251,7 @@ const GAMES = {
     cls: 'g3',
     cat: 'ألعاب الخداع والأدوار السرية',
     min: 3, max: 12,
+    mode: 'local',
     duration: 'من ١٠ لـ ٣٠ دقيقة',
     short: 'مافيا مستخبية وسط المدينة. كل ليلة بيخرج حد، وكل نهار المدينة بتصوّت. الجهاز بيوزّع الأدوار سرًا وبيعلن النتايج.',
     howTo: [
@@ -3569,7 +3570,8 @@ function renderCreate() {
   const mode = S.createMode || createDraft.mode;
   createDraft.mode = mode;
   /* على الجهاز الواحد الألعاب الأونلاين بس مش بتظهر خالص */
-  const gameList = mode === 'local' ? localGames() : GAME_ORDER.slice();
+  /* الألعاب اللي بتتلعب على جهاز واحد بس (زي مافيا) مش بتظهر في قايمة الأونلاين */
+  const gameList = mode === 'local' ? localGames() : GAME_ORDER.filter(id => !(GAMES[id] && GAMES[id].mode === 'local'));
   if (!gameList.includes(createDraft.gameId)) createDraft.gameId = gameList[0];
   const g = GAMES[createDraft.gameId];
   const maxP = g.max;
@@ -4142,7 +4144,7 @@ async function createRoom({ gameId, name, expected, mode }) {
     [`rooms/${code}/state`]: { rev: 0, phase: 'waiting', round: 0, turnPlayerId: null, gameId, pub: {}, msg: null }
   });
   S.localPlayers = [{ id: pid, name: player.name }];
-  ST.lastRoom = { code, at: nowMs(), alive: true, kind: S.backendKind || null };
+  ST.lastRoom = { code, at: nowMs(), alive: true, kind: (S.db && S.db.mode) || S.backendKind || null };
   writeLS(LS.lastRoom, ST.lastRoom);
   return code;
 }
@@ -4257,14 +4259,20 @@ async function resumeLastRoom() {
   const kill = () => { ST.lastRoom = null; writeLS(LS.lastRoom, null); renderResumeBanner(); };
   /* الغرفة ممكن تكون على فايربيز والتطبيق لسه على الباك-إند المحلي (تسجيل الدخول
      بيتأخر). في الحالة دي ممنوع نمسح الكود: بنستنى ونحاول تاني. */
-  const kindMismatch = !!(last && last.kind && S.backendKind && last.kind !== S.backendKind);
+  const nowKind = (S.db && S.db.mode) || S.backendKind || null;
+  const kindMismatch = !!(last && last.kind && nowKind && last.kind !== nowKind);
   const waitForBackend = (ms) => new Promise(r => setTimeout(r, ms));
   sgLog('stored:', last && last.code ? last.code : '(مفيش)', '| age(min):', last && last.at ? Math.round((nowMs() - last.at) / 60000) : '-');
   if (!last || !last.code) { renderResumeBanner(); return; }
   if (nowMs() - (last.at || 0) > 3 * 3600 * 1000) { sgLog('skip: الكود قديم أكتر من ٣ ساعات'); kill(); return; }
   if (!S.db && S.dbReady) { try { await S.dbReady; } catch (e) { sgLog('dbReady error:', e && e.message); } }
-  /* الباك-إند ممكن يتأخر (فايربيز + تسجيل دخول) — بنستنى لحد ١٠ ثواني بدل ما نتخطى الدخول */
-  let db = S.deviceDb || S.db;
+  /* الغرفة المحلية محفوظة في باك-إند الجهاز (localStorage) — فحصها على فايربيز
+     معناه «مش موجودة» ومسح كودها. بنختار الباك-إند حسب نوع الغرفة المخزّن. */
+  let db = null;
+  if (last.kind === 'local') {
+    try { db = createLocalBackend('restore'); } catch (e) { db = null; }
+  }
+  if (!db) db = S.deviceDb || S.db;
   for (let i = 0; i < 40 && !db; i++) { await new Promise(r => setTimeout(r, 250)); db = S.deviceDb || S.db; }
   if (!db) { sgLog('skip: مفيش باك-إند جاهز بعد ١٠ ثواني'); renderResumeBanner(); return; }
   /* الفحص: null = الغرفة ميتة فعلًا. خطأ في القراءة (شبكة/دخول لسه بيتم) = مش متأكدين،
@@ -4299,11 +4307,11 @@ async function resumeLastRoom() {
     return;
   }
   /* الغرفة عايشة: الكود يتعلّم إنه متحقق منه قبل أي بانر، وبعدها ندخل عليها على طول */
-  ST.lastRoom = { code: last.code, at: nowMs(), alive: true, kind: S.backendKind || last.kind };
+  ST.lastRoom = { code: last.code, at: nowMs(), alive: true, kind: (S.db && S.db.mode) || last.kind };
   writeLS(LS.lastRoom, ST.lastRoom);
   renderResumeBanner();
   try {
-    await enterRoom(last.code);
+    await enterRoom(last.code, last.kind === 'local' ? { db } : undefined);
     sgLog('entered:', last.code, '| screen:', S.screen);
     /* الدخول بيحصل والسبلاش لسه فوق التطبيق — لازم يتشال عشان المستخدم يشوف الغرفة */
     hideSplash();
@@ -4343,7 +4351,7 @@ async function enterRoom(code, opts) {
   if (!meta) { S.room = null; throw new Error('NO_ROOM'); }
   S.room.meta = meta;
   /* الكود بيتخزن بعد التأكد إن الغرفة موجودة — ممنوع كود ميت يوصل للتخزين */
-  ST.lastRoom = { code, at: nowMs(), alive: true, kind: S.backendKind || null };
+  ST.lastRoom = { code, at: nowMs(), alive: true, kind: (S.db && S.db.mode) || S.backendKind || null };
   writeLS(LS.lastRoom, ST.lastRoom);
   renderResumeBanner();
   startPresence(code);
@@ -4575,9 +4583,11 @@ function renderRoom() {
   const waiting = players.length < (g.min || 2);
   const host = isHost();
   const link = location.origin + location.pathname + '?room=' + S.room.code;
+  /* غرفة على الجهاز ده بس: الكود واللينك ملهمش لازمة — محدش تاني يقدر يدخلها */
+  const localRoom = meta.mode === 'local' || (S.db && S.db.mode === 'local');
 
   node.innerHTML = `
-    <div class="code-box">
+    ${localRoom ? `<div class="banner ok"><span>📱</span><div>الغرفة دي على الجهاز ده بس — مفيش كود ومفيش لينك.</div></div>` : `<div class="code-box">
       <div>
         <div class="cb-lab">كود الغرفة</div>
         <div class="cb-code">${esc(S.room.code)}</div>
@@ -4586,7 +4596,7 @@ function renderRoom() {
         <button class="btn btn-sm" style="background:rgba(255,255,255,.22);color:#fff" data-act="copy">نسخ الكود</button>
         <button class="btn btn-sm" style="background:rgba(255,255,255,.22);color:#fff" data-act="share">مشاركة اللينك</button>
       </div>
-    </div>
+    </div>`}
 
     <div class="row-between mt-12" style="flex-wrap:wrap;gap:8px">
       <div class="row" style="gap:8px;flex-wrap:wrap">
