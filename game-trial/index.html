@@ -1696,7 +1696,9 @@ function basraCaptureOptions(playedId, tableIds, mode) {
   const numericSum = table.reduce((sum, c) => sum + (c.r <= 10 ? c.r : 0), 0);
 
   if (isJack) return [table.map(c => c.id)];
-  if (isKomi) return (!hasFace && numericSum <= 10) ? [table.map(c => c.id)] : [];
+  /* الكومي (٧♦) بياخد الطاولة على الطول زي الولد.
+     فرق البصرة بس: بتتحسب بصرة لو الطاولة أرقام مجموعها ≤ ١٠ ومفيش صور. */
+  if (isKomi) return [table.map(c => c.id)];
 
   /* نفس القيمة */
   const same = table.filter(c => c.r === played.r);
@@ -1716,6 +1718,22 @@ function basraCaptureOptions(playedId, tableIds, mode) {
   }
   if (best && best.length) taken.push(...best);
   return taken.length ? [taken] : [];
+}
+
+/** هل اللمّة دي بتتحسب «بصرة» (١٠ نقطة)؟ الكنس لوحده مش كفاية:
+    الولد مش بصرة أبدًا، والكومي (٧♦) بصرة بس لو الطاولة أرقام مجموعها ≤ ١٠ ومفيش صور. */
+function basraIsBasra(playedId, tableIds, mode) {
+  const played = parseCard(playedId);
+  if (!played) return false;
+  const table = (tableIds || []).map(parseCard).filter(Boolean);
+  if (!table.length) return false;
+  if (played.r === 11) return false;
+  if (mode === 'egyptian' && played.s === 'D' && played.r === 7) {
+    const hasFace = table.some(c => c.r > 10);
+    const sum = table.reduce((t, c) => t + (c.r <= 10 ? c.r : 0), 0);
+    return !hasFace && sum <= 10;
+  }
+  return true;
 }
 
 /** حساب نقاط جولة بصرة من إحصاءات كل لاعب */
@@ -1742,7 +1760,8 @@ function tarneebScore(tricks, contract, penalty) {
     bidPts = bidTricks;
   } else {
     bidPts = -(bid >= 13 ? 16 : (penalty === 'half' ? Math.ceil(bid / 2) : bid));
-    oppPts = bid >= 13 ? oppTricks * 2 : oppTricks;
+    /* لو الخصم هو اللي كنس الـ١٣، ده كبوت برضه = ١٦ لأي فريق عمل الكبوت */
+    oppPts = oppTricks === 13 ? 16 : (bid >= 13 ? oppTricks * 2 : oppTricks);
   }
   const delta = [0, 0];
   delta[bidTeam] = bidPts;
@@ -1852,6 +1871,8 @@ function normalizeArabic(text) {
     .replace(/ؤ/g, 'و')
     .replace(/ئ/g, 'ي')
     .replace(/ة/g, 'ه')
+    /* «الأسد» تتحسب على الألف: بنشيل «ال» من أول الكلمة */
+    .replace(/^ال/, '')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -1996,7 +2017,7 @@ const GAMES = {
         'أعلى ورقة طرنيب بتاخد اللمة، ولو مفيش طرنيب أعلى ورقة من النوع المفتوح، واللي ياخد اللمة يبدأ اللي بعدها.'
       ],
       example: 'مثال: عمر فتح بكبة، ومعاك ٧ كبة وكبة تانية؟ لازم تلعب كبة. ولو مفيش معاك كبة، تقدر تلعب أي ورقة، ولو معاك طرنيب تلعبه وتاخد اللمة.',
-      scoring: 'لو فريقك جاب الطلب بياخد عدد اللمات اللي طلبها، ولو ما جابوش بيتخصم منه نفس العدد. الفريق التاني بياخد عدد اللمات اللي كسبها.'
+      scoring: 'جبت الطلب = تاخد عدد اللمات اللي كسبتها فعلاً. ما جبتوش = يتخصم منك قيمة الطلب، والخصم ياخد لماته. والكبوت: لو كسبتوا الـ١٣ كلهم تاخدوا ١٦ (أو ٢٦ لو طلبكم كان ١٣)، ولو الخصم هو اللي كسب الـ١٣ ياخد ١٦ هو كمان.'
     },
     id: 'tarneeb',
     name: 'الطرنيب',
@@ -2015,8 +2036,9 @@ const GAMES = {
       'لازم تلعب من نوع الورقة المفتوحة لو معاك منها، ولو مش معاك تلعب أي ورقة.',
       'أعلى ورقة من نوع الطرنيب بتاخد اللمة، ولو مفيش طرنيب بتاخدها أعلى ورقة من النوع المفتوح.',
       'اللي ياخد اللمة هو اللي يبدأ اللمة اللي بعدها.',
-      'الفريق اللي طلب لازم يجيب عدد اللمات اللي طلبه: يجيبه ياخد الطلب، ما يجيبهوش يتخصم منه.',
+      'الفريق اللي طلب لازم يجيب عدد اللمات اللي طلبه: جابه ياخد اللمات اللي كسبها فعلاً، وما جابوش يتخصم منه قيمة الطلب.',
       'الفريق التاني بياخد عدد اللمات اللي كسبها.',
+      'الكبوت: الفريق اللي يكسب الـ١٣ لمة كلها ياخد ١٦ نقطة، ولو كان طلبه ١٣ ياخد ٢٦. ولو الطالب فشل والخصم كسب الـ١٣، الخصم ياخد ١٦ والطالب عليه −قيمة طلبه.',
       'أول فريق يوصل لهدف النقاط بيكسب.'
     ],
     settings: {}
@@ -2031,8 +2053,8 @@ const GAMES = {
         'الآس أعلى ورقة، ومفيش طرنيب في اللعبة دي.',
         'اللي ياخد اللمة هو اللي يبدأ اللمة اللي بعدها.'
       ],
-      example: 'مثال: قدّرت ٣ لمات، ولعبت الجولة كلها وجبت ٣ بالظبط؟ تاخد ١٣ نقطة (١٠ + الطلب). جبت ٢ أو ٤؟ تاخد صفر.',
-      scoring: 'جبت تقديرك بالظبط = ١٠ + تقديرك. غلطت في التقدير = صفر.'
+      example: 'مثال: قدّرت ٣ لمات وجبت ٣ بالظبط؟ تاخد ١٣ نقطة (١٠ + التقدير). جبت ٢ أو ٤؟ يبقى عليك فرق ١، يعني ناقص ١ نقطة.',
+      scoring: 'جبت تقديرك بالظبط = ١٠ + تقديرك. غلطت = ناقص الفرق بين تقديرك واللمات اللي جبتها فعلاً.'
     },
     id: 'estimation',
     name: 'استيميشن',
@@ -2041,7 +2063,7 @@ const GAMES = {
     cat: 'ألعاب الكوتشينة المصرية',
     min: 4, max: 4,
     duration: '٢٠–٣٥ دقيقة',
-    short: 'قدّر كام لمة هتكسب. جبت تقديرك بالظبط تاخد ١٠ + تقديرك، غلطت تاخد صفر.',
+    short: 'قدّر كام لمة هتكسب: جبت تقديرك بالظبط تاخد ١٠ + تقديرك، وغلطت ينقص عليك الفرق.',
     howTo: [
       '٤ لاعبين، كل واحد بيلعب لنفسه.',
       '٥٢ ورقة، ١٣ ورقة لكل لاعب، والجولة ١٣ لمة.',
@@ -2049,7 +2071,7 @@ const GAMES = {
       'مفيش طرنيب في اللعبة دي.',
       'لازم تلعب من نوع الورقة المفتوحة لو معاك منها.',
       'الآس أعلى ورقة، وبعده الملك فالبنت فالولد.',
-      'اللي يجيب تقديره بالظبط ياخد ١٠ + تقديره، واللي يغلط ياخد صفر.',
+      'اللي يجيب تقديره بالظبط ياخد ١٠ + تقديره، واللي يغلط ينقص عليه الفرق بين تقديره واللمات اللي جابها فعلاً.',
       'أول واحد يوصل لهدف النقاط بيكسب.'
     ],
     settings: {}
@@ -2126,14 +2148,14 @@ const GAMES = {
     cat: 'ألعاب الكوتشينة المصرية',
     min: 4, max: 4,
     duration: '٢٠–٤٠ دقيقة',
-    short: 'كل واحد بيعلن لوحده من ٢ لـ١٣، والديناري طرنيب على الطول، والهدف ٤١.',
+    short: 'كل واحد بيعلن لوحده من ٢ لـ١٣، والكبة ♣ طرنيب على الطول، والهدف ٤١.',
     howTo: [
       '٤ لاعبين في فريقين: اللي قدامك شريكك (الأول والتالت ضد التاني والرابع).',
       '٥٢ ورقة، ١٣ ورقة لكل لاعب.',
-      'مفيش مزايدة على الطرنيب: الديناري (♦) هو الطرنيب على الطول في كل جولة.',
-      'كل لاعب بيعلن لوحده من ٢ لـ١٣: كام لمة هيعمل في الجولة دي.',
+      'مفيش مزايدة على الطرنيب: الكبة (♣) هي الطرنيب على الطول في كل جولة.',
+      'كل لاعب بيعلن لوحده من ٢ لـ١٣: كام لمة هيعمل في الجولة دي. ولو مجموع إعلانات الأربعة أقل من ١١، الجولة ما بتتلعبش وبتتوزع من جديد.',
       'لازم تلعب من نوع الورقة المفتوحة لو معاك منها، ولو مش معاك تلعب أي ورقة.',
-      'أعلى ورقة من الديناري بتاخد اللمة، ولو مفيش طرنيب بتاخدها أعلى ورقة من النوع المفتوح.',
+      'أعلى ورقة من الكبة ♣ بتاخد اللمة، ولو مفيش طرنيب بتاخدها أعلى ورقة من النوع المفتوح.',
       'اللي ياخد اللمة هو اللي يبدأ اللمة اللي بعدها.',
       'الحساب: اللي يجيب إعلانه بياخده كامل، واللي يقصّر يخسره كامل — وكل واحد بيتحاسب لوحده مش بالفريق.',
       'الفوز: أول واحد يوصل ٤١ نقطة وشريكه فوق الصفر بيكسبوا المباراة.'
@@ -2142,13 +2164,13 @@ const GAMES = {
       goal: 'كل واحد بيعلن كام لمة هيعمل، وأول واحد يوصل ٤١ وشريكه فوق الصفر بيكسبوا.',
       players: '٤ لاعبين في فريقين، واللي قاعد قدامك هو شريكك.',
       turn: [
-        'مفيش مزايدة ومفيش اختيار طرنيب: الديناري (♦) طرنيب على الطول.',
+        'مفيش مزايدة ومفيش اختيار طرنيب: الكبة (♣) طرنيب على الطول.',
         'كل لاعب بيعلن لوحده من ٢ لـ١٣ بالترتيب.',
         'بتلعب ورقة واحدة، ولو معاك من نوع الورقة اللي اتفتحت لازم تلعب منها.',
-        'أعلى ورقة ديناري بتاخد اللمة، ولو مفيش طرنيب أعلى ورقة من النوع المفتوح، واللي ياخد اللمة يبدأ اللي بعدها.'
+        'أعلى ورقة كبة بتاخد اللمة، ولو مفيش طرنيب أعلى ورقة من النوع المفتوح، واللي ياخد اللمة يبدأ اللي بعدها. ولو مجموع الإعلانات أقل من ١١ بتتوزع الجولة من جديد.'
       ],
-      example: 'مثال: الديناري طرنيب، فتحت بكبة ومعاك ٧ كبة؟ لازم تلعب كبة. ولو مفيش معاك كبة، تلعب أي ورقة.',
-      scoring: 'اللي يجيب إعلانه بياخد نفس العدد، واللي يقصّر بيتخصم منه نفس العدد — كل واحد لوحده. المباراة بتخلص لما واحد يوصل ٤١ وشريكه عنده نقط فوق الصفر.'
+      example: 'مثال: الكبة طرنيب، فتحت بكبة ومعاك ٧ كبة؟ لازم تلعب كبة. ولو مفيش معاك كبة، تلعب أي ورقة.',
+      scoring: 'الحساب بقيمة الإعلان: اللي يجيب إعلانه بياخد نفس العدد، واللي يقصّر بيتخصم منه نفس العدد — وكل واحد بيتحاسب لوحده. المباراة بتخلص لما واحد يوصل ٤١ وشريكه عنده نقط فوق الصفر.'
     },
     settings: {}
   },
@@ -2913,11 +2935,11 @@ function guideSettingsLine(g) {
   const st = defaultMatchSettings(g.id);
   if (g.id === 'tarneeb') return `الهدف ${arD(st.target)} نقطة، ${st.noTrump ? 'وينفع تلعب بلا طرنيب' : 'ولازم طرنيب'}.`;
   if (g.id === 'estimation') return `الهدف ${arD(st.target)} نقطة، ومفيش طرنيب.`;
-  if (g.id === 'tarneeb41') return `الهدف ${arD(st.target)} نقطة. كل واحد بيعلن لوحده من ٢ لـ١٣، والديناري طرنيب على الطول — مفيش مزايدة ومفيش اختيار طرنيب. اللي يجيب إعلانه ياخده كامل، واللي يقصّر يخسره كامل. والفوز لما توصل الهدف وشريكك فوق الصفر.`;
+  if (g.id === 'tarneeb41') return `الهدف ${arD(st.target)} نقطة. كل واحد بيعلن لوحده من ٢ لـ١٣، والكبة ♣ طرنيب على الطول — مفيش مزايدة ومفيش اختيار طرنيب. اللي يجيب إعلانه ياخده كامل، واللي يقصّر يخسره كامل. ولو مجموع إعلانات الأربعة أقل من ١١ بتتوزع الجولة من جديد. والفوز لما توصل الهدف وشريكك فوق الصفر.`;
   if (g.id === 'hokm') return 'أول فريق يجيب ٧ لمسات بيكسب الجولة، وأول فريق يجيب ٧ جولات بيكسب.';
   if (g.id === 'basra') return `القواعد ${st.mode === 'classic' ? 'الكلاسيكية' : 'المصرية'}، والهدف ${arD(st.target)} نقطة.`;
   if (g.id === 'autobis') return `${arD(st.rounds)} جولات، ومن غير وقت — أول واحد يضغط «أتوبيس كومبليت» بيقفل الجولة.`;
-  return '٤٩ ورقة، والسحب مع عقارب الساعة.';
+  return '٥٢ ورقة، والسحب مع عقارب الساعة.';
 }
 
 function guideHTML(g) {
@@ -3902,7 +3924,7 @@ function renderMatchSettings(meta) {
         <div class="opt-row">
           ${[41, 51, 61].map(t => `<button class="opt ${st.target === t ? 'on' : ''}" data-setting="target" data-value="${t}">${t}</button>`).join('')}
         </div>
-        <div class="tiny muted mt-12">كل واحد بيعلن لوحده من ٢ لـ١٣، والديناري طرنيب على الطول. اللي يجيب إعلانه ياخده كامل، واللي يقصّر يخسره كامل. الفوز لما توصل الهدف وشريكك فوق الصفر.</div>
+        <div class="tiny muted mt-12">كل واحد بيعلن لوحده من ٢ لـ١٣، والكبة ♣ طرنيب على الطول. اللي يجيب إعلانه ياخده كامل، واللي يقصّر يخسره كامل، ولو مجموع الإعلانات أقل من ١١ بتتوزع الجولة من جديد. الفوز لما توصل الهدف وشريكك فوق الصفر.</div>
       </div>`;
   }
   if (gid === 'tarneeb') {
@@ -4041,7 +4063,7 @@ async function addLocalPlayers(names) {
   updates[`rooms/${code}/devices/${uid}/lastSeen`] = nowMs();
   await S.db.update(updates);
   refreshMyHandSubscriptions();
-  toast(`اتضافوا ${arD(names.length)} لاعب`, 'ok');
+  toast(names.length === 1 ? 'اتضاف لاعب جديد' : `اتضافوا ${arD(names.length)} لاعبين`, 'ok');
 }
 
 async function removePlayer(pid) {
@@ -4496,13 +4518,26 @@ async function startShayeb(players) {
     upd[`rooms/${code}/players/${p.id}/discarded`] = (discarded[p.id] || []).length / 2;
   }
   const firstActive = players.find(p => Object.keys(hands[p.id]).length > 0);
+  /* ممكن التوزيع يخلص وواحد بس (أو ولا واحد) يكون لسه معاه ورق —
+     ساعتها اللعبة خلصت من أولها، واللي معاه الورق هو اللي عليه العقاب */
+  const info = shayebWinnerInfo(players.map(p => ({ id: p.id, name: p.name })), hands);
+  const overAtDeal = !!info;
   upd[`rooms/${code}/state`] = {
-    rev: rev0 + 2, phase: 'playing', round: 1, gameId: 'shayeb',
+    rev: rev0 + 2, phase: overAtDeal ? 'finished' : 'playing', round: 1, gameId: 'shayeb',
     turnPlayerId: firstActive ? firstActive.id : players[0].id,
     pub: { direction: 1, lastEvent: 'اتوزعت الأوراق وكل واحد رمى الأزواج اللي في إيده' },
     msg: null
   };
+  if (overAtDeal) upd[`rooms/${code}/meta/status`] = 'finished';
   await S.db.update(upd);
+  if (overAtDeal) {
+    await publishResults({
+      winnerIds: (info.winners || []).slice(),
+      loserIds: info.loser ? [info.loser] : [],
+      orderIds: (info.winners || []).concat(info.loser ? [info.loser] : []),
+      matchId: `shayeb_${S.room.meta.startedAt}`
+    });
+  }
 }
 
 function shayebNext(players, currentId) {
@@ -4928,12 +4963,16 @@ async function basraPlay(meId, cardId, takeIds) {
   });
   /* البصرة = تكنس الطاولة كلها في لمّة واحدة.
      الولد مش بصرة أبدًا، والكومي (٧♦) بصرة بس لو الطاولة أرقام مجموعها ١٠ أو أقل */
-  const tableSum = table.reduce((sum, id) => { const c = parseCard(id); return sum + (c && c.r <= 10 ? c.r : 0); }, 0);
-  const playedCard = parseCard(cardId) || {};
-  const isJack = playedCard.r === 11;
-  const isKomi = playedCard.s === 'D' && playedCard.r === 7;
   const sweep = taken.length === table.length && table.length > 0;
-  if (sweep && !isJack && (!isKomi || tableSum <= 10)) cap.basra += 1;
+  if (sweep) {
+    const pc = parseCard(cardId) || {};
+    const hasFace = table.some(id => { const c = parseCard(id); return c && c.r > 10; });
+    const sum = table.reduce((t, id) => { const c = parseCard(id); return t + (c && c.r <= 10 ? c.r : 0); }, 0);
+    const isKomiCard = pc.s === 'D' && pc.r === 7;
+    const komiBasra = !hasFace && sum <= 10;
+    /* الولد مش بصرة، والكومي بصرة بس لو الطاولة أرقام مجموعها ≤ ١٠ ومفيش صور */
+    if (pc.r !== 11 && (!isKomiCard || komiBasra)) cap.basra += 1;
+  }
 
   const players = allPlayers();
   const myHandAfter = Object.assign({}, S.room.hands[meId] || {});
@@ -5299,6 +5338,23 @@ function renderAutobis(node) {
     S.abDraft[r] = S.abDraft[r] || {};
     S.abDraft[r][i] = inp.value.slice(0, 30);
     S.abFocus = i;
+    /* حفظ هادي بعد ما تبطّل تكتب ٠٫٩ ثانية: لو الجولة اتقفلت من جهاز تاني
+       وانت لسه بتكتب، إجاباتك تكون وصلت. الرندر بيتأجل وانت بتكتب (typingNow)
+       فمفيش حاجة بتتحرك تحت إيدك. */
+    clearTimeout(S.abSaveT);
+    S.abSaveT = setTimeout(() => {
+      if (!S.room) return;
+      const rNow = (S.room.state && S.room.state.round) || 1;
+      const draftNow = (S.abDraft || {})[rNow] || {};
+      const upd = {};
+      myPlayers().forEach(p => {
+        Object.keys(draftNow).forEach(k => {
+          const v = String(draftNow[k] == null ? '' : draftNow[k]).trim().slice(0, 30);
+          upd[`rooms/${S.room.code}/answers/${rNow}/${p.id}/${k}`] = v || null;
+        });
+      });
+      if (Object.keys(upd).length) S.db.update(upd).catch(() => { });
+    }, 900);
   };
   node.onfocusin = e => {
     const inp = e.target.closest('[data-cat-input]');
@@ -5429,8 +5485,8 @@ const TRICK_GAMES = {
      والفوز لما لاعب يوصل ٤١ وشريكه فوق الصفر. */
   tarneeb41: {
     id: 'tarneeb41', name: 'طرنيب ٤١', seats: 4, partners: true, mode: 'declarations',
-    bidMin: 2, bidMax: 13, pickTrump: false, fixedTrump: 'D', penalty: 'full', perSeat: true,
-    targetDefault: 41, targetOptions: [41, 51, 61]
+    bidMin: 2, bidMax: 13, pickTrump: false, fixedTrump: 'C', penalty: 'full', perSeat: true,
+    targetDefault: 41, targetOptions: [41, 51, 61], minDeclareSum: 11
   },
   hokm: {
     id: 'hokm', name: 'الحكم', seats: 4, partners: true, mode: 'hakem',
@@ -5612,6 +5668,16 @@ async function trickBid(amount) {
     next.bids[seat] = amount;
     const done = [0, 1, 2, 3].every(s => typeof next.bids[s] === 'number');
     if (done) {
+      const sum = [0, 1, 2, 3].reduce((t, s2) => t + (next.bids[s2] || 0), 0);
+      if (cfg.minDeclareSum && sum < cfg.minDeclareSum) {
+        /* مجموع الإعلانات قليل أوي: الجولة ما تتلعبش وتتوزع من جديد */
+        next.phase = 'redeal';
+        next.redealReason = 'low';
+        next.redealSum = sum;
+        next.turn = null;
+        await trickCommit(next);
+        return;
+      }
       next.phase = 'play';
       next.trump = cfg.fixedTrump || null;
       next.turn = (next.dealer + 1) % 4;
@@ -5633,9 +5699,7 @@ async function trickBid(amount) {
     if (amount > cfg.bidMax) return;
     next.bids[seat] = amount;
     next.high = { amount, seat };
-    next.passed = {};
-    next.passes = 0;
-  next.passed = {};
+    /* التمرير نهائي: اللي قال «بس» مايرجعش للمزايدة حتى لو حد طلب بعد كده */
   }
 
   const maxed = next.high.amount >= cfg.bidMax;
@@ -5683,7 +5747,8 @@ async function trickRedeal() {
   const hands = trickDeal(cryptoRng());
   const rev = (st.rev || 0) + 1;
   const next = JSON.parse(JSON.stringify(pub));
-  next.phase = 'bidding';
+  next.phase = hakemMode ? 'trump' : 'bidding';
+  next.redealReason = null;
   next.bids = {};
   next.high = { amount: 0, seat: null };
   next.passes = 0;
@@ -5839,6 +5904,7 @@ async function trickNextRound() {
   const cfgN = TRICK_GAMES[pub.game];
   const hakemMode = cfgN.mode === 'hakem';
   next.phase = hakemMode ? 'trump' : 'bidding';
+  next.redealReason = null;
   next.bids = {};
   next.high = { amount: 0, seat: null };
   next.passes = 0;
@@ -5965,7 +6031,10 @@ function renderTrick(node) {
 
   let actions = '';
   if (pub.phase === 'redeal') {
-    actions = `<div class="banner info"><span>🔁</span><div>كلكم قلتم بس، فمحدش طلب. لازم توزيع جديد.</div></div>
+    const redealMsg = pub.redealReason === 'low'
+      ? `مجموع الإعلانات ${arD(pub.redealSum || 0)} وده أقل من ${arD(cfg.minDeclareSum || 11)}، فالجولة ما بتتلعبش. لازم توزيع جديد.`
+      : 'كلكم قلتم بس، فمحدش طلب. لازم توزيع جديد.';
+    actions = `<div class="banner info"><span>🔁</span><div>${redealMsg}</div></div>
       ${isHost() ? '<button class="btn btn-primary btn-block mt-8" data-act="redeal">وزّع تاني</button>' : '<div class="tiny muted center mt-8">المضيف هو اللي هيوزّع تاني</div>'}`;
   } else if (pub.phase === 'bidding' && showHand) {
     actions = `<div class="row-between" style="margin-bottom:6px">
@@ -6127,12 +6196,15 @@ async function shedPlay(cardIds) {
   const left = Object.keys(hand).length - cardIds.length;
   extra[`rooms/${code}/players/${me.id}/cardCount`] = left;
 
-  next.lead = { seat, size: combo.size, rank: combo.rank, cards: cardIds.slice() };
-  next.passes = 0;
-
+  /* اللي نزّل آخر كومة وخلص ورقنه مايبقاش صاحب الليدة — اللي بعده اللي لسه معاه ورق */
   if (left === 0) {
     next.order = (next.order || []).concat([seat]);
     extra[`rooms/${code}/players/${me.id}/out`] = true;
+    next.lead = null;
+    next.passes = 0;
+  } else {
+    next.lead = { seat, size: combo.size, rank: combo.rank, cards: cardIds.slice() };
+    next.passes = 0;
   }
 
   const remaining = players.filter((p, i) => !(i === seat && left === 0) && !p.out);
@@ -6183,8 +6255,11 @@ async function shedPass() {
   next.passes = (next.passes || 0) + 1;
 
   if (next.passes >= activeOthers) {
-    /* الكل مرر: اللي نزّل آخر مرة يبدأ من جديد */
-    next.turn = next.lead.seat;
+    /* الكل مرر: اللي نزّل آخر مرة يبدأ من جديد،
+       ولو كان خلص ورقنه يبدأ اللي بعده اللي لسه معاه ورق */
+    const outs = players.map(p => ({ out: p.out }));
+    const leadSeat = next.lead.seat;
+    next.turn = (outs[leadSeat] && outs[leadSeat].out) ? shedNextSeat(outs, leadSeat) : leadSeat;
     next.lead = null;
     next.passes = 0;
   } else {
