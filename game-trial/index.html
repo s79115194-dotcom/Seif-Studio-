@@ -524,6 +524,35 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
   background: var(--violet-100);
   color: var(--violet-600);
 }
+.steal-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 6px 0;
+}
+.steal-card {
+  width: 54px;
+  height: 76px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: linear-gradient(160deg, var(--violet-600), var(--violet-800, #4a2a86));
+  color: #fff;
+  font-size: 26px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform .18s var(--ease), box-shadow .18s var(--ease);
+  padding: 0;
+}
+.steal-card:active { transform: scale(.95); }
+.steal-card.flipped {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  transform: translateY(-6px) scale(1.06);
+}
 .mode-note {
   display: flex;
   gap: 10px;
@@ -726,16 +755,21 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
 .conn-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .conn-pill.off .conn-dot { animation: blink 1s infinite; }
 
+/* التوستات بقت شريط في التخطيط نفسه فوق شريط التنقل — مابتغطّيش أي محتوى */
 #toast-host {
-  position: fixed;
-  left: 50%; bottom: calc(var(--nav-h) + 22px + env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-  z-index: 90;
-  display: flex; flex-direction: column; gap: 8px;
+  position: relative;
+  flex: 0 0 auto;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   align-items: center;
   pointer-events: none;
-  width: min(92vw, 460px);
+  width: 100%;
+  padding: 0 var(--pad) 6px;
+  margin: 0 auto;
 }
+#toast-host:empty { display: none; }
 .toast {
   background: var(--violet-900);
   color: #fff;
@@ -1068,6 +1102,7 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
 
 #confetti {
   position: fixed; inset: 0;
+  bottom: var(--nav-h);
   pointer-events: none;
   z-index: 85;
   overflow: hidden;
@@ -1230,8 +1265,7 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
 .guide li { margin-bottom: 3px; }
 
 /* وقت اللعب التوست يطلع فوق، عشان ما يغطّيش الورق */
-body:has(#screen-play.active) #toast-host,
-body:has(#screen-results.active) #toast-host { top: 74px; bottom: auto; }
+
 
 .game-card.soon { opacity: .75; filter: grayscale(.35); pointer-events: none; }
 
@@ -2117,6 +2151,15 @@ function toast(msg, type) {
   /* رسايل السيرفر والصلاحيات دي تفاصيل داخلية — مش بنورّيها للاعب */
   if (type === 'err' && /permission|PERMISSION|صلاحي|Firebase|firebase|index\.json|سيرفر/i.test(String(msg))) {
     console.warn('suppressed toast:', msg);
+    return;
+  }
+  /* في شاشة النتيجة مفيش مكان فاضي للتوست — بنكتب التنبيه جوّه الشاشة نفسها
+     عشان مايغطّيش الكأس ولا الزراير */
+  const inline = $('#results-notices');
+  if (inline && S.screen === 'results') {
+    const n = el(`<div class="banner ${type === 'err' ? 'warn' : 'ok'} mt-8">${esc(msg)}</div>`);
+    inline.appendChild(n);
+    setTimeout(() => n.remove(), 3600);
     return;
   }
   const host = $('#toast-host');
@@ -3901,6 +3944,8 @@ function renderResults() {
       <p class="muted small">${esc(gameName(entry.gameId))}</p>
     </div>
 
+    <div id="results-notices"></div>
+
     <div class="section-title"><h3>الترتيب</h3></div>
     <div class="podium">
       ${entry.players.slice().sort((a, b) => (b.win - a.win) || (b.score - a.score)).map((p, i) => `
@@ -4229,6 +4274,8 @@ function renderShayeb(node) {
   const showHand = mineTurn && S.activePlayerId === turn && !S.gate;
   const fromId = shayebNext(players, turn);
   const fromP = playerById(fromId);
+  /* أوراق الخصم اللي هنسحب منها: بنجيبها مرة واحدة وبنعرضها مقلوبة */
+  if (showHand && fromId) ensureSteal(fromId);
   const hand = (S.room.hands && S.room.hands[turn]) || {};
 
   node.innerHTML = `
@@ -4251,10 +4298,12 @@ function renderShayeb(node) {
         ${sortHand(hand).map(id => cardHTML(id)).join('') || '<div class="muted small">إيدك فاضية — انت بره الجولة</div>'}
       </div>
       <div class="mt-16">
-        <button class="btn btn-primary btn-lg btn-block" data-act="draw" ${handCount(hand) ? '' : 'disabled'}>
-          🎴 اسحب ورقة من ${esc(fromP ? fromP.name : '...')}
-        </button>
-        <div class="tiny muted center mt-8">السحب دايمًا من اللاعب اللي بعدك في اتجاه اللعب</div>
+        <div class="bold mb-8">اختار ورقة من إيد ${esc(fromP ? fromP.name : '...')}</div>
+        ${handCount(hand) ? (stealCache.fromId === fromId && stealCache.ids.length
+        ? `<div class="steal-row">${stealCache.ids.map(id => `<button class="steal-card" data-steal="${esc(id)}" aria-label="اختار ورقة">🂠</button>`).join('')}</div>`
+        : `<div class="tiny muted center">بنجهز أوراقه...</div>`)
+        : `<div class="tiny muted center">إيدك فاضية — انت بره الجولة</div>`}
+        <div class="tiny muted center mt-8">أوراقه مقلوبة. المس ورقة تنقلب وتاخدها.</div>
       </div>
     ` : `
       <div class="mt-16 empty">
@@ -4274,12 +4323,36 @@ function renderShayeb(node) {
   `;
 
   node.onclick = async e => {
+    const cardBtn = e.target.closest('[data-steal]');
+    if (cardBtn) {
+      if (cardBtn.dataset.busy) return;
+      cardBtn.dataset.busy = '1';
+      /* نقلب الورقة ونوريها للاعب قبل ما الدور ينتقل */
+      cardBtn.classList.add('flipped');
+      cardBtn.innerHTML = cardHTML(cardBtn.dataset.steal);
+      await new Promise(r => setTimeout(r, 900));
+      await shayebDraw(turn, fromId, cardBtn.dataset.steal);
+      return;
+    }
     const b = e.target.closest('[data-act="draw"]');
     if (b) await shayebDraw(turn, fromId);
   };
 }
 
-async function shayebDraw(meId, fromId) {
+let stealCache = { fromId: null, ids: [], loading: false };
+async function ensureSteal(fromId) {
+  if (stealCache.fromId === fromId && (stealCache.ids.length || stealCache.loading)) return;
+  stealCache = { fromId, ids: [], loading: true };
+  try {
+    const h = (await S.db.get(`rooms/${S.room.code}/hands/${fromId}`)) || {};
+    stealCache = { fromId, ids: Object.keys(h), loading: false };
+  } catch (e) {
+    stealCache = { fromId, ids: [], loading: false };
+  }
+  if (S.screen === 'play') renderPlay();
+}
+
+async function shayebDraw(meId, fromId, chosenId) {
   if (!claimActive(meId)) { toast('مش دورك دلوقتي', 'err'); return; }
   if (!fromId || fromId === meId) { toast('مفيش حد تسحب منه', 'err'); return; }
   const code = S.room.code;
@@ -4297,7 +4370,8 @@ async function shayebDraw(meId, fromId) {
     const fromHand = (await S.db.get(`rooms/${code}/hands/${fromId}`)) || {};
     const ids = Object.keys(fromHand);
     if (!ids.length) { await S.db.set(`rooms/${code}/state/pendingDraw`, null); toast('إيد اللاعب خلصت، بنحدّث الحالة', 'err'); return; }
-    const drawn = ids[Math.floor(Math.random() * ids.length)];
+    /* الورقة اللي اللاعب اختارها بنفسه؛ ولو مفيش، بناخد عشوائية */
+    const drawn = (chosenId && ids.indexOf(chosenId) >= 0) ? chosenId : ids[Math.floor(Math.random() * ids.length)];
 
     const myHand = (S.room.hands && S.room.hands[meId]) || {};
     const res = shayebAfterDraw(myHand, drawn);
@@ -4325,8 +4399,8 @@ async function shayebDraw(meId, fromId) {
 
     const myName = (playerById(meId) || {}).name || 'لاعب';
     const msg = res.paired
-      ? `${myName} سحب ورقة وطابق زوج ورماه 🎉`
-      : `${myName} سحب ورقة من ${(playerById(fromId) || {}).name || 'الجار'}`;
+      ? `${myName} سحب ${cardName(drawn)} من ${(playerById(fromId) || {}).name || 'الجار'} وطابق زوج ورماه 🎉`
+      : `${myName} سحب ${cardName(drawn)} من ${(playerById(fromId) || {}).name || 'الجار'}`;
 
     upd[`rooms/${code}/state`] = {
       rev: rev + 2,
@@ -6427,6 +6501,11 @@ window.addEventListener('beforeunload', () => {
 
 document.addEventListener('DOMContentLoaded', async () => {
   applySettings();
+  /* التوستات تتحط في التخطيط فوق شريط التنقل بدل ما تطفو فوق المحتوى */
+  try {
+    const th = $('#toast-host'), app = $('#app'), nav = document.querySelector('.bottomnav');
+    if (th && app && nav && th.parentElement !== app) app.insertBefore(th, nav);
+  } catch (e) { }
   wireChrome();
   $('#btn-start').onclick = () => { sfx('win'); enterApp(); };
   S.dbReady = initBackend();
@@ -6444,6 +6523,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   /* خطاف للاختبارات بس — بيشتغل وقت ما يكون باك-إند الاختبار مركّب */
   if (window.__SG_TEST_BACKEND__) {
     window.__SG_DEBUG__ = {
+      toast: (m) => toast(m),
       db: () => S.db,
       room: () => S.room,
       pub: () => (S.room && S.room.state ? S.room.state.pub : null),
