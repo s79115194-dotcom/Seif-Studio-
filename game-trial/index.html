@@ -4227,6 +4227,14 @@ function renderRoom() {
       if (ok) await removePlayer(pid);
       return;
     }
+    /* الإعدادات والتصنيفات مالهاش data-act، فلازم تتقرا قبل بوابة if (!b) return
+       اللي كانت بتخلي أزرار الإعدادات ميتة تمامًا */
+    const optEarly = e.target.closest('[data-setting]');
+    if (optEarly) { await updateSetting(optEarly.dataset.setting, optEarly.dataset.value); return; }
+    const catEarly = e.target.closest('[data-cat]');
+    if (catEarly) { await toggleCategory(parseInt(catEarly.dataset.cat, 10)); return; }
+    const addcatEarly = e.target.closest('[data-act="addcat"]');
+    if (addcatEarly) { await addCategory(); return; }
     if (!b) return;
     const act = b.dataset.act;
     if (act === 'copy') {
@@ -4363,7 +4371,7 @@ function renderMatchSettings(meta) {
 }
 
 async function updateSetting(key, value) {
-  if (!isHost()) return;
+  if (!isHost()) { toast('الإعدادات دي للمضيف بس', 'err'); return; }
   const st = Object.assign({}, (S.room.meta && S.room.meta.settings) || {});
   st[key] = (key === 'target' || key === 'seconds' || key === 'rounds') ? parseInt(value, 10) : value;
   await S.db.set(roomPath('meta/settings'), st);
@@ -4618,7 +4626,13 @@ function renderResults() {
   const primary = myPlayers()[0] || null;
   const primaryWin = !!(primary && (entry.winnerIds || []).includes(primary.id));
   /* مفيش كسبان = مفيش نقط لحد في المباراة (الكل ٠). مش بنحتفل ولا كأس. */
-  const nobodyScored = winners.length === 0 && entry.gameId !== 'shayeb';
+  const SCORE_GAMES = ['proverb', 'rather', 'basra', 'autobis', 'konkan', 'hand', 'estimation', 'tarneeb41', 'war'];
+  const topScore = entry.players.reduce((m, p) => Math.max(m, p.score || 0), 0);
+  /* تعادل: أكتر من كسبان بنفس النقط في لعبة بالنقط (مش فريق في لعبة فرق) */
+  const isTie = SCORE_GAMES.indexOf(entry.gameId) >= 0 && winners.length > 1
+    && winners.length < entry.players.length
+    && winners.every(p => (p.score || 0) === topScore);
+  const nobodyScored = (winners.length === 0 && entry.gameId !== 'shayeb') || (isTie && topScore === 0);
   const mineWin = primaryWin && !nobodyScored;
   if (mineWin) confetti();
   /* اسم الكسبان في العنوان نفسه، مش سطر صغير تحت. لو أكتر من واحد كسب
@@ -4627,10 +4641,12 @@ function renderResults() {
   const namesTxt = winnerNames.join(' و');
   const headTxt = nobodyScored
     ? 'محدش جاب نقطة'
-    : (mineWin
-      ? (winnerNames.length > 1 ? `مبروك! كسبتوا: ${namesTxt}` : `مبروك! كسب ${namesTxt}`)
-      : (winnerNames.length > 1 ? `كسبوا: ${namesTxt}` : `كسب: ${namesTxt}`));
-  const headIcon = nobodyScored ? '🤷' : (mineWin ? '🏆' : '🎈');
+    : (isTie
+      ? `تعادل: ${namesTxt}`
+      : (mineWin
+        ? (winnerNames.length > 1 ? `مبروك! كسبتوا: ${namesTxt}` : `مبروك! كسب ${namesTxt}`)
+        : (winnerNames.length > 1 ? `كسبوا: ${namesTxt}` : `كسب: ${namesTxt}`)));
+  const headIcon = nobodyScored ? '🤷' : (isTie ? '🤝' : (mineWin ? '🏆' : '🎈'));
   const otherWinners = primaryWin ? [] : winners.map(p => p.name);
   node.innerHTML = `
     <div class="panel center" style="background:linear-gradient(160deg,${mineWin ? '#fff6d6, #fff' : '#efe9fe, #fff'})">
@@ -7805,25 +7821,27 @@ function renderProverb(node) {
   const mineTurn = !!(turnP && myPlayers().some(p => p.id === turnP.id));
   const q = (pub.questions || [])[pub.qi] || null;
   const reveal = pub.reveal || null;
-  const scoreRow = players.map(p => `<div class="list-row">
-      <div class="avatar">${esc(p.avatar || avatarFor(p.name))}</div>
-      <div class="lr-main"><div class="lr-title">${esc(p.name)}</div></div>
-      <div class="score-chip"><b>${arD(((pub.scores || {})[p.id]) || 0)}</b> <span>نقطة</span></div>
-    </div>`).join('');
+  /* شريط نقط مختصر بدل قايمة طويلة: ٣ لاعبين (وأكتر) يظهروا من غير سكرول */
+  const scoreRow = players.map(p => `<span class="chip" style="margin:2px">${esc(p.name)} <b>${arD(((pub.scores || {})[p.id]) || 0)}</b> نقطة</span>`).join('');
 
   if (!q) { node.innerHTML = '<div class="empty">بنجهز الأسئلة...</div>'; return; }
 
   if (reveal) {
     const picked = q.opts[reveal.picked];
+    const given = q.q.replace('...', '').trim();
+    const seatName = (players.find(p => p.id === order[reveal.seat]) || {}).name || '';
     node.innerHTML = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="ts" data-act="guide">؟ إزاي نلعب</button></div>
-      <div class="section-title"><h3>${reveal.correct ? 'صح!' : 'غلط'}</h3></div>
-      <div class="card center">
-        <div class="bold" style="font-size:18px;line-height:1.6">${esc(q.q.replace('...', ''))}<span class="mint">${esc(q.opts[q.a])}</span></div>
-        <div class="tiny muted mt-8">${reveal.correct ? `+١ لـ ${esc((players.find(p => p.id === order[reveal.seat]) || {}).name || '')}` : `اللي اخترته: ${esc(picked || '')}`}</div>
+      <div class="section-title"><h3>${reveal.correct ? 'صح!' : 'غلط'}</h3><span class="chip gray">دور ${esc(seatName)}</span></div>
+      <div class="card">
+        <div class="muted" style="font-size:16px;line-height:1.6">${esc(given)}</div>
+        <div class="bold mt-8" style="font-size:22px;line-height:1.5;color:#7c3aed">${esc(q.opts[q.a])}</div>
+        <div class="tiny muted mt-8">التكملة الصح</div>
+        ${reveal.correct ? '' : `<div class="bold mt-12" style="color:#dc2626;font-size:15px">اختيارك: ${esc(picked || '')} ✗</div>`}
+        <div class="bold mt-12" style="font-size:16px">${reveal.correct ? `+١ نقطة لـ ${esc(seatName)}` : `مفيش نقطة لـ ${esc(seatName)}`}</div>
       </div>
       ${isHost() ? `<button class="btn btn-primary btn-block mt-12" data-act="nextq">المثل اللي بعده</button>` : '<div class="tiny muted center mt-12">مستنيين المضيف</div>'}
-      <div class="section-title"><h3>النقاط</h3></div>
-      <div class="list">${scoreRow}</div>
+      <div class="section-title" style="margin-top:6px"><h3>النقاط</h3></div>
+      <div class="row wrap" style="gap:4px">${scoreRow}</div>
     </div>`;
     node.onclick = async (e) => {
       const b = e.target.closest('[data-act="nextq"]');
@@ -7832,21 +7850,22 @@ function renderProverb(node) {
     return;
   }
 
-  const opts = q.opts.map((o, i) => `<button class="btn btn-ghost btn-block mt-8" data-ans="${i}">${esc(o)}</button>`).join('');
+  const opts = q.opts.map((o, i) => `<button class="btn btn-ghost btn-block mt-6" data-ans="${i}">${esc(o)}</button>`).join('');
+  const turnName = turnP ? turnP.name : '...';
   node.innerHTML = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="ts" data-act="guide">؟ إزاي نلعب</button></div>
     <div class="section-title"><h3>كمّل المثل</h3><span class="chip gray">${pub.level === 'hard' ? 'صعب' : pub.level === 'medium' ? 'متوسط' : 'سهل'}</span></div>
     ${mineTurn ? `
       <div class="card">
-        <div class="bold" style="font-size:18px;line-height:1.7">${esc(q.q)}</div>
-        <div class="tiny muted mt-8">اختار التكملة الصح</div>
-        ${opts}
+        <div class="bold mb-8">دور ${esc(turnP ? turnP.name : '...')} — اختار التكملة</div>
+        <div class="bold" style="font-size:18px;line-height:1.6">${esc(q.q)}</div>
+        <div class="mt-8">${opts}</div>
       </div>` : `
       <div class="card center">
         <div class="bold">دور ${esc(turnP ? turnP.name : '...')}</div>
         <div class="tiny muted mt-8">استنى دورك</div>
       </div>`}
-    <div class="section-title"><h3>النقاط</h3></div>
-    <div class="list">${scoreRow}</div>
+    <div class="section-title" style="margin-top:6px"><h3>النقاط</h3></div>
+    <div class="row wrap" style="gap:4px">${scoreRow}</div>
   </div>`;
   node.onclick = async (e) => {
     const b = e.target.closest('[data-ans]');
@@ -7971,6 +7990,8 @@ async function ratherNext() {
   await S.db.update(upd);
 }
 
+let ratherGateKey = null;
+
 function renderRather(node) {
   const st = S.room.state, pub = st.pub || {};
   const players = allPlayers();
@@ -7980,21 +8001,31 @@ function renderRather(node) {
   const voterPid = order[pub.voter];
   const voterP = players.find(p => p.id === voterPid) || null;
   const mineVote = !!(voterP && myPlayers().some(p => p.id === voterP.id));
-  const scoreRow = players.map(p => `<div class="list-row">
-      <div class="avatar">${esc(p.avatar || avatarFor(p.name))}</div>
-      <div class="lr-main"><div class="lr-title">${esc(p.name)}</div></div>
-      <div class="score-chip"><b>${arD(((pub.scores || {})[p.id]) || 0)}</b> <span>نقطة</span></div>
-    </div>`).join('');
+  const scoreRow = players.map(p => `<span class="chip" style="margin:2px">${esc(p.name)} <b>${arD(((pub.scores || {})[p.id]) || 0)}</b> نقطة</span>`).join('');
   const head = `<div class="section-title"><h3>لو خيروك — سؤال ${arD((pub.qi || 0) + 1)} من ${arD((pub.questions || []).length)}</h3></div>`;
 
   if (pub.phase === 'reveal') {
     const r = pub.result || { count: [0, 0], tie: true };
+    const votes = pub.votes || {};
+    const who = [[], []];
+    Object.keys(votes).forEach(k => {
+      const seat = parseInt(k, 10);
+      const pid = order[seat];
+      const p = players.find(x => x.id === pid);
+      if (p && who[votes[k]]) who[votes[k]].push(p.name);
+    });
+    const line = (i, txt) => `<div class="row-between" style="align-items:flex-start">
+        <div class="grow"><div class="bold">${esc(txt)}</div>
+        <div class="tiny muted mt-4">${who[i].length ? esc(who[i].join('، ')) : 'محدش'}</div></div>
+        <span class="chip mint bold">${arD(r.count[i])} ${r.count[i] === 1 ? 'صوت' : 'أصوات'}</span>
+      </div>`;
     node.innerHTML = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="ts" data-act="guide">؟ إزاي نلعب</button></div>
       ${head}
       <div class="card">
-        <div class="row-between"><span class="chip">${esc(q.a)}</span><b>${arD(r.count[0])}</b></div>
-        <div class="row-between mt-8"><span class="chip">${esc(q.b)}</span><b>${arD(r.count[1])}</b></div>
-        <div class="tiny muted mt-12">${r.tie ? 'تعادل — مفيش نقط في السؤال ده.' : 'اللي اختار الأغلبية أخد نقطة.'}</div>
+        ${line(0, q.a)}
+        <div style="height:1px;background:#eee;margin:10px 0"></div>
+        ${line(1, q.b)}
+        <div class="bold mt-12" style="font-size:15px">${r.tie ? 'تعادل — مفيش نقط في السؤال ده.' : 'اللي اختار الأغلبية أخد نقطة.'}</div>
       </div>
       ${isHost() ? `<button class="btn btn-primary btn-block mt-12" data-act="nextq">السؤال اللي بعده</button>` : '<div class="tiny muted center mt-12">مستنيين المضيف</div>'}
       <div class="section-title"><h3>النقاط</h3></div>
@@ -8004,6 +8035,27 @@ function renderRather(node) {
     return;
   }
 
+  const gateKey = (pub.qi || 0) + ':' + (pub.voter || 0);
+  if (mineVote && ratherGateKey !== gateKey) {
+    node.innerHTML = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="ts" data-act="guide">؟ إزاي نلعب</button></div>
+      ${head}
+      <div class="card center">
+        <div style="font-size:44px">📱</div>
+        <div class="bold mt-8">مرر الجهاز لـ ${esc(voterP.name)}</div>
+        <div class="tiny muted mt-8">الاختيار سرّي — حد تاني ميبصش على الشاشة.</div>
+        <button class="btn btn-primary btn-block mt-12" data-act="gate">أنا ${esc(voterP.name)} — تمام</button>
+      </div>
+      <div class="section-title" style="margin-top:6px"><h3>النقاط</h3></div>
+      <div class="row wrap" style="gap:4px">${scoreRow}</div>
+    </div>`;
+    node.onclick = async (e) => {
+      if (!e.target.closest('[data-act="gate"]')) return;
+      await openGate(voterPid, 'secret');
+      ratherGateKey = gateKey;
+      renderRather(node);
+    };
+    return;
+  }
   node.innerHTML = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="ts" data-act="guide">؟ إزاي نلعب</button></div>
     ${head}
     ${mineVote ? `<div class="card">
@@ -8011,8 +8063,8 @@ function renderRather(node) {
         <button class="btn btn-ghost btn-block" data-vote="0">${esc(q.a)}</button>
         <button class="btn btn-ghost btn-block mt-8" data-vote="1">${esc(q.b)}</button>
       </div>` : `<div class="card center"><div class="bold">دور ${esc(voterP ? voterP.name : '...')}</div><div class="tiny muted mt-8">مستنيين اختياره</div></div>`}
-    <div class="section-title"><h3>النقاط</h3></div>
-    <div class="list">${scoreRow}</div>
+    <div class="section-title" style="margin-top:6px"><h3>النقاط</h3></div>
+    <div class="row wrap" style="gap:4px">${scoreRow}</div>
   </div>`;
   node.onclick = async (e) => {
     const b = e.target.closest('[data-vote]');
