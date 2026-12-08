@@ -3966,12 +3966,28 @@ function onRoomChange(key) {
     }
     if (S.screen === 'room') renderRoom();
     else if (S.screen === 'play') {
-      if (typingNow()) S.renderPending = true;
-      else renderPlay();
+      /* لو الجولة أو مرحلتها اتغيرت، الرسم لازم يحصل حتى لو اللاعب لسه بيكتب —
+         وإلا يفضل شايف جولة قديمة وحروفها وخاناته شغالة (أتوبيس أونلاين) */
+      const playKey = roundPlayKey();
+      if (typingNow() && S.lastPlayKey === playKey) S.renderPending = true;
+      else { S.renderPending = false; S.lastPlayKey = playKey; renderPlay(); }
     }
     else if (S.screen === 'results') renderResults();
   });
 }
+
+function roundPlayKey() {
+  const st = (S.room && S.room.state) || {};
+  const pub = st.pub || {};
+  return `${st.round || 1}|${pub.roundPhase || ''}|${st.phase || ''}`;
+}
+/* شبكة أمان: لو الرسم اتأجل والجولة اتغيرت، نلحق ونرسم — عشان محدش يفضل
+   على جولة قديمة لو ما شال إيده من الخانة */
+setInterval(() => {
+  if (!S.renderPending || !S.room || S.screen !== 'play') return;
+  const key = roundPlayKey();
+  if (S.lastPlayKey !== key) { S.renderPending = false; S.lastPlayKey = key; renderPlay(); }
+}, 1200);
 
 /* هل اللاعب بيكتب دلوقتي؟ لو أيوة، منعيدش رسم الشاشة تحت إيده */
 function typingNow() {
@@ -5467,6 +5483,7 @@ function autobisSubmitted(round, pid) {
 }
 
 function renderAutobis(node) {
+  S.abFlushed = S.abFlushed || {};   /* كانت بتتقرأ من غير ما تتعمل — TypeError كل جولة */
   const st = S.room.state;
   const pub = st.pub || {};
   const cats = pub.categories || AUTOBIS_DEFAULT_CATEGORIES;
