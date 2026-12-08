@@ -1426,13 +1426,24 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
 #screen-results { padding-bottom: 96px; }
 #screen-results .podium-row .bold { line-height: 1.5; }
 
+/* شاشة النتيجة: كل حاجة تبان من غير سكرول على ٣٦٠ — هيرو مضغوط وتنبيهين بالكتير */
+#screen-results .panel.center { padding: 8px 12px; }
+#screen-results .panel.center > div:first-child { font-size: 30px; line-height: 1; }
+#screen-results .panel.center h2 { margin: 2px 0 0; font-size: 19px; }
+#screen-results .panel.center p { display: none; }
+#screen-results #results-notices .banner { padding: 6px 10px; font-size: 12px; margin-top: 4px; }
+#screen-results .podium-row { padding: 3px 10px; min-height: 34px; }
+#screen-results .podium-row .avatar { width: 26px; height: 26px; font-size: 15px; }
+#screen-results .section-title { margin: 6px 0 2px; }
+
 /* شاشة النتيجة: الأزرار ثابتة فوق شريط التنقل والترتيب في سطر واحد لكل لاعب */
 #screen-results { padding-bottom: 8px; }
 #screen-results .podium-row { padding: 6px 10px; }
 #screen-results .podium-row .avatar { width: 28px; height: 28px; font-size: 16px; }
 #screen-results .podium-row .tiny { display: none; }
+#screen-results.active { display: flex; flex-direction: column; min-height: calc(100% - 6px); }
 #screen-results .results-actions {
-  position: sticky; bottom: 0; z-index: 5;
+  position: sticky; bottom: 0; z-index: 5; margin-top: auto;
   display: grid; gap: 8px;
   padding: 8px 0 4px;
   background: var(--bg);
@@ -2431,6 +2442,8 @@ function toast(msg, type) {
   if (inline && S.screen === 'results') {
     const n = el(`<div class="banner ${type === 'err' ? 'warn' : 'ok'} mt-8">${esc(msg)}</div>`);
     inline.appendChild(n);
+    /* تنبيهين بالكتير — الباقي بيزق الترتيب والأزرار تحت الشاشة */
+    while (inline.children.length > 2) inline.firstChild.remove();
     setTimeout(() => n.remove(), 3600);
     return;
   }
