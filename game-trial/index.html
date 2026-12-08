@@ -2321,7 +2321,7 @@ const GAMES = {
   },
   wink: {
     guide: {
-      goal: 'الباقي بيحاولوا يمسكوا القاتل: لو مسكوه كسبوا، ولو الوقت خلص والقاتل مستخبي هو اللي كسب.',
+      goal: 'الباقي بيحاولوا يمسكوا القاتل بالتصويت. لو مسكوه اللاعبين كسبوا، ولو فضلوا اتنين بس من غير ما يمسكوه القاتل يكسب.',
       players: 'من ٤ لـ ٨ لاعبين.',
       deal: 'التطبيق بيوزّع دور القاتل سرًا، والقاتل بيختار ضحية من قايمة الأسماء.',
       turn: ['القاتل بيغمز لواحد من اللاعبين.',
@@ -2329,9 +2329,10 @@ const GAMES = {
         'الباقي بيتكلموا ويحاولوا يمسكوا القاتل.',
         'القاتل بيكمل يغمز طول اللعبة: غمزة، واللي اتغمز له يخرج، والناس تتكلم تاني.',
         'بعد النقاش كل واحد بيصوّت سرّي، ولو أكتر من نص الأصوات على القاتل اللاعبين كسبوا.',
-        'لو التصويت مطلعش أغلبية، اللعبة مابتخلصش — بيكملوا كلام وتصويت تاني.'],
+        'لو التصويت مطلعش أغلبية، اللعبة مابتخلصش — بيكملوا كلام وتصويت تاني.',
+        'كل جولة كلام ٣ دقايق. لما الوقت يخلص بينقلهم للتصويت على طول، ومش بينهي المباراة.'],
       scoring: 'مفيش نقط: الجولة كسبان وخسران.',
-      end: 'لو مسكوا القاتل اللاعبين كسبوا، ولو الوقت خلص والقاتل مستخبي هو اللي كسب.',
+      end: 'مفيش نهاية بالوقت: المباراة بتخلص لما التصويت يطلع القاتل بأغلبية (اللاعبين يكسبوا)، أو لما يفضل اتنين بس على قيد الحياة (القاتل يكسب).',
       example: 'لو ٥ لاعبين، و٣ من الـ٤ اللي صوّتوا اختاروا القاتل، اللاعبين كسبوا.',
     },
     id: 'wink',
@@ -2348,7 +2349,8 @@ const GAMES = {
       'اللي اتغمز له بيسيب اللعب، وممنوع يقول مين اللي غمز له.',
       'الباقي بيتكلموا ويحاولوا يمسكوا القاتل.',
       'لو عرفتوا مين القاتل، إنتو كسبتوا.',
-      'لو الوقت خلص والقاتل لسه مستخبي، هو اللي كسب.'
+      'مفيش نهاية بالوقت: المباراة بتخلص لما التصويت يطلع القاتل بأغلبية (اللاعبين يكسبوا)، أو لما يفضل اتنين بس على قيد الحياة (القاتل يكسب).',
+      'كل جولة كلام ٣ دقايق؛ لما الوقت يخلص بينقلهم للتصويت، ومش بينهي المباراة.'
     ],
     settings: {}
   },
@@ -2477,11 +2479,12 @@ const GAMES = {
     guide: {
       goal: 'المدينة تطلّع المافيا من اللعبة، والمافيا تخلّص على المدينة لحد ما عددها يبقى زي عدد المدينة أو أكتر.',
       players: 'من ٣ لـ ١٢ لاعبين: لحد ٨ على الجهاز الواحد بالتمرير، ولحد ١٢ في غرفة أونلاين.',
-      deal: 'قبل التوزيع المضيف بيحدد عدد المافيا وعدد الدكاترة في شاشة الإعداد، والباقي مواطنين. المقترح: مافيا واحدة من ٣ لـ ٧ لاعبين، واتنين من ٨ لـ ١٢، ودكتور واحد — وتقدر تغيّره. مافيا واحدة على الأقل، والمافيا أقل من نص اللاعبين، ودكتور واحد لكل ٥ لاعبين بالكتير.',
-      turn: ['الليل: المافيا بتختار ضحية، والدكتور بيحمي واحد — كل واحد بيمسك الجهاز في دوره.',
+      deal: 'قبل التوزيع المضيف بيحدد عدد المافيا وعدد الدكاترة في شاشة الإعداد، والباقي مواطنين. المقترح: مافيا واحدة من ٣ لـ ٧ لاعبين، واتنين من ٨ لـ ١٢، ودكتور واحد — وتقدر تغيّرهم. مافيا واحدة على الأقل، والمافيا أقل من نص اللاعبين، والدكاترة من صفر لحد (عدد اللاعبين ناقص ٢)، بشرط يفضل مواطن واحد على الأقل.',
+      turn: ['الليل: المافيا بتختار ضحية، والدكتور بيحمي واحد — ويقدر يحمي نفسه مرة واحدة بس في المباراة كلها.',
         'النهار: اللعبة بتعلن اللي مات (أو بتقول إن محدش مات)، ودور اللي خرج بيتكشف.',
         'بعدها نقاش ٣ دقايق، وبعدين تصويت علني: كل واحد بيصوّت على واحد شاكك فيه، والكل بيشوف مين صوّت لمين.',
         'اللي عليه أكتر أصوات بيخرج، ولو الأصوات تعادلت محدش بيخرج.',
+        'الدكاترة بيمشوا واحد ورا التاني في نفس الليلة، والحماية بتتسجل مرة واحدة لكل دكتور.',
         'اليوم اللي بعده ليل جديد، وهكذا لحد ما فريق يكسب.'],
       scoring: 'الفريق اللي يكسب بياخد نقطة، والخسران من غير نقط — والترتيب بيتحسب من النقط.',
       end: 'المدينة تكسب أول ما كل المافيا تخرج. المافيا تكسب أول ما عدد المافيا يساوي أو يعدّي عدد المدينة.',
@@ -2499,12 +2502,12 @@ const GAMES = {
     duration: 'من ١٠ لـ ٣٠ دقيقة',
     short: 'مافيا مستخبية وسط المدينة. كل ليلة بيخرج حد، وكل نهار المدينة بتصوّت. الجهاز بيوزّع الأدوار سرًا وبيعلن النتايج.',
     howTo: [
-      'من ٣ لـ ١٢ لاعبين على جهاز واحد. الجهاز هو الحكم: بيوزّع الأدوار سرًا وبيعلن اللي بيحصل.',
+      'من ٣ لـ ١٢ لاعبين، وكل لاعب على جهازه في غرفة أونلاين. الجهاز هو الحكم: بيوزّع الأدوار سرًا وبيعلن اللي بيحصل.',
       'المضيف بيظبط عدد المافيا وعدد الدكاترة في شاشة الإعداد قبل التوزيع، والباقي مواطنين.',
       'كل لاعب بياخد الجهاز لوحده ويشوف دوره: مافيا، دكتور، أو مواطن.',
-      'الليل: المافيا بتختار ضحية، والدكتور بيحمي واحد — كل واحد بيمسك الجهاز في دوره.',
+      'الليل: المافيا بتختار ضحية، والدكتور بيحمي واحد — ويقدر يحمي نفسه مرة واحدة بس في المباراة كلها.',
       'النهار: اللعبة بتعلن اللي مات ودوره، أو بتقول إن محدش مات.',
-      'نقاش ٣ دقايق، وبعدين تصويت سرّي: كل واحد بيصوّت على واحد.',
+      'نقاش ٣ دقايق، وبعدين تصويت علني: كل واحد بيصوّت على واحد، والنتيجة بتعرض مين صوّت لمين.',
       'اللي عليه أكتر أصوات بيخرج ودوره بيتكشف، ولو التعادل محدش بيخرج.',
       'المدينة تكسب لما كل المافيا تخرج. المافيا تكسب لما عددها يساوي أو يعدّي عدد المدينة.'
     ],
@@ -2516,14 +2519,15 @@ const GAMES = {
       players: '٢ لاعبين بالظبط — كل واحد على جهازه.',
       deal: 'جريد فيه ٧٢ لاعب كورة معروف. كل واحد بياخد لاعب سري منه، ومحدش بيشوف لاعب التاني.',
       turn: [
-        'اللي عليه الدور بيسأل سؤال أيوة/لأ عن لاعب الخصم، من بنك أسئلة مقسّم ٧ مجموعات: الجنسية والقارة، المركز، اعتزل ولا لسه، الدوريات، الأندية، إنجازات، وحاجات تانية.',
+        'اللي عليه الدور بيكتب سؤاله بنفسه — سؤال بيتجاوب عليه بأيوة أو لأ عن لاعب الخصم.',
         'الخصم يجاوب «أيوة» أو «لأ» — الإجابة الحقيقية بس، من غير تلميحات.',
-        'كل إجابة بتشيل من جريدك كل اللاعبين اللي الإجابة بتستبعدهم.',
+        'بعد الإجابة إنت اللي بتشيل من جريدك الأسماء اللي اتأكدت إنها مش هو: افتح الجريد ودوس على الاسم.',
+        'سؤال مكرر مش بيتقبل: اللي يكرر سؤال اتسأل قبل كده في نفس المباراة بيخسر دوره، والسؤال مش بيتحسب.',
         'بدل ما تسأل، تقدر تخمّن اسم لاعب الخصم من الجريد اللي فاضل عندك.'
       ],
       scoring: 'نقطة واحدة للكاسب — اللي يخمّن لاعب الخصم صح بياخد نقطة، والخصم صفر.',
       end: 'أول ما حد يخمّن لاعب الخصم صح، المباراة تخلص وهو اللي كسب.',
-      example: 'لو جاوب «أيوة» على «لعب في الدوري الإيطالي؟»، كل اللي ملعبوش في إيطاليا بيتشالوا من جريدك.'
+      example: 'لو جاوب «أيوة» على «لعب في الدوري الإيطالي؟»، تشيل من جريدك كل اللي متأكد إنه ملعبش في إيطاليا — الجريد مابيتشالش لوحده.'
     },
     id: 'myside',
     name: 'اقف في صفي',
@@ -2532,11 +2536,12 @@ const GAMES = {
     cat: 'ألعاب الذكاء والمعلومات',
     min: 2, max: 2,
     duration: 'من ٥ لـ ١٥ دقيقة',
-    short: 'لاعب سري لكل واحد، وأسئلة أيوة/لأ بتشيل لاعبين من الجريد — اللي يعرف لاعب الخصم الأول يكسب.',
+    short: 'لاعب سري لكل واحد، وأسئلة أيوة/لأ بيكتبها اللاعبين نفسهم — اللي يعرف لاعب الخصم الأول يكسب.',
     howTo: [
       'كل واحد بياخد لاعب سري من جريد الـ٧٢ لاعب، وبيشوفه لوحده الأول.',
-      'اللي عليه الدور بيسأل سؤال أيوة/لأ عن لاعب الخصم من بنك الأسئلة.',
-      'الخصم بيجاوب بالإجابة الحقيقية، وجريدك بيشيل كل اللي الإجابة بتستبعدهم.',
+      'اللي عليه الدور بيكتب سؤاله بنفسه: سؤال بيتجاوب عليه بأيوة أو لأ عن لاعب الخصم.',
+      'الخصم بيجاوب بالإجابة الحقيقية، وبعدها إنت اللي بتشيل من جريدك الأسماء اللي اتأكدت إنها مش هو — افتح الجريد ودوس على الاسم.',
+      'سؤال مكرر مش بيتقبل: اللي يكرر سؤال اتسأل قبل كده في نفس المباراة بيخسر دوره، والسؤال مش بيتحسب.',
       'تقدر في أي دور تسيب السؤال وتخمّن اسم لاعب الخصم من الجريد اللي فاضل.',
       'التخمين الغلط بيضيّع دورك.',
       'اللي يعرف لاعب الخصم صح الأول يكسب.'
@@ -3118,6 +3123,17 @@ function vibrate(ms) {
   if (!ST.settings.vibrate) return;
   if (navigator.vibrate) { try { navigator.vibrate(ms || 18); } catch (e) { } }
 }
+
+/* أي كتابة على الغرفة بترفضها قواعد الفايربيز (PERMISSION_DENIED) لازم تبان
+   للمستخدم برسالة، مش تختفي في الكونسول واللعبة تفضل مستنية للأبد. */
+window.addEventListener('unhandledrejection', (ev) => {
+  try {
+    const msg = String((ev && ev.reason && ev.reason.message) || (ev && ev.reason) || '');
+    if (/PERMISSION_DENIED|permission_denied/i.test(msg)) {
+      toast('الغرفة رفضت الكتابة من الجهاز ده — جرّب تاني، ولو فضلت كده اخرج وارجع للغرفة.', 'err');
+    }
+  } catch (e) { }
+});
 
 function toast(msg, type) {
   /* رسايل السيرفر والصلاحيات دي تفاصيل داخلية — مش بنورّيها للاعب */
@@ -12482,6 +12498,8 @@ async function actSkip() {
 async function actEndTurn() {
   const pub = actPub();
   if (!pub || pub.phase !== 'play') return;
+  /* الممثل صاحب الدور هو اللي يقدر يقفل الدور (أو المضيف) */
+  if (!isHost() && !myPlayers().some(p => p.id === (pub.order || [])[pub.turn || 0])) return;
   const next = JSON.parse(JSON.stringify(pub));
   next.phase = 'turnEnd';
   next.roundPhase = 'turnEnd';
@@ -12638,6 +12656,8 @@ function renderAct(node) {
         <div class="tiny muted center">الفئة: ${pub.category === 'films' ? 'أفلام مصرية' : 'كلمات عادية'} · ${arD((pub.idx || 0) + 1)} من ${arD((pub.deck || []).length)}</div>
         <button class="btn btn-primary btn-block mt-12" data-act="actok">صح! الفريق خمّن</button>
         <button class="btn btn-ghost btn-block mt-8" data-act="actskip">تخطي</button>
+        <button class="btn btn-ghost btn-block mt-8" data-act="actend">خلصت دوري ✅</button>
+        <div class="tiny muted center mt-8">لو خلصت بدري، اقفل الدور بنفسك — الوقت الباقي مش هيتحسب لحد.</div>
       </div>
       ${actTeamRow(pub, players)}</div>`;
     const tEl = node.querySelector('#act-clock');
@@ -12650,6 +12670,10 @@ function renderAct(node) {
     node.onclick = async (e) => {
       if (e.target.closest('[data-act="actok"]')) await actCorrect();
       else if (e.target.closest('[data-act="actskip"]')) await actSkip();
+      else if (e.target.closest('[data-act="actend"]')) {
+        const ok = await confirmBox('إنهاء الدور', 'متأكد إنك خلصت دورك؟ الوقت الباقي بيضيع.', 'خلصت', false);
+        if (ok) await actEndTurn();
+      }
     };
     return;
   }
@@ -12658,7 +12682,7 @@ function renderAct(node) {
     const sc = pub.scores || {};
     node.innerHTML = `${head}
       <div class="card center"><div style="font-size:40px">⏱️</div>
-        <div class="bold mt-8">خلص الوقت</div>
+        <div class="bold mt-8">خلص الدور</div>
         <div class="tiny muted mt-8">${esc(nameOf(actor))} كان بيمثّل لفريق ${team === 'a' ? 'أ' : 'ب'} — ${esc(teamName)} جاب ${arD(pub.turnScore || 0)} في الدور ده.</div>
         <div class="tiny muted mt-4">المجموع: فريق أ ${arD((pub.scores || {}).a || 0)} — فريق ب ${arD((pub.scores || {}).b || 0)}</div></div>
       ${actTeamRow(pub, players)}
@@ -12939,10 +12963,44 @@ async function auctionBidInput(pid) {
   await auctionBid(pid, amount);
 }
 
+/* الضيف مش مسموح له يكتب حالة الغرفة (القواعد: المضيف أو صاحب الدور بس)،
+   فالتزايد بيتكتب على مسار اللاعب نفسه، والمضيف هو اللي بينفذه في الحالة. */
 async function auctionBid(pid, amount) {
   const pub = auctionPub();
   if (!pub || pub.phase !== 'bid' || !pub.card) return;
   if (!myPlayers().some(p => p.id === pid)) return;
+  if (pub.top && pub.top.pid === pid) return;
+  const budget0 = (pub.budgets || {})[pid] || 0;
+  if (amount > budget0) { toast('المبلغ ده أكتر من اللي فاضل من ميزانيتك', 'err'); return; }
+  if (amount <= ((pub.top && pub.top.amt) || 0)) return;
+  if (!sgLock('auction:bid:' + pid, 400)) return;
+  if (pub.deadline && auctionNow() >= pub.deadline) { toast('الوقت خلص على الكارت ده', 'err'); return; }
+  await S.db.update({
+    [`rooms/${S.room.code}/players/${pid}/aucBid`]:
+      { amt: amount, card: (pub.card || {}).n || '', at: nowMs() }
+  });
+  render();
+}
+
+/* المضيف: بياخد طلبات التزايد من مسارات اللاعبين وينفذها بالترتيب */
+async function auctionApplyBids() {
+  const pub = auctionPub();
+  if (!pub || pub.phase !== 'bid' || !pub.card || !isHost()) return;
+  const pls = S.room.players || {};
+  const card = (pub.card || {}).n || '';
+  const ids = Object.keys(pls);
+  for (const pid of ids) {
+    const b = pls[pid] && pls[pid].aucBid;
+    if (!b || b.card !== card || typeof b.amt !== 'number') continue;
+    await auctionApplyAmount(pid, b.amt);
+    await S.db.update({ [`rooms/${S.room.code}/players/${pid}/aucBid`]: null });
+  }
+}
+
+/* التنفيذ الفعلي: بيتنادى من جهاز المضيف بس */
+async function auctionApplyAmount(pid, amount) {
+  const pub = auctionPub();
+  if (!pub || pub.phase !== 'bid' || !pub.card) return;
   if (pub.top && pub.top.pid === pid) return;
   const budget = (pub.budgets || {})[pid] || 0;
   if (amount > budget) { toast('المبلغ ده أكتر من اللي فاضل من ميزانيتك', 'err'); return; }
@@ -13288,6 +13346,11 @@ function renderAuction(node) {
       ${mine.length ? `<div class="card"><div class="bold mb-8">التزايد — بالمليون فوق أعلى تزايد</div>${myRows}</div>` : ''}
       ${others.length ? `<div class="card"><div class="tiny muted">الباقي</div>${others.map(p => `<div class="row-between tiny" style="margin-top:4px"><span>${esc(p.name)}</span><span>${arD((pub.budgets || {})[p.id] || 0)} مليون</span></div>`).join('')}</div>` : ''}
       ${auctionSquadHTML(pub, players)}</div>`;
+    if (isHost()) {
+      setTimeout(() => { auctionApplyBids().catch(() => { }); }, 0);
+      const ab = setInterval(() => { auctionApplyBids().catch(() => { }); }, 600);
+      setTimeout(() => clearInterval(ab), 180000);
+    }
     const clock = node.querySelector('#auc-clock');
     const paint = () => { if (clock) clock.textContent = auctionClock(pub); };
     paint();
@@ -14069,84 +14132,6 @@ const MYSIDE_LEAGUES = ['eng', 'esp', 'ita', 'ger', 'fra', 'por', 'ned', 'tur', 
 const MYSIDE_BIG5 = ['eng', 'esp', 'ita', 'ger', 'fra'];
 const MYSIDE_EURO = ['eng', 'esp', 'ita', 'ger', 'fra', 'por', 'ned', 'tur'];
 
-const MYSIDE_QUESTIONS = [
-  /* القارة والجنسية */
-  { g: 'الجنسية والقارة', t: 'اللاعب بتاعك أوروبي؟', f: p => p.c === 'eu' },
-  { g: 'الجنسية والقارة', t: 'اللاعب بتاعك من أمريكا الجنوبية؟', f: p => p.c === 'sa' },
-  { g: 'الجنسية والقارة', t: 'اللاعب بتاعك من أفريقيا؟', f: p => p.c === 'af' },
-  { g: 'الجنسية والقارة', t: 'اللاعب بتاعك عربي؟', f: p => p.ar === true },
-  { g: 'الجنسية والقارة', t: 'اللاعب بتاعك من آسيا؟', f: p => p.c === 'as' },
-  { g: 'الجنسية والقارة', t: 'اللاعب بتاعك من أمريكا الشمالية أو الوسطى؟', f: p => p.c === 'na' },
-  { g: 'الجنسية والقارة', t: 'اللاعب بتاعك من برّه أوروبا وأمريكا الجنوبية؟', f: p => p.c !== 'eu' && p.c !== 'sa' },
-  { g: 'الجنسية والقارة', t: 'اللاعب بتاعك من أفريقيا أو آسيا؟', f: p => p.c === 'af' || p.c === 'as' },
-
-  /* المركز */
-  { g: 'المركز', t: 'اللاعب بتاعك حارس مرمى؟', f: p => p.p === 'gk' },
-  { g: 'المركز', t: 'اللاعب بتاعك مدافع؟', f: p => p.p === 'df' },
-  { g: 'المركز', t: 'اللاعب بتاعك لاعب وسط؟', f: p => p.p === 'mf' },
-  { g: 'المركز', t: 'اللاعب بتاعك مهاجم؟', f: p => p.p === 'fw' },
-  { g: 'المركز', t: 'اللاعب بتاعك حارس أو مدافع؟', f: p => p.p === 'gk' || p.p === 'df' },
-  { g: 'المركز', t: 'اللاعب بتاعك في النص أو الهجوم؟', f: p => p.p === 'mf' || p.p === 'fw' },
-
-  /* اعتزل ولا لسه */
-  { g: 'اعتزل ولا لسه', t: 'اللاعب بتاعك اعتزل؟', f: p => p.ret === true },
-  { g: 'اعتزل ولا لسه', t: 'اللاعب بتاعك لسه بيلعب؟', f: p => p.ret === false },
-
-  /* الدوريات */
-  { g: 'الدوريات', t: 'اللاعب بتاعك لعب في الدوري الإنجليزي؟', f: p => p.l.includes('eng') },
-  { g: 'الدوريات', t: 'اللاعب بتاعك لعب في الدوري الإسباني؟', f: p => p.l.includes('esp') },
-  { g: 'الدوريات', t: 'اللاعب بتاعك لعب في الدوري الإيطالي؟', f: p => p.l.includes('ita') },
-  { g: 'الدوريات', t: 'اللاعب بتاعك لعب في الدوري الألماني؟', f: p => p.l.includes('ger') },
-  { g: 'الدوريات', t: 'اللاعب بتاعك لعب في الدوري الفرنسي؟', f: p => p.l.includes('fra') },
-  { g: 'الدوريات', t: 'اللاعب بتاعك لعب في الدوري البرتغالي؟', f: p => p.l.includes('por') },
-  { g: 'الدوريات', t: 'اللاعب بتاعك لعب في الدوري الهولندي؟', f: p => p.l.includes('ned') },
-  { g: 'الدوريات', t: 'اللاعب بتاعك لعب في الدوري التركي؟', f: p => p.l.includes('tur') },
-  { g: 'الدوريات', t: 'اللاعب بتاعك لعب في أمريكا (MLS)؟', f: p => p.l.includes('usa') },
-  { g: 'الدوريات', t: 'اللاعب بتاعك لعب في دوري عربي؟', f: p => p.l.includes('ara') },
-  { g: 'الدوريات', t: 'اللاعب بتاعك لعب في أكتر من دوري من الخمسة الكبار؟', f: p => p.l.filter(x => MYSIDE_BIG5.includes(x)).length >= 2 },
-  { g: 'الدوريات', t: 'اللاعب بتاعك لعب في دوري واحد بس من الخمسة الكبار؟', f: p => p.l.filter(x => MYSIDE_BIG5.includes(x)).length === 1 },
-  { g: 'الدوريات', t: 'اللاعب بتاعك عمره ما لعب في أوروبا؟', f: p => !p.l.some(x => MYSIDE_EURO.includes(x)) },
-  { g: 'الدوريات', t: 'اللاعب بتاعك لعب في إنجلترا أو إسبانيا؟', f: p => p.l.includes('eng') || p.l.includes('esp') },
-  { g: 'الدوريات', t: 'اللاعب بتاعك لعب في إيطاليا أو ألمانيا؟', f: p => p.l.includes('ita') || p.l.includes('ger') },
-
-  /* الأندية */
-  { g: 'الأندية', t: 'اللاعب بتاعك لعب في ريال مدريد؟', f: p => p.cl.includes('rma') },
-  { g: 'الأندية', t: 'اللاعب بتاعك لعب في برشلونة؟', f: p => p.cl.includes('bar') },
-  { g: 'الأندية', t: 'اللاعب بتاعك لعب في مانشستر يونايتد؟', f: p => p.cl.includes('mun') },
-  { g: 'الأندية', t: 'اللاعب بتاعك لعب في ليفربول؟', f: p => p.cl.includes('liv') },
-  { g: 'الأندية', t: 'اللاعب بتاعك لعب في تشيلسي؟', f: p => p.cl.includes('che') },
-  { g: 'الأندية', t: 'اللاعب بتاعك لعب في يوفنتوس؟', f: p => p.cl.includes('juv') },
-  { g: 'الأندية', t: 'اللاعب بتاعك لعب في ميلان؟', f: p => p.cl.includes('acm') },
-  { g: 'الأندية', t: 'اللاعب بتاعك لعب في إنتر ميلان؟', f: p => p.cl.includes('int') },
-  { g: 'الأندية', t: 'اللاعب بتاعك لعب في بايرن ميونخ؟', f: p => p.cl.includes('bay') },
-  { g: 'الأندية', t: 'اللاعب بتاعك لعب في باريس سان جيرمان؟', f: p => p.cl.includes('psg') },
-  { g: 'الأندية', t: 'اللاعب بتاعك لعب في أرسنال؟', f: p => p.cl.includes('ars') },
-  { g: 'الأندية', t: 'اللاعب بتاعك لعب في مانشستر سيتي؟', f: p => p.cl.includes('mci') },
-  { g: 'الأندية', t: 'اللاعب بتاعك لعب في ريال مدريد أو برشلونة؟', f: p => p.cl.includes('rma') || p.cl.includes('bar') },
-  { g: 'الأندية', t: 'اللاعب بتاعك لعب في نادي كبير في إنجلترا؟', f: p => ['mun', 'liv', 'che', 'ars', 'mci'].some(x => p.cl.includes(x)) },
-  { g: 'الأندية', t: 'اللاعب بتاعك لعب في نادي كبير في إيطاليا؟', f: p => ['juv', 'acm', 'int'].some(x => p.cl.includes(x)) },
-  { g: 'الأندية', t: 'اللاعب بتاعك لعب في بايرن أو باريس سان جيرمان؟', f: p => p.cl.includes('bay') || p.cl.includes('psg') },
-
-  /* إنجازات */
-  { g: 'إنجازات', t: 'اللاعب بتاعك كسب كأس العالم؟', f: p => p.wc === true },
-  { g: 'إنجازات', t: 'اللاعب بتاعك كسب كأس العالم مع منتخب أوروبي؟', f: p => p.wc === true && p.c === 'eu' },
-  { g: 'إنجازات', t: 'اللاعب بتاعك كسب كأس العالم مع منتخب أمريكا الجنوبية؟', f: p => p.wc === true && p.c === 'sa' },
-  { g: 'إنجازات', t: 'اللاعب بتاعك كسب كأس العالم ولاعب في نادي كبير في إنجلترا؟', f: p => p.wc === true && ['mun', 'liv', 'che', 'ars', 'mci'].some(x => p.cl.includes(x)) },
-
-  /* حاجات تانية */
-  { g: 'حاجات تانية', t: 'اسم اللاعب بيبدأ بحرف الميم؟', f: p => p.n.trim().charAt(0) === 'م' },
-  { g: 'حاجات تانية', t: 'اسم اللاعب بيبدأ بحرف اللام؟', f: p => p.n.trim().charAt(0) === 'ل' },
-  { g: 'حاجات تانية', t: 'اسم اللاعب بيبدأ بحرف الراء؟', f: p => p.n.trim().charAt(0) === 'ر' },
-  { g: 'حاجات تانية', t: 'اسم اللاعب بيبدأ بحرف الكاف؟', f: p => p.n.trim().charAt(0) === 'ك' },
-  { g: 'حاجات تانية', t: 'اسم اللاعب بيبدأ بحرف السين؟', f: p => p.n.trim().charAt(0) === 'س' },
-  /* «أ» و«إ» و«آ» و«ا» كلهم ألف — نفس الحرف، فالسؤال واحد ويحسب التسعة كلهم */
-  { g: 'حاجات تانية', t: 'اسم اللاعب بيبدأ بحرف الألف (ا/أ/إ/آ)؟', f: p => 'اأإآ'.indexOf(p.n.trim().charAt(0)) >= 0 },
-  { g: 'حاجات تانية', t: 'اسم اللاعب بيبدأ بحرف العين؟', f: p => p.n.trim().charAt(0) === 'ع' },
-  { g: 'حاجات تانية', t: 'اسم اللاعب بيبدأ بحرف الجيم؟', f: p => p.n.trim().charAt(0) === 'ج' },
-  { g: 'حاجات تانية', t: 'اسم اللاعب فيه كلمة «محمد»؟', f: p => p.n.includes('محمد') },
-  { g: 'حاجات تانية', t: 'اسم اللاعب ٣ كلمات أو أكتر؟', f: p => p.n.trim().split(/\s+/).length >= 3 },
-  { g: 'حاجات تانية', t: 'اسم اللاعب كلمتين بس؟', f: p => p.n.trim().split(/\s+/).length === 2 }
-];
 
 /* ==========================================================================
    اقف في صفي (myside)
@@ -14155,12 +14140,12 @@ const MYSIDE_QUESTIONS = [
    (زي عقوبة التخمين الغلط) مكتوبة صريح في «طريقة اللعب» إنها من عندنا.
    ========================================================================== */
 
-/* بنك الأسئلة والجريد فوق في MYSIDE_PLAYERS و MYSIDE_QUESTIONS */
-
-let mysideCat = 0;          /* المجموعة المفتوحة في شاشة السؤال */
+/* مفيش بنك أسئلة: كل لاعب بيكتب سؤاله بنفسه، والسؤال المكرر مش بيتقبل */
 let mysideRevealKey = null; /* أنهي لاعب اتفتح له لاعبه السري على الجهاز ده */
 let mysideGuessMode = false;/* اللاعب بيسأل ولا بيختار اسم يخمّن بيه */
 let mysideShowGrid = false; /* الجريد مفتوح ولا مقفول */
+let mysideMyAns = null;     /* إجابتي أنا في الجولة دي (بعد ما تتكتب على مساري) */
+let mysideAnsPoll = null;   /* مؤقت بيستنى إجابة الخصم على جهاز السائل */
 
 function mysidePub() {
   const st = S.room && S.room.state;
@@ -14220,14 +14205,6 @@ function mysideGrid(pub, pid) {
   const g = (pub.grids || {})[pid];
   return Array.isArray(g) ? g : [];
 }
-function mysideCats() {
-  const out = [];
-  MYSIDE_QUESTIONS.forEach((q, i) => {
-    if (out.indexOf(q.g) < 0) out.push(q.g);
-  });
-  return out;
-}
-function mysideCatIdx(name) { return mysideCats().indexOf(name); }
 /* سرّ اللاعب: بيتقرا من مسار خاص بالجهاز اللي معاه اللاعب ده بس (مش من الحالة
    المشتركة)، فأي جهاز تاني ما بيشوفش غير سرّه هو. */
 function mysideSecret(pid) {
@@ -14248,7 +14225,6 @@ async function startMyside(players) {
   mysideRevealKey = null;
   mysideGuessMode = false;
   mysideShowGrid = false;
-  mysideCat = 0;
   const upd = {};
   players.forEach(p => { upd[`rooms/${code}/players/${p.id}/score`] = 0; });
   /* اللاعب السري مش بيتكتب في الحالة المشتركة (كان بيوصل لكل الأجهزة = تسريب).
@@ -14274,20 +14250,31 @@ async function startMyside(players) {
 async function mysideAck(pid) {
   const pub = mysidePub();
   if (!pub || pub.phase !== 'secret') return;
+  if (!myPlayers().some(p => p.id === pid)) return;
   if (!sgLock('myside-ack:' + pid)) return;
-  /* جهازين بيأكدوا في نفس اللحظة: كل تأكيد كان بيكتب الـ pub كله، فآخر كتابة
-     بتِمسح تأكيد التاني والماتش يفضل واقف على السر. دلوقتي التعديل معاملة واحدة
-     على نفس المسار، فالتأكيدات بتتجمع ومحدش بيمسح التاني. */
+  /* مش كل الأجهزة مسموح لها تكتب الحالة المشتركة (القواعد بتسمح للمضيف أو
+     صاحب الدور بس). فكل لاعب بيسجل تأكيده على مساره، والمضيف هو اللي
+     بيقدّم الماتش لما التأكيدات تكمل. */
+  await S.db.update({
+    [`rooms/${S.room.code}/players/${pid}/mysideAck`]: { at: nowMs() }
+  });
+  render();
+}
+
+/* المضيف: لما كل اللاعبين سجلوا إنهم شافوا سرهم، قدّم الماتش للسؤال */
+async function mysideApplyAcks() {
+  const pub = mysidePub();
+  if (!pub || pub.phase !== 'secret' || !isHost()) return;
+  const pls = S.room.players || {};
+  const all = (pub.order || []).every(pid => pls[pid] && pls[pid].mysideAck);
+  if (!all) return;
+  if (!sgLock('myside-ackapply:' + pub.round)) return;
   const res = await sgTx(roomPath('state/pub'), (cur) => {
     if (!cur || cur.game !== 'myside' || cur.phase !== 'secret') return undefined;
-    const acked = Object.assign({}, cur.acked || {}, { [pid]: true });
-    cur.acked = acked;
-    if ((cur.order || []).every(x => acked[x])) {
-      cur.phase = 'ask';
-      cur.turnSeat = 0;
-      cur.asker = cur.order[0];
-      cur.answerer = cur.order[1 % cur.order.length];
-    }
+    cur.phase = 'ask';
+    cur.turnSeat = 0;
+    cur.asker = cur.order[0];
+    cur.answerer = cur.order[1 % cur.order.length];
     return cur;
   });
   const val = (res && res.val) || null;
@@ -14300,61 +14287,136 @@ async function mysideAck(pid) {
   }
 }
 
-/* اللي عليه الدور يختار سؤال من البنك */
-async function mysideAsk(qIdx) {
+/* توحيد نص السؤال للمقارنة: نشيل التشكيل والتطويل ونوحّد الألف والياء والتاء
+   المربوطة ونشيل علامات الترقيم — عشان «اللاعب بتاعك أوروبي؟» و«اللاعب بتاعك اوروبي»
+   يتقروا نفس السؤال */
+function mysideNorm(s) {
+  return String(s || '')
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/[^\u0621-\u064A]/g, '');
+}
+
+/* اللي عليه الدور بيكتب سؤاله بنفسه. سؤال مكرر (بعد توحيد الحروف) مش بيتقبل:
+   اللي بيكرره بيخسر الدور، والسؤال مش بيتبعت للخصم أصلًا ومفيش إجابة بتتحسب له. */
+async function mysideAsk(rawText) {
   const pub = mysidePub();
   if (!pub || pub.phase !== 'ask') return;
   if (!myPlayers().some(p => p.id === pub.asker)) return;
-  if (!MYSIDE_QUESTIONS[qIdx]) return;
-  if (!sgLock('myside-ask:' + pub.round + ':' + qIdx)) return;
-  const st = S.room.state;
+  const text = String(rawText || '').replace(/\s+/g, ' ').trim();
+  if (text.length < 3) { toast('اكتب سؤال أيوة/لأ الأول', 'err'); return; }
+  const norm = mysideNorm(text);
+  if (norm.length < 2) { toast('السؤال ده مش مفهوم — اكتبه تاني', 'err'); return; }
+  if (!sgLock('myside-ask:' + pub.round)) return;
+  const st = S.room.state || {};
   const next = JSON.parse(JSON.stringify(pub));
-  next.qIdx = qIdx;
-  next.phase = 'answer';
-  next.guess = null;
-  mysideGuessMode = false;
+  const asked = next.asked || [];
+  const dup = asked.some(x => mysideNorm(x.t) === norm);
   const upd = {};
+  if (dup) {
+    /* الدور بيروح للي بعده، والسؤال ما بيوصلش للخصم */
+    const n = next.order.length;
+    next.turnSeat = (next.turnSeat + 1) % n;
+    next.asker = next.order[next.turnSeat];
+    next.answerer = next.order[(next.turnSeat + 1) % n];
+    next.phase = 'ask';
+    next.q = null;
+    next.last = null;
+    next.dupNote = { t: text, by: pub.asker, at: nowMs() };
+    upd[`rooms/${S.room.code}/state/turnPlayerId`] = next.asker;
+  } else {
+    next.q = { t: text, by: pub.asker };
+    next.asked = asked.concat([{ t: text, by: pub.asker, ans: null }]);
+    next.phase = 'answer';
+    next.guess = null;
+    next.dupNote = null;
+    mysideGuessMode = false;
+  }
+  S.mysideDraft = '';
   upd[`rooms/${S.room.code}/state/pub`] = next;
   upd[`rooms/${S.room.code}/state/rev`] = (st.rev || 0) + 1;
   await S.db.update(upd);
+  /* رسم فوري: من غير كده شاشة السائل تفضل على خانة السؤال، ومتابعة الإجابة
+     (اللي بتتعمل في رسم مرحلة الإجابة) ما تبدأش خالص */
+  render();
+  if (!dup) mysideWatchAnswer(text);
 }
 
-/* الخصم بيجاوب، والجريد بيلف على الإجابة */
+/* متابعة إجابة الخصم على جهاز السائل. بتبدأ من السؤال نفسه، مش من الرسم،
+   عشان لو الرسم اتأخر ما يبقاش فيه سكوت ومفيش حد بيطبق الإجابة. */
+function mysideWatchAnswer(t) {
+  if (mysideAnsPoll) { clearInterval(mysideAnsPoll); mysideAnsPoll = null; }
+  const check = () => {
+    const pub = mysidePub();
+    if (!pub || pub.phase !== 'answer' || !pub.q || pub.q.t !== t) {
+      if (mysideAnsPoll) { clearInterval(mysideAnsPoll); mysideAnsPoll = null; }
+      return;
+    }
+    const a = ((S.room.players || {})[pub.answerer] || {}).mysideAns;
+    if (a && a.round === pub.round && a.t === t) mysideApplyAnswer(null, a).catch(() => { });
+  };
+  check();
+  mysideAnsPoll = setInterval(check, 500);
+}
+
+/* اللي بيسأل بيشيل من جريده بنفسه اللي اتأكد إنه مش هو */
+async function mysideStrike(idx) {
+  const pub = mysidePub();
+  if (!pub || pub.phase !== 'ask') return;
+  if (!myPlayers().some(p => p.id === pub.asker)) return;
+  const grid = mysideGrid(pub, pub.asker).slice();
+  const at = grid.indexOf(idx);
+  if (at < 0) return;
+  if (grid.length <= 1) { toast('مش هينفع تشيل آخر لاعب — ده اللي هتخمّنه', 'err'); return; }
+  if (!sgLock('myside-strike:' + pub.round)) return;
+  grid.splice(at, 1);
+  await S.db.update({
+    [`rooms/${S.room.code}/state/pub/grids/${pub.asker}`]: grid,
+    [`rooms/${S.room.code}/state/rev`]: ((S.room.state || {}).rev || 0) + 1
+  });
+  render();
+}
+
+/* الخصم بيجاوب أيوة/لأ. الإجابة ماب تتكتبش في حالة الغرفة من جهاز الخصم:
+   القواعد بتسمح بس لصاحب الدور يكتب state (نفس سبب مشكلة التخمين)، فالإجابة
+   بتتكتب على مسار اللاعب اللي بيجاوب، والسائل هو اللي بيطبقها في الحالة. */
 async function mysideAnswer(ans) {
   const pub = mysidePub();
   if (!pub || pub.phase !== 'answer') return;
-  const q = MYSIDE_QUESTIONS[pub.qIdx];
-  if (!q) return;
-  /* اللي معاه جهاز اللي بيجاوب هو اللي يدوس. على جهاز واحد (التمرير) ده نفس
-     الجهاز اللي بيسأل، عشان كده بنسمح له برضه — الإجابة بتتقال بصوت عالي. */
-  const mineAns = myPlayers().some(p => p.id === pub.answerer);
-  const mineAsk = myPlayers().some(p => p.id === pub.asker);
-  if (!mineAns && !mineAsk) return;
-  if (!sgLock('myside-ans:' + pub.round + ':' + pub.qIdx)) return;
-  const st = S.room.state;
+  const q = pub.q || {};
+  if (!q.t) return;
+  if (!myPlayers().some(p => p.id === pub.answerer)) return;
+  if (!sgLock('myside-ans:' + pub.round + ':' + pub.answerer)) return;
+  const val = ans === 'yes' ? 'yes' : 'no';
+  mysideMyAns = { round: pub.round, t: q.t, ans: val };
+  await S.db.update({
+    [`rooms/${S.room.code}/players/${pub.answerer}/mysideAns`]:
+      { round: pub.round, t: q.t, ans: val, at: nowMs() }
+  });
+  render();
+}
+
+/* على جهاز السائل: إجابة الخصم بتتطبق على الحالة مرة واحدة */
+async function mysideApplyAnswer(_stale, a) {
+  /* بنقرا الحالة الحالية من جديد: نسخة الـ pub اللي جاية من الرسم القديم
+     ممكن تكون اتعدت (مثلًا بعد ما الدور لف) وتكتب فوق الحالة الجديدة */
+  const pub = mysidePub();
+  if (!pub || pub.phase !== 'answer' || !pub.q || !a) return;
+  if (a.round !== pub.round || a.t !== pub.q.t) return;
+  if (!myPlayers().some(p => p.id === pub.asker)) return;
+  if (!sgLock('myside-apply:' + pub.round)) return;
+  const st = S.room.state || {};
   const next = JSON.parse(JSON.stringify(pub));
-  const grid = mysideGrid(next, next.asker).slice();
-  const yes = ans === 'yes';
-  const kept = grid.filter(i => q.f(MYSIDE_PLAYERS[i]) === yes);
-  /* شبكة أمان: الإجابة لازم تسيب لاعب الخصم جوه الجريد. لو شالته (إجابة غلط،
-     أو سؤال مش دقيق) منسيبش اللاعب بجريد مستحيل — بنسيب الجريد زي ما هو ونقولها */
-  /* الجهاز اللي بيجاوب هو اللي معاه سر اللاعب ده، فبيتحقق منه من مساره الخاص.
-     الجهاز التاني ما بيعرفش السر، فبيكتفي بإن الجريد ما يفضاش. */
-  const myTruth = mineAns ? mysideSecret(next.answerer) : null;
-  const broken = kept.length === 0 || (myTruth !== null && kept.indexOf(myTruth) < 0);
-  next.last = {
-    qIdx: pub.qIdx, ans: yes ? 'yes' : 'no',
-    before: grid.length, after: broken ? grid.length : kept.length,
-    removed: broken ? 0 : grid.length - kept.length,
-    blocked: broken
-  };
-  if (!broken) next.grids = Object.assign({}, next.grids, { [next.asker]: kept });
+  next.asked = (next.asked || []).map(x => (x.t === pub.q.t && x.ans === null) ? Object.assign({}, x, { ans: a.ans }) : x);
+  next.last = { t: pub.q.t, ans: a.ans, by: pub.q.by };
   next.phase = 'reveal';
-  next.qIdx = null;
-  const upd = {};
-  upd[`rooms/${S.room.code}/state/pub`] = next;
-  upd[`rooms/${S.room.code}/state/rev`] = (st.rev || 0) + 1;
-  await S.db.update(upd);
+  next.q = null;
+  await S.db.update({
+    [`rooms/${S.room.code}/state/pub`]: next,
+    [`rooms/${S.room.code}/state/rev`]: (st.rev || 0) + 1
+  });
 }
 
 /* بعد الكشف: الدور يلف */
@@ -14366,14 +14428,10 @@ async function mysideNext() {
   if (!sgLock('myside-next:' + pub.round)) return;
   const st = S.room.state;
   const next = JSON.parse(JSON.stringify(pub));
-  /* الإجابة المرفوضة ما بتنقلش الدور: السائل بيفضل عليه ويسأل تاني،
-     فاللي يجاوب غلط ما بياخدش دور مجاني */
-  if (!(next.last && next.last.blocked)) {
-    const n = next.order.length;
-    next.turnSeat = (next.turnSeat + 1) % n;
-    next.asker = next.order[next.turnSeat];
-    next.answerer = next.order[(next.turnSeat + 1) % n];
-  }
+  const n = next.order.length;
+  next.turnSeat = (next.turnSeat + 1) % n;
+  next.asker = next.order[next.turnSeat];
+  next.answerer = next.order[(next.turnSeat + 1) % n];
   next.phase = 'ask';
   next.qIdx = null;
   next.last = null;
@@ -14472,6 +14530,7 @@ async function mysideApplyGuess(pub, ok) {
 }
 
 function renderMyside(node) {
+  if (mysideAnsPoll) { clearInterval(mysideAnsPoll); mysideAnsPoll = null; }
   const pub = mysidePub();
   if (!pub) { node.innerHTML = '<div class="empty">بنجهز اللعبة...</div>'; return; }
   const players = allPlayers();
@@ -14484,7 +14543,13 @@ function renderMyside(node) {
   /* التمرير = أكتر من لاعب على نفس الجهاز. غير كده كل واحد على جهازه،
      فمفيش كلام عن تمرير الموبايل في الغرفة الأونلاين. */
   const passMode = myPlayers().length > 1;
-  const gridChips = (list) => list.map(i => `<span class="chip myside-name" style="font-size:13px">${esc(mysideName(i))}</span>`).join('');
+  /* السؤال المكرر: اللي كرره لازم يشوف إنه خسر دوره، واللي خد الدور يشوف السبب */
+  const dupBanner = pub.dupNote
+    ? `<div class="banner warn mt-8"><div>السؤال «${esc(pub.dupNote.t)}» اتسأل قبل كده — ${esc(nm(pub.dupNote.by))} خسر دوره، والسؤال مش بيتحسب.</div></div>`
+    : '';
+  const gridChips = (list, strike) => list.map(i => strike
+    ? `<button class="chip myside-name" style="font-size:13px;border:0" data-strike="${i}" title="دوس تشيله من جريدك">${esc(mysideName(i))} ✕</button>`
+    : `<span class="chip myside-name" style="font-size:13px">${esc(mysideName(i))}</span>`).join('');
 
   /* ------------------------- الخصم ساب الماتش ------------------------- */
   if (pub.phase === 'aborted') {
@@ -14501,6 +14566,11 @@ function renderMyside(node) {
 
   /* ------------------------------ السر ------------------------------ */
   if (pub.phase === 'secret') {
+    if (isHost()) {
+      setTimeout(() => { mysideApplyAcks().catch(() => { }); }, 0);
+      const t = setInterval(() => { mysideApplyAcks().catch(() => { }); }, 700);
+      setTimeout(() => clearInterval(t), 180000);
+    }
     /* فايربيز مش بيحفظ الأوبجكت الفاضي، فـ acked بيرجع undefined قبل أول تأكيد */
     const acked = pub.acked || {};
     const unacked = pub.order.filter(pid => !acked[pid]);
@@ -14562,7 +14632,7 @@ function renderMyside(node) {
   /* ------------------------------ السؤال ------------------------------ */
   if (pub.phase === 'ask') {
     if (!mine(pub.asker)) {
-      node.innerHTML = `<div class="content-pad myside-wrap">${guideBtn}${head}
+      node.innerHTML = `<div class="content-pad myside-wrap">${guideBtn}${head}${dupBanner}
         <div class="card center">
           <div style="font-size:40px">🤔</div>
           <div class="bold mt-8">${esc(askerName)} بيسأل ${esc(answererName)}</div>
@@ -14579,10 +14649,6 @@ function renderMyside(node) {
       return;
     }
     const grid = mysideGrid(pub, pub.asker);
-    const cats = mysideCats();
-    if (mysideCat >= cats.length) mysideCat = 0;
-    const catName = cats[mysideCat] || cats[0];
-    const qs = MYSIDE_QUESTIONS.map((q, i) => ({ q, i })).filter(x => x.q.g === catName);
     /* جريد فاضل فيه لاعب واحد: مفيش سؤال بيفيد، فالدور ده للتخمين بس */
     if (grid.length === 1) {
       const onlyIdx = grid[0];
@@ -14637,21 +14703,28 @@ function renderMyside(node) {
         <div class="tiny muted mt-4">فاضل في جريدك ${mysidePl(grid.length)}. اسأل سؤال أيوة/لأ، أو خمّن على طول.</div>
       </div>
       <button class="btn btn-mint btn-block" data-act="guessmode">🎯 خمّن لاعب ${esc(answererName)}</button>
-      <div class="row wrap" style="gap:6px;margin:10px 0">
-        ${cats.map((c, i) => `<button class="btn btn-sm ${i === mysideCat ? 'btn-primary' : 'btn-ghost'}" data-cat="${i}">${esc(c)}</button>`).join('')}
+      ${dupBanner}
+      <div class="card">
+        <div class="tiny muted">اكتب سؤالك انت — لازم يتجاوب عليه بأيوة أو لأ</div>
+        <input class="input mt-8" data-myside-in placeholder="مثال: اللاعب بتاعك لعب في الدوري الإنجليزي؟" maxlength="90" autocomplete="off" value="${esc((S.mysideDraft || ''))}" />
+        <button class="btn btn-mint btn-block mt-8" data-act="asksend">اسأل</button>
+        <div class="tiny muted mt-8">سؤال مكرر مش بيتقبل، واللي يكرره بيخسر دوره.</div>
       </div>
-      <div class="list">${qs.map(x => `<div class="list-row" data-q="${x.i}" style="cursor:pointer">
-        <div class="lr-main"><div class="lr-title" style="font-weight:600">${esc(x.q.t)}</div></div>
-        <span class="chip mint">اسأل</span>
-      </div>`).join('')}</div>
       <div class="section-title"><h3>جريدك (${arD(grid.length)})</h3><button class="link" data-act="togglegrid">${mysideShowGrid ? 'اقفل' : 'اعرض'}</button></div>
-      ${mysideShowGrid ? `<div class="row wrap" style="gap:5px">${gridChips(grid)}</div>` : ''}
+      ${mysideShowGrid ? `<div class="row wrap" style="gap:5px">${gridChips(grid, true)}</div>` : ''}
     </div>`;
+    node.oninput = (e) => {
+      const inp = e.target.closest('[data-myside-in]');
+      if (inp) S.mysideDraft = inp.value;
+    };
     node.onclick = async (e) => {
-      const cat = e.target.closest('[data-cat]');
-      if (cat) { mysideCat = parseInt(cat.dataset.cat, 10); renderMyside(node); return; }
-      const qb = e.target.closest('[data-q]');
-      if (qb) { await mysideAsk(parseInt(qb.dataset.q, 10)); return; }
+      const stk = e.target.closest('[data-strike]');
+      if (stk) { await mysideStrike(parseInt(stk.dataset.strike, 10)); return; }
+      if (e.target.closest('[data-act="asksend"]')) {
+        const inp = node.querySelector('[data-myside-in]');
+        await mysideAsk(inp ? inp.value : '');
+        return;
+      }
       if (e.target.closest('[data-act="guessmode"]')) { mysideGuessMode = true; renderMyside(node); return; }
       if (e.target.closest('[data-act="togglegrid"]')) { mysideShowGrid = !mysideShowGrid; renderMyside(node); return; }
     };
@@ -14660,25 +14733,42 @@ function renderMyside(node) {
 
   /* ------------------------------ الإجابة ------------------------------ */
   if (pub.phase === 'answer') {
-    const q = MYSIDE_QUESTIONS[pub.qIdx];
-    if (!q) { node.innerHTML = `<div class="content-pad myside-wrap">${guideBtn}<div class="empty">بنجهز السؤال...</div></div>`; return; }
+    const q = pub.q || {};
+    /* السائل بياخد إجابة الخصم من مساره ويطبقها. بنسأل كل نص ثانية كمان،
+       لأن تغيير players/<id> مش مضمون إنه يعيد رسم الحالة عند السائل. */
+    if (mine(pub.asker)) mysideWatchAnswer(q.t);
+    if (!q.t) { node.innerHTML = `<div class="content-pad myside-wrap">${guideBtn}<div class="empty">بنجهز السؤال...</div></div>`; return; }
     const iCanAnswer = mine(pub.answerer);
     const sameDevice = iCanAnswer && mine(pub.asker);
+    /* السائل ما يقفش على شاشة ساكتة: بيبان له إنه مستني، وفيه زرار تحديث */
+    const waitForAns = mine(pub.asker)
+      ? `<div class="banner info mt-8"><div>مستنيين إجابة ${esc(answererName)}. لو الشاشة واقفة أكتر من شويّة، دوس تحديث.</div>
+           <button class="btn btn-ghost btn-sm mt-8" data-act="ansretry">تحديث</button></div>`
+      : '';
     node.innerHTML = `<div class="content-pad myside-wrap">${guideBtn}${head}
       <div class="card">
         <div class="tiny muted">${esc(askerName)} بيسأل ${esc(answererName)}</div>
         <div class="bold" style="font-size:20px;margin:10px 0">${esc(q.t)}</div>
-        ${iCanAnswer
+        ${iCanAnswer && !(mysideMyAns && mysideMyAns.round === pub.round && mysideMyAns.t === q.t)
           ? `<div class="tiny muted">${sameDevice ? 'اقرا السؤال بصوت عالي، وبعدين دوس الإجابة الصح.' : 'جاوب بالإجابة الحقيقية عن لاعبك السري.'}</div>
              <div class="row mt-12" style="gap:10px">
                <button class="btn btn-primary btn-block" data-ans="yes">أيوة</button>
                <button class="btn btn-ghost btn-block" data-ans="no">لأ</button>
              </div>`
-          : `<div class="tiny muted">مستنيين إجابة ${esc(answererName)}.</div>${mysideOfflineNote(pub.answerer)}`}
+          : (mysideMyAns && mysideMyAns.round === pub.round && mysideMyAns.t === q.t
+            ? `<div class="banner ok"><div>تم — إجابتك: ${mysideMyAns.ans === 'yes' ? 'أيوة' : 'لأ'}. مستنيين صاحب الدور يفتح الكشف.</div></div>`
+            : `<div class="tiny muted">مستنيين إجابة ${esc(answererName)}.</div>${mysideOfflineNote(pub.answerer)}`)}
       </div>
       <div class="tiny muted center mt-12">فاضل في جريد ${esc(askerName)} ${mysidePl(mysideGrid(pub, pub.asker).length)}.</div>
+      ${waitForAns}
     </div>`;
     node.onclick = async (e) => {
+      if (e.target.closest('[data-act="ansretry"]')) {
+        const a = ((S.room.players || {})[pub.answerer] || {}).mysideAns;
+        if (a && a.round === pub.round && a.t === q.t) await mysideApplyAnswer(pub, a);
+        else { toast('لسه مفيش إجابة من ' + answererName, 'err'); render(); }
+        return;
+      }
       const b = e.target.closest('[data-ans]');
       if (!b || !iCanAnswer) return;
       await mysideAnswer(b.dataset.ans);
@@ -14719,24 +14809,21 @@ function renderMyside(node) {
         <div class="mt-4">${esc(mysideName(guess.idx))} مش لاعب ${esc(answererName)}. الدور ضاع.</div>
       </div>`;
     } else if (last) {
-      const q = MYSIDE_QUESTIONS[last.qIdx] || { t: '' };
+      const q = { t: last.t || '' };
       const left = mysideGrid(pub, pub.asker).length;
       body = `<div class="card">
         <div class="tiny muted">السؤال</div>
         <div class="bold" style="font-size:18px;margin:6px 0">${esc(q.t)}</div>
         <div class="row-between mt-8">
           <span class="chip ${last.ans === 'yes' ? 'mint' : 'gray'} bold">${last.ans === 'yes' ? 'أيوة' : 'لأ'}</span>
-          <span class="chip">${last.blocked ? 'الجريد زي ما هو' : (last.removed ? `اتشال ${mysidePl(last.removed)}` : 'مفيش حد اتشال')}</span>
+          <span class="chip">شيل من جريدك اللي اتأكد إنه مش هو</span>
         </div>
-        ${last.blocked
-          ? `<div class="banner warn mt-12"><div>الإجابة دي مش متوافقة مع الجريد، فاتلغت والجريد فضل زي ما هو. الدور بيفضل مع ${esc(askerName)} عشان يسأل تاني.</div></div>
-             <div class="tiny muted mt-8">فاضل في جريد ${esc(askerName)} ${mysidePl(left)}.</div>`
-          : `<div class="tiny muted mt-8">فاضل في جريد ${esc(askerName)} ${mysidePl(left)}.</div>
-             ${left === 1 ? `<div class="banner ok mt-12"><div>فاضل واحد بس في جريد ${esc(askerName)} — مفيش أسئلة تاني، وهو يخمّنه في دوره الجاي.</div></div>` : ''}`}
+        <div class="tiny muted mt-8">فاضل في جريد ${esc(askerName)} ${mysidePl(left)}.</div>
+        ${left === 1 ? `<div class="banner ok mt-12"><div>فاضل واحد بس في جريد ${esc(askerName)} — يخمّنه في دوره الجاي.</div></div>` : ''}
       </div>`;
     }
     const canNext = isHost() || mine(pub.asker);
-    const keepTurn = !!(last && last.blocked);
+    const keepTurn = false;
     node.innerHTML = `<div class="content-pad myside-wrap">${guideBtn}${head}
       ${body}
       ${canNext ? `<button class="btn btn-primary btn-block mt-12" data-act="next">${keepTurn ? `اسأل تاني — دور ${esc(askerName)}` : `كمّل — دور ${esc(nm(pub.order[(pub.turnSeat + 1) % pub.order.length]))}`}</button>`
