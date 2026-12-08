@@ -1435,6 +1435,11 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
 #screen-results .podium-row { padding: 3px 10px; min-height: 34px; }
 #screen-results .podium-row .avatar { width: 26px; height: 26px; font-size: 15px; }
 #screen-results .section-title { margin: 6px 0 2px; }
+#screen-results .tie-pill {
+  display: inline-block; margin-inline-start: 6px; padding: 1px 8px;
+  border-radius: 999px; background: var(--violet-100); color: var(--violet-700);
+  font-size: 11px; font-weight: 700;
+}
 
 /* شاشة النتيجة: الأزرار ثابتة فوق شريط التنقل والترتيب في سطر واحد لكل لاعب */
 #screen-results { padding-bottom: 8px; }
@@ -4449,22 +4454,34 @@ function renderResults() {
 
     <div class="section-title"><h3>الترتيب</h3></div>
     <div class="podium">
-      ${entry.players.slice().sort((a, b) => {
-        if (entry.order && entry.order.length) {
-          const ia = entry.order.indexOf(a.id), ib = entry.order.indexOf(b.id);
-          return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
-        }
-        return (b.win - a.win) || (b.score - a.score);
-      }).map((p, i) => `
+      ${(() => {
+        const sorted = entry.players.slice().sort((a, b) => {
+          if (entry.order && entry.order.length) {
+            const ia = entry.order.indexOf(a.id), ib = entry.order.indexOf(b.id);
+            return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+          }
+          return (b.win - a.win) || (b.score - a.score);
+        });
+        /* نفس النقط = نفس المركز، ومكتوب جنبهم «تعادل» */
+        const ranks = [];
+        let lastScore = null, lastRank = 0;
+        sorted.forEach((p, i) => {
+          if (lastScore === null || p.score !== lastScore) { lastRank = i + 1; lastScore = p.score; }
+          ranks.push(lastRank);
+        });
+        const tied = {};
+        ranks.forEach(r => { tied[r] = (tied[r] || 0) + 1; });
+        return sorted.map((p, i) => `
         <div class="podium-row ${p.win ? 'win' : 'lose'}">
-          <div class="rank-badge r${i + 1}">${arD(i + 1)}</div>
+          <div class="rank-badge r${ranks[i]}">${arD(ranks[i])}</div>
           <div class="avatar">${esc(avatarFor(p.name))}</div>
           <div class="grow">
-            <div class="bold">${esc(p.name)}</div>
+            <div class="bold">${esc(p.name)}${tied[ranks[i]] > 1 ? ' <span class="tie-pill">تعادل</span>' : ''}</div>
             <div class="tiny muted">${entry.gameId === 'shayeb' ? (p.win ? 'فايز' : 'عليه العقاب 🎯') : (p.win ? 'فايز' : 'خسران')}</div>
           </div>
           ${entry.gameId === 'shayeb' ? '' : `<div class="score-chip"><b>${arD(p.score)}</b><span>نقطة</span></div>`}
-        </div>`).join('')}
+        </div>`).join('');
+      })()}
     </div>
 
     <div class="results-actions">
@@ -6810,12 +6827,9 @@ async function meldDraw(source) {
     if (!next.disc || !next.disc.length) { toast('المرمي فاضي، اسحب من الكومة', 'err'); return; }
     card = next.disc.pop();
   } else {
-    if (!next.deck || !next.deck.length) {
-      if (!next.disc || next.disc.length <= 1) { toast('الورق خلص ومفيش جولة تانية', 'err'); return; }
-      const top = next.disc[next.disc.length - 1];
-      next.deck = shuffle(next.disc.slice(0, -1), cryptoRng());
-      next.disc = [top];
-    }
+    /* الكومة خلصت: الجولة بتقف فورًا. مفيش لف تاني ولا رجوع للمرمي كومة —
+       دورة مالهاش نهاية تبقى عيب مش قاعدة. */
+    if (!next.deck || !next.deck.length) { await meldDeckOut(); return; }
     card = next.deck.shift();
   }
   next.phase = 'act';
@@ -6830,6 +6844,21 @@ async function meldDraw(source) {
   upd[`rooms/${code}/state/pub`] = next;
   upd[`rooms/${code}/state/rev`] = (st.rev || 0) + 1;
   await S.db.update(upd);
+}
+
+/* خلص الورق: الجولة بتخلص من غير قافل، ومفيش نقاط بتتضاف */
+async function meldDeckOut() {
+  const st = S.room.state, pub = st && st.pub;
+  if (!pub || pub.kind !== 'meld' || pub.phase === 'roundEnd' || pub.phase === 'finished') return;
+  const next = JSON.parse(JSON.stringify(pub));
+  next.phase = 'roundEnd';
+  next.deckOut = true;
+  next.closedBy = null;
+  next.roundTotal = 0;
+  await S.db.update({
+    [`rooms/${S.room.code}/state/pub`]: next,
+    [`rooms/${S.room.code}/state/rev`]: (st.rev || 0) + 1
+  });
 }
 
 async function meldLay(ids) {
@@ -7071,8 +7100,11 @@ function renderMeldRoundEnd(node, pub, players, cfg) {
   node.innerHTML = `<div class="content-pad">
     <div class="section-title"><h3>${done ? 'خلصت اللعبة' : 'الجولة خلصت'}</h3></div>
     <div class="card">
-      <div class="bold mb-8">${esc((closer || {}).name || 'حد')} قفل الجولة</div>
-      <div class="muted small">خد ${arD(pub.roundTotal || 0)} نقطة من الأوراق اللي فضلت في إيد الباقي.</div>
+      ${pub.deckOut
+        ? `<div class="bold mb-8">خلص الورق — الجولة خلصت</div>
+           <div class="muted small">محدش قفل الجولة، فمفيش نقاط اتضافت لحد. المرمي فضل زي ما هو.</div>`
+        : `<div class="bold mb-8">${esc((closer || {}).name || 'حد')} قفل الجولة</div>
+           <div class="muted small">خد ${arD(pub.roundTotal || 0)} نقطة من الأوراق اللي فضلت في إيد الباقي.</div>`}
       <div class="list mt-12">${rows}</div>
     </div>
     ${done
