@@ -8060,18 +8060,25 @@ async function startShedGame(gid, players) {
   const pub = {
     kind: 'shed', game: gid, phase: 'play', turn: 0, lead: null, passes: 0, order: []
   };
-  const upd = {};
-  upd[`rooms/${code}/meta/startedAt`] = nowMs();
-  upd[`rooms/${code}/meta/status`] = 'playing';
-  upd[`rooms/${code}/state/phase`] = 'playing';
-  upd[`rooms/${code}/state/round`] = 1;
-  upd[`rooms/${code}/state/rev`] = rev0 + 1;
   /* أول جولة بتبدأ باللي معاه ٣♣ */
   let starterIdx = hands.findIndex(h => h.indexOf('C3') >= 0);
   if (starterIdx < 0) starterIdx = 0;
   pub.turn = starterIdx;
-  upd[`rooms/${code}/state/pub`] = pub;
-  upd[`rooms/${code}/state/turnPlayerId`] = players[starterIdx].id;
+
+  /* التوزيع على مرحلتين: القواعد بتسمح للمضيف يكتب ورق لاعب تاني بس لما
+     phase === 'dealing'، فلو كتبنا الورق وphase لسه waiting بيرفض الطلب كله. */
+  await S.db.update({
+    [`rooms/${code}/state/phase`]: 'dealing',
+    [`rooms/${code}/state/rev`]: rev0 + 1,
+    [`rooms/${code}/meta/startedAt`]: nowMs(),
+    [`rooms/${code}/meta/status`]: 'playing'
+  });
+
+  const upd = {};
+  upd[`rooms/${code}/state`] = {
+    rev: rev0 + 2, phase: 'playing', round: 1, gameId: gid,
+    turnPlayerId: players[starterIdx].id, pub, msg: null
+  };
   players.forEach((p, i) => {
     upd[`rooms/${code}/hands/${p.id}`] = hands[i].reduce((o, id) => { o[id] = true; return o; }, {});
     upd[`rooms/${code}/players/${p.id}/cardCount`] = hands[i].length;
