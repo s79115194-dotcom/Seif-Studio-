@@ -1742,7 +1742,7 @@ const GAMES = {
         'مينفعش تبص في إيد حد تاني، والجهاز بيتقفل ويتفتح لصاحب الدور بس.'
       ],
       example: 'مثال: معاك ٧ كبة و٧ قلب؟ ارميهم. بعدها لو سحبت ٧ تاني من اللي جنبك، ترميه هو واللي في إيدك.',
-      scoring: 'اللي إيده تفضى بيخرج وهو آمن. آخر واحد فاضل معاه الملك هو الخسران، وبياخد ٠ نقطة، وكل اللي خرجوا قبله بياخدوا ١٠.'
+      scoring: 'مفيش نقاط خالص: جولة واحدة، واللي إيده تفضل معاه الملك في الآخر هو اللي عليه العقاب.'
     },
     id: 'shayeb',
     name: 'الشايب',
@@ -3988,14 +3988,14 @@ function renderResults() {
           <div class="avatar">${esc(avatarFor(p.name))}</div>
           <div class="grow">
             <div class="bold">${esc(p.name)}</div>
-            <div class="tiny muted">${p.win ? 'فايز' : 'خسران'}</div>
+            <div class="tiny muted">${entry.gameId === 'shayeb' ? (p.win ? 'فايز' : 'عليه العقاب 🎯') : (p.win ? 'فايز' : 'خسران')}</div>
           </div>
-          <div class="bold" style="color:var(--violet-700)">${arD(p.score)}</div>
+          ${entry.gameId === 'shayeb' ? '' : `<div class="bold" style="color:var(--violet-700)">${arD(p.score)}</div>`}
         </div>`).join('')}
     </div>
 
     <div class="mt-16" style="display:grid;gap:10px">
-      ${isHost() ? `<button class="btn btn-primary btn-lg btn-block" data-act="again">العبلوا تاني</button>` : ''}
+      ${isHost() ? `<button class="btn btn-primary btn-lg btn-block" data-act="again">العبوا تاني</button>` : ''}
       <button class="btn btn-ghost btn-block" data-act="history">شوف سجل مبارياتك</button>
       <button class="btn btn-ghost btn-block" data-act="home">رجوع للرئيسية</button>
     </div>
@@ -4480,8 +4480,9 @@ async function shayebDraw(meId, fromId, chosenId) {
     if (finished) {
       const loserId = remaining[0] ? remaining[0].id : null;
       const winnerIds = allPlayers().filter(p => p.id !== loserId).map(p => p.id);
+      /* الشايب مالهاش نقاط: جولة واحدة واللي عليه الدور الأخير عليه العقاب */
       const scoreUpd = {};
-      allPlayers().forEach(p => { scoreUpd[`rooms/${code}/players/${p.id}/score`] = p.id === loserId ? 0 : 10; });
+      allPlayers().forEach(p => { scoreUpd[`rooms/${code}/players/${p.id}/score`] = 0; });
       await S.db.update(scoreUpd);
       await publishResults({ winnerIds, loserIds: loserId ? [loserId] : [], matchId: `shayeb_${S.room.meta.startedAt}` });
     }
