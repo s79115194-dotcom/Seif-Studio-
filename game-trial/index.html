@@ -1248,6 +1248,10 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
 }
 .hand.fan .pcard { margin-left: -19px; }
 .hand.fan .pcard:first-child { margin-left: 0; }
+/* إيد «مستني دورك»: صف واحد رفيع بدل ما تطلع تحت شريط التنقل */
+.hand.fan.waiting { display: flex; justify-content: center; align-items: flex-start; overflow: hidden; max-height: 80px; }
+.hand.fan.waiting .pcard { margin-left: -33px; }
+.hand.fan.waiting .pcard:first-child { margin-left: 0; }
 .hand.fan .pcard.selected { transform: translateY(-8px); z-index: 6; }
 .hand.fan .pcard.playable:active { transform: translateY(-6px); }
 
@@ -1258,34 +1262,36 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
   position: relative;
   flex: 1 1 auto;
   min-height: 240px;
-  flex: 1 1 auto;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 8px;
   margin: 6px 0 4px;
   border-radius: 20px;
   background: radial-gradient(circle at 50% 45%, #2f7d5e 0%, #23654a 70%, #1b5340 100%);
   box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .16), 0 8px 20px rgba(20, 60, 45, .25);
   overflow: hidden;
 }
+/* كراسي الطاولة في صفّين (فوق وتحت) — الصفوف بتتقسم بالمساحة فمستحيل يقعدوا فوق بعض */
+.ptable .seat-row {
+  position: relative; z-index: 2;
+  display: flex; align-items: center; gap: 6px;
+  justify-content: space-between; min-width: 0;
+}
+.ptable .seat-row.one { justify-content: center; }
 .ptable .seat {
-  position: absolute;
   display: flex; align-items: center; gap: 5px;
+  flex: 0 1 auto; min-width: 0; max-width: 48%;
   padding: 4px 8px 4px 6px;
   border-radius: 999px;
   background: rgba(255, 255, 255, .93);
   box-shadow: 0 2px 6px rgba(0, 0, 0, .18);
   font-size: 11.5px; font-weight: 700; color: #23324a;
-  max-width: 44%;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
+.ptable .seat > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ptable .seat .av { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; font-size: 13px; }
 .ptable .seat .tr { font-size: 10px; color: #5b6b85; font-weight: 600; }
 .ptable .seat.turn { box-shadow: 0 0 0 2.5px #ffd95e, 0 3px 8px rgba(0, 0, 0, .2); }
-.ptable .seat.top-l { top: 8px; left: 8px; }
-.ptable .seat.top-r { top: 8px; right: 8px; }
-.ptable .seat.bot-l { bottom: 8px; left: 8px; }
-.ptable.has-you .seat.bot-l, .ptable.has-you .seat.bot-r { bottom: 96px; }
-.ptable .seat.bot-r { bottom: 8px; right: 8px; }
 .ptable .trick-center {
   position: absolute; inset: 0;
   display: flex; align-items: center; justify-content: center; gap: 5px;
@@ -1328,7 +1334,7 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
 }
 .play-flex > * { flex: 0 0 auto; min-width: 0; }
 .play-flex .ptable,
-.play-flex .table-area { flex: 1 1 auto; min-height: 64px; max-height: none; overflow-y: auto; }
+.play-flex .table-area { flex: 1 1 auto; min-height: 132px; max-height: none; overflow-y: auto; }
 .play-flex .hand { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
 .play-flex > .info-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 
@@ -2772,6 +2778,7 @@ function setScreenVisible(name) {
   const scroller = document.querySelector('.content');
   if (scroller) scroller.scrollTop = 0;
   try { window.scrollTo(0, 0); } catch (e) { }
+  renderResumeBanner();
 }
 
 function gameName(id) { return (GAMES[id] && GAMES[id].name) || id || ''; }
@@ -3616,6 +3623,34 @@ function defaultMatchSettings(gameId) {
 
 /* ------------------------------ دخول غرفة ------------------------------ */
 
+/* بانر «فيه غرفة كنت فيها» — بيترسم من الحالة الحالية كل مرة، مش مرة واحدة وقت التحميل */
+function renderResumeBanner() {
+  const banner = $('#resume-banner');
+  if (!banner) return;
+  const last = ST.lastRoom;
+  const fresh = !!(last && last.code && (nowMs() - last.at) < 3 * 3600 * 1000);
+  const showIt = fresh && !S.room;
+  const code = showIt ? String(last.code) : '';
+  if (banner.dataset.code === code && banner.dataset.on === (showIt ? '1' : '0')) return;
+  banner.dataset.code = code;
+  banner.dataset.on = showIt ? '1' : '0';
+  if (!showIt) { banner.classList.add('hidden'); banner.innerHTML = ''; return; }
+  banner.classList.remove('hidden');
+  banner.innerHTML = `<span>🔄</span><div class="grow">فيه غرفة كنت فيها (${esc(code)}).</div>
+    <button class="btn btn-sm btn-primary" id="resume-btn">ارجع</button>`;
+  const btn = $('#resume-btn');
+  if (btn) btn.onclick = async () => {
+    hideSplash();
+    try { await enterRoom(code); } catch (e) {
+      /* الغرفة مش موجودة خلاص — نشيل البانر بدل ما يفضل معلّق بكود ميت */
+      ST.lastRoom = null;
+      writeLS(LS.lastRoom, null);
+      toast('الغرفة اتقفلت', 'err');
+      renderResumeBanner();
+    }
+  };
+}
+
 async function enterRoom(code, opts) {
   if (!S.db && S.dbReady) await S.dbReady;
   /* الانضمام بكود بيستخدم باك-إند الجهاز (سيرفر أو محلي)، إلا لو الغرفة محلية */
@@ -3625,7 +3660,9 @@ async function enterRoom(code, opts) {
   S.room = { code, meta: null, players: {}, state: null, devices: {}, answers: {}, submitted: {}, scores: {}, history: {}, hands: {}, rest: {} };
   S.seenRev = -1;
   S.activePlayerId = null;
-  writeLS(LS.lastRoom, { code, at: nowMs() });
+  ST.lastRoom = { code, at: nowMs() };
+  writeLS(LS.lastRoom, ST.lastRoom);
+  renderResumeBanner();
 
   const meta = await S.db.get(`rooms/${code}/meta`);
   if (!meta) { S.room = null; throw new Error('NO_ROOM'); }
@@ -5981,25 +6018,34 @@ function trickScoreLineHTML(pub, cfg) {
     `<span class="ts">${esc(p.name)} ${scoreText(pub.totals[i])}${typeof pub.bids[i] === 'number' ? ' · قدّر ' + arD(pub.bids[i]) : ''}</span>`).join('')}</div>`;
 }
 
+function trickSeatSpots() { return ['top-l', 'top-r', 'bot-l', 'bot-r']; }
+
 function trickTableHTML(pub, youSeat) {
   const players = trickSeats();
   const played = {};
   (pub.trick || []).forEach(t => { played[t.seat] = t.card; });
-  const spots = ['top-l', 'top-r', 'bot-l', 'bot-r'];
+  /* الكراسي بتتوزع على صفّين: اللي فوق في صف، والباقي معاك في الصف اللي تحت */
+  const spots = trickSeatSpots();
   let k = 0;
-  const seats = players.map((p, i) => {
+  const topRow = [], botRow = [];
+  players.forEach((p, i) => {
     const isYou = i === youSeat;
-    const cls = isYou ? 'seat you' : 'seat ' + spots[k++ % 4];
-    const style = isYou ? 'bottom:8px;left:50%;transform:translateX(-50%)' : '';
-    return `<div class="${cls} ${pub.turn === i ? 'turn' : ''}" style="${style}">
+    const cls = isYou ? 'seat you' : 'seat ' + spots[k++ % spots.length];
+    const html = `<div class="${cls} ${pub.turn === i ? 'turn' : ''}">
       <span class="av">${esc(p.avatar || avatarFor(p.name))}</span>
       <span>${esc(p.name)}<span class="tr"> ${arD(pub.tricks[i] || 0)} لمة</span></span>
     </div>`;
-  }).join('');
+    if (isYou) botRow.push({ you: true, html });
+    else if (cls.indexOf('top') !== -1) topRow.push({ you: false, html });
+    else botRow.push({ you: false, html });
+  });
+  /* انت في نص الصف اللي تحت */
+  botRow.sort((a, b) => (a.you ? 1 : 0) - (b.you ? 1 : 0));
+  const rowHTML = (list) => `<div class="seat-row${list.length === 1 ? ' one' : ''}">${list.map(x => x.html).join('')}</div>`;
   const centre = (pub.trick || []).length
     ? pub.trick.map(t => cardHTML(t.card)).join('')
     : `<div class="trick-empty">${pub.phase === 'roundEnd' ? 'خلصت الجولة' : 'الطاولة فاضية'}</div>`;
-  return `<div class="ptable${players.length > 2 ? ' has-you' : ''}">${seats}<div class="trick-center">${centre}</div></div>`;
+  return `<div class="ptable${players.length > 2 ? ' has-you' : ''}">${rowHTML(topRow)}<div class="trick-center">${centre}</div>${rowHTML(botRow)}</div>`;
 }
 
 function trickBidButtonsHTML(pub, cfg) {
@@ -6046,6 +6092,16 @@ function renderTrick(node) {
   const myHand = handOwner ? ((S.room.hands || {})[handOwner.id] || {}) : {};
   const myIds = sortCards(Object.keys(myHand));
   const legal = pub.phase === 'play' ? trickLegal(myIds, pub.lead) : [];
+  /* كل لاعب على جهازه لازم يشوف إيده طول الوقت — مخففة لما مايكونش دوره.
+     في اللعب المشترك (جهاز واحد لأكتر من لاعب) لسه بنستنى بوابة «مرر الجهاز». */
+  const soloDevice = myPlayers().length === 1;
+  const waitHand = (!showHand && soloDevice && meSeat !== -1 && myIds.length &&
+    (pub.phase === 'play' || pub.phase === 'bidding' || pub.phase === 'trump'))
+    ? `<div class="tiny muted center" style="margin-top:6px">ورقك — مستني دورك</div>
+      <div class="hand fan waiting">
+        ${myIds.map(id => cardHTML(id, { small: true, cls: 'dim' })).join('')}
+      </div>`
+    : '';
 
   let actions = '';
   if (pub.phase === 'redeal') {
@@ -6099,6 +6155,7 @@ function renderTrick(node) {
     ${trickScoreLineHTML(pub, cfg)}
     ${trickTableHTML(pub, mineTurn ? pub.turn : meSeat)}
     <div style="margin-top:4px">${actions}</div>
+    ${waitHand}
   </div>`;
 
   node.onclick = async (e) => {
@@ -6311,21 +6368,34 @@ function renderShed(node) {
   const hand = owner ? ((S.room.hands || {})[owner.id] || {}) : {};
   const ids = sortCards(Object.keys(hand));
   const sel = (S.shedSel || []).filter(id => hand[id]);
+  /* كل لاعب على جهازه بيشوف إيده طول الوقت، مخففة لما مايكونش دوره */
+  const soloDevice = myPlayers().length === 1;
+  const waitHand = (!showHand && soloDevice && pub.phase === 'play' && ids.length)
+    ? `<div class="tiny muted center" style="margin-top:6px">ورقك — مستني دورك</div>
+      <div class="hand fan waiting">
+        ${ids.map(id => cardHTML(id, { small: true, cls: 'dim' })).join('')}
+      </div>`
+    : '';
   const combo = shedCombo(sel);
   const canPlay = combo && (!pub.lead || pub.lead.seat === pub.turn || shedBeats(combo, pub.lead));
 
   const youSeat = mineTurn ? pub.turn : handSeat;
-  const spots = ['top-l', 'top-r', 'bot-l', 'bot-r'];
+  const spots = trickSeatSpots();
   let k = 0;
-  const seats = players.map((p, i) => {
+  const topRow = [], botRow = [];
+  players.forEach((p, i) => {
     const isYou = i === youSeat;
-    const cls = isYou ? 'seat you' : 'seat ' + spots[k++ % 4];
-    const style = isYou ? 'bottom:8px;left:50%;transform:translateX(-50%)' : '';
-    return `<div class="${cls} ${pub.turn === i ? 'turn' : ''}" style="${style}">
+    const cls = isYou ? 'seat you' : 'seat ' + spots[k++ % spots.length];
+    const html = `<div class="${cls} ${pub.turn === i ? 'turn' : ''}">
       <span class="av">${esc(p.avatar || avatarFor(p.name))}</span>
       <span>${esc(p.name)}<span class="tr"> · ${p.out ? 'خلص' : cardsLabel(p.cardCount || 0)}</span></span>
     </div>`;
-  }).join('');
+    if (isYou) botRow.push({ you: true, html });
+    else if (cls.indexOf('top') !== -1) topRow.push({ you: false, html });
+    else botRow.push({ you: false, html });
+  });
+  botRow.sort((a, b) => (a.you ? 1 : 0) - (b.you ? 1 : 0));
+  const rowHTML = (list) => `<div class="seat-row${list.length === 1 ? ' one' : ''}">${list.map(x => x.html).join('')}</div>`;
   const centre = pub.lead
     ? pub.lead.cards.map(id => cardHTML(id)).join('')
     : '<div class="trick-empty">الطاولة فاضية — انزل أي ورقة</div>';
@@ -6337,7 +6407,7 @@ function renderShed(node) {
       ${pub.lead ? `<span class="ts">آخر نزول: ${esc((players[pub.lead.seat] || {}).name || '')}</span>` : ''}
       <button class="ts" data-act="guide" style="border:0;cursor:pointer">؟ إزاي نلعب</button>
     </div>
-    <div class="ptable${players.length > 2 ? ' has-you' : ''}">${seats}<div class="trick-center">${centre}</div></div>
+    <div class="ptable${players.length > 2 ? ' has-you' : ''}">${rowHTML(topRow)}<div class="trick-center">${centre}</div>${rowHTML(botRow)}</div>
     ${mineTurn && pub.phase === 'play' ? `<div class="row-between" style="margin-bottom:2px">
         <span class="chip mint">دورك انت!</span>
         <span class="tiny muted">${combo ? `اخترت ${arD(combo.size)} ورقة` : 'اختار ورقة أو مجموعة بنفس القيمة'}</span>
@@ -6349,7 +6419,7 @@ function renderShed(node) {
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">
         <button class="btn btn-primary" data-act="play" ${canPlay ? '' : 'disabled'}>انزل الورق</button>
         <button class="btn btn-ghost" data-act="pass" ${(pub.lead && pub.lead.seat !== pub.turn) ? '' : 'disabled'}>بس</button>
-      </div>` : (pub.phase === 'play' ? `<div class="turn-banner"><span class="tb-avatar">${turnP ? esc(turnP.avatar || avatarFor(turnP.name)) : '⏳'}</span><div>دور ${esc((turnP || {}).name || '...')}</div></div>` : '')}
+      </div>` : (pub.phase === 'play' ? `<div class="turn-banner"><span class="tb-avatar">${turnP ? esc(turnP.avatar || avatarFor(turnP.name)) : '⏳'}</span><div>دور ${esc((turnP || {}).name || '...')}</div></div>${waitHand}` : '')}
   </div>`;
 
   node.onclick = async (e) => {
@@ -6688,6 +6758,13 @@ function renderMeld(node) {
   const hand = owner ? ((S.room.hands || {})[owner.id] || {}) : {};
   const ids = sortCards(Object.keys(hand));
   const sel = (S.meldSel || []).filter(id => hand[id]);
+  const soloDevice = myPlayers().length === 1;
+  const waitHand = (!showHand && soloDevice && ids.length)
+    ? `<div class="tiny muted center" style="margin-top:6px">ورقك — مستني دورك</div>
+      <div class="hand fan waiting">
+        ${ids.map(id => cardHTML(id, { small: true, cls: 'dim' })).join('')}
+      </div>`
+    : '';
   const meld = sel.length >= 3 ? meldCheck(sel) : null;
   const opened = !!(pub.opened && owner && pub.opened[owner.id]);
   const needOpen = cfg.openMin > 0 && !opened;
@@ -6746,6 +6823,7 @@ function renderMeld(node) {
         <button class="btn btn-primary" data-act="lay" ${canAct && meld ? '' : 'disabled'}>انزل المجموعة</button>
         <button class="btn btn-ghost" data-act="discard" ${canAct && sel.length === 1 ? '' : 'disabled'}>ارمِ المختارة</button>
       </div>` : ''}
+    ${waitHand}
   </div>`;
 
   node.onclick = async (e) => {
@@ -7181,23 +7259,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       pub: () => (S.room && S.room.state ? S.room.state.pub : null),
       card: (id, o) => cardHTML(id, o),
       back: (o) => cardBackHTML(o),
-      meld: (ids) => meldCheck(ids)
+      meld: (ids) => meldCheck(ids),
+      render: () => { if (S.room) renderPlay(); }
     };
   }
   // لو المباراة كانت شغالة واتعمل refresh، منرجعش تلقائيًا — بس بنسأل
-  const last = ST.lastRoom;
-  if (last && last.code && (nowMs() - last.at) < 3 * 3600 * 1000) {
-    const banner = $('#resume-banner');
-    if (banner) {
-      banner.classList.remove('hidden');
-      banner.innerHTML = `<span>🔄</span><div class="grow">فيه غرفة كنت فيها (${esc(last.code)}).</div>
-        <button class="btn btn-sm btn-primary" id="resume-btn">ارجع</button>`;
-      $('#resume-btn').onclick = async () => {
-        hideSplash();
-        try { await enterRoom(last.code); } catch (e) { toast('الغرفة اتقفلت', 'err'); }
-      };
-    }
-  }
+  renderResumeBanner();
 });
 
 </script>
