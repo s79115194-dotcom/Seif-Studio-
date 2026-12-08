@@ -2100,7 +2100,7 @@ const GAMES = {
   act: {
     guide: {
       goal: 'فريقك يخمّن أكبر عدد من الكلمات أو الأفلام اللي بتمثّلها قبل ما الـ٦٠ ثانية تخلص.',
-      players: 'فريقين. أقل حاجة واحد في كل فريق (٢ لاعبين)، والفريق ممكن ٤ أو أكتر.',
+      players: 'فريقين. أقل حاجة واحد في كل فريق (٢ لاعبين)، والعدد الكلي لحد ١٢ لاعب.',
       deal: 'اللاعب بيختار «كلمات عادية» أو «أفلام مصرية» قبل ما يبدأ دوره.',
       turn: ['الدور ٦٠ ثانية.',
         'الممثل بيمثّل من غير كلام: ممنوع يتكلم أو يحرك شفايفه أو يهجّي حروف.',
@@ -2115,7 +2115,7 @@ const GAMES = {
     icon: '🎭',
     cls: 'g4',
     cat: 'ألعاب التمثيل والضحك',
-    min: 2, max: 8,
+    min: 2, max: 12,
     duration: 'من ٥ لـ ١٠ دقايق',
     short: 'فريقين، وكل دور واحد بيمثّل كلمات أو أفلام مصرية في ٦٠ ثانية وفريقه بيخمّن.',
     howTo: [
@@ -4828,7 +4828,7 @@ function renderResults() {
           <div class="avatar">${esc(avatarFor(p.name))}</div>
           <div class="grow">
             <div class="bold">${esc(p.name)}${(!scoreless && tied[ranks[i]] > 1) ? ' <span class="tie-pill">تعادل</span>' : ''}</div>
-            <div class="tiny muted">${entry.gameId === 'shayeb' ? (p.win ? 'فوز' : 'عليه العقاب 🎯') : (entry.gameId === 'wink' ? (p.win ? 'كسب مع اللاعبين' : 'كان القاتل') : (entry.gameId === 'act' ? (p.win ? 'فريق كسبان' : 'فريق خسران') : (p.win ? 'فوز' : 'خسران')))}</div>
+            <div class="tiny muted">${entry.gameId === 'shayeb' ? (p.win ? 'فوز' : 'عليه العقاب 🎯') : (entry.gameId === 'wink' ? (p.win ? 'كسب مع اللاعبين' : 'كان القاتل') : (entry.gameId === 'act' ? (teamDraw ? 'تعادل' : (p.win ? 'فريق كسبان' : 'فريق خسران')) : (p.win ? 'فوز' : 'خسران')))}</div>
           </div>
           ${(entry.gameId === 'shayeb' || entry.gameId === 'wink' || entry.gameId === 'act') ? '' : `<div class="score-chip"><b>${arD(p.score)}</b> <span>نقطة</span></div>`}
         </div>`).join('');
@@ -8981,6 +8981,7 @@ function renderYesNo(node) {
 
 /* ============================== تمثيل ============================== */
 const ACT_MS = 60 * 1000;
+const ACT_PICK_MS = 60 * 1000; /* مهلة اختيار الفئة */
 let actTick = null, actGateKey = null;
 
 function actPub() {
@@ -8991,7 +8992,10 @@ function actPub() {
 function actTeams(players) {
   const order = shuffle(players.map(p => p.id), cryptoRng());
   const teamOf = {}, teams = { a: [], b: [] };
-  order.forEach((id, i) => { const t = i % 2 === 0 ? 'a' : 'b'; teamOf[id] = t; teams[t].push(id); });
+  /* لو العدد فردي، الفريق الزايد بيتحدد عشوائي مش دايمًا فريق أ */
+  const firstTeam = cryptoRng() < 0.5 ? 'a' : 'b';
+  const secondTeam = firstTeam === 'a' ? 'b' : 'a';
+  order.forEach((id, i) => { const t = i % 2 === 0 ? firstTeam : secondTeam; teamOf[id] = t; teams[t].push(id); });
   return { order, teamOf, teams };
 }
 
@@ -9012,17 +9016,19 @@ async function startAct(players) {
     pub: {
       kind: 'party', game: 'act', phase: 'pick', roundPhase: 'pick',
       order, teamOf, teams, turn: 0, scores: { a: 0, b: 0 },
-      category: null, deck: [], idx: 0, deadline: null, last: null
+      category: null, deck: [], idx: 0, deadline: null, pickDeadline: nowMs() + ACT_PICK_MS, autoPick: false, last: null
     }
   };
   await S.db.update(upd);
 }
 
-async function actPick(category) {
+async function actPick(category, auto) {
   const pub = actPub();
   if (!pub || pub.phase !== 'pick') return;
   const next = JSON.parse(JSON.stringify(pub));
   next.category = category;
+  next.autoPick = !!auto;
+  next.pickDeadline = null;
   next.deck = actDeck(category);
   next.idx = 0;
   /* في وضع الاختبار بس: تقصير المؤقت عشان ماتش كامل يخلص بسرعة */
@@ -9040,15 +9046,20 @@ async function actPick(category) {
 async function actCorrect() {
   const pub = actPub();
   if (!pub || pub.phase !== 'play') return;
+  const actorNow = pub.order[pub.turn];
+  /* زرار «صح» على جهاز الممثل بس — مش أي حد في الغرفة */
+  if (!myPlayers().some(p => p.id === actorNow)) return;
   if (!sgLock('act:' + (pub.idx || 0))) return;
   const code = S.room.code;
-  const actor = pub.order[pub.turn];
+  const actor = actorNow;
   const team = pub.teamOf[actor];
   const next = JSON.parse(JSON.stringify(pub));
   next.scores = Object.assign({}, pub.scores || {});
   next.scores[team] = (next.scores[team] || 0) + 1;
   next.idx = (pub.idx || 0) + 1;
   next.last = { ok: true, text: (pub.deck || [])[pub.idx] };
+  /* الدكة خلصت: الدور يقفل بدل ما الشاشة تفضل فاضية والعداد يعدي */
+  if (next.idx >= (pub.deck || []).length) { next.phase = 'turnEnd'; next.roundPhase = 'turnEnd'; next.deadline = null; }
   await S.db.update({
     [`rooms/${code}/state/pub`]: next,
     [`rooms/${code}/state/rev`]: (S.room.state.rev || 0) + 1
@@ -9087,6 +9098,8 @@ async function actNextTurn() {
     await publishResults({
       winnerIds: winners,
       loserIds: players.filter(p => !winners.includes(p.id)).map(p => p.id),
+      /* نقط الفريق بتتخزن مع كل لاعب، وإلا السجل بيسجل ٠–٠ */
+      rows: players.map(p => ({ id: p.id, score: (pub.scores || {})[pub.teamOf[p.id]] || 0 })),
       matchId: `act_${S.room.meta.startedAt}`
     });
     await S.db.update({ [`rooms/${code}/state/phase`]: 'finished', [`rooms/${code}/state/rev`]: (S.room.state.rev || 0) + 2 });
@@ -9100,6 +9113,8 @@ async function actNextTurn() {
   next.deck = [];
   next.idx = 0;
   next.deadline = null;
+  next.pickDeadline = nowMs() + ACT_PICK_MS;
+  next.autoPick = false;
   next.last = null;
   await S.db.update({
     [`rooms/${code}/state/pub`]: next,
@@ -9112,8 +9127,17 @@ async function actNextTurn() {
 setInterval(() => {
   try {
     const pub = actPub();
-    if (!pub || pub.phase !== 'play' || !isHost()) return;
-    if (pub.deadline && nowMs() > pub.deadline) actEndTurn();
+    if (!pub) return;
+    if (pub.phase === 'pick') {
+      if (!pub.pickDeadline || nowMs() <= pub.pickDeadline) return;
+      if (!sgLock('act:pick:' + (pub.turn || 0))) return;
+      actPick('words', true);
+      return;
+    }
+    if (pub.phase !== 'play') return;
+    if (!pub.deadline || nowMs() <= pub.deadline) return;
+    if (!sgLock('act:end:' + (pub.turn || 0))) return;
+    actEndTurn();
   } catch (e) { }
 }, 1000);
 
@@ -9146,7 +9170,8 @@ function renderAct(node) {
       node.innerHTML = `${head}
         <div class="card center"><div style="font-size:44px">🎭</div>
         <div class="bold mt-8">${esc(nameOf(actor))} بيختار الفئة</div>
-        <div class="tiny muted mt-8">هو اللي هيمثّل الدور ده.</div></div>
+        <div class="tiny muted mt-8">هو اللي هيمثّل الدور ده.</div>
+        ${pub.pickDeadline ? `<div class="tiny muted mt-8">مستنيين اختياره — لو عدّت دقيقة هنبدأ «كلمات عادية».</div>` : ''}</div>
         ${actTeamRow(pub, players)}</div>`;
       return;
     }
@@ -9169,6 +9194,7 @@ function renderAct(node) {
         <button class="btn btn-primary btn-block" data-cat="words">كلمات عادية</button>
         <button class="btn btn-ghost btn-block mt-8" data-cat="films">أفلام مصرية</button>
         <div class="tiny muted mt-8">الدور ٦٠ ثانية. ممنوع تتكلم أو تحرك شفايفك أو تهجّي حروف.</div>
+        <div class="tiny muted mt-8">لو ماختارتش في دقيقة، هنبدأ «كلمات عادية» لوحدنا.</div>
       </div>
       ${actTeamRow(pub, players)}</div>`;
     node.onclick = async (e) => {
@@ -9179,6 +9205,16 @@ function renderAct(node) {
   }
 
   if (pub.phase === 'play') {
+    const mineActor = myPlayers().some(p => p.id === actor);
+    if (!mineActor) {
+      node.innerHTML = `${head}
+        <div class="card center"><div style="font-size:44px">🤐</div>
+        <div class="bold mt-8">${esc(nameOf(actor))} بيمثّل لفريقه</div>
+        <div class="tiny muted mt-8">فريقكم بيخمّن — استنوا لحد ما الوقت يخلص.</div>
+        ${pub.autoPick ? '<div class="tiny muted mt-8">الممثل ماختارش في الوقت، فبدأنا «كلمات عادية».</div>' : ''}</div>
+        ${actTeamRow(pub, players)}</div>`;
+      return;
+    }
     const item = (pub.deck || [])[pub.idx];
     const label = item && item.title ? `${item.title}${item.year ? ' — ' + arD(item.year) : ''}` : (item || '');
     node.innerHTML = `${head}
