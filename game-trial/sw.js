@@ -1,6 +1,6 @@
 /* service worker: network-first لصفحة اللعبة، والكاش باسم البيلد.
    كل بيلد جديد بياخد كاش جديد، وأول تفعيل بيمسح كل الكاش القديم. */
-const CACHE = 'sweet-game-5f8b2d16';
+const CACHE = 'sweet-game-7a4c19d3';
 
 self.addEventListener('install', function () { self.skipWaiting(); });
 
