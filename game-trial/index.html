@@ -131,7 +131,7 @@ button { font-family: inherit; }
  * ------------------------------------------------------------------ */
 
 /* ===================================================================
-   ★★★ مكان صورة البداية ★★★
+   *** مكان صورة البداية ***
    الصورة الرسمية متضمنة جوّه الملف نفسه (مشفّرة) في المتغير --splash-img.
    لو حبيت تبدّلها: بدّل قيمة --splash-img بسطر واحد، مثلًا:
      --splash-img: url("splash.jpg");             ← صورة جنب ملف index.html
@@ -150,7 +150,7 @@ button { font-family: inherit; }
   justify-content: flex-start;
   padding: 0;
   overflow-y: auto;
-  /* خلفية فاتحة من ألوان الصورة نفسها: سماوي → رمل دافي */
+  /* خلفية فاتحة من ألوان الصورة نفسها: سماوي => رمل دافي */
   background: linear-gradient(180deg, #a9d9f2 0%, #cfe9f8 20%, #eee1cd 58%, #f8e4cf 100%);
 }
 
@@ -347,7 +347,8 @@ body.dark .bottomnav { background: rgba(34, 24, 56, .96); }
   cursor: pointer;
   transition: color .16s var(--ease), background .16s var(--ease);
 }
-.nav-item .ni-ico { font-size: 21px; line-height: 1; }
+.nav-item .ni-ico { font-size: 21px; line-height: 1; display: inline-flex; align-items: center; }
+.nav-item .ni-ico svg { width: 21px; height: 21px; }
 .nav-item.on { color: var(--violet-600); background: var(--violet-100); }
 
 /* ------------------------------------------------------------------ *
@@ -690,8 +691,34 @@ body.text-xl #screen-settings .switch.on::after { transform: translateX(-30px); 
   border: 2px solid #fff;
   box-shadow: var(--shadow-sm);
 }
-/* الإيموجي لازم تلاقي خط إيموجي قبل خط العربي، وإلا بتطلع مربع فاضي */
-.avatar, .av-pick { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Cairo", sans-serif; }
+/* شكل اللاعب: حرف أول الاسم في دايرة ملوّنة (مفيش إيموجي خالص) */
+.avc {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 100%; border-radius: 50%;
+  font-family: "Cairo", "Noto Sans Arabic", "DejaVu Sans", sans-serif;
+  font-weight: 800; color: #fff; font-size: .95em; line-height: 1;
+  background: #6d5bd0; overflow: hidden;
+}
+.avc.c1 { background: #6d5bd0; }
+.avc.c2 { background: #2f9e7a; }
+.avc.c3 { background: #c2694f; }
+.avc.c4 { background: #3f7fd0; }
+.avc.c5 { background: #a34fa3; }
+.avc.c6 { background: #b8862c; }
+.tb-avatar .avc { width: 28px; height: 28px; font-size: 13px; }
+.pass-screen .ps-avatar .avc { font-size: 40px; }
+.ico { width: 18px; height: 18px; display: inline-block; vertical-align: -3.5px; flex: 0 0 auto; }
+.ico.sm { width: 15px; height: 15px; vertical-align: -2.5px; }
+.ico.lg { width: 26px; height: 26px; vertical-align: -6px; }
+.ico.xl { width: 44px; height: 44px; }
+.bdg {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.9em; height: 1.9em; border-radius: 14px;
+  font-family: "Cairo", "Noto Sans Arabic", "DejaVu Sans", sans-serif;
+  font-weight: 800; font-size: .8em; line-height: 1;
+  color: #4b3f8f; background: rgba(109, 91, 208, .14);
+}
+.bdg.on { color: #fff; background: #6d5bd0; }
 .avatar.lg { width: 68px; height: 68px; font-size: 32px; }
 .avatar.sm { width: 32px; height: 32px; font-size: 15px; }
 
@@ -1594,7 +1621,9 @@ body.dark #screen-results.imp-results .rank-badge.r3 {
 .act-clock.danger { background: #ffd9d9; color: #b3261e; }
 
 /* تمثيل: نتيجة فيها صفين فريقين + كل اللاعبين — الصفحة تتسكرول والأزرار تحت آخر صف */
-#screen-results.act-results { display: block; min-height: 0; padding-bottom: 96px; }
+/* لازم .active: من غيرها القاعدة دي (id + class) كانت أقوى من .screen{display:none}
+   فشاشة نتيجة تمثيل تفضل ظاهرة تحت شاشة اللعب للأبد */
+#screen-results.act-results.active { display: block; min-height: 0; padding-bottom: 96px; }
 #screen-results.act-results .results-actions { position: static; margin-top: 14px; }
 #screen-results.act-results .podium-row.act-team-row .tiny { display: block; }
 #screen-results.act-results .podium-row.act-team-row { min-height: 44px; }
@@ -1773,7 +1802,7 @@ body.dark .guide b { color: #c9b3ff; }
   <div class="splash-photo" aria-hidden="true"></div>
   <div class="splash-scrim" aria-hidden="true"></div>
   <div class="splash-inner">
-    <div class="splash-badge">🍬 لعبة عائلية اجتماعية</div>
+    <div class="splash-badge"><svg class="ico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.6l2.6 5.4 5.8.8-4.2 4.2 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.6 9.8l5.8-.8z"/></svg> لعبة عائلية اجتماعية</div>
     <h1 class="splash-title">اللعبة الحلوة</h1>
     <p class="splash-tag">اللعب أحلى لما نكون مع بعض</p>
     <button class="btn-start" id="btn-start">يلا نلعب</button>
@@ -1784,13 +1813,71 @@ body.dark .guide b { color: #c9b3ff; }
 <!-- ============================ التطبيق ============================ -->
 <div id="app" class="hidden">
   <header class="topbar">
-    <button class="icon-btn" id="btn-back" aria-label="رجوع">→</button>
+    <button class="icon-btn" id="btn-back" aria-label="رجوع">=></button>
     <div style="flex:1;min-width:0">
       <div class="tb-title" id="tb-title">اللعبة الحلوة</div>
       <div class="tb-sub" id="tb-sub"></div>
     </div>
     <button class="conn-pill off" id="conn-state"><span class="conn-dot"></span>جاري الاتصال</button>
   </header>
+
+<svg id="sg-sprite" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.6l8.2 14.6H3.8z"/><path d="M12 9.6v4"/><path d="M12 16.6h.01"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17.4a6 6 0 1 1 6 0v1.4H9z"/><path d="M9.6 21.4h4.8"/></symbol>
+  <symbol id="i-calc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5.4" y="3.4" width="13.2" height="17.2" rx="2"/><path d="M8.4 7.6h7.2"/><path d="M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="7" width="16.8" height="12.4" rx="2.4"/><path d="M8.6 7l1.4-2.4h4l1.4 2.4"/><circle cx="12" cy="13.2" r="3.2"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.4" y="3.4" width="10.4" height="14.6" rx="1.8"/><path d="M8.4 20.6h9.4a1.8 1.8 0 0 0 1.8-1.8V7.4"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 6.4a2 2 0 0 1 2-2h11.2a2 2 0 0 1 2 2v7.2a2 2 0 0 1-2 2H9.6L5.6 19.4v-3.8h-.2a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.8l4.6 4.4L19 6.8"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.4V12l3.2 2"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 8.4l3.4 3 5-6.4 5 6.4 3.4-3-1.6 9.6H5.2z"/><path d="M5.2 20.4h13.6"/></symbol>
+  <symbol id="i-door" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5h-7a1.5 1.5 0 0 0-1.5 1.5v14a1.5 1.5 0 0 0 1.5 1.5h7"/><path d="M17.5 8.5l3.5 3.5-3.5 3.5"/><path d="M21 12h-9"/></symbol>
+  <symbol id="i-dot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.6v16.8"/><path d="M6 4.8h10.8l-1.6 3.8 1.6 3.8H6z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h6M14 7h6M4 17h10M18 17h2"/><circle cx="12" cy="7" r="2.2"/><circle cx="16" cy="17" r="2.2"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M3.6 12h16.8"/><path d="M12 3.6c2.6 2.4 3.9 5.2 3.9 8.4s-1.3 6-3.9 8.4c-2.6-2.4-3.9-5.2-3.9-8.4S9.4 6 12 3.6z"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.6 11V4.6a1.6 1.6 0 0 1 3.2 0V11"/><path d="M11.8 10.4V3.8a1.6 1.6 0 0 1 3.2 0V11"/><path d="M15 11V6.4a1.6 1.6 0 0 1 3.2 0v7.8c0 3.6-2.6 6.4-6.2 6.4S5.8 17.8 5.8 14.2v-3.4a1.6 1.6 0 0 1 3.2 0"/></symbol>
+  <symbol id="i-handshake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 12.4l3.4-3.4 3 1 2.2-2.2 2.2 2.2 3-1 3.4 3.4"/><path d="M8.4 12.6l2.6 2.6a1.4 1.4 0 0 0 2 0l2.6-2.6"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.6l8-6.4 8 6.4"/><path d="M6.4 9.6v10h11.2v-10"/><path d="M10.2 19.6v-5h3.6v5"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.4" cy="8.4" r="3.8"/><path d="M11.2 11.2l8 8"/><path d="M16.4 16.4l2-2M18.6 18.6l2-2"/></symbol>
+  <symbol id="i-knife" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l7.4-7.4"/><path d="M12.4 12.6l6.4-6.4a1.9 1.9 0 0 0-2.7-2.7l-6.4 6.4z"/><path d="M4 20l2.3.4-.4-2.3"/></symbol>
+  <symbol id="i-laptop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.4" y="5" width="15.2" height="9.6" rx="1.6"/><path d="M2.6 18.4h18.8"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.4" width="14" height="9.6" rx="2"/><path d="M8.2 10.4V7.8a3.8 3.8 0 0 1 7.6 0v2.6"/></symbol>
+  <symbol id="i-mask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.6h16v5.2c0 3.4-3.6 6.2-8 6.2s-8-2.8-8-6.2z"/><path d="M8.2 11h.01"/><path d="M15.8 11h.01"/></symbol>
+  <symbol id="i-megaphone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5v3a1.6 1.6 0 0 0 1.6 1.6H8l7 4V4.9l-7 4H5.6A1.6 1.6 0 0 0 4 10.5z"/><path d="M18.5 9.2a4 4 0 0 1 0 5.6"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.8" width="6" height="10.4" rx="3"/><path d="M5.6 11.4a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.8v3.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14.6A7.8 7.8 0 0 1 9.4 5a7.6 7.6 0 1 0 9.6 9.6z"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.4h3.4L12 5.6v12.8L7.4 14.6H4z"/><path d="M16 9.6l5 4.8M21 9.6l-5 4.8"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.2l1.2-4.2L16.4 4.8a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.2 19z"/><path d="M14.6 6.6l2.8 2.8"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7.2" y="2.6" width="9.6" height="18.8" rx="2.4"/><path d="M10.6 18.4h2.8"/></symbol>
+  <symbol id="i-phoneOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7.2" y="2.6" width="9.6" height="18.8" rx="2.4"/><path d="M10.6 18.4h2.8"/><path d="M3.5 3.5l17 17"/></symbol>
+  <symbol id="i-pinch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14.6V8.2a1.6 1.6 0 0 1 3.2 0v4"/><path d="M12.2 11.4a1.6 1.6 0 0 1 3.2 0v3.4c0 2.6-2 4.6-4.6 4.6s-4.4-2-4.4-4.4"/><path d="M4.6 5.6l3 3M19.4 5.6l-3 3"/></symbol>
+  <symbol id="i-question" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M9.6 9.4a2.6 2.6 0 0 1 5 1c0 1.8-2.6 1.8-2.6 3.6"/><path d="M12 17.4h.01"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3.6v4.8h-4.8"/></symbol>
+  <symbol id="i-scales" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6v16.8"/><path d="M7.4 20.4h9.2"/><path d="M4 8.4h16"/><path d="M4 8.4L1.8 14h4.4z"/><path d="M20 8.4L17.8 14h4.4z"/></symbol>
+  <symbol id="i-scroll" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.4 4.4h11.2a2 2 0 0 1 2 2v11.2a2 2 0 0 1-2 2H6.4"/><path d="M6.4 4.4a2 2 0 0 0-2 2v1.6h2"/><path d="M8.6 9h8M8.6 12.6h8M8.6 16.2h5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.4"/><path d="M15.8 15.8l4.2 4.2"/></symbol>
+  <symbol id="i-shrug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6" r="2.6"/><path d="M6.4 20.4c0-3.6 2.6-6 5.6-6s5.6 2.4 5.6 6"/><path d="M4.6 13.6l2-1.6M19.4 13.6l-2-1.6"/></symbol>
+  <symbol id="i-signal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v-5"/><path d="M8.6 17.4a5 5 0 0 1 0-7"/><path d="M15.4 10.4a5 5 0 0 1 0 7"/><path d="M5.6 7.2a9 9 0 0 1 0 9.6"/><path d="M18.4 16.8a9 9 0 0 0 0-9.6"/></symbol>
+  <symbol id="i-silent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M8.4 14.4c.8-.8 2.2-1.2 3.6-1.2s2.8.4 3.6 1.2"/><path d="M9.2 9.6h.01"/><path d="M14.8 9.6h.01"/></symbol>
+  <symbol id="i-skip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 5.5l9 6.5-9 6.5z"/><path d="M18 5.5v13"/></symbol>
+  <symbol id="i-skull" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4c4 0 6.6 2.8 6.6 6.4 0 2.2-1 3.4-2.2 4.4v2.4a1.4 1.4 0 0 1-1.4 1.4h-6a1.4 1.4 0 0 1-1.4-1.4v-2.4c-1.2-1-2.2-2.2-2.2-4.4 0-3.6 2.6-6.4 6.6-6.4z"/><path d="M9.4 20.4h5.2"/><path d="M9.8 9.6h.01"/><path d="M14.2 9.6h.01"/></symbol>
+  <symbol id="i-slider" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 7.4h16.8"/><circle cx="9" cy="7.4" r="2.2"/><path d="M3.6 16.6h16.8"/><circle cx="15" cy="16.6" r="2.2"/></symbol>
+  <symbol id="i-speak" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.4h3.4L12 5.6v12.8L7.4 14.6H4z"/><path d="M15.6 9a4.2 4.2 0 0 1 0 6"/><path d="M18.2 6.4a7.8 7.8 0 0 1 0 11.2"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.4h3.4L12 5.6v12.8L7.4 14.6H4z"/><path d="M15.4 9.4a3.6 3.6 0 0 1 0 5.2"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6l2.6 5.4 5.8.8-4.2 4.2 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.6 9.8l5.8-.8z"/></symbol>
+  <symbol id="i-steth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v4a4 4 0 0 0 8 0V4"/><path d="M5.2 4H7M15 4h1.8"/><path d="M11 12v3.2a4 4 0 0 0 8 0v-2"/><circle cx="19" cy="11" r="1.7"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.6" y="4.6" width="14.8" height="14.8" rx="2.4"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.4M12 19v2.4M2.6 12H5M19 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M18.6 5.4l-1.7 1.7M7.1 16.9l-1.7 1.7"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4.4h8v4.2a4 4 0 0 1-8 0z"/><path d="M8 5.6H5.2v1.8A3 3 0 0 0 8 10.4"/><path d="M16 5.6h2.8v1.8A3 3 0 0 1 16 10.4"/><path d="M12 12.8v3.6"/><path d="M8.6 20.4h6.8"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.4" r="3.6"/><path d="M5.6 20.4c0-3.4 2.8-5.8 6.4-5.8s6.4 2.4 6.4 5.8"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.4" r="3.2"/><path d="M3.4 20c0-3.2 2.6-5.2 5.6-5.2s5.6 2 5.6 5.2"/><path d="M16 11.2a3 3 0 1 0 0-6"/><path d="M17.6 20c0-2.6-1-4.4-2.6-5.2"/></symbol>
+  <symbol id="i-vote" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 13.4h15.2v6.2H4.4z"/><path d="M6.6 13.4V6.6a1.4 1.4 0 0 1 1.4-1.4h8a1.4 1.4 0 0 1 1.4 1.4v6.8"/><path d="M10 8.4l1.6 1.6 3-3"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.6 11.4V5.6a1.6 1.6 0 0 1 3.2 0v5.8"/><path d="M11.8 10.8V4.8a1.6 1.6 0 0 1 3.2 0v6"/><path d="M15 10.8V7.2a1.6 1.6 0 0 1 3.2 0v7.4c0 3.4-2.4 6-5.8 6s-6-2.6-6-6v-2.4a1.6 1.6 0 0 1 3.2 0"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13.6 2.8L5.4 13.6h5.4l-1.2 7.6 8.2-11h-5.4z"/></symbol>
+</svg>
 <div id="toast-host"></div>
 
   <main class="content">
@@ -1813,17 +1900,17 @@ body.dark .guide b { color: #c9b3ff; }
   </main>
 
   <nav class="bottomnav" id="bottomnav">
-    <button class="nav-item on" data-nav="home"><span class="ni-ico">🏠</span>الرئيسية</button>
-    <button class="nav-item" data-nav="library"><span class="ni-ico">🎲</span>المكتبة</button>
-    <button class="nav-item" data-nav="achievements"><span class="ni-ico">🏅</span>إنجازاتي</button>
-    <button class="nav-item" data-nav="profile"><span class="ni-ico">👤</span>ملفي</button>
-    <button class="nav-item" data-nav="settings"><span class="ni-ico">⚙️</span>الإعدادات</button>
+    <button class="nav-item on" data-nav="home"><span class="ni-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-home" xlink:href="#i-home"/></svg></span>الرئيسية</button>
+    <button class="nav-item" data-nav="library"><span class="ni-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-card" xlink:href="#i-card"/></svg></span>المكتبة</button>
+    <button class="nav-item" data-nav="achievements"><span class="ni-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-trophy" xlink:href="#i-trophy"/></svg></span>إنجازاتي</button>
+    <button class="nav-item" data-nav="profile"><span class="ni-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-user" xlink:href="#i-user"/></svg></span>ملفي</button>
+    <button class="nav-item" data-nav="settings"><span class="ni-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-gear" xlink:href="#i-gear"/></svg></span>الإعدادات</button>
   </nav>
 </div>
 
 <!-- ==================== شاشة تمرير الجهاز / الدور السري ==================== -->
 <div class="pass-screen" id="pass-overlay">
-  <div class="ps-avatar" id="pass-avatar">🙂</div>
+  <div class="ps-avatar" id="pass-avatar"></div>
   <h2 id="pass-title">مرر الجهاز</h2>
   <p id="pass-sub">سلّم الجهاز لصاحبك، واللي بعده ميبصش.</p>
   <div class="bold" style="font-size:19px" id="pass-name">اللاعب</div>
@@ -1850,7 +1937,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
  * ملف واحد يحتوي الواجهة والتصميم ومحركات الألعاب.
  * السيرفر: Firebase Realtime Database (مشروع saif-family-game)
  */
-const SG_BUILD = '8b4c2d19';
+const SG_BUILD = '19b3481c';
 const SG_LAYERS = {"rather":{"easy":[{"a":"تاكل كشري كل يوم","b":"تاكل بيتزا كل يوم"},{"a":"تقعد على البحر","b":"تقعد في الجبل"},{"a":"تسمع أغاني عربي بس","b":"تسمع أغاني أجنبي بس"},{"a":"تلعب كورة كل يوم","b":"تلعب بلايستيشن كل يوم"},{"a":"تبقى مشهور","b":"تبقى غني"},{"a":"تعيش من غير موبايل","b":"تعيش من غير نت"},{"a":"تسافر أسوان","b":"تسافر مرسى مطروح"},{"a":"تاكل حلو","b":"تاكل مالح"},{"a":"تقعد مع الشلة","b":"تقعد لوحدك"},{"a":"تشتري جزمة غالية","b":"تشتري ٣ جزم رخيصة"},{"a":"تدرس طب","b":"تدرس هندسة"},{"a":"تلعب في الأهلي","b":"تلعب في الزمالك"},{"a":"تبقى حارس مرمى","b":"تبقى مهاجم"},{"a":"تسكن في مدينة كبيرة","b":"تسكن في قرية هادية"},{"a":"تتفرج الماتش من الملعب","b":"تتفرج عليه من البيت"},{"a":"تاكل في مطعم","b":"تاكل أكل البيت"},{"a":"تلبس بدلة","b":"تلبس تراكسوت"},{"a":"تروح حفلة","b":"تروح سينما"},{"a":"تعمل فطار","b":"تعمل عشا"},{"a":"تبقى دكتور","b":"تبقى مدرس"},{"a":"معاك فلوس كتير","b":"معاك وقت كتير"},{"a":"تعيش في القاهرة","b":"تعيش في الإسكندرية"},{"a":"تشتغل صبح","b":"تشتغل بالليل"},{"a":"تتفرج فيلم رعب","b":"تتفرج فيلم كوميدي"},{"a":"تسمع بودكاست","b":"تسمع راديو"},{"a":"تاكل شوكولاتة","b":"تاكل شيبسي"},{"a":"تلعب كورة في الشارع","b":"تلعب كورة في النادي"},{"a":"تشتري هدوم جديدة","b":"تشتري موبايل جديد"},{"a":"تتعشى برا","b":"تتعشى في البيت"},{"a":"تصيف في مصر","b":"تصيف برا مصر"}],"hard":[{"a":"تعرف كل اللي بيتقال عنك","b":"متعرفش حد بيتكلم عنك"},{"a":"تبقى أذكى واحد في الأوضة","b":"تبقى أغنى واحد في الأوضة"},{"a":"تسامح حد خانك","b":"تقطع علاقتك بيه للأبد"},{"a":"تقول الحقيقة اللي تزعل","b":"تسكت وتريّح"},{"a":"تبقى مشهور ومحبوب من بعيد","b":"تبقى قريب وملوش اسم"},{"a":"تشتغل اللي بتحبه بفلوس قليلة","b":"شغل مش بتحبه بفلوس كتير"},{"a":"تفضل شاب للأبد","b":"تعيش ١٠٠ سنة"},{"a":"تعيد سنة من حياتك","b":"تعيش سنة زيادة"},{"a":"تعرف مين بيكرهك","b":"متعرفش خالص"},{"a":"تبقى صادق ومكروه","b":"تبقى كداب ومحبوب"},{"a":"تاخد مليون جنيه دلوقتي","b":"تاخد ٣ مليون بعد ١٠ سنين"},{"a":"تفكر في المستقبل","b":"تعيش اللحظة"},{"a":"تختار عيلتك","b":"تختار صحابك"},{"a":"تغير حاجة في شكلك","b":"تغير حاجة في شخصيتك"},{"a":"تعيش من غير حب","b":"تعيش من غير فلوس"},{"a":"تبقى مدير","b":"تبقى صاحب شغل"},{"a":"تسكن في بيت قديم كبير","b":"تسكن في شقة جديدة صغيرة"},{"a":"تسمع كل أسرار الناس","b":"محدش يعرف سرك"},{"a":"تحقق حلمك بصعوبة","b":"تعيش حياة هادية من غير حلم"},{"a":"تبقى الأول في الدراسة","b":"تبقى الأول في الملعب"},{"a":"تسافر لوحدك","b":"تسافر مع الشلة"},{"a":"تعيد أول يوم في الجامعة","b":"تعيد آخر يوم في الجامعة"},{"a":"تفضل في نفس الوظيفة ٤٠ سنة","b":"تغير شغل كل ٥ سنين"},{"a":"تتعلم لغة جديدة","b":"تتعلم آلة موسيقية"},{"a":"تفتكر كل حاجة حصلتلك","b":"تنسى كل حاجة وحشة"},{"a":"تبقى قدوة لحد","b":"متبقاش مسؤول عن حد"},{"a":"تنام ٤ ساعات وتبقى منتج","b":"تنام ١٠ ساعات وتبقى مرتاح"},{"a":"تعرف قيمة الحاجة قبل ما تخسرها","b":"تعرفها بعد ما تخسرها"},{"a":"تبقى غني لوحدك","b":"تبقى متوسط ومعاك الشلة"},{"a":"تفتكر حياة سابقة","b":"تشوف المستقبل"}]},"whoami":{"easy":["ليونيل ميسي","كريستيانو رونالدو","نيمار","كيليان مبابي","إيرلينج هالاند","دييجو مارادونا","بيليه","رونالدينيو","زين الدين زيدان","محمد علي كلاي","مايكل جوردن","أوسين بولت","روجر فيدرر","رافاييل نادال","سيرينا ويليامز","ليبرون جيمس","إيلون ماسك","بيل جيتس","ستيف جوبز","مارك زوكربيرغ","ألبرت أينشتاين","إسحاق نيوتن","توماس إديسون","نيكولا تسلا","ماري كوري","تشارلي شابلن","ليوناردو دي كابريو","توم كروز","براد بيت","أنجلينا جولي","ويل سميث","جاكي شان","أرنولد شوارزنيجر","مورجان فريمان","جوني ديب","إيما واتسون","دانيال رادكليف","مايكل جاكسون","مادونا","بيونسيه","تايلور سويفت","شاكيرا","إد شيران","ذا ويكند","إلفيس بريسلي","جون لينون","فريدي ميركوري","نابليون بونابرت","كليوباترا","رمسيس الثاني","صلاح الدين الأيوبي","المهاتما غاندي","نيلسون مانديلا","نجيب الريحاني","إسماعيل ياسين","عمر الشريف","فريد شوقي","يوسف وهبي","محمد منير","أحمد مكي"],"hard":["يوسف إدريس","إحسان عبد القدوس","مصطفى محمود","عباس محمود العقاد","بيرم التونسي","فؤاد حداد","أمل دنقل","عبد الرحمن الشرقاوي","مصطفى لطفي المنفلوطي","جبران خليل جبران","مي زيادة","يوسف السباعي","أنيس منصور","مصطفى أمين","محمد حسنين هيكل","علاء الأسواني","أحمد مراد","يوسف شاهين","شادي عبد السلام","صلاح أبو سيف","هنري بركات","فطين عبد الوهاب","عاطف سالم","شريف عرفة","مروان حامد","محمد دياب","يسري نصر الله","خيري بشارة","داوود عبد السيد","أمير رمسيس","توفيق الدقن","محمود المليجي","زكي رستم","شكري سرحان","رشدي أباظة","صلاح ذو الفقار","لبنى عبد العزيز","نادية لطفي","ماجدة","صباح","محمد فوزي","كارم محمود","علي الحجار","مدحت صالح","إيهاب توفيق","بهاء سلطان","هاني شاكر","محمد ثروت","شعبان عبد الرحيم","حكيم","خالد الصاوي","محمد ممدوح","آسر ياسين","عمرو يوسف","محمد فراج","أحمد داود","أمينة خليل","أحمد بدير","ياسمين رئيس","فاروق الفيشاوي"]},"who":{"easy":[{"n":"ليونيل ميسي","h":["مهاجم قصير وصانع ألعاب، أكتر لاعب فاز بالكرة الذهبية، وكسب كأس العالم ٢٠٢٢.","برشلونة","أرجنتيني"]},{"n":"كريستيانو رونالدو","h":["مهاجم بيسجل بالراس وبالشمال، هداف تاريخي في دوري أبطال أوروبا، ولعب في إنجلترا وإسبانيا وإيطاليا.","ريال مدريد","برتغالي"]},{"n":"نيمار","h":["جناح مهاري بيعمل مراوغات كتير، أغلى انتقال في التاريخ، ولعب في إسبانيا وفرنسا.","باريس سان جيرمان","برازيلي"]},{"n":"كيليان مبابي","h":["مهاجم سريع جدًا، سجل هاتريك في نهائي كأس العالم، وأصغر لاعب يسجل في نهائي المونديال بعد بيليه.","باريس سان جيرمان","فرنسي"]},{"n":"إيرلينج هالاند","h":["مهاجم طويل بيجيب أهداف بالكوم، كسر رقم أهداف الموسم في الدوري الإنجليزي، وفاز بدوري أبطال أوروبا.","مانشستر سيتي","نرويجي"]},{"n":"كريم بنزيما","h":["مهاجم بيلعب برا الصندوق كمان، فاز بالكرة الذهبية ٢٠٢٢ ودوري أبطال أوروبا كذا مرة.","ريال مدريد","فرنسي"]},{"n":"لوكا مودريتش","h":["لاعب وسط بتمريرات طويلة دقيقة، كسر احتكار ميسي ورونالدو للكرة الذهبية سنة ٢٠١٨.","ريال مدريد","كرواتي"]},{"n":"توني كروس","h":["لاعب وسط بيمرر بجسمه وعينه، فاز بكأس العالم ودوري أبطال أوروبا كذا مرة.","ريال مدريد","ألماني"]},{"n":"سيرجيو راموس","h":["قلب دفاع قوي بيسجل بالراس، سجل هدف التعادل الشهير في نهائي دوري أبطال أوروبا ٢٠١٤.","ريال مدريد","إسباني"]},{"n":"لويس سواريز","h":["مهاجم بيضغط على المدافعين، فاز بالحذاء الذهبي الأوروبي مرتين، ولعب في إنجلترا وإسبانيا.","برشلونة","أوروجوياني"]},{"n":"سيرجيو أجويرو","h":["مهاجم قصير قوي، سجل هدف التتويج بالدوري الإنجليزي في آخر دقيقة سنة ٢٠١٢.","مانشستر سيتي","أرجنتيني"]},{"n":"زلاتان إبراهيموفيتش","h":["مهاجم طويل بيعمل أهداف أكروباتيك، لعب في إيطاليا وفرنسا وإنجلترا، وواثق جدًا في نفسه.","ميلان","سويدي"]},{"n":"روبرت ليفاندوفسكي","h":["مهاجم بوكس بيسجل بكل حاجة، سجل ٥ أهداف في ٩ دقايق في مباراة واحدة، وهداف الدوري الألماني كذا مرة.","بايرن ميونخ","بولندي"]},{"n":"كيفن دي بروين","h":["صانع ألعاب بيمرر بطريقة مش طبيعية، ملك التمريرات الحاسمة في الدوري الإنجليزي.","مانشستر سيتي","بلجيكي"]},{"n":"فيرجيل فان دايك","h":["قلب دفاع طويل وقوي في الهوا، غيّر دفاع فريقه وأصبح أغلى مدافع في العالم.","ليفربول","هولندي"]},{"n":"هاري كين","h":["مهاجم بيلعب كمان ورا المهاجم، هداف منتخبه التاريخي وهداف الدوري الإنجليزي كذا مرة.","توتنهام","إنجليزي"]},{"n":"بول بوغبا","h":["لاعب وسط طويل بيمرر بلمسة واحدة، فاز بكأس العالم ٢٠١٨ ولعب في إنجلترا وإيطاليا.","يوفنتوس","فرنسي"]},{"n":"تيبو كورتوا","h":["حارس طويل بيمسك الكرات الصعبة، كان رجل المباراة النهائي لدوري أبطال أوروبا ٢٠٢٢.","ريال مدريد","بلجيكي"]},{"n":"أليسون بيكر","h":["حارس بيلعب بالرجلين زي لاعب الوسط، سجل هدف بالراس في آخر الدقايق، وفاز بدوري الأبطال والدوري الإنجليزي.","ليفربول","برازيلي"]},{"n":"فينيسيوس جونيور","h":["جناح سريع بيعمل مراوغات من الشمال، سجل هدف التتويج بدوري أبطال أوروبا ٢٠٢٢.","ريال مدريد","برازيلي"]},{"n":"جود بيلينغهام","h":["لاعب وسط شاب بيسجل أهداف كتير، انتقل لإسبانيا وهو عنده ٢٠ سنة تقريبًا.","ريال مدريد","إنجليزي"]},{"n":"لامين يامال","h":["جناح صغير في السن، لعب في يورو وهو عنده ١٦ سنة وسجل فيها هدف.","برشلونة","إسباني"]},{"n":"رودري","h":["لاعب وسط مدافع، سجل هدف التتويج بدوري أبطال أوروبا ٢٠٢٣ وفاز بالكرة الذهبية بعدها.","مانشستر سيتي","إسباني"]},{"n":"لاوتارو مارتينيز","h":["مهاجم قصير قوي، قائد فريقه وبطل كأس العالم ٢٠٢٢.","إنتر ميلان","أرجنتيني"]},{"n":"أنطوان جريزمان","h":["مهاجم بيلعب ورا المهاجم، فاز بكأس العالم ٢٠١٨ وكان نجم نهائي يورو ٢٠١٦.","أتلتيكو مدريد","فرنسي"]},{"n":"محمد النني","h":["لاعب وسط بيلعب في إنجلترا سنين طويلة، سجل هدف في نهائي كأس الأمم الأفريقية ٢٠١٧.","أرسنال","مصري"]},{"n":"رمضان صبحي","h":["جناح سريع لعب في إنجلترا وهو صغير، وشارك في كأس العالم ٢٠١٨ وأولمبياد طوكيو.","الأهلي","مصري"]},{"n":"محمود حسن تريزيجيه","h":["جناح بيلعب على اليمين، لعب في تركيا وإنجلترا، وسجل في كأس الأمم الأفريقية ٢٠١٩.","قاسم باشا","مصري"]},{"n":"مصطفى محمد","h":["مهاجم طويل بيلعب بالراس، لعب في تركيا وفرنسا، وكان هداف منتخبه في كأس الأمم ٢٠٢١.","الزمالك","مصري"]},{"n":"عمر مرموش","h":["مهاجم سريع بيلعب في ألمانيا، بيسجل ويصنع في الدوري الألماني.","آينتراخت فرانكفورت","مصري"]},{"n":"إمام عاشور","h":["لاعب وسط مهاجم بيسدد من بعيد، انتقل بين القطبين ولعب في الدوري الدنماركي.","الأهلي","مصري"]},{"n":"أحمد سيد زيزو","h":["جناح بيسدد الكرات الثابتة والركلات الحرة، هداف فريقه في الدوري كذا موسم.","الزمالك","مصري"]},{"n":"محمد الشناوي","h":["حارس مرمى طويل، حارس منتخبه في كأس الأمم ٢٠٢١ ونهائي دوري أبطال أفريقيا كذا مرة.","الأهلي","مصري"]},{"n":"أحمد حجازي","h":["قلب دفاع قوي في الهوا، لعب في السعودية والإمارات، وكان قائد دفاع منتخبه في المونديال.","الاتحاد","مصري"]},{"n":"محمد عبد المنعم","h":["قلب دفاع شاب قوي، لعب نهائي كأس الأمم ٢٠٢١ ودوري أبطال أفريقيا كذا مرة.","الأهلي","مصري"]},{"n":"حمدي فتحي","h":["لاعب وسط مدافع بيجري كتير، لعب في قطر، وسجل في نهائي كأس الأمم ٢٠٢١.","الوكرة","مصري"]},{"n":"أكرم توفيق","h":["ظهير أيمن بيلعب في أي مركز، شارك في كأس الأمم ٢٠٢١ وأولمبياد طوكيو.","الأهلي","مصري"]},{"n":"محمد شريف","h":["مهاجم بوكس، كان هداف الدوري المصري مع فريقه قبل ما يسافر الخليج.","الأهلي","مصري"]},{"n":"حسين الشحات","h":["جناح سريع بيلعب على اليمين، سجل في نهائي دوري أبطال أفريقيا ٢٠٢٠.","الأهلي","مصري"]},{"n":"محمد مجدي أفشة","h":["صانع ألعاب بيسدد من بعيد، سجل هدف التتويج بدوري أبطال أفريقيا ٢٠٢٠.","الأهلي","مصري"]}],"hard":[{"n":"ميراليم بيانيتش","h":["صانع ألعاب بيسدد الكرات الثابتة بدقة، لعب نهائي دوري أبطال أوروبا ٢٠١٧.","يوفنتوس","بوسني"]},{"n":"إيفان راكيتيتش","h":["لاعب وسط بيلعب في أي مكان في النص، فاز بدوري أبطال أوروبا ٢٠١٥ وكأس العالم ٢٠١٨.","برشلونة","كرواتي"]},{"n":"إيفان بيريشيتش","h":["جناح طويل بيلعب على الشمال، سجل في نهائي كأس العالم ٢٠١٨ ونهائي دوري أبطال أوروبا ٢٠٢٠.","إنتر ميلان","كرواتي"]},{"n":"ماريو ماندزوكيتش","h":["مهاجم طويل بيسجل بالأكروبات، سجل هدف المقصية في نهائي دوري أبطال أوروبا ٢٠١٧.","يوفنتوس","كرواتي"]},{"n":"إيدين دجيكو","h":["مهاجم قوي بيلعب برجله الشمال، هداف تاريخي لمنتخبه ولعب في إيطاليا سنين.","مانشستر سيتي","بوسني"]},{"n":"نيمانيا فيديتش","h":["قلب دفاع شرس، فاز بدوري أبطال أوروبا ٢٠٠٨ وكان من أقوى المدافعين في إنجلترا.","مانشستر يونايتد","صربي"]},{"n":"برانيسلاف إيفانوفيتش","h":["ظهير أيمن قوي بيهاجم من الأطراف، فاز بدوري أبطال أوروبا ٢٠١٢.","تشيلسي","صربي"]},{"n":"ديان ستانكوفيتش","h":["لاعب وسط بيسدد من بعيد، فاز بدوري أبطال أوروبا ٢٠١٠ وكأس العالم للأندية.","إنتر ميلان","صربي"]},{"n":"يان أوبلاك","h":["حارس مرمى طويل، فاز بجائزة زامورا لأحسن حارس في إسبانيا كذا مرة.","أتلتيكو مدريد","سلوفيني"]},{"n":"ميروسلاف كلوزه","h":["مهاجم طويل بيسجل بالراس، هداف تاريخي لكأس العالم بـ ١٦ هدف.","لاتسيو","ألماني"]},{"n":"لوكاس بودولسكي","h":["مهاجم بيلعب على الشمال وبيشوط صواريخ، لعب في إنجلترا وتركيا.","كولن","ألماني"]},{"n":"ماريو بالوتيلي","h":["مهاجم موهوب ومشاغب، سجل هدفين في نصف نهائي يورو ٢٠١٢.","ميلان","إيطالي"]},{"n":"أنطونيو دي ناتالي","h":["مهاجم قصير سريع، قضى أغلب مسيرته في نادي صغير وكان هداف الدوري الإيطالي مرة.","أودينيزي","إيطالي"]},{"n":"فابيو كوالياريلا","h":["مهاجم بيسجل بأكروبات ومقصيات، لعب في إيطاليا وإسبانيا سنين طويلة.","سامبدوريا","إيطالي"]},{"n":"أليساندرو ديل بييرو","h":["مهاجم وصانع ألعاب، سجل هدف التتويج بكأس العالم ٢٠٠٦ وكان قائد فريقه سنين.","يوفنتوس","إيطالي"]},{"n":"كلارنس سيدورف","h":["لاعب وسط قوي، فاز بدوري أبطال أوروبا مع ناديين مختلفين.","ميلان","هولندي"]},{"n":"إدغار ديفيدز","h":["لاعب وسط بيلعب بنظارة، فاز بدوري أبطال أوروبا ١٩٩٥ ولعب في إنجلترا وإيطاليا.","يوفنتوس","هولندي"]},{"n":"رود فان نيستلروي","h":["مهاجم بوكس، كان هداف دوري أبطال أوروبا والدوري الإنجليزي.","مانشستر يونايتد","هولندي"]},{"n":"باتريك كلايفرت","h":["مهاجم طويل، سجل هدف التتويج بدوري أبطال أوروبا ١٩٩٥ ولعب في إسبانيا وإنجلترا.","أياكس","هولندي"]},{"n":"مارك أوفرمارس","h":["جناح سريع، فاز بدوري أبطال أوروبا ١٩٩٥ ولعب في إسبانيا وإنجلترا.","أياكس","هولندي"]},{"n":"مايكل إيسيان","h":["لاعب وسط قوي بيسدد من بعيد، كان أساسي في تشيلسي سنين.","تشيلسي","غاني"]},{"n":"كيفن برينس بواتينغ","h":["لاعب وسط مهاجم قوي، لعب لمنتخبين مختلفين ولعب في إيطاليا وإسبانيا.","ميلان","غاني"]},{"n":"جون أوبي ميكيل","h":["لاعب وسط مدافع، فاز بدوري أبطال أوروبا ٢٠١٢ وكأس الأمم الأفريقية ٢٠١٣.","تشيلسي","نيجيري"]},{"n":"فيكتور موسيس","h":["جناح سريع، فاز بالدوري الإنجليزي وكأس الأمم الأفريقية ٢٠١٣.","تشيلسي","نيجيري"]},{"n":"فنسنت إينياما","h":["حارس مرمى، فاز بكأس الأمم الأفريقية ٢٠١٣ وكان من أحسن الحراس في فرنسا.","ليل","نيجيري"]},{"n":"ياسر القحطاني","h":["مهاجم بيسجل بالراس، كان هداف الدوري في بلده كذا مرة ولعب كأس العالم ٢٠٠٦.","الهلال","سعودي"]},{"n":"سامي الجابر","h":["مهاجم لعب ٤ كؤوس عالم، وسجل في مونديال ٢٠٠٦.","الهلال","سعودي"]},{"n":"سالم الدوسري","h":["جناح سريع بيلعب على اليمين، سجل هدف الفوز على الأرجنتين في مونديال ٢٠٢٢.","الهلال","سعودي"]},{"n":"محمد الدعيع","h":["حارس مرمى لعب ٤ كؤوس عالم، وكان حارس منتخبه الأول سنين طويلة.","الهلال","سعودي"]},{"n":"عمر عبد الرحمن","h":["صانع ألعاب قصير مهاري، اتألق في كأس آسيا ٢٠١٥ ووصل نهائيها.","العين","إماراتي"]},{"n":"إسماعيل مطر","h":["مهاجم قائد منتخبه سنين، فاز بكأس الخليج وسجل أهداف حاسمة.","الوحدة","إماراتي"]},{"n":"علي مبخوت","h":["مهاجم طويل، هداف تاريخي لمنتخبه ولعب كأس آسيا كذا مرة.","الجزيرة","إماراتي"]},{"n":"يونس محمود","h":["مهاجم قوي، قاد منتخبه للقب كأس آسيا ٢٠٠٧ وسجل في النهائي.","العراق","عراقي"]},{"n":"عبد الرزاق حمد الله","h":["مهاجم بيسجل بالراس والشمال، كان هداف الدوري في السعودية وقطر.","النصر","مغربي"]},{"n":"بافيتمبي جوميز","h":["مهاجم فرنسي لعب في الخليج سنين وسجل أهداف كتير، وفاز بدوري أبطال آسيا.","الهلال","فرنسي"]},{"n":"أشرف بن شرقي","h":["جناح مهاري بيلعب على الشمال، فاز بالدوري والكأس مع فريقه المصري.","الزمالك","مغربي"]},{"n":"فرجاني ساسي","h":["لاعب وسط بيسدد الكرات الثابتة، فاز بالدوري والكأس مع فريقه المصري ولعب كأس العالم ٢٠١٨.","الزمالك","تونسي"]},{"n":"علي معلول","h":["ظهير أيسر بيهاجم كتير ويصنع أهداف، فاز بدوري أبطال أفريقيا كذا مرة.","الأهلي","تونسي"]},{"n":"وليد أزارو","h":["مهاجم بيسجل بالراس، كان هداف فريقه المصري في الدوري ودوري الأبطال.","الأهلي","مغربي"]},{"n":"حسام غالي","h":["لاعب وسط قائد، لعب في إنجلترا وهولندا وفاز بالدوري المصري ودوري أبطال أفريقيا.","الأهلي","مصري"]}]}};
 
 /* ==========================================================================
@@ -2330,7 +2417,7 @@ const GAMES = {
     },
     id: 'proverb',
     name: 'كمّل المثل',
-    icon: '💬',
+    icon: 'ك',
     cls: 'g1',
     cat: 'ألعاب الذكاء والمعلومات',
     min: 2, max: 8,
@@ -2360,7 +2447,7 @@ const GAMES = {
     },
     id: 'rather',
     name: 'لو خيروك',
-    icon: '🤔',
+    icon: 'ل',
     cls: 'g2',
     cat: 'ألعاب الذكاء والمعلومات',
     min: 2, max: 8,
@@ -2394,7 +2481,7 @@ const GAMES = {
     },
     id: 'wink',
     name: 'غمازة',
-    icon: '🕵️',
+    icon: 'غ',
     cls: 'g3',
     cat: 'ألعاب الخداع والأدوار السرية',
     min: 4, max: 8,
@@ -2426,7 +2513,7 @@ const GAMES = {
     },
     id: 'act',
     name: 'تمثيل',
-    icon: '🎭',
+    icon: 'ت',
     cls: 'g4',
     cat: 'ألعاب التمثيل والضحك',
     min: 2, max: 12,
@@ -2449,13 +2536,13 @@ const GAMES = {
       turn: ['المؤقت دقيقة واحدة وبيبدأ لوحده أول الدور.',
         'اللي في الكرسي لازم يجاوب من غير ما ينطق «أيوة» ولا «لأ» ولا يهزّ راسه.',
         'أول ما يحصل كده، اللي سأل السؤال بيدوس على اسمه في «مين اللي وقّعه؟» والدور يخلص.'],
-      scoring: 'صمد الدقيقة كلها → ٣ نقاط للكرسي. اللي وقّعه بسؤاله → نقطة واحدة له.',
+      scoring: 'صمد الدقيقة كلها = ٣ نقاط للكرسي. اللي وقّعه بسؤاله = نقطة واحدة له.',
       end: 'جولة واحدة لكل لاعب، وبعدها اللي معاه أكتر نقاط يكسب.',
       example: 'لو ٤ لاعبين وكل واحد قعد مرة: واحد صمد خد ٣ نقاط، وواحد اتوقّع خد السائل نقطة واحدة.',
     },
     id: 'yesno',
     name: 'متقولش أيوة ولا لأ',
-    icon: '🙅',
+    icon: 'م',
     cls: 'g1',
     cat: 'ألعاب المجموعات والتحديات العائلية',
     min: 2, max: 8,
@@ -2486,7 +2573,7 @@ const GAMES = {
     },
     id: 'whoami',
     name: 'مين أنا؟',
-    icon: '❓',
+    icon: 'م',
     cls: 'g3',
     cat: 'ألعاب المجموعات والتحديات العائلية',
     min: 2, max: 8,
@@ -2517,7 +2604,7 @@ const GAMES = {
     },
     id: 'twotruths',
     name: 'حقيقتين وكذبة',
-    icon: '🤥',
+    icon: 'ح',
     cls: 'g2',
     cat: 'ألعاب المجموعات والتحديات العائلية',
     min: 2, max: 8,
@@ -2551,7 +2638,7 @@ const GAMES = {
     },
     id: 'mafia',
     name: 'مافيا',
-    icon: '🌙',
+    icon: 'م',
     cls: 'g3',
     cat: 'ألعاب الخداع والأدوار السرية',
     min: 3, max: 12,
@@ -2591,7 +2678,7 @@ const GAMES = {
     },
     id: 'myside',
     name: 'اقف في صفي',
-    icon: '🧍',
+    icon: 'ا',
     cls: 'g3',
     cat: 'ألعاب الذكاء والمعلومات',
     min: 2, max: 2,
@@ -2621,7 +2708,7 @@ const GAMES = {
     },
     id: 'shayeb',
     name: 'الشايب',
-    icon: '👑',
+    icon: 'ش',
     cls: 'g1',
     cat: 'ألعاب الكوتشينة المصرية',
     min: 2, max: 6,
@@ -2652,7 +2739,7 @@ const GAMES = {
     },
     id: 'basra',
     name: 'البصرة المصرية',
-    icon: '🃏',
+    icon: 'ب',
     cls: 'g2',
     cat: 'ألعاب الكوتشينة المصرية',
     min: 2, max: 4,
@@ -2687,7 +2774,7 @@ const GAMES = {
     },
     id: 'estimation',
     name: 'استيميشن',
-    icon: '🔮',
+    icon: 'ا',
     cls: 'g1',
     cat: 'ألعاب الكوتشينة المصرية',
     min: 4, max: 4,
@@ -2708,7 +2795,7 @@ const GAMES = {
   raes: {
     id: 'raes',
     name: 'الرئيس',
-    icon: '👑',
+    icon: 'ر',
     cls: 'g2',
     cat: 'ألعاب الكوتشينة المصرية',
     min: 2, max: 4,
@@ -2737,7 +2824,7 @@ const GAMES = {
   hokm: {
     id: 'hokm',
     name: 'الحكم',
-    icon: '⚖️',
+    icon: 'ح',
     cls: 'g1',
     cat: 'ألعاب الكوتشينة المصرية',
     min: 4, max: 4,
@@ -2768,7 +2855,7 @@ const GAMES = {
   tarneeb41: {
     id: 'tarneeb41',
     name: 'طرنيب ٤١',
-    icon: '🎯',
+    icon: 'ط',
     cls: 'g2',
     cat: 'ألعاب الكوتشينة المصرية',
     min: 4, max: 4,
@@ -2822,7 +2909,7 @@ const GAMES = {
     },
     id: 'autobis',
     name: 'أتوبيس كومبليت',
-    icon: '🚌',
+    icon: 'أ',
     cls: 'g3',
     cat: 'ألعاب الذكاء والمعلومات',
     min: 2, max: 6,
@@ -2863,7 +2950,7 @@ const GAMES = {
     },
     id: 'who',
     name: 'مين اللاعب؟',
-    icon: '⚽',
+    icon: 'م',
     cls: 'g3',
     cat: 'ألعاب الذكاء والمعلومات',
     min: 3, max: 8,
@@ -2884,7 +2971,7 @@ const GAMES = {
     guide: {
       goal: 'تبني أقوى تشكيلة بمزاد على اللاعيبة، ومجموع تقييمات تشكيلتك هو اللي بيحدد الفايز.',
       players: 'من ٢ لـ ٦ لاعبين، وكل واحد بميزانية ١٠٠ مليون.',
-      dealIcon: '🃏',
+      dealIcon: '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-card" xlink:href="#i-card"/></svg>',
       deal: 'الكروت بتطلع واحد واحد: كل كارت لاعب بالاسم والنادي والمركز والتقييم، ومعاكم وقت محدود لكل كارت — بيتقل حسب الصعوبة.',
       turn: ['الكل بيزايد على الكارت في نفس الوقت، واللي زايد أكتر لما الوقت يخلص هو اللي بياخد الكارت ويدفع تمنه من ميزانيته.',
         'الباقيين اللي ما كسبوش المزايدة بياخدوا لاعب خفي ببلاش في نفس المركز، وتقييمه بيتكشف بعد المزايدة. ولو محدش زايد على الكارت خالص، الكارت بيطلع من غير بيع ومحدش بياخد حاجة، والمركز بتاعه بيفضل فاضي.'],
@@ -2894,7 +2981,7 @@ const GAMES = {
     },
     id: 'auction',
     name: 'المزاد',
-    icon: '🔨',
+    icon: 'م',
     cls: 'g1',
     cat: 'ألعاب المجموعات والتحديات العائلية',
     min: 2, max: 6,
@@ -2931,7 +3018,7 @@ const GAMES = {
     },
     id: 'imposter',
     name: 'إمبوستر',
-    icon: '🕵️‍♂️',
+    icon: 'إ',
     cls: 'g3',
     cat: 'ألعاب الخداع والأدوار السرية',
     min: 3, max: 8,
@@ -2963,7 +3050,7 @@ const GAMES = {
     },
     id: 'kataflam',
     name: 'كاتافلام',
-    icon: '🎬',
+    icon: 'ك',
     cls: 'g2',
     cat: 'ألعاب الذكاء والمعلومات',
     min: 2, max: 8,
@@ -2983,11 +3070,11 @@ const GAMES = {
 };
 
 const COMING_SOON = [
-  { name: 'تريكس', icon: '🎴' },
-  { name: 'تريكس كومبلكس', icon: '🧩' },
-  { name: '٤٠٠', icon: '💯' },
-  { name: 'الليخة', icon: '🌀' },
-  { name: 'كوت بو', icon: '🥅' }
+  { name: 'تريكس', icon: 'ت' },
+  { name: 'تريكس كومبلكس', icon: 'ت' },
+  { name: '٤٠٠', icon: '٤' },
+  { name: 'الليخة', icon: 'ل' },
+  { name: 'كوت بو', icon: 'ك' }
 ];
 
 
@@ -3075,13 +3162,34 @@ function fmtDate(ts) {
   } catch (e) { return ''; }
 }
 
-const AVATARS = ['🦊', '🐼', '🦁', '🐨', '🐯', '🐸', '🦄', '🐙', '🐝', '🐳', '🦉', '🐞'];
-
+/* شكل اللاعب بقى حرف أول اسمه في دايرة ملوّنة — مفيش إيموجي خالص،
+   لأن موبايلات قديمة بترسم الإيموجي مربع فاضي. اللون بيتحدد من الاسم. */
+const AV_TONES = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'];
 function avatarFor(name) {
   const s = String(name || '');
   let h = 0;
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
-  return AVATARS[h % AVATARS.length];
+  return AV_TONES[h % AV_TONES.length];
+}
+/* أول حرف من الاسم — بنتخطى المسافات والرموز */
+function avLetter(name) {
+  const n = String(name || (ST.profile && ST.profile.name) || '').trim();
+  const ch = Array.from(n).find(c => /[\u0600-\u06FFA-Za-z0-9]/.test(c));
+  return ch || '؟';
+}
+/* اللون: أي شكل قديم محفوظ (إيموجي من نسخة قديمة) بيتحوّل للون من الاسم */
+function avTone(av, name) {
+  const a = String(av || '').trim();
+  return /^c[1-6]$/.test(a) ? a : avatarFor(name);
+}
+
+/* ============================ الأيقونات ============================
+   مفيش إيموجي في اللعبة كلها: موبايلات قديمة بترسم الإيموجي مربع فاضي.
+   كل رمز بقى SVG مرسوم هنا، وبيلوّن نفسه بلون النص (currentColor). */
+/* أيقونة من سبريت SVG اللي في الصفحة (مفيش إيموجي في اللعبة) */
+function ico(name, cls) {
+  const n = String(name || 'dot');
+  return '<svg class="ico' + (cls ? ' ' + cls : '') + '" aria-hidden="true" focusable="false"><use href="#i-' + n + '" xlink:href="#i-' + n + '"/></svg>';
 }
 
 function vibrate(ms) {
@@ -3099,6 +3207,23 @@ window.addEventListener('unhandledrejection', (ev) => {
     }
   } catch (e) { }
 });
+
+/* أي طبقة فوق الصفحة (مودال أو شاشة «مرر الجهاز» أو أي أوفرلي) بتغطي شريط
+   التوست اللي في التخطيط — فأي رسالة رفض كانت بتختفي وراها وتبان كأن مفيش
+   رد فعل. بنرفع الشريط فوق أي طبقة مفتوحة. */
+function anyOverlayOpen() {
+  try {
+    if (document.querySelector && document.querySelector('.modal-host.open')) return true;
+    const list = document.querySelectorAll ? document.querySelectorAll('.pass-screen, .overlay-open, #gate') : [];
+    for (let i = 0; i < (list.length || 0); i++) {
+      const n = list[i];
+      if (!n) continue;
+      const cs = (typeof getComputedStyle === 'function') ? getComputedStyle(n) : null;
+      if (cs && cs.display && cs.display !== 'none') return true;
+    }
+  } catch (e) { }
+  return false;
+}
 
 function toast(msg, type) {
   /* رسايل السيرفر والصلاحيات دي تفاصيل داخلية — مش بنورّيها للاعب */
@@ -3124,7 +3249,7 @@ function toast(msg, type) {
      رفض جوه مودال (اسم مكرر مثلًا) كانت بتختفي ورا المودال وتبان كأن مفيش رد فعل.
      لما مودال يكون مفتوح بنرفع شريط التوست فوقه. */
   try {
-    const modalOpen = !!(document.querySelector && document.querySelector('.modal-host.open'));
+    const modalOpen = !!anyOverlayOpen();
     if (host && host.classList) host.classList.toggle('toast-over', modalOpen);
   } catch (e) { }
   const t = el(`<div class="toast ${type || ''}">${esc(msg)}</div>`);
@@ -3156,19 +3281,20 @@ function confirmBox(title, text, okLabel, danger) {
 
 /* شكل اللاعب: حيوانات جاهزة (بتظهر للجميع في الغرفة)، أو صورة من المعرض
    بتتخزن على الجهاز ده بس — خانة الصورة في القواعد محدودة بـ٨ حروف. */
-const AVATAR_CHOICES = ['🦉', '🦊', '🐼', '🦁', '🐯', '🐸', '🐨', '🐧', '🦄', '🐙', '🐝', '🐬'];
+const AVATAR_CHOICES = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'];
 function avatarPickBox(current) {
   return new Promise(resolve => {
     const host = $('#modal-host');
     const cur = current || '';
+    const curTone = avTone(cur, ST.profile.name);
     $('#modal-box').innerHTML = `
       <h3>اختار شكلك</h3>
       <div class="tiny muted mt-8">الشكل ده بيظهر لأصحابك في الغرفة.</div>
       <div class="row wrap mt-12" style="gap:8px;justify-content:center">
-        ${AVATAR_CHOICES.map(a => `<button class="avatar av-pick${a === cur ? ' on' : ''}" data-av="${a}" style="width:56px;height:56px;font-size:26px;cursor:pointer;${a === cur ? 'border:2px solid var(--mint,#5cc9a7)' : ''}">${a}</button>`).join('')}
+        ${AVATAR_CHOICES.map(a => `<button class="av-pick${a === curTone ? ' on' : ''}" data-av="${a}" style="width:56px;height:56px;padding:0;cursor:pointer;border-radius:50%;background:none;${a === curTone ? 'box-shadow:0 0 0 3px var(--mint,#5cc9a7)' : ''}">${avatarHTML({ avatar: a, name: ST.profile.name })}</button>`).join('')}
       </div>
       <label class="btn btn-ghost btn-block mt-12" style="position:relative;overflow:hidden">
-        📷 صورة من المعرض
+        <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-camera" xlink:href="#i-camera"/></svg> صورة من المعرض
         <input type="file" accept="image/*" id="av-file" style="position:absolute;inset:0;opacity:0;width:100%">
       </label>
       <div class="modal-actions">
@@ -3214,12 +3340,14 @@ function avatarPickBox(current) {
 /* صورة اللاعب في الغرف: بتتخزن مصغّرة في نود اللاعب نفسه (خانة photo)
    عشان كل اللاعبين يشوفوها من غير أي ملفات على التخزين */
 function avatarHTML(p) {
+  const name = (p && p.name) || (ST.profile && ST.profile.name) || '';
   const src = sgPhotoSrc(p && p.photo);
-  const fb = avFallback((p && p.avatar) || avatarFor(p && p.name), p && p.name);
+  const tone = avTone(p && p.avatar, name);
+  const letter = avLetter(name);
   if (src) {
-    return `<img src="${esc(src)}" alt="" data-fb="${esc(fb)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+    return `<img src="${esc(src)}" alt="" data-fb="${esc(letter)}" data-tone="${esc(tone)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
   }
-  return esc(fb);
+  return `<span class="avc ${tone}">${esc(letter)}</span>`;
 }
 
 /* بنبعت الصورة لنود اللاعب بعد ما ينضم — لو فايربيز رفض، بنقول للمستخدم
@@ -3254,19 +3382,10 @@ function sgPhotoSrc(p) {
   return '';
 }
 /* البديل: الحيوان لو موجود، وإلا أول حرف من الاسم */
-function avFallback(av, name) {
-  const a = (av || '').trim();
-  if (a && a.length <= 4) return a;
-  const n = (name || (ST.profile && ST.profile.name) || '').trim();
-  return n ? n.charAt(0) : '🦊';
-}
+/* البديل بقى حرف أول الاسم (مفيش إيموجي) */
+function avFallback(av, name) { return avLetter(name); }
 function avatarInner(av, photo, name) {
-  const src = sgPhotoSrc(photo || (ST.profile && ST.profile.photo) || '');
-  const fb = avFallback(av, name);
-  if (src) {
-    return `<img src="${esc(src)}" alt="" data-fb="${esc(fb)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
-  }
-  return esc(fb);
+  return avatarHTML({ avatar: av, photo: photo || ((ST.profile && ST.profile.photo) || ''), name: name || ((ST.profile && ST.profile.name) || '') });
 }
 /* لو الصورة فشلت تحمّل (لينك محجوب أو ملف بايظ): بنستبدلها بالبديل فورًا */
 document.addEventListener('error', e => {
@@ -3274,7 +3393,7 @@ document.addEventListener('error', e => {
   if (!t || !t.tagName || t.tagName !== 'IMG') return;
   if (!t.closest || !t.closest('.avatar')) return;
   const span = document.createElement('span');
-  span.textContent = t.getAttribute('data-fb') || '🦊';
+  span.textContent = t.getAttribute('data-fb') || '؟';
   try { t.replaceWith(span); } catch (err) { }
 }, true);
 
@@ -3293,7 +3412,7 @@ async function sgMigrateUid(newUid, oldUid) {
     if (cur && cur.name) return;   /* حسابه فيه بيانات أصلاً — مش بنكتب فوقها */
     await S.db.update({
       ['users/' + newUid + '/profile']: {
-        name: ST.profile.name || '', avatar: ST.profile.avatar || '🦊',
+        name: ST.profile.name || '', avatar: ST.profile.avatar || avatarFor(ST.profile.name),
         photo: ST.profile.photo || null, updatedAt: nowMs()
       },
       ['users/' + newUid + '/stats']: ST.stats
@@ -3463,7 +3582,7 @@ function defaultStats() {
 }
 
 if (!ST.stats) ST.stats = defaultStats();
-if (!ST.profile) ST.profile = { name: '', avatar: '🦊', createdAt: nowMs(), id: randomId('u_') };
+if (!ST.profile) ST.profile = { name: '', avatar: 'c1', createdAt: nowMs(), id: randomId('u_') };
 
 /* -------------------- تطبيع الأرقام والرموز في الإدخال --------------------
    الموبايل العربي بيكتب ٠١٢٣٤٥٦٧٨٩ أو ۰۱۲۳۴۵۶۷۸۹، والنظام لازم يفهمهم زي
@@ -3598,14 +3717,14 @@ function applySettings() {
 
 /* الإنجازات */
 const ACHIEVEMENTS = [
-  { id: 'first_match', name: 'أول مباراة', desc: 'لعبت أول مباراة', icon: '🎉', test: s => s.games >= 1 },
-  { id: 'first_win', name: 'أول فوز', desc: 'كسبت أول مباراة', icon: '🏆', test: s => s.wins >= 1 },
-  { id: 'ten_matches', name: '١٠ مباريات', desc: 'لعبت ١٠ مباريات', icon: '🎯', test: s => s.games >= 10 },
-  { id: 'fifty_matches', name: '٥٠ مباراة', desc: 'لعبت ٥٠ مباراة', icon: '👑', test: s => s.games >= 50 },
-  { id: 'all_games', name: 'لعبة من كل نوع', desc: 'لعبت ٣ ألعاب مختلفة على الأقل', icon: '🎲', test: s => Object.keys(s.perGame || {}).length >= 3 },
-  { id: 'streak_3', name: '٣ فوز ورا بعض', desc: 'كسبت ٣ مرات متتالية', icon: '🔥', test: s => (s.bestStreak || 0) >= 3 },
-  { id: 'big_table', name: 'طاولة كبيرة', desc: 'لعبت مع ٦ لاعبين', icon: '👨‍👩‍👧‍👦', test: s => (s.maxPlayers || 0) >= 6 },
-  { id: 'points_100', name: '١٠٠ نقطة', desc: 'جمعت ١٠٠ نقطة في كل الألعاب', icon: '⭐', test: s => s.points >= 100 }
+  { id: 'first_match', name: 'أول مباراة', desc: 'لعبت أول مباراة', icon: 'star', test: s => s.games >= 1 },
+  { id: 'first_win', name: 'أول فوز', desc: 'كسبت أول مباراة', icon: 'trophy', test: s => s.wins >= 1 },
+  { id: 'ten_matches', name: '١٠ مباريات', desc: 'لعبت ١٠ مباريات', icon: 'target', test: s => s.games >= 10 },
+  { id: 'fifty_matches', name: '٥٠ مباراة', desc: 'لعبت ٥٠ مباراة', icon: 'crown', test: s => s.games >= 50 },
+  { id: 'all_games', name: 'لعبة من كل نوع', desc: 'لعبت ٣ ألعاب مختلفة على الأقل', icon: 'card', test: s => Object.keys(s.perGame || {}).length >= 3 },
+  { id: 'streak_3', name: '٣ فوز ورا بعض', desc: 'كسبت ٣ مرات متتالية', icon: 'zap', test: s => (s.bestStreak || 0) >= 3 },
+  { id: 'big_table', name: 'طاولة كبيرة', desc: 'لعبت مع ٦ لاعبين', icon: 'users', test: s => (s.maxPlayers || 0) >= 6 },
+  { id: 'points_100', name: '١٠٠ نقطة', desc: 'جمعت ١٠٠ نقطة في كل الألعاب', icon: 'star', test: s => s.points >= 100 }
 ];
 
 function refreshAchievements() {
@@ -3923,7 +4042,7 @@ function renderHome() {
     <div class="hero">
       <div class="row-between">
         <div>
-          <h2>أهلًا ${esc(p.name || 'يا صاحبي')} 👋</h2>
+          <h2>أهلًا ${esc(p.name || 'يا صاحبي')} <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-wave" xlink:href="#i-wave"/></svg></h2>
           <p>اللعب أحلى لما نكون مع بعض</p>
         </div>
         <div class="avatar lg" style="background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.5);overflow:hidden">${avatarInner(p.avatar)}</div>
@@ -3952,10 +4071,10 @@ function renderHome() {
 
     <div class="mt-16" style="display:grid;gap:10px">
       <button class="btn btn-primary btn-lg btn-block" data-act="create">
-        <span style="font-size:22px">✨</span> اعمل غرفة جديدة
+        <span style="font-size:22px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-star" xlink:href="#i-star"/></svg></span> اعمل غرفة جديدة
       </button>
       <button class="btn btn-ghost btn-lg btn-block" data-act="join">
-        <span style="font-size:20px">🔑</span> انضم بكود غرفة
+        <span style="font-size:20px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-key" xlink:href="#i-key"/></svg></span> انضم بكود غرفة
       </button>
     </div>
 
@@ -3973,7 +4092,7 @@ function renderHome() {
       <button class="link" data-act="history">السجل</button>
     </div>
     <div class="list-row">
-      <div class="avatar">${esc((GAMES[last.gameId] || {}).icon || '🎮')}</div>
+      <div class="avatar">${esc((GAMES[last.gameId] || {}).icon || '؟')}</div>
       <div class="lr-main">
         <div class="lr-title">${esc(last.gameName)}</div>
         <div class="lr-sub">${fmtDate(last.at)} · ${playersLabel(last.playerCount)}</div>
@@ -3981,7 +4100,7 @@ function renderHome() {
       <span class="chip ${last.result === 'win' ? 'mint' : 'gray'}">${last.result === 'win' ? 'فوز' : last.result === 'tie' ? 'تعادل' : 'خسارة'}</span>
     </div>` : `
     <div class="mt-24 empty">
-      <div class="em-ico">🎈</div>
+      <div class="em-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-star" xlink:href="#i-star"/></svg></div>
       لسه مفيش مباريات. يلا نبدأ أول واحدة!
     </div>`}
 
@@ -4024,7 +4143,7 @@ function gameCardHTML(g) {
       <span class="gc-ico">${g.icon}</span>
       <h4>${esc(g.name)}</h4>
       <span class="gc-meta"><bdi>${esc(g.duration)}</bdi></span>
-      ${g.mode === 'online' ? '<span class="gc-mode">🌐 أونلاين بس</span>' : ''}
+      ${g.mode === 'online' ? '<span class="gc-mode"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-globe" xlink:href="#i-globe"/></svg> أونلاين بس</span>' : ''}
     </button>`;
 }
 
@@ -4036,12 +4155,12 @@ function renderConnPill() {
     host.innerHTML = `<div class="banner ok"><span class="conn-dot"></span> متصل — تقدر تلعب مع ناس على أجهزة تانية</div>`;
   } else if (st === 'connecting') {
     host.innerHTML = `<div class="banner warn">
-      <span>📡</span>
+      <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-signal" xlink:href="#i-signal"/></svg></span>
       <div>بنوصل للسيرفر... الغرف الأونلاين هتفتح أول ما نوصل. تقدر تلعب على الجهاز ده دلوقتي.</div>
     </div>`;
   } else {
     host.innerHTML = `<div class="banner warn">
-      <span>⚠️</span>
+      <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-alert" xlink:href="#i-alert"/></svg></span>
       <div>من غير إنترنت دلوقتي، فبتلعب على الجهاز ده لوحده.${S.db && S.db.reason === 'no-anon' ? ' (لتفعيل اللعب الأونلاين: فعّل الدخول المجهول Anonymous في Firebase)' : ''}</div>
     </div>`;
   }
@@ -4052,9 +4171,9 @@ function renderConnPill() {
 /* الألعاب المستهدفة بالترتيب. أي لعبة تتعمل وتدخل GAMES بتشيل نفسها
    من قسم «قريبًا» لوحدها، ومفيش أي لعبة هنا مش في القايمة دي. */
 const TARGET_GAMES = [
-  { id: 'yesno', name: 'متقولش أيوة ولا لأ', icon: '🙅' },
-  { id: 'act', name: 'تمثيل', icon: '🎭' },
-  { id: 'myside', name: 'اقف في صفي', icon: '🧍' }
+  { id: 'yesno', name: 'متقولش أيوة ولا لأ', icon: 'م' },
+  { id: 'act', name: 'تمثيل', icon: 'ت' },
+  { id: 'myside', name: 'اقف في صفي', icon: 'ا' }
 ];
 function comingSoonList() { return TARGET_GAMES.filter(g => !GAMES[g.id]); }
 
@@ -4066,7 +4185,7 @@ function renderLibrary() {
     (byCat[g.cat] = byCat[g.cat] || []).push(g);
   });
   node.innerHTML = `
-    <div class="banner info"><span>🎲</span><div>دلوقتي فيه ${arD(GAME_ORDER.length)} ${GAME_ORDER.length === 1 ? 'لعبة جاهزة' : 'لعبة جاهزة'} للعب فعلًا.</div></div>
+    <div class="banner info"><span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-card" xlink:href="#i-card"/></svg></span><div>دلوقتي فيه ${arD(GAME_ORDER.length)} ${GAME_ORDER.length === 1 ? 'لعبة جاهزة' : 'لعبة جاهزة'} للعب فعلًا.</div></div>
     ${Object.keys(byCat).map(cat => `
       <div class="section-title"><h3>${esc(cat)}</h3></div>
       <div class="game-grid">${byCat[cat].map(gameCardHTML).join('')}</div>
@@ -4076,7 +4195,7 @@ function renderLibrary() {
       ${comingSoonList().map(g => `<div class="game-card soon">
         <div class="gc-ico" style="opacity:.55">${g.icon}</div>
         <div class="gc-name" style="opacity:.7">${esc(g.name)}</div>
-        ${g.mode === 'online' ? '<span class="gc-mode">🌐 أونلاين بس</span>' : ''}
+        ${g.mode === 'online' ? '<span class="gc-mode"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-globe" xlink:href="#i-globe"/></svg> أونلاين بس</span>' : ''}
         <span class="chip gray">قريبًا</span>
       </div>`).join('')}
     </div>` : ''}
@@ -4143,16 +4262,16 @@ function guideHTML(g) {
   /* ألعاب الأسئلة مالها توزيع ولا ورق، فالعنوان والأيقونة بيتغيروا */
   const qGame = (g.id === 'proverb' || g.id === 'rather');
   return `<div class="guide">
-    ${row('🎯', 'الهدف', esc(gd.goal || g.short || ''))}
-    ${row('👥', 'عدد اللاعبين', esc(gd.players || ''))}
-    ${gd.deal ? (qGame ? row('❓', 'الأسئلة', esc(gd.deal)) : row(gd.dealIcon || '🃏', 'التوزيع', esc(gd.deal))) : ''}
-    ${row('🔁', 'الدور بيمشي إزاي', turn)}
-    ${gd.take ? row('🤏', 'إزاي تاخد أو تنزل', esc(gd.take)) : ''}
-    ${exTxt ? row('💡', 'مثال', esc(exTxt)) : ''}
-    ${gd.difficulty ? row('🎚️', 'الصعوبة', esc(gd.difficulty)) : ''}
-    ${row('🧮', 'النقاط', esc(gd.scoring || ''))}
-    ${gd.end ? row('🏁', 'الجولة والمباراة بتخلص إمتى', esc(gd.end)) : ''}
-    ${(() => { const setLine = guideSettingsLine(g); return setLine ? row('⚙️', 'إعدادات الغرفة', esc(setLine)) : ''; })()}
+    ${row('<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-target" xlink:href="#i-target"/></svg>', 'الهدف', esc(gd.goal || g.short || ''))}
+    ${row('<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-users" xlink:href="#i-users"/></svg>', 'عدد اللاعبين', esc(gd.players || ''))}
+    ${gd.deal ? (qGame ? row('<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-question" xlink:href="#i-question"/></svg>', 'الأسئلة', esc(gd.deal)) : row(gd.dealIcon || '؟', 'التوزيع', esc(gd.deal))) : ''}
+    ${row('<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-refresh" xlink:href="#i-refresh"/></svg>', 'الدور بيمشي إزاي', turn)}
+    ${gd.take ? row('<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pinch" xlink:href="#i-pinch"/></svg>', 'إزاي تاخد أو تنزل', esc(gd.take)) : ''}
+    ${exTxt ? row('<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-bulb" xlink:href="#i-bulb"/></svg>', 'مثال', esc(exTxt)) : ''}
+    ${gd.difficulty ? row('<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-slider" xlink:href="#i-slider"/></svg>', 'الصعوبة', esc(gd.difficulty)) : ''}
+    ${row('<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-calc" xlink:href="#i-calc"/></svg>', 'النقاط', esc(gd.scoring || ''))}
+    ${gd.end ? row('<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-flag" xlink:href="#i-flag"/></svg>', 'الجولة والمباراة بتخلص إمتى', esc(gd.end)) : ''}
+    ${(() => { const setLine = guideSettingsLine(g); return setLine ? row('<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-gear" xlink:href="#i-gear"/></svg>', 'إعدادات الغرفة', esc(setLine)) : ''; })()}
   </div>`;
 }
 
@@ -4165,7 +4284,7 @@ function showGuide(gid) {
   $('#modal-box').innerHTML = `
     <div class="guide-head">
       <h3>${esc(g.name)} — إزاي نلعب</h3>
-      <button class="guide-x" data-act="ok" aria-label="إغلاق">✕</button>
+      <button class="guide-x" data-act="ok" aria-label="إغلاق"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-x" xlink:href="#i-x"/></svg></button>
     </div>
     <div class="guide-body">${guideHTML(g)}</div>
     <div class="guide-foot"><div class="modal-actions"><button class="btn btn-primary" data-act="ok">تمام</button></div></div>`;
@@ -4186,8 +4305,8 @@ function renderDetails() {
       <h2>${esc(g.name)}</h2>
       <p class="muted small">${esc(g.short)}</p>
       <div class="row center wrap" style="justify-content:center;gap:8px">
-        <span class="chip">👥 <bdi>${rangeAr(g.min, g.max)}</bdi> لاعبين</span>
-        <span class="chip mint">⏱️ <bdi>${esc(g.duration)}</bdi></span>
+        <span class="chip"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-users" xlink:href="#i-users"/></svg> <bdi>${rangeAr(g.min, g.max)}</bdi> لاعبين</span>
+        <span class="chip mint"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock" xlink:href="#i-clock"/></svg> <bdi>${esc(g.duration)}</bdi></span>
       </div>
     </div>
 
@@ -4199,7 +4318,7 @@ function renderDetails() {
     <div style="display:grid;gap:10px">
       <button class="btn btn-primary btn-lg btn-block" data-act="room">اعمل غرفة باللعبة دي</button>
       ${isOnlineOnly(g.id)
-      ? `<div class="mode-note"><span>🌐</span><div>اللعبة دي أونلاين بس — كل واحد بيلعب على تليفونه في نفس الوقت، فمش بتنفع على جهاز واحد بالتمرير.</div></div>`
+      ? `<div class="mode-note"><span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-globe" xlink:href="#i-globe"/></svg></span><div>اللعبة دي أونلاين بس — كل واحد بيلعب على تليفونه في نفس الوقت، فمش بتنفع على جهاز واحد بالتمرير.</div></div>`
       : `<button class="btn btn-mint btn-lg btn-block" data-act="local">العب على الجهاز ده</button>`}
     </div>
     <div class="mt-16 center tiny muted">${isOnlineOnly(g.id) ? 'اللعب على جهاز واحد متاح في الشايب بس.'
@@ -4241,6 +4360,9 @@ function renderCreate() {
     createDraft.gameId = (wanted && gameList.includes(wanted)) ? wanted : gameList[0];
   }
   const g = GAMES[createDraft.gameId];
+  /* عدد اللاعبين المتوقع بيتظبط على حدود اللعبة المختارة لحظة اختيارها.
+     قبل كده كان بيفضل رقم قديم من لعبة تانية (طرنيب ٤١ طلع «١ من ٣ لاعبين»). */
+  createDraft.playerCount = Math.min(Math.max(Number(createDraft.playerCount) || g.min, g.min), g.max);
   const maxP = g.max;
   /* البانر لازم يقول الحقيقة: «غرفة أونلاين» على باك-إند محلي = غرفة على الجهاز
      ده بس، من غير كود يتبعت ولا حد يقدر يدخلها. بنقولها ونقفل الزرار. */
@@ -4248,15 +4370,17 @@ function renderCreate() {
   const onlineBlocked = mode === 'online' && (S.backendKind !== 'firebase' || netDown);
   const bannerHTML = onlineBlocked
     ? `<div class="banner warn">
-      <span>📡</span>
+      <span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-signal" xlink:href="#i-signal"/></svg></span>
       <div>${netDown
         ? 'النت واقف دلوقتي، والغرف الأونلاين محتاجة نت. هنحاول نوصل أول ما النت يرجع — في الوقت ده تقدر تلعب على الجهاز ده.'
-        : 'مش متوصلين بالسيرفر دلوقتي، فالغرف الأونلاين مقفولة. بنحاول نوصل تاني — في الوقت ده تقدر تلعب على الجهاز ده.'}
+        : ((S.db && S.db.reason === 'busy')
+          ? 'السيرفر مشغول دلوقتي (عدد الاتصالات عدّى حد الخطة)، فالغرف الأونلاين مقفولة مؤقتًا. بنحاول نوصل تاني لوحدنا — في الوقت ده تقدر تلعب على الجهاز ده.'
+          : 'مش متوصلين بالسيرفر دلوقتي، فالغرف الأونلاين مقفولة. بنحاول نوصل تاني — في الوقت ده تقدر تلعب على الجهاز ده.')}
         <div class="mt-8"><button class="btn btn-sm" data-act="retry-conn">جرّب الاتصال تاني</button></div>
       </div>
     </div>`
     : `<div class="banner ${mode === 'online' ? 'info' : 'ok'}">
-      <span>${mode === 'online' ? '🌐' : '📱'}</span>
+      <span>${mode === 'online' ? '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-globe" xlink:href="#i-globe"/></svg>' : '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-phone" xlink:href="#i-phone"/></svg>'}</span>
       <div>${mode === 'online'
       ? 'غرفة أونلاين: هيتعمل كود تبعته لأصحابك، وكل واحد يفتح اللعبة على جهازه.'
       : (g.min === g.max
@@ -4394,7 +4518,7 @@ function renderJoin() {
   const node = $('#screen-join');
   const prefill = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
   node.innerHTML = `
-    <div class="banner info"><span>🔑</span><div>اكتب كود الغرفة اللي صاحبك بعته (٦ حروف/أرقام).</div></div>
+    <div class="banner info"><span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-key" xlink:href="#i-key"/></svg></span><div>اكتب كود الغرفة اللي صاحبك بعته (٦ حروف/أرقام).</div></div>
     <div class="field">
       <label>كود الغرفة</label>
       <input class="input code" id="join-code" maxlength="6" inputmode="text" autocapitalize="characters"
@@ -4402,7 +4526,7 @@ function renderJoin() {
     </div>
     <button class="btn btn-primary btn-lg btn-block" data-act="join">دخول الغرفة</button>
     <div class="mt-16 empty">
-      <div class="em-ico">💡</div>
+      <div class="em-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-bulb" xlink:href="#i-bulb"/></svg></div>
       لو صاحبك عملك دعوة بلينك، افتح اللينك وهتلاقي الكود متكتوب لوحده.
     </div>
   `;
@@ -4528,7 +4652,7 @@ async function sgStartLink() {
     await S.db.set('links/' + code, {
       uid: S.db.uid, createdAt: now, exp,
       data: {
-        profile: { name: ST.profile.name || '', avatar: ST.profile.avatar || '🦊', photo: ST.profile.photo || null },
+        profile: { name: ST.profile.name || '', avatar: ST.profile.avatar || avatarFor(ST.profile.name), photo: ST.profile.photo || null },
         stats: sgStatsPayload()
       }
     });
@@ -4629,7 +4753,7 @@ async function sgClaimCode(raw) {
       await S.db.update({
         ['users/' + S.db.uid + '/profile']: {
           name: (d.profile && d.profile.name) || ST.profile.name || '',
-          avatar: (d.profile && d.profile.avatar) || ST.profile.avatar || '🦊',
+          avatar: (d.profile && d.profile.avatar) || ST.profile.avatar || avatarFor(ST.profile.name),
           photo: (d.profile && d.profile.photo) || ST.profile.photo || null,
           updatedAt: nowMs()
         },
@@ -4653,7 +4777,7 @@ function sgLocalTs() { return readLS(LS.localTs, 0) || 0; }
 function sgTouch() { writeLS(LS.localTs, nowMs()); }
 function sgMine() {
   return {
-    profile: { name: ST.profile.name || '', avatar: ST.profile.avatar || '🦊', photo: ST.profile.photo || null },
+    profile: { name: ST.profile.name || '', avatar: ST.profile.avatar || avatarFor(ST.profile.name), photo: ST.profile.photo || null },
     stats: sgStatsPayload()
   };
 }
@@ -4717,7 +4841,7 @@ function sgDiagHTML() {
   const rows = [
     'نسخة: ' + (typeof SG_BUILD === 'string' ? SG_BUILD : '—'),
     'كود الربط: ' + (SG_LINK && SG_LINK.code ? SG_LINK.code : 'مفيش'),
-    'آخر مزامنة: ' + (SG_DIAG.at ? sgClock(SG_DIAG.at) : '—') + (SG_DIAG.ok === true ? ' ✓' : (SG_DIAG.ok === false ? ' ✗ ' + (SG_DIAG.err || 'خطأ') : '')),
+    'آخر مزامنة: ' + (SG_DIAG.at ? sgClock(SG_DIAG.at) : '—') + (SG_DIAG.ok === true ? ' <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check" xlink:href="#i-check"/></svg>' : (SG_DIAG.ok === false ? ' <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-x" xlink:href="#i-x"/></svg> ' + (SG_DIAG.err || 'خطأ') : '')),
     'نود السيرفر: ' + (n.has ? 'موجود' : (SG_DIAG.node ? 'مش موجود' : 'لسه ما اتقراش')),
     n.has ? 'gdata (الحساب): صورة ' + n.gPhoto + ' حرف · وقت ' + sgClock(n.gAt) : '',
     n.has ? 'data (البرنامج): صورة ' + n.dPhoto + ' حرف · وقت ' + sgClock(n.dAt) : '',
@@ -4917,17 +5041,17 @@ function renderProfile() {
     </div>
     ${ST.history.slice(0, 3).map(h => `
       <div class="list-row mb-8">
-        <div class="avatar">${esc((GAMES[h.gameId] || {}).icon || '🎮')}</div>
+        <div class="avatar">${esc((GAMES[h.gameId] || {}).icon || '؟')}</div>
         <div class="lr-main">
           <div class="lr-title">${esc(h.gameName)}</div>
           <div class="lr-sub">${fmtDate(h.at)}</div>
         </div>
         <span class="chip ${h.result === 'win' ? 'mint' : (h.result === 'tie' ? 'yellow' : 'gray')}">${h.result === 'win' ? 'فوز' : (h.result === 'tie' ? 'تعادل' : 'خسارة')}</span>
-      </div>`).join('') || `<div class="empty"><div class="em-ico">🎮</div>لسه مفيش مباريات</div>`}
+      </div>`).join('') || `<div class="empty"><div class="em-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-card" xlink:href="#i-card"/></svg></div>لسه مفيش مباريات</div>`}
 
     <div class="section-title"><h3>المزامنة</h3></div>
     ${(!linkLive() || SG_LINK_UI_OPEN) ? `<div class="card">
-      <div class="tiny muted">من البرنامج: اعمل كود → من كروم: اكتب الكود.</div>
+      <div class="tiny muted">من البرنامج: اعمل كود = من كروم: اكتب الكود.</div>
       ${SG_LINK_STALE ? `<div class="banner warn mt-8"><div>الربط القديم (كود ${esc(SG_LINK_STALE)}) مش موجود على السيرفر — اعمل كود جديد.</div></div>` : ''}
       <button class="btn btn-primary btn-block mt-12" data-act="link-start">اعمل كود من البرنامج</button>
       <div class="tiny muted mt-12">عندك كود؟ اكتبه هنا من كروم:</div>
@@ -4969,14 +5093,14 @@ function renderProfile() {
 function renderHistory() {
   const node = $('#screen-history');
   if (!ST.history.length) {
-    node.innerHTML = `<div class="empty"><div class="em-ico">📜</div>لسه مفيش مباريات مسجلة.<br>العب أول مباراة وهتلاقي نتيجتها هنا.</div>`;
+    node.innerHTML = `<div class="empty"><div class="em-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-scroll" xlink:href="#i-scroll"/></svg></div>لسه مفيش مباريات مسجلة.<br>العب أول مباراة وهتلاقي نتيجتها هنا.</div>`;
     return;
   }
   node.innerHTML = ST.history.map(h => `
     <div class="card mb-12">
       <div class="row-between">
         <div class="row">
-          <div class="avatar">${esc((GAMES[h.gameId] || {}).icon || '🎮')}</div>
+          <div class="avatar">${esc((GAMES[h.gameId] || {}).icon || '؟')}</div>
           <div>
             <div class="bold">${esc(h.gameName)}</div>
             <div class="tiny muted">${fmtDate(h.at)} · ${playersLabel(h.playerCount)}</div>
@@ -4986,7 +5110,7 @@ function renderHistory() {
       </div>
       <table class="score-table mt-12">
         ${h.all.map(p => `<tr>
-          <td>${esc(p.name)}${p.win ? ' 🏆' : ''}</td>
+          <td>${esc(p.name)}${p.win ? ' <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-trophy" xlink:href="#i-trophy"/></svg>' : ''}</td>
           <td class="num">${arD(p.score)}</td>
         </tr>`).join('')}
       </table>
@@ -4998,12 +5122,12 @@ function renderHistory() {
 function renderAchievements() {
   const node = $('#screen-achievements');
   node.innerHTML = `
-    <div class="banner info"><span>🏅</span><div>الإنجازات بتتفتح لوحدها وانت بتلعب، وبتتحفظ على جهازك.</div></div>
+    <div class="banner info"><span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-trophy" xlink:href="#i-trophy"/></svg></span><div>الإنجازات بتتفتح لوحدها وانت بتلعب، وبتتحفظ على جهازك.</div></div>
     <div class="ach-grid">
       ${ACHIEVEMENTS.map(a => {
     const got = !!ST.ach[a.id];
     return `<div class="ach ${got ? '' : 'locked'}">
-          <div class="ach-ico">${got ? a.icon : '🔒'}</div>
+          <div class="ach-ico">${got ? ico(a.icon, 'lg') : ico('lock', 'lg')}</div>
           <div class="ach-name">${esc(a.name)}</div>
           <div class="ach-desc">${esc(a.desc)}</div>
         </div>`;
@@ -5092,7 +5216,7 @@ function renderSettings() {
 function renderAbout() {
   $('#screen-about').innerHTML = `
     <div class="panel center">
-      <div style="font-size:46px">🍬</div>
+      <div style="font-size:46px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-star" xlink:href="#i-star"/></svg></div>
       <h2>اللعبة الحلوة</h2>
       <p class="muted small">اللعب أحلى لما نكون مع بعض</p>
       <p class="tiny muted mb-0">نسخة ${typeof SG_BUILD === 'string' ? SG_BUILD : '—'}</p>
@@ -5119,7 +5243,7 @@ function renderAbout() {
 function renderAboutDev() {
   $('#screen-aboutdev').innerHTML = `
     <div class="panel center">
-      <div class="avatar lg" style="margin:0 auto 10px;font-size:36px">🧑‍💻</div>
+      <div class="avatar lg" style="margin:0 auto 10px;font-size:36px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-laptop" xlink:href="#i-laptop"/></svg></div>
       <h2>Seif</h2>
       <p class="muted small">صاحب الفكرة والتصميم والمشروع</p>
     </div>
@@ -5151,7 +5275,7 @@ async function pushProfileToCloud() {
   try {
     await S.db.update({
       [`users/${S.db.uid}/profile`]: {
-        name: ST.profile.name || '', avatar: ST.profile.avatar || '🦊', updatedAt: nowMs(),
+        name: ST.profile.name || '', avatar: ST.profile.avatar || avatarFor(ST.profile.name), updatedAt: nowMs(),
         photo: ST.profile.photo || null
       },
       [`users/${S.db.uid}/stats`]: ST.stats
@@ -5367,7 +5491,7 @@ async function createRoom({ gameId, name, expected, mode, code: wantedCode }) {
     settings
   };
   const player = {
-    id: pid, name: ST.profile.name || 'لاعب', avatar: ST.profile.avatar || '🦊',
+    id: pid, name: ST.profile.name || 'لاعب', avatar: ST.profile.avatar || avatarFor(ST.profile.name),
     photo: ST.profile.photo || null,
     deviceUid: uid, seat: 0, out: false, cardCount: 0, score: 0, joinedAt: nowMs()
   };
@@ -5380,6 +5504,8 @@ async function createRoom({ gameId, name, expected, mode, code: wantedCode }) {
   S.localPlayers = [{ id: pid, name: player.name }];
   ST.lastRoom = { code, at: nowMs(), alive: true, kind: (S.db && S.db.mode) || S.backendKind || null };
   writeLS(LS.lastRoom, ST.lastRoom);
+  /* النبضة بتبدأ من هنا كمان: صاحب الغرفة مش داخل من مسار «انضم بكود» */
+  ensurePresence(code);
   return code;
 }
 
@@ -5447,7 +5573,7 @@ function renderResumeBanner() {
     banner.dataset.code = '__playing__';
     banner.dataset.on = '1';
     banner.classList.remove('hidden');
-    banner.innerHTML = `<span>🎮</span><div class="grow">مباراتك لسه شغالة — الوقت بيمشي عليك.</div>
+    banner.innerHTML = `<span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-card" xlink:href="#i-card"/></svg></span><div class="grow">مباراتك لسه شغالة — الوقت بيمشي عليك.</div>
       <button class="btn btn-sm btn-primary" id="resume-play-btn">ارجع للعبة</button>`;
     const rb = $('#resume-play-btn');
     if (rb) rb.onclick = () => { S.roomHold = false; show('play', { replace: true }); };
@@ -5465,7 +5591,7 @@ function renderResumeBanner() {
   banner.dataset.on = showIt ? '1' : '0';
   if (!showIt) { banner.classList.add('hidden'); banner.innerHTML = ''; return; }
   banner.classList.remove('hidden');
-  banner.innerHTML = `<span>🔄</span><div class="grow">فيه غرفة كنت فيها (${esc(code)}).</div>
+  banner.innerHTML = `<span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-refresh" xlink:href="#i-refresh"/></svg></span><div class="grow">فيه غرفة كنت فيها (${esc(code)}).</div>
     <button class="btn btn-sm btn-primary" id="resume-btn">ارجع</button>`;
   const btn = $('#resume-btn');
   if (btn) btn.onclick = async () => {
@@ -5488,14 +5614,28 @@ function renderResumeBanner() {
 
 /* ------------------------- الحضور والانقطاع ------------------------- */
 const AWAY_MS = 30000;
-/* كل جهاز بيكتب «آخر ظهور» كل ٨ ثواني، والباقي بيقروا منه مين غايب */
-function startPresence(code) {
+/* كل جهاز بيكتب «آخر ظهور» كل ٨ ثواني، والباقي بيقروا منه مين غايب.
+   مصدر واحد للنبضة: أي مسار بيدخّل لاعب في غرفة — «اعمل غرفة» أو «انضم بكود» —
+   بينده ensurePresence، والنداء التاني على نفس الغرفة مابيعملش مؤقت جديد.
+   (قبل كده النبضة كانت بتتنادى من مسار الانضمام بس، وصاحب الغرفة كان بيبان غايب.) */
+let presenceCode = null;
+function ensurePresence(code) {
+  if (!code || !S.db) return;
+  if (S.timer && presenceCode === code) return;
   if (S.timer) { clearInterval(S.timer); S.timer = null; }
+  presenceCode = code;
   const beat = () => {
-    if (!S.room || S.room.code !== code || !S.db) return;
+    if (!S.db) return;
+    /* بقى في غرفة تانية: النبضة بتقف بدل ما تكتب في غرفة مش بتاعته */
+    if (S.room && S.room.code !== code) return;
     /* بنسجّل الشاشة كمان: صاحب الدور اللي راح للرئيسية لسه متصل، فمحتاجين
        نعرف إنه مش على شاشة اللعب عشان الطرف التاني مايفضلش مستني. */
-    try { S.db.update({ [`rooms/${code}/devices/${S.db.uid}/lastSeen`]: nowMs(), [`rooms/${code}/devices/${S.db.uid}/screen`]: S.screen || null }); } catch (e) { }
+    const dev = (S.room && S.room.devices) ? S.room.devices[S.db.uid] : null;
+    const patch = { [`rooms/${code}/devices/${S.db.uid}/lastSeen`]: nowMs(), [`rooms/${code}/devices/${S.db.uid}/screen`]: S.screen || null };
+    /* «أونلاين = false» قديمة (جلسة سابقة بنفس الـuid) كانت بتخلّي اللاعب غايب
+       للأبد رغم إن النبضة شغالة، فبنصلّحها مع أول نبضة. */
+    if (dev && dev.online === false) patch[`rooms/${code}/devices/${S.db.uid}/online`] = true;
+    try { S.db.update(patch); } catch (e) { }
     /* الكود المخزّن بيفضل «طازج» طول ما الجهاز في الغرفة: عمر الـ٣ ساعات بيتحسب
        من آخر نشاط، مش من أول دخول، وإلا ماتش طويل كان بيتمسح كوده وهو شغال. */
     try {
@@ -5563,7 +5703,7 @@ async function abandonRound(tp) {
   next.abandonedName = (goneP && goneP.name) || playerNameAnywhere(tpId) || (tp && tp.name) || '';
   next.abandonedId = (goneP && goneP.id) || tpId || null;
   /* بيانات فايز/نتيجة من جولة قديمة ما تفضلش ظاهرة على شاشة «الجولة اتلغت»
-     (كان بيبان شيب «🎈 كسب: فلان» من ماتش سابق في نفس الغرفة) */
+     (كان بيبان شيب «<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-star" xlink:href="#i-star"/></svg> كسب: فلان» من ماتش سابق في نفس الغرفة) */
   delete next.last;
   delete next.roundResult;
   delete next.winnerIds;
@@ -5589,7 +5729,7 @@ function renderAwayBar(name, pid) {
     bar = document.createElement('div');
     bar.id = 'away-bar';
     bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:78px;z-index:60;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:16px;background:#fff7e6;border:1px solid #f3d9a4;box-shadow:0 6px 18px rgba(0,0,0,.12);font-size:14px';
-    bar.innerHTML = '<span>⏳</span><div class="ab-txt" style="flex:1"></div><button class="btn btn-ghost btn-sm" id="away-cancel">الغي الجولة</button>';
+    bar.innerHTML = '<span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock" xlink:href="#i-clock"/></svg></span><div class="ab-txt" style="flex:1"></div><button class="btn btn-ghost btn-sm" id="away-cancel">الغي الجولة</button>';
     document.body.appendChild(bar);
     bar.querySelector('#away-cancel').addEventListener('click', () => {
       const id = bar.dataset.pid;
@@ -5829,7 +5969,7 @@ async function enterRoomInner(code, opts) {
   ST.lastRoom = Object.assign({}, ST.lastRoom || {}, { code, at: nowMs(), alive: true, kind: (S.db && S.db.mode) || S.backendKind || null });
   writeLS(LS.lastRoom, ST.lastRoom);
   renderResumeBanner();
-  startPresence(code);
+  ensurePresence(code);
 
   // تسجيل الجهاز (أو استرجاع لاعبينه لو الصفحة اتعملت refresh)
   const uid = S.db.uid;
@@ -5857,7 +5997,7 @@ async function enterRoomInner(code, opts) {
     const seat = Object.keys(playersSnap).length;
     await S.db.update({
       [`rooms/${code}/players/${pid}`]: {
-        id: pid, name: ST.profile.name || 'لاعب', avatar: ST.profile.avatar || '🦊',
+        id: pid, name: ST.profile.name || 'لاعب', avatar: ST.profile.avatar || avatarFor(ST.profile.name),
         deviceUid: uid, seat, out: false, cardCount: 0, score: 0, joinedAt: nowMs()
       },
       [`rooms/${code}/devices/${uid}`]: { name: ST.profile.name || 'جهاز', playerIds: [pid], online: true, lastSeen: nowMs() }
@@ -6163,7 +6303,7 @@ function renderRoom() {
   node.classList.toggle('myside-room', meta.gameId === 'myside');
 
   node.innerHTML = `
-    ${localRoom ? `<div class="banner ok"><span>📱</span><div>الغرفة دي على الجهاز ده بس — مفيش كود ومفيش لينك.</div></div>` : `<div class="code-box">
+    ${localRoom ? `<div class="banner ok"><span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-phone" xlink:href="#i-phone"/></svg></span><div>الغرفة دي على الجهاز ده بس — مفيش كود ومفيش لينك.</div></div>` : `<div class="code-box">
       <div>
         <div class="cb-lab">كود الغرفة</div>
         <div class="cb-code">${esc(S.room.code)}</div>
@@ -6177,8 +6317,8 @@ function renderRoom() {
     <div class="row-between mt-12" style="flex-wrap:wrap;gap:8px">
       <div class="row" style="gap:8px;flex-wrap:wrap">
         <span class="conn-pill ${roomConnState() === 'online' ? '' : 'off'}"><span class="conn-dot"></span>${roomConnLabel()}</span>
-        <span class="chip gray">📱 ${arD(devices.length)} جهاز</span>
-        <span class="chip gray">👥 ${arD(players.length)} من ${arD(Math.max(players.length, (S.room.meta && S.room.meta.expected) || (GAMES[S.room.meta.gameId] || {}).max || players.length))} لاعبين</span>
+        <span class="chip gray"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-phone" xlink:href="#i-phone"/></svg> ${arD(devices.length)} جهاز</span>
+        <span class="chip gray"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-users" xlink:href="#i-users"/></svg> ${arD(players.length)} من ${arD(Math.max(players.length, (S.room.meta && S.room.meta.expected) || (GAMES[S.room.meta.gameId] || {}).max || players.length))} لاعبين</span>
       </div>
       <span class="chip">${g.icon || ''} ${esc(g.name || '')}</span>
     </div>
@@ -6221,7 +6361,7 @@ function renderRoom() {
         ? `<button class="btn btn-primary btn-lg btn-block" data-act="start" ${canStart ? '' : 'disabled'}>
              ${canStart ? 'ابدأ المباراة' : `محتاجين ${arD(g.min)} لاعبين على الأقل`}
            </button>`
-        : `<div class="banner info"><span>⏳</span><div>مستنيين المضيف يبدأ المباراة.</div></div>`)}
+        : `<div class="banner info"><span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock" xlink:href="#i-clock"/></svg></span><div>مستنيين المضيف يبدأ المباراة.</div></div>`)}
       <button class="btn btn-ghost" data-act="leave">مغادرة الغرفة</button>
     </div>
   `;
@@ -6294,7 +6434,15 @@ function difficultyCard(meta) {
       <div class="tiny muted mt-12">${meta.gameId === 'wink'
         ? ({ easy: 'وقت الكلام أطول، والتلميح بيسهّل.', medium: 'وقت الكلام معتدل.', hard: 'وقت الكلام أقصر — التصويت بييجي بسرعة.' })[lvl]
         : (isCardGameId(meta.gameId) ? (DIFF_LEVELS[lvl].noteCard || DIFF_LEVELS[lvl].note) : DIFF_LEVELS[lvl].note)}</div>
-    </div>`;
+      ${diffKnobHTML(meta.gameId, lvl)}</div>`;
+}
+
+/* الرقم اللي الصعوبة حرّكته، ظاهر تحت زراير الصعوبة عشان المضيف يشوفه فورًا */
+function diffKnobHTML(gameId, lvl) {
+  const ov = diffSettingOverrides(gameId, lvl);
+  if (lvl === 'medium') return '';
+  const txt = ('target' in ov) ? 'الهدف ' + arD(ov.target) : (('rounds' in ov) ? 'عدد الجولات ' + arD(ov.rounds) : '');
+  return txt ? `<div class="tiny muted mt-8">مع الصعوبة دي: ${txt}</div>` : '';
 }
 
 function renderMatchSettings(meta) {
@@ -6387,7 +6535,7 @@ function renderMatchSettingsBase(meta) {
       <div class="card">
         <div class="bold mb-8">الخانات (${cats.length})</div>
         <div class="opt-row">
-          ${cats.map((c, i) => `<button class="opt on" data-cat="${i}">${esc(c)} ✕</button>`).join('')}
+          ${cats.map((c, i) => `<button class="opt on" data-cat="${i}">${esc(c)} <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-x" xlink:href="#i-x"/></svg></button>`).join('')}
           <button class="opt" data-act="addcat">+ ضيف خانة</button>
         </div>
         <div class="bold mb-8 mt-16">عدد الجولات</div>
@@ -6399,10 +6547,33 @@ function renderMatchSettingsBase(meta) {
   return '';
 }
 
+/* ------------------------- دفعة ١ من الصعوبة -------------------------
+   الصعوبة بتحرّك أرقام اللعبة نفسها في الألعاب اللي عندها هدف أو عدد جولات.
+   «متوسط» بيرجّع الأرقام الافتراضية بالحرف (نفس سلوك اللعبة قبل كده)، و«سهل»
+   بيقصّر الماتش و«صعب» بيطوّله. كل قيمة مختارة من الاختيارات الموجودة أصلًا في
+   إعدادات اللعبة، فالزرار بيفضل متظبّط معاها. */
+function diffSettingOverrides(gameId, level) {
+  const easy = level === 'easy', hard = level === 'hard';
+  if (!easy && !hard) {
+    if (gameId === 'basra') return { target: 101 };
+    if (gameId === 'tarneeb41' || gameId === 'estimation') return { target: 41 };
+    if (gameId === 'hokm') return { target: 7 };
+    if (gameId === 'autobis') return { rounds: 3 };
+    return {};
+  }
+  if (gameId === 'basra') return { target: easy ? 51 : 151 };
+  if (gameId === 'tarneeb41' || gameId === 'estimation') return { target: easy ? 41 : 61 };
+  if (gameId === 'hokm') return { target: easy ? 5 : 9 };
+  if (gameId === 'autobis') return { rounds: easy ? 1 : 5 };
+  return {};
+}
+
 async function updateSetting(key, value) {
   if (!isHost()) { toast('الإعدادات دي للمضيف بس', 'err'); return; }
   const st = Object.assign({}, (S.room.meta && S.room.meta.settings) || {});
   st[key] = (key === 'target' || key === 'seconds' || key === 'rounds') ? parseInt(value, 10) : value;
+  /* الصعوبة بتغيّر الهدف/عدد الجولات معاها في نفس الكتابة */
+  if (key === 'difficulty') Object.assign(st, diffSettingOverrides((S.room.meta || {}).gameId, st.difficulty));
   await S.db.set(roomPath('meta/settings'), st);
 }
 
@@ -6718,8 +6889,13 @@ async function publishResults({ winnerIds, loserIds, rows, orderIds, matchId, ti
   /* اتكسر بجولة فاصلة؟ بنقرا العلامة من حالة اللعبة: عدّاد جولة فاصلة أو
      جولة إضافية. بتتسجل في السجل عشان شاشة النتيجة تقولها للاعب. */
   const pubNow = (S.room && S.room.state && S.room.state.pub) || {};
+  /* الجولة الفاصلة بتتقري من حالتين: العدّاد اللي في الحالة، وعلامة في الذاكرة
+     بيحطها tieBreakRound وقت ما الجولة الفاصلة تبدأ. التانية لازمة لأن مرآة
+     الحالة المحلية ممكن تكون لسه ما استلمتش العدّاد لحظة نشر النتيجة، فالسطر
+     كان بيغيب عن الشاشة رغم إن الجولة الفاصلة حصلت فعلًا. */
   const brokeByTie = !!((pubNow.tieRound || 0) > 0 || (pubNow.suddenRound || 0) > 0
-    || (pubNow.suddenCount || 0) > 0 || pubNow.sudden);
+    || (pubNow.suddenCount || 0) > 0 || pubNow.sudden
+    || tieMarkCount(code, S.room && S.room.meta && S.room.meta.startedAt) > 0);
   /* بصرة الفرق (٤ لاعبين): بنسجّل تقسيم الفرق مع النتيجة، عشان شاشة النتيجة
      تجمّع العرض بالفرق (مجموع كل فريق) بدل ترتيب فردي بيضلّل. */
   let teamsForHistory = null;
@@ -6831,7 +7007,7 @@ function renderResults() {
   const SCORE_GAMES = ['proverb', 'rather', 'twotruths', 'basra', 'autobis', 'estimation', 'tarneeb41', 'war', 'who', 'imposter', 'kataflam', 'auction', 'yesno'];
   const topScore = entry.players.reduce((m, p) => Math.max(m, p.score || 0), 0);
   /* تعادل: أكتر من كسبان بنفس النقط في لعبة بالنقط (مش فريق في لعبة فرق) */
-  /* تعادل: كل اللاعبين على نفس النقط (٢–٢ أو ٣–٣) → مفيش كأس ولا كونفيتي ولا «مبروك» */
+  /* تعادل: كل اللاعبين على نفس النقط (٢–٢ أو ٣–٣) => مفيش كأس ولا كونفيتي ولا «مبروك» */
   /* تعادل = أكتر من كسبان على أعلى نقطة. لو تلاتة بنتيجة ٣–٣–١ يبقى الاتنين
      اللي في القمة متعادلين، مش «مبروك كسبتوا». */
   const allSameScore = winners.every(p => (p.score || 0) === topScore);
@@ -6975,7 +7151,7 @@ function renderResults() {
           <div class="avatar">${avatarHTML(p)}</div>
           <div class="grow">
             <div class="bold">${esc(p.name)}${(!scoreless && !teamGame && !isTie && tied[ranks[i]] > 1 && (p.score || 0) > 0 && (p.score || 0) === topScore) ? ' <span class="tie-pill">نفس المركز</span>' : ''}</div>
-            <div class="tiny muted">${entry.gameId === 'shayeb' ? (p.win ? 'فوز' : 'عليه العقاب 🎯') : (entry.gameId === 'wink' ? (p.win ? 'كسب مع اللاعبين' : 'كان القاتل') : (entry.gameId === 'act' ? (teamDraw ? 'تعادل' : (p.win ? 'فريق كسبان' : 'فريق خسران')) : ((isTie && p.win) ? 'تعادل' : (p.win ? 'فوز' : 'خسران'))))}</div>
+            <div class="tiny muted">${entry.gameId === 'shayeb' ? (p.win ? 'فوز' : 'عليه العقاب <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-target" xlink:href="#i-target"/></svg>') : (entry.gameId === 'wink' ? (p.win ? 'كسب مع اللاعبين' : 'كان القاتل') : (entry.gameId === 'act' ? (teamDraw ? 'تعادل' : (p.win ? 'فريق كسبان' : 'فريق خسران')) : ((isTie && p.win) ? 'تعادل' : (p.win ? 'فوز' : 'خسران'))))}</div>
           </div>
           ${(entry.gameId === 'wink' || entry.gameId === 'act') ? '' : `<div class="score-chip"><b>${arD(p.score)}</b> <span>${entry.gameId === 'auction' ? 'تقييم' : 'نقطة'}</span></div>`}
         </div>`).join('');
@@ -7005,7 +7181,7 @@ function renderResults() {
       ${isHost()
         ? `<button class="btn btn-primary btn-lg btn-block" data-act="again">العبوا تاني</button>`
         : (entry.gameId === 'who'
-          ? `<div class="banner info"><span>⏳</span><div>المضيف هو اللي يعيد المباراة. استنى، وهتلاقي جولة جديدة لما يبدأها.</div></div>`
+          ? `<div class="banner info"><span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock" xlink:href="#i-clock"/></svg></span><div>المضيف هو اللي يعيد المباراة. استنى، وهتلاقي جولة جديدة لما يبدأها.</div></div>`
           : '')}
       <div class="results-minor">
         <button class="btn btn-ghost btn-sm" data-act="history">سجل مبارياتك</button>
@@ -7038,7 +7214,7 @@ async function leaveRoomSilent() {
 }
 
 async function resetRoom() {
-  /* ممنوع الزرار يبقى ميت بصمت: مش المضيف → رسالة، فشل الكتابة → توست + resync */
+  /* ممنوع الزرار يبقى ميت بصمت: مش المضيف => رسالة، فشل الكتابة => توست + resync */
   if (!isHost()) { toast('المضيف هو اللي يبدأ من جديد — قوله يدوس «العبوا تاني».', 'err'); return; }
   const code = S.room.code;
   const players = allPlayers();
@@ -7101,7 +7277,7 @@ function openGate(playerId, kind, subText) {
   if (S.gate && S.gate.playerId === playerId && S.gate.kind === kind && S.gate.promise) return S.gate.promise;
   const p = playerById(playerId);
   const overlay = $('#pass-overlay');
-  $('#pass-avatar').textContent = (p && p.avatar) || avatarFor(p && p.name);
+  $('#pass-avatar').innerHTML = avatarHTML(p);
   $('#pass-name').textContent = (p && p.name) || 'اللاعب';
   $('#pass-title').textContent = kind === 'secret' ? 'المعلومات السرية' : 'مرر الجهاز';
   $('#pass-sub').textContent = subText || (kind === 'secret'
@@ -7220,9 +7396,9 @@ function cardHTML(id, opts) {
     /* كارت الشايب جوكر، بس مكتوب عليه اسمه عشان الكل يعرفه من أول نظرة */
     const jkWord = (typeof SHAYEB_JOKER !== 'undefined' && id === SHAYEB_JOKER) ? 'الشايب' : 'جوكر';
     return `<div class="pcard joker ${opts.cls || ''} ${opts.small ? 'sm' : ''}" ${opts.attrs || ''} data-card="${id}">
-      <div class="pc-corner tl"><span class="pc-rank">★</span></div>
-      <div class="pc-face"><span class="jk-star">★</span><span class="jk-word">${jkWord}</span></div>
-      <div class="pc-corner br"><span class="pc-rank">★</span></div>
+      <div class="pc-corner tl"><span class="pc-rank"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-star" xlink:href="#i-star"/></svg></span></div>
+      <div class="pc-face"><span class="jk-star"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-star" xlink:href="#i-star"/></svg></span><span class="jk-word">${jkWord}</span></div>
+      <div class="pc-corner br"><span class="pc-rank"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-star" xlink:href="#i-star"/></svg></span></div>
     </div>`;
   }
   const c = parseCard(id);
@@ -7255,7 +7431,7 @@ function cardBackHTML(opts) {
   opts = opts || {};
   const v = opts.variant || cardBackVariant();
   return `<div class="pcard back v${v} ${opts.cls || ''} ${opts.small ? 'sm' : ''}" ${opts.attrs || ''}>
-    <span class="pc-back-mark">${opts.mark || '✦'}</span>
+    <span class="pc-back-mark">${opts.mark || '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-star" xlink:href="#i-star"/></svg>'}</span>
   </div>`;
 }
 
@@ -7597,7 +7773,7 @@ function renderShayeb(node) {
     </div>
 
     <div class="turn-banner ${mineTurn ? 'mine' : ''}">
-      <span class="tb-avatar">${turnP ? esc(turnP.avatar || avatarFor(turnP.name)) : '⏳'}</span>
+      <span class="tb-avatar">${turnP ? avatarHTML(turnP) : '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock" xlink:href="#i-clock"/></svg>'}</span>
       <div>${mineTurn ? 'دورك انت!' : `دور ${esc(turnP ? turnP.name : '...')}`}</div>
     </div>
 
@@ -7605,14 +7781,14 @@ function renderShayeb(node) {
       <div class="mt-12 steal-block">
         <div class="bold mb-8">اختار ورقة من إيد ${esc(fromP ? fromP.name : '...')}</div>
         ${handCount(hand) ? (stealCache.fromId === fromId && stealCache.ids.length
-        ? `<div class="steal-row">${stealCache.ids.map((id, i) => `<button class="steal-card" data-steal-i="${i}" aria-label="اختار ورقة">🃏</button>`).join('')}</div>`
+        ? `<div class="steal-row">${stealCache.ids.map((id, i) => `<button class="steal-card" data-steal-i="${i}" aria-label="اختار ورقة"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-card" xlink:href="#i-card"/></svg></button>`).join('')}</div>`
         : `<div class="tiny muted center">بنجهز أوراقه...</div>`)
         : `<div class="tiny muted center">إيدك فاضية — انت بره الجولة</div>`}
         <div class="tiny muted center mt-8">أوراقه مقلوبة. المس ورقة تنقلب وتاخدها.</div>
       </div>
     ` : ''}
 
-    ${st.pub && st.pub.lastEvent ? `<div class="banner info mt-12"><span>📣</span><div>${esc(st.pub.lastEvent)}</div></div>` : ''}
+    ${st.pub && st.pub.lastEvent ? `<div class="banner info mt-12"><span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-megaphone" xlink:href="#i-megaphone"/></svg></span><div>${esc(st.pub.lastEvent)}</div></div>` : ''}
 
     ${showHand ? `
       <div class="section-title"><h3>أوراقك (${arD(handCount(hand))})</h3></div>
@@ -7621,7 +7797,7 @@ function renderShayeb(node) {
       </div>
     ` : `
       <div class="mt-16 empty">
-        <div class="em-ico">⏳</div>
+        <div class="em-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock" xlink:href="#i-clock"/></svg></div>
         ${mineTurn ? 'بنجهز أوراقك...' : `مستنيين ${esc(turnP ? turnP.name : 'اللاعب')} يسحب`}
         <div class="waiting-dots mt-8" style="justify-content:center"><span></span><span></span><span></span></div>
       </div>
@@ -7737,7 +7913,7 @@ async function shayebDraw(meId, fromId, chosenId) {
     const myName = (playerById(meId) || {}).name || 'لاعب';
     /* الرسالة اللي بتتزامن مع الكل مابتقولش اسم الورقة — الساحب بس هو اللي شافها */
     const msg = res.paired
-      ? `${myName} سحب ورقة من ${(playerById(fromId) || {}).name || 'الجار'} وطابق زوج ورماه 🎉`
+      ? `${myName} سحب ورقة من ${(playerById(fromId) || {}).name || 'الجار'} وطابق زوج ورماه <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-star" xlink:href="#i-star"/></svg>`
       : `${myName} سحب ورقة من ${(playerById(fromId) || {}).name || 'الجار'}`;
 
     upd[`rooms/${code}/state`] = {
@@ -7873,7 +8049,7 @@ function renderBasra(node) {
     </div>
 
     <div class="turn-banner ${mineTurn ? 'mine' : ''}">
-      <span class="tb-avatar">${turnP ? esc(turnP.avatar || avatarFor(turnP.name)) : '⏳'}</span>
+      <span class="tb-avatar">${turnP ? avatarHTML(turnP) : '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock" xlink:href="#i-clock"/></svg>'}</span>
       <div>${mineTurn ? 'دورك انت!' : `دور ${esc(turnP ? turnP.name : '...')}`}</div>
     </div>
 
@@ -7904,7 +8080,7 @@ function renderBasra(node) {
           </div>
         </div>` : ''}
     ` : `
-      <div class="mt-16 empty"><div class="em-ico">⏳</div>
+      <div class="mt-16 empty"><div class="em-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock" xlink:href="#i-clock"/></svg></div>
         ${mineTurn ? 'بنجهز أوراقك...' : `مستنيين ${esc(turnP ? turnP.name : 'اللاعب')} يلعب`}
       </div>`}
 
@@ -8046,7 +8222,7 @@ async function basraPlay(meId, cardId, takeIds) {
 
   await S.db.update(upd);
 
-  // لو كل الأيدي فاضية والورق خلص → المضيف يقفل الجولة
+  // لو كل الأيدي فاضية والورق خلص => المضيف يقفل الجولة
   const handsEmpty = allPlayers().every(p => (p.id === meId ? myCount : (p.cardCount || 0)) === 0);
   if (handsEmpty) {
     /* التوزيع وقفل الجولة لأي جهاز، مش للمضيف بس */
@@ -8245,7 +8421,7 @@ function renderBasraRoundEnd(node) {
   const settings = S.room.meta.settings || {};
   node.innerHTML = `
     <div class="panel center">
-      <div style="font-size:44px">🃏</div>
+      <div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-card" xlink:href="#i-card"/></svg></div>
       <h2>خلصت الجولة ${arD(st.round)}</h2>
       <p class="muted small">الهدف ${arD(settings.target || 101)} نقطة</p>
     </div>
@@ -8281,12 +8457,13 @@ function renderBasraRoundEnd(node) {
     </table>
     <div class="tiny muted mt-8">الحساب: البصرة ١٠ · الآس ١ · الولد ١ · ٢♣ ٢ · ١٠♦ ٣ · أكثر ورق ٣٠ (عتبته بتتغير بعدد اللاعبين: ٢٧ في ٢، ١٨ في ٣، ٢٧ للفريق في ٤ — ومن غير تعادل).</div>` : ''}
     <div class="mt-16" style="display:grid;gap:10px">
-      ${isHost() ? `<button class="btn btn-primary btn-lg btn-block" data-act="nextround">الجولة اللي بعدها</button>` : `<div class="banner info"><span>⏳</span><div>مستنيين المضيف يبدأ الجولة اللي بعدها.</div></div>`}
+      ${isHost() ? `<button class="btn btn-primary btn-lg btn-block" data-act="nextround">الجولة اللي بعدها</button>` : `<div class="banner info"><span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock" xlink:href="#i-clock"/></svg></span><div>مستنيين المضيف يبدأ الجولة اللي بعدها.</div></div>`}
     </div>
   `;
   node.onclick = async e => {
     const b = e.target.closest('[data-act="nextround"]');
-    if (b) await basraNextRound();
+    /* دوسة مزدوجة كانت بتزوّد رقم الجولة مرتين وتضيّع جولة */
+    if (b) { if (!sgLock('basra-next', 1500)) return; await basraNextRound(); }
   };
 }
 
@@ -8388,8 +8565,8 @@ function renderAutobis(node) {
       const localRoom = !!(S.room.meta && S.room.meta.mode === 'local');
       const willPass = my.some(p => p.id !== me.id && !autobisSubmitted(round, p.id));
       const submitLabel = willPass
-        ? 'سلّم ومرّر الجهاز ➡️'
-        : (localRoom ? 'سلّم واقفل الجولة 🚌' : 'أوقف الجولة للكل 🚌');
+        ? 'سلّم ومرّر الجهاز '
+        : (localRoom ? 'سلّم واقفل الجولة <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-door" xlink:href="#i-door"/></svg>' : 'أوقف الجولة للكل <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-door" xlink:href="#i-door"/></svg>');
       const submitHint = willPass
         ? 'بناخد إجاباتك، وبعدها بتمرّر الجهاز للي بعده — والجولة بتقفل لما الكل على الجهاز ده يسلّم.'
         : (localRoom
@@ -8414,7 +8591,7 @@ function renderAutobis(node) {
     } else {
       body = `
         <div class="empty">
-          <div class="em-ico">⏳</div>
+          <div class="em-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock" xlink:href="#i-clock"/></svg></div>
           ${me ? 'سلّمت إجاباتك. مستنيين الباقي...' : 'مستنيين دورك على الجهاز ده'}
         </div>`;
     }
@@ -8425,7 +8602,7 @@ function renderAutobis(node) {
       duplicate: (S.room.meta.settings || {}).pointsDup || 5
     });
     body = `
-      <div class="banner info"><span>🔍</span><div>راجعوا الإجابات. المضيف يقدر يشيل أي إجابة غلط.</div></div>
+      <div class="banner info"><span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-search" xlink:href="#i-search"/></svg></span><div>راجعوا الإجابات. المضيف يقدر يشيل أي إجابة غلط.</div></div>
       ${cats.map((c, i) => `
         <div class="section-title"><h3>${esc(c)}</h3></div>
         <div class="answer-review">
@@ -8453,7 +8630,7 @@ function renderAutobis(node) {
       ${isHost() && roundPhase === 'review' ? `<button class="btn btn-primary btn-lg btn-block mt-16" data-act="score">احسب النقاط</button>` : ''}
       ${roundPhase === 'done' ? (isHost()
         ? `<button class="btn btn-primary btn-lg btn-block mt-16" data-act="nextround">${abNextLabel}</button>`
-        : `<div class="banner info mt-16"><span>⏳</span><div>مستنيين المضيف ${round >= (pub.rounds || 3) ? 'يعرض النتيجة' : 'يبدأ الجولة اللي بعدها'}.</div></div>`) : ''}
+        : `<div class="banner info mt-16"><span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock" xlink:href="#i-clock"/></svg></span><div>مستنيين المضيف ${round >= (pub.rounds || 3) ? 'يعرض النتيجة' : 'يبدأ الجولة اللي بعدها'}.</div></div>`) : ''}
     `;
   }
 
@@ -8475,7 +8652,7 @@ function renderAutobis(node) {
       <span class="chip gray">${playersLabel(players.length)}</span>
       <button class="ts" data-act="guide">إزاي نلعب؟</button>
     </div>
-    ${pub.sudden ? '<div class="banner warn mb-12"><span>⚖️</span><div>تعادل — جولة فاصلة. اللي يكسب الجولة دي ياخد الماتش.</div></div>' : ''}
+    ${pub.sudden ? '<div class="banner warn mb-12"><span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-scales" xlink:href="#i-scales"/></svg></span><div>تعادل — جولة فاصلة. اللي يكسب الجولة دي ياخد الماتش.</div></div>' : ''}
     ${body}
     <div class="section-title"><h3>اللاعبين</h3></div>
     <div class="list">
@@ -8490,7 +8667,7 @@ function renderAutobis(node) {
     </div>
   `;
 
-  /* أول ما المرحلة تتغير (كتابة → مراجعة → نقاط) بنرجّع سكرول الشاشة لفوق،
+  /* أول ما المرحلة تتغير (كتابة => مراجعة => نقاط) بنرجّع سكرول الشاشة لفوق،
      وإلا شريط «جولة ١ من ٣» بيفضل نصه مستخبي تحت الهيدر */
   if (S.abPhaseSeen !== roundPhase) {
     S.abPhaseSeen = roundPhase;
@@ -8582,7 +8759,7 @@ function renderAutobis(node) {
         return;
       }
       if (act.dataset.act === 'score') await autobisScore(round);
-      if (act.dataset.act === 'nextround') await autobisNextRound(round);
+      if (act.dataset.act === 'nextround') { if (!sgLock('autobis-next:' + round, 1500)) return; await autobisNextRound(round); }
     }
     const wr = e.target.closest('[data-wrong]');
     if (wr) {
@@ -9296,7 +9473,7 @@ function trickTableHTML(pub, youSeat) {
     const isYou = i === youSeat;
     const cls = isYou ? 'seat you' : 'seat ' + spots[k++ % spots.length];
     const html = `<div class="${cls} ${pub.turn === i ? 'turn' : ''}">
-      <span class="av">${esc(p.avatar || avatarFor(p.name))}</span>
+      <span class="av">${avatarHTML(p)}</span>
       <span>${esc(p.name)}<span class="tr"> ${playerAway(p) ? ' · خرج' : ' ' + arD(pub.tricks[i] || 0) + ' لمة'}</span></span>
     </div>`;
     if (isYou) botRow.push({ you: true, html });
@@ -9329,7 +9506,7 @@ function renderTrick(node) {
   const st = S.room.state;
   const pub = st && st.pub;
   if (!pub) { node.innerHTML = '<div class="empty">بنجهز الطاولة...</div>'; return; }
-  /* الحكم اختار الطرنيب → ضمّ باقي الورق لصاحبه (مرة واحدة لكل لاعب) */
+  /* الحكم اختار الطرنيب => ضمّ باقي الورق لصاحبه (مرة واحدة لكل لاعب) */
   if (pub.game === 'hokm' && pub.phase === 'play' && !S._restMergeBusy) {
     const r = S.room.rest || {};
     if (Object.keys(r).some(pid => r[pid] && Object.keys(r[pid]).length)) {
@@ -9341,7 +9518,7 @@ function renderTrick(node) {
   const players = trickSeats();
   const goneNames = players.filter(p => p && playerAway(p)).map(p => p.name);
   const goneBanner = (goneNames.length && pub.phase !== 'abandoned')
-    ? `<div class="banner warn" style="margin-bottom:6px"><span>📴</span><div>${goneNames.map(esc).join(' و ')} ${goneNames.length > 1 ? 'خرجوا' : 'خرج'} من اللعبة — مستنيينه يرجع.</div></div>`
+    ? `<div class="banner warn" style="margin-bottom:6px"><span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-phoneOff" xlink:href="#i-phoneOff"/></svg></span><div>${goneNames.map(esc).join(' و ')} ${goneNames.length > 1 ? 'خرجوا' : 'خرج'} من اللعبة — مستنيينه يرجع.</div></div>`
     : '';
   const turnP = trickSeatPlayer(pub.turn);
   const mineTurn = pub.turn != null && trickIsMine(pub.turn);
@@ -9363,14 +9540,21 @@ function renderTrick(node) {
   /* كل لاعب على جهازه لازم يشوف إيده طول الوقت — مخففة لما مايكونش دوره.
      في اللعب المشترك (جهاز واحد لأكتر من لاعب) لسه بنستنى بوابة «مرر الجهاز». */
   const soloDevice = myPlayers().length === 1;
-  const waitHand = (!showHand && soloDevice && meSeat !== -1 && myIds.length &&
+  /* طرنيب ٤١: الطلب عمياني — الورق ما يظهرش لحد ما كل اللاعبين يعلنوا. قبل كده
+     كان الورق بيبان مخفف وإحنا مستنيين دورنا، فاللي بيعلن بعد غيره كان بيعلن
+     وهو شايف ورقه، والنص اللي على الشاشة كان بيقول العكس. */
+  const blindBid = pub.game === 'tarneeb41' && pub.phase === 'bidding';
+  const waitHand = (!showHand && soloDevice && meSeat !== -1 && (blindBid || myIds.length) &&
     (pub.phase === 'play' || pub.phase === 'bidding' || pub.phase === 'trump'))
-    ? `<div class="tiny muted center" style="margin-top:6px">${pub.phase === 'bidding' && pub.game === 'tarneeb41'
-        ? 'الطلب عمياني — مش هتشوف ورقك غير بعد ما الطرينب يتحدد'
-        : 'ورقك — مستني دورك'}</div>
+    ? (blindBid
+      ? `<div class="tiny muted center" style="margin-top:6px">الطلب عمياني — مش هتشوف ورقك غير بعد ما كل اللاعبين يعلنوا</div>
+      <div class="hand fan waiting">
+        ${myIds.map(() => `<span class="wcell">${cardBackHTML({ small: true, cls: 'dim' })}</span>`).join('')}
+      </div>`
+      : `<div class="tiny muted center" style="margin-top:6px">ورقك — مستني دورك</div>
       <div class="hand fan waiting">
         ${myIds.map(id => `<span class="wcell">${cardHTML(id, { small: true, cls: 'dim' })}</span>`).join('')}
-      </div>`
+      </div>`)
     : '';
 
   let actions = '';
@@ -9381,7 +9565,7 @@ function renderTrick(node) {
     const redealMsg = pub.redealReason === 'low'
       ? `مجموع الإعلانات ${arD(pub.redealSum || 0)} وده أقل من ${arD(cfg.minDeclareSum || 11)}، فالجولة ما بتتلعبش. لازم توزيع جديد.`
       : 'كلكم قلتم بس، فمحدش طلب. لازم توزيع جديد.';
-    actions = `<div class="banner info"><span>🔁</span><div>${redealMsg}</div></div>
+    actions = `<div class="banner info"><span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-refresh" xlink:href="#i-refresh"/></svg></span><div>${redealMsg}</div></div>
       ${isHost() ? '<button class="btn btn-primary btn-block mt-8" data-act="redeal">وزّع تاني</button>' : '<div class="tiny muted center mt-8">المضيف هو اللي هيوزّع تاني</div>'}`;
   } else if (pub.phase === 'bidding' && showHand) {
     actions = `<div class="row-between" style="margin-bottom:6px">
@@ -9389,7 +9573,7 @@ function renderTrick(node) {
         ${cfg.mode === 'declarations' ? '' : `<span class="tiny muted">أعلى طلب ${arD(pub.high.amount || 0)}</span>`}
       </div>
       ${trickBidButtonsHTML(pub, cfg)}
-      ${pub.game === 'tarneeb41' ? `<div class="banner info mt-8" style="padding:8px 10px"><div class="tiny">الطلب عمياني — مش هتشوف ورقك غير بعد ما الطرينب يتحدد.</div></div>` : ''}`;
+      ${pub.game === 'tarneeb41' ? `<div class="banner info mt-8" style="padding:8px 10px"><div class="tiny">الطلب عمياني — مش هتشوف ورقك غير بعد ما كل اللاعبين يعلنوا. الطرنيب هنا ♥ قلب من أول الجولة.</div></div>` : ''}`;
   } else if (pub.phase === 'trump' && showHand) {
     /* الحكم بيشوف أول ٥ ورق بس وهو بيختار الطرنيب */
     const peek = (cfg.mode === 'hakem')
@@ -9416,10 +9600,10 @@ function renderTrick(node) {
         })).join('')}
       </div>`;
   } else if (pub.phase === 'roundEnd') {
-    actions = `<div class="banner ok"><span>🧮</span><div>خلصت الجولة. النتائج اتحدثت فوق.</div></div>
+    actions = `<div class="banner ok"><span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-calc" xlink:href="#i-calc"/></svg></span><div>خلصت الجولة. النتائج اتحدثت فوق.</div></div>
       ${isHost() ? '<button class="btn btn-primary btn-block mt-8" data-act="nextround">الجولة اللي بعدها</button>' : '<div class="tiny muted center mt-8">المضيف هو اللي هيبدأ الجولة اللي بعدها</div>'}`;
   } else if (!mineTurn && pub.phase !== 'roundEnd') {
-    actions = `<div class="turn-banner"><span class="tb-avatar">${turnP ? esc(turnP.avatar || avatarFor(turnP.name)) : '⏳'}</span>
+    actions = `<div class="turn-banner"><span class="tb-avatar">${turnP ? avatarHTML(turnP) : '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock" xlink:href="#i-clock"/></svg>'}</span>
       <div>دور ${esc((turnP || {}).name || '...')}</div></div>`;
   }
 
@@ -9447,7 +9631,7 @@ function renderTrick(node) {
     if (!act) return;
     if (act.dataset.act === 'redeal') await gact('redeal', [0]);
     if (act.dataset.act === 'newround') await gact('redeal', [1]);
-    if (act.dataset.act === 'nextround') await trickNextRound();
+    if (act.dataset.act === 'nextround') { if (!sgLock('trick-next', 1500)) return; await trickNextRound(); }
     if (act.dataset.act === 'guide') showGuide(pub.game);
   };
 }
@@ -9726,7 +9910,7 @@ function renderShed(node) {
     const isYou = i === youSeat;
     const cls = isYou ? 'seat you' : 'seat ' + spots[k++ % spots.length];
     const html = `<div class="${cls} ${pub.turn === i ? 'turn' : ''}">
-      <span class="av">${esc(p.avatar || avatarFor(p.name))}</span>
+      <span class="av">${avatarHTML(p)}</span>
       <span>${esc(p.name)}<span class="tr"> · ${p.out ? 'خلص' : cardsLabel(p.cardCount || 0)}</span></span>
     </div>`;
     if (isYou) botRow.push({ you: true, html });
@@ -9758,7 +9942,7 @@ function renderShed(node) {
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">
         <button class="btn btn-primary" data-act="play" ${canPlay ? '' : 'disabled'}>انزل الورق</button>
         <button class="btn btn-ghost" data-act="pass" ${(pub.lead && pub.lead.seat !== pub.turn) ? '' : 'disabled'}>بس</button>
-      </div>` : (pub.phase === 'play' ? `<div class="turn-banner"><span class="tb-avatar">${turnP ? esc(turnP.avatar || avatarFor(turnP.name)) : '⏳'}</span><div>دور ${esc((turnP || {}).name || '...')}</div></div>${waitHand}` : '')}
+      </div>` : (pub.phase === 'play' ? `<div class="turn-banner"><span class="tb-avatar">${turnP ? avatarHTML(turnP) : '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock" xlink:href="#i-clock"/></svg>'}</span><div>دور ${esc((turnP || {}).name || '...')}</div></div>${waitHand}` : '')}
   </div>`;
 
   node.onclick = async (e) => {
@@ -10175,7 +10359,7 @@ function renderMeld(node) {
     const isOpen = !!(pub.opened && pub.opened[p.id]);
     return `<div class="meld-row ${pub.turn === i ? 'turn' : ''}">
       <div class="meld-who">
-        <span class="av">${esc(p.avatar || avatarFor(p.name))}</span>
+        <span class="av">${avatarHTML(p)}</span>
         <span>${esc(p.name)}${myPlayers().some(x => x.id === p.id) ? ' <span class="tiny muted">(جهازك)</span>' : ''}</span>
         <span class="tiny muted">${isOpen ? 'فاتح' : cardsLabel(p.cardCount || 0)}</span>
       </div>
@@ -10214,7 +10398,7 @@ function renderMeld(node) {
     ${mineTurn ? `<div class="row-between" style="margin:6px 0 2px">
         <span class="chip mint">دورك انت!</span>
         <span class="tiny muted">${pub.phase === 'draw' ? 'اسحب ورقة من الكومة أو من المرمي' : (meld ? `مجموعة ${meld.type === 'set' ? 'نفس القيمة' : 'تسلسل'} · ${arD(meld.pts)} نقطة` : 'اختار ٣ أوراق أو أكتر')}</span>
-      </div>` : `<div class="turn-banner"><span class="tb-avatar">${turnP ? esc(turnP.avatar || avatarFor(turnP.name)) : '⏳'}</span><div>دور ${esc((turnP || {}).name || '...')}</div></div>`}
+      </div>` : `<div class="turn-banner"><span class="tb-avatar">${turnP ? avatarHTML(turnP) : '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock" xlink:href="#i-clock"/></svg>'}</span><div>دور ${esc((turnP || {}).name || '...')}</div></div>`}
 
     ${showHand ? `
       <div class="hand fan big${ids.length > 9 ? ' many' : ''}">
@@ -10253,7 +10437,7 @@ function renderMeldRoundEnd(node, pub, players, cfg) {
   const pen = pub.roundPenalties || {};
   const rows = players.slice().sort((a, b) => (b.score || 0) - (a.score || 0)).map(p =>
     `<div class="list-row">
-      <div class="avatar">${esc(p.avatar || avatarFor(p.name))}</div>
+      <div class="avatar">${avatarHTML(p)}</div>
       <div class="lr-main"><div class="lr-title">${esc(p.name)}</div>
         <div class="lr-sub">${pub.deckOut && pen[p.id] !== undefined
           ? `${arD(pen[p.id])} ورقة × ${arD(1)} نقطة = ${arD(pen[p.id])}`
@@ -10334,7 +10518,7 @@ function renderWar(node) {
     return `<div class="war-col">
       <div class="tiny muted">${esc(p.name)}${mine.includes(p.id) ? ' (جهازك)' : ''}</div>
       <div class="war-count">${arD(n)} ورقة</div>
-      <div class="war-card">${card ? cardHTML(card) : '<div class="war-back">🃏</div>'}</div>
+      <div class="war-card">${card ? cardHTML(card) : '<div class="war-back"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-card" xlink:href="#i-card"/></svg></div>'}</div>
     </div>`;
   };
 
@@ -10345,7 +10529,7 @@ function renderWar(node) {
       <button class="ts" data-act="guide">إزاي نلعب؟</button>
     </div>
 
-    ${pub.lastEvent ? `<div class="banner info mt-12"><span>📣</span><div>${esc(pub.lastEvent)}</div></div>` : ''}
+    ${pub.lastEvent ? `<div class="banner info mt-12"><span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-megaphone" xlink:href="#i-megaphone"/></svg></span><div>${esc(pub.lastEvent)}</div></div>` : ''}
 
     <div class="war-board mt-16">${players.map(col).join('')}</div>
 
@@ -10638,8 +10822,23 @@ function tieWinner(players, scores, pub) {
   return top.slice().sort((a, b) => seatOf(a) - seatOf(b))[0];
 }
 
+/* علامة الجولة الفاصلة في الذاكرة: مربوطة برقم الماتش (meta.startedAt) عشان
+   ماتش جديد في نفس الغرفة يبدأ من صفر. */
+const TIE_MARKS = new Map();
+function tieMarkRound(code, startedAt) {
+  const key = String(code || '');
+  const cur = TIE_MARKS.get(key);
+  const n = (cur && cur.startedAt === startedAt) ? (cur.n || 0) : 0;
+  TIE_MARKS.set(key, { startedAt: startedAt, n: n + 1 });
+}
+function tieMarkCount(code, startedAt) {
+  const cur = TIE_MARKS.get(String(code || ''));
+  return (cur && cur.startedAt === startedAt) ? (cur.n || 0) : 0;
+}
+
 async function tieBreakRound(pub, patch, turnPid) {
   const code = S.room.code;
+  tieMarkRound(code, (S.room.meta && S.room.meta.startedAt) || null);
   const next = JSON.parse(JSON.stringify(pub));
   Object.assign(next, patch);
   next.tieRound = (next.tieRound || 0) + 1;
@@ -10785,7 +10984,7 @@ function renderProverb(node) {
         <div class="muted" style="font-size:16px;line-height:1.6">${esc(given)}</div>
         <div class="tiny muted mt-12">التكملة الصح</div>
         <div class="bold mt-4" style="font-size:22px;line-height:1.5;color:#7c3aed">${esc(q.opts[q.a])}</div>
-        ${reveal.correct ? '' : `<div class="bold mt-12" style="color:#dc2626;font-size:15px">${myPlayers().some(p => p.id === order[reveal.seat]) ? 'اختيارك' : 'اختار'}: ${esc(picked || '')} ✗</div>`}
+        ${reveal.correct ? '' : `<div class="bold mt-12" style="color:#dc2626;font-size:15px">${myPlayers().some(p => p.id === order[reveal.seat]) ? 'اختيارك' : 'اختار'}: ${esc(picked || '')} <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-x" xlink:href="#i-x"/></svg></div>`}
         <div class="bold mt-12" style="font-size:16px">${reveal.correct ? `+١ نقطة لـ ${esc(seatName)}` : `مفيش نقطة لـ ${esc(seatName)}`}</div>
       </div>
       ${isHost() ? `<button class="btn btn-primary btn-block mt-12" data-act="nextq">المثل اللي بعده</button>` : '<div class="tiny muted center mt-12">مستنيين المضيف</div>'}
@@ -11015,7 +11214,7 @@ function renderRather(node) {
     node.innerHTML = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">إزاي نلعب؟</button></div>
       ${head}
       <div class="card center">
-        <div style="font-size:44px">📱</div>
+        <div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-phone" xlink:href="#i-phone"/></svg></div>
         <div class="bold mt-8">مرر الجهاز لـ ${esc(voterP.name)}</div>
         <div class="tiny muted mt-8">الاختيار سرّي — حد تاني ميبصش على الشاشة.</div>
         <button class="btn btn-primary btn-block mt-12" data-act="gate">أنا ${esc(voterP.name)} — تمام</button>
@@ -11379,13 +11578,13 @@ function renderWink(node) {
     const mine = iAmMurderer(pub);
     if (!mine) {
       node.innerHTML = `${head}
-        <div class="card center"><div style="font-size:44px">🤫</div><div class="bold mt-8">القاتل بيختار ضحيته</div>
+        <div class="card center"><div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-silent" xlink:href="#i-silent"/></svg></div><div class="bold mt-8">القاتل بيختار ضحيته</div>
         <div class="tiny muted mt-8">متكلموش ولا تبصوا في شاشة حد.</div></div></div>`;
       return;
     }
     if (!winkShown) {
       node.innerHTML = `${head}
-        <div class="card center"><div style="font-size:44px">🔒</div><div class="bold mt-8">دورك انت القاتل</div>
+        <div class="card center"><div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-lock" xlink:href="#i-lock"/></svg></div><div class="bold mt-8">دورك انت القاتل</div>
         <div class="tiny muted mt-8">خد الجهاز لوحدك، وحد تاني ميبصش.</div>
         <button class="btn btn-primary btn-block mt-12" data-act="peek">ورّيني دوري</button></div></div>`;
       node.onclick = async (e) => {
@@ -11398,7 +11597,7 @@ function renderWink(node) {
     }
     if (winkPickPending && winkPickPending.round === (pub.victims || []).length) {
       node.innerHTML = `${head}
-        <div class="card center"><div style="font-size:40px">⏳</div>
+        <div class="card center"><div style="font-size:40px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock" xlink:href="#i-clock"/></svg></div>
         <div class="bold mt-8">بعتنا اختيارك لـ ${esc(nameOf(winkPickPending.victim))}</div>
         <div class="tiny muted mt-8">مستنيين المضيف يطبّقه. لو وقف أكتر من ثانيتين، ابعت تاني.</div>
         <button class="btn btn-ghost btn-block mt-12" data-act="pickretry">ابعت تاني</button></div></div>`;
@@ -11408,7 +11607,7 @@ function renderWink(node) {
       return;
     }
     node.innerHTML = `${head}
-      <div class="card"><div class="bold mb-8">انت القاتل 🕵️ — اختار أول ضحية</div>
+      <div class="card"><div class="bold mb-8">انت القاتل <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mask" xlink:href="#i-mask"/></svg> — اختار أول ضحية</div>
       ${winkAlive(pub).filter(id => id !== pub.murderer).map(id => `<button class="btn btn-ghost btn-block mt-8" data-victim="${id}">${esc(nameOf(id))}</button>`).join('')}</div></div>`;
     node.onclick = async (e) => {
       const b = e.target.closest('[data-victim]');
@@ -11419,7 +11618,7 @@ function renderWink(node) {
 
   if (pub.phase === 'leave') {
     node.innerHTML = `${head}
-      <div class="card center"><div style="font-size:44px">🚪</div>
+      <div class="card center"><div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-door" xlink:href="#i-door"/></svg></div>
       <div class="bold mt-8">${esc(nameOf(pub.lastVictim))} خرج من اللعبة</div>
       <div class="tiny muted mt-8">الباقي: ${esc(winkAlive(pub).map(nameOf).join('، '))}</div></div>
       ${isHost() ? '<button class="btn btn-primary btn-block mt-12" data-act="leave">نكمّل الكلام</button>' : '<div class="tiny muted center mt-12">مستنيين المضيف</div>'}
@@ -11485,7 +11684,7 @@ function renderWink(node) {
     const vGateKey = 'v' + (pub.voteRound || 1) + ':' + seat;
     if (winkVoteGate !== vGateKey && sharedDevice()) {
       node.innerHTML = `${head}
-        <div class="card center"><div style="font-size:44px">📱</div>
+        <div class="card center"><div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-phone" xlink:href="#i-phone"/></svg></div>
         <div class="bold mt-8">مرر الجهاز لـ ${esc(nameOf(voterPid))}</div>
         <div class="tiny muted mt-8">التصويت سرّي — حد تاني ميبصش.</div>
         <button class="btn btn-primary btn-block mt-12" data-act="wgate">أنا ${esc(nameOf(voterPid))} — تمام</button></div></div>`;
@@ -11673,8 +11872,8 @@ async function ttSkipWriter(why) {
   const code = S.room.code;
   const writerP = allPlayers().find(p => p.id === pub.order[pub.turn]) || null;
   const note = why === 'timeup'
-    ? `⏱️ ${writerP ? writerP.name : 'اللاعب'} عدّت مهلته — الدور عدّى من غير نقط.`
-    : `⏭️ المضيف عدّى دور ${writerP ? writerP.name : 'اللاعب'}.`;
+    ? `<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock" xlink:href="#i-clock"/></svg> ${writerP ? writerP.name : 'اللاعب'} عدّت مهلته — الدور عدّى من غير نقط.`
+    : `<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-skip" xlink:href="#i-skip"/></svg> المضيف عدّى دور ${writerP ? writerP.name : 'اللاعب'}.`;
   const nextTurn = (pub.turn || 0) + 1;
   if (nextTurn >= (pub.order || []).length) { await ttFinish(pub); return; }
   const next = JSON.parse(JSON.stringify(pub));
@@ -11772,7 +11971,7 @@ function renderTwoTruths(node) {
     const gateKey = 'w' + (pub.turn || 0);
     if (!myWriter) {
       node.innerHTML = `${head}
-        <div class="card center"><div style="font-size:44px">✍️</div>
+        <div class="card center"><div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pen" xlink:href="#i-pen"/></svg></div>
         <div class="bold mt-8">${esc(writerName)} بيكتب عباراته</div>
         <div class="tiny muted mt-8">مستنيينه يخلص${pub.deadline ? ' — فاضل <b id="tt-clock">' + esc(ttLeft(pub)) + '</b>' : ''}.</div>
         ${isHost() ? '<button class="btn btn-ghost btn-sm mt-12" data-act="ttskip">عدّي دور ' + esc(writerName) + '</button>' : ''}</div>
@@ -11785,7 +11984,7 @@ function renderTwoTruths(node) {
     }
     if (ttGateKey !== gateKey && sharedDevice()) {
       node.innerHTML = `${head}
-        <div class="card center"><div style="font-size:44px">📱</div>
+        <div class="card center"><div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-phone" xlink:href="#i-phone"/></svg></div>
         <div class="bold mt-8">مرر الجهاز لـ ${esc(writerName)}</div>
         <div class="tiny muted mt-8">هو اللي هيكتب عباراته — حد تاني ميبصش.</div>
         <button class="btn btn-primary btn-block mt-12" data-act="ttgate">أنا ${esc(writerName)} — تمام</button></div></div>`;
@@ -11849,7 +12048,7 @@ function renderTwoTruths(node) {
     const gateKey = 'v' + (pub.turn || 0) + ':' + seat;
     if (ttGateKey !== gateKey && sharedDevice()) {
       node.innerHTML = `${head}
-        <div class="card center"><div style="font-size:44px">📱</div>
+        <div class="card center"><div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-phone" xlink:href="#i-phone"/></svg></div>
         <div class="bold mt-8">مرر الجهاز لـ ${esc(voterP.name)}</div>
         <div class="tiny muted mt-8">التصويت سرّي.</div>
         <button class="btn btn-primary btn-block mt-12" data-act="ttgate2">أنا ${esc(voterP.name)} — تمام</button></div></div>`;
@@ -12104,7 +12303,7 @@ function renderYesNo(node) {
     const gateKey = 't' + (pub.turn || 0);
     if (!mine) {
       node.innerHTML = `${head}
-        <div class="card center"><div style="font-size:44px">🙅</div>
+        <div class="card center"><div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-hand" xlink:href="#i-hand"/></svg></div>
         <div class="bold mt-8">${esc(hotName)} في الكرسي</div>
         <div class="tiny muted mt-8">الباقي بيسألوه من غير «أيوة» ولا «لأ».</div></div>
         ${catcherCard()}
@@ -12118,7 +12317,7 @@ function renderYesNo(node) {
     }
     if (yesnoGateKey !== gateKey && sharedDevice()) {
       node.innerHTML = `${head}
-        <div class="card center"><div style="font-size:44px">📱</div>
+        <div class="card center"><div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-phone" xlink:href="#i-phone"/></svg></div>
         <div class="bold mt-8">مرر الجهاز لـ ${esc(hotName)}</div>
         <div class="tiny muted mt-8">هو اللي في الكرسي — والباقي بيسألوه.</div>
         <button class="btn btn-primary btn-block mt-12" data-act="yngate">أنا ${esc(hotName)} — تمام</button></div></div>`;
@@ -12168,10 +12367,10 @@ function renderYesNo(node) {
   const last = pub.last || { kind: 'survived', pid: hot };
   const nameOf = (id) => { const p = players.find(x => x.id === id); return p ? p.name : ''; };
   const body = last.kind === 'survived'
-    ? `<div class="card center"><div style="font-size:44px">🎉</div><div class="bold mt-8">${esc(nameOf(last.pid))} صمد الدقيقة</div><div class="tiny muted mt-8">٣ نقاط للكرسي.</div></div>`
+    ? `<div class="card center"><div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-star" xlink:href="#i-star"/></svg></div><div class="bold mt-8">${esc(nameOf(last.pid))} صمد الدقيقة</div><div class="tiny muted mt-8">٣ نقاط للكرسي.</div></div>`
     : (last.kind === 'silent'
-      ? `<div class="card center"><div style="font-size:44px">🤐</div><div class="bold mt-8">${esc(nameOf(last.pid))} سكت أكتر من ٣ ثواني</div><div class="tiny muted mt-8">الدور خلص من غير نقاط.</div></div>`
-      : `<div class="card center"><div style="font-size:44px">🎯</div><div class="bold mt-8">${esc(nameOf(last.catcher))} وقّع ${esc(nameOf(last.pid))}</div><div class="tiny muted mt-8">نقطة للسائل، والدور خلص.</div></div>`);
+      ? `<div class="card center"><div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-silent" xlink:href="#i-silent"/></svg></div><div class="bold mt-8">${esc(nameOf(last.pid))} سكت أكتر من ٣ ثواني</div><div class="tiny muted mt-8">الدور خلص من غير نقاط.</div></div>`
+      : `<div class="card center"><div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-target" xlink:href="#i-target"/></svg></div><div class="bold mt-8">${esc(nameOf(last.catcher))} وقّع ${esc(nameOf(last.pid))}</div><div class="tiny muted mt-8">نقطة للسائل، والدور خلص.</div></div>`);
   node.innerHTML = `${head}
     ${body}
     ${isHost() ? `<button class="btn btn-primary btn-block mt-12" data-act="ynnextturn">${(pub.turn + 1) >= (pub.order || []).length ? 'النتيجة' : 'اللاعب اللي بعده'}</button>` : '<div class="tiny muted center mt-12">مستنيين المضيف</div>'}
@@ -12364,7 +12563,7 @@ async function startWho(players) {
   await S.db.update(upd);
 }
 
-/* التخمين: صح → نقط على حسب التلميح. غلط → التلميح اللي بعده، ولو مفيش
+/* التخمين: صح => نقط على حسب التلميح. غلط => التلميح اللي بعده، ولو مفيش
    تلميح بعده الدور بيخلص من غير نقط. */
 async function whoGuess(text) {
   const pub = whoPub();
@@ -12610,7 +12809,7 @@ function renderWho(node) {
     if (!mine && S.activePlayerId) S.activePlayerId = null;
     const canGuess = mine && S.activePlayerId === pid && !S.gate;
     const skipNote = (pub.last && pub.last.kind === 'skip')
-      ? `<div class="banner info"><span>👋</span><div>لاعب خرج من المباراة — الدور اتخطاه.</div></div>` : '';
+      ? `<div class="banner info"><span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-wave" xlink:href="#i-wave"/></svg></span><div>لاعب خرج من المباراة — الدور اتخطاه.</div></div>` : '';
     const triesTxt = tries.length ? tries.join('، ') : '';
     const lastHint = hintIdx + 1 >= whoHintCount();
     const body = canGuess
@@ -12623,7 +12822,7 @@ function renderWho(node) {
           ${triesTxt ? `<div class="tiny muted mt-8">جربت: ${esc(triesTxt)} — مش هو.</div>` : ''}
           <div class="tiny muted mt-8">${lastHint ? 'ده آخر تلميح — لو غلطت الدور بيخلص من غير نقط.' : `لو عرفته من التلميح ده تاخد ${arD(pts)} نقط، ولو استنيت اللي بعده تاخد ${arD(pts - 1)} نقط.`}</div>
         </div>`
-      : `<div class="card center"><div style="font-size:40px">⚽</div>
+      : `<div class="card center"><div style="font-size:40px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-target" xlink:href="#i-target"/></svg></div>
           <div class="bold mt-8">دور ${esc(turnName)}</div>
           <div class="tiny muted mt-8">مستنيين التخمين${pub.deadline ? ' — فاضل <b id="who-clock">' + esc(whoLeft(pub)) + '</b>' : ''}.</div>
           ${triesTxt ? `<div class="tiny muted mt-8">جرب: ${esc(triesTxt)}</div>` : ''}</div>`;
@@ -12662,7 +12861,7 @@ function renderWho(node) {
   const hit = last.kind === 'hit';
   const verdict = `<div class="card">
       <div class="row" style="gap:10px;align-items:center">
-        <div style="font-size:34px;line-height:1">${hit ? '🎯' : '🤷'}</div>
+        <div style="font-size:34px;line-height:1">${hit ? '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-target" xlink:href="#i-target"/></svg>' : '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-shrug" xlink:href="#i-shrug"/></svg>'}</div>
         <div class="grow">
           <div class="bold">${esc(turnName)} — ${hit ? 'إجابة صح' : 'مفيش إجابة'}</div>
           <div class="bold" style="font-size:20px">اللاعب: ${esc(ans)}</div>
@@ -13030,10 +13229,10 @@ function renderKataflam(node) {
       .filter(pid => answers[pid] != null && answers[pid] !== correct)
       .map(nameOf).filter(Boolean);
     const body = winName
-      ? `<div class="card center"><div style="font-size:44px">⚡</div>
+      ? `<div class="card center"><div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-zap" xlink:href="#i-zap"/></svg></div>
           <div class="bold mt-8">${esc(winName)} عرفها الأول</div>
           <div class="tiny muted mt-8">نقطة واحدة للسؤال.</div></div>`
-      : `<div class="card center"><div style="font-size:44px">🤷</div>
+      : `<div class="card center"><div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-shrug" xlink:href="#i-shrug"/></svg></div>
           <div class="bold mt-8">محدش عرفها</div>
           <div class="tiny muted mt-8">مفيش نقط في السؤال ده.</div></div>`;
     node.innerHTML = `${head}
@@ -13079,7 +13278,7 @@ function renderKataflam(node) {
     ${openSeats.length
       ? `<div class="card"><div class="bold mb-8">اختار الإجابة الصح</div>${opts}
           <div class="tiny muted mt-12">اللي يختار الصح الأول بياخد النقطة. اللي يختار غلط بيقفل السؤال عليه.</div></div>`
-      : `<div class="card center"><div style="font-size:40px">✅</div>
+      : `<div class="card center"><div style="font-size:40px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check" xlink:href="#i-check"/></svg></div>
           <div class="bold mt-8">جاوبت — استنى الباقي</div>
           <div class="tiny muted mt-8">جاوبوا ${arD(answeredCount)} من ${arD((pub.order || []).length)}.</div></div>`}
     <div class="section-title" style="margin-top:6px"><h3>النقاط</h3></div>
@@ -13394,10 +13593,10 @@ function whoamiNamesHTML(pub, maskIds) {
     const masked = (maskIds || []).indexOf(p.id) >= 0 && !solved[p.id];
     const place = solved[p.id] ? (WHOAMI_ORD[solved[p.id] - 1] || arD(solved[p.id])) : '';
     return `<div class="list-row ${p.id === cur ? 'turn' : ''}">
-      <div class="avatar">${esc(p.avatar || avatarFor(p.name))}</div>
+      <div class="avatar">${avatarHTML(p)}</div>
       <div class="lr-main">
         <div class="lr-title">${esc(p.name)}</div>
-        <div class="lr-sub">${masked ? '❓ الاسم متخفي عنك' : esc(nm)}</div>
+        <div class="lr-sub">${masked ? '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-question" xlink:href="#i-question"/></svg> الاسم متخفي عنك' : esc(nm)}</div>
       </div>
       ${p.id === cur ? '<span class="chip mint">دوره</span>' : (place ? `<span class="chip yellow">عرف اسمه ${place}</span>` : '')}
     </div>`;
@@ -13425,16 +13624,16 @@ function renderWhoAmI(node) {
     <div class="section-title"><h3>مين أنا؟</h3><span class="chip gray">دور ${esc(curName)}</span></div>`;
 
   let lastHTML = '';
-  if (last && last.kind === 'yes') lastHTML = `<div class="banner ok mt-8"><span>✅</span><div>أيوة — ${esc(nameOf(last.pid))} بيكمّل ويسأل تاني.</div></div>`;
-  else if (last && last.kind === 'no') lastHTML = `<div class="banner warn mt-8"><span>➡️</span><div>لأ — الدور راح لـ ${esc(nameOf(last.to))}.</div></div>`;
-  else if (last && last.kind === 'wrong') lastHTML = `<div class="banner warn mt-8"><span>❌</span><div>${esc(nameOf(last.pid))} خمّن «${esc(last.guess)}» وطلع غلط — دوره خلص، والدور راح لـ ${esc(nameOf(last.to))}.</div></div>`;
-  else if (last && last.kind === 'asked') lastHTML = `<div class="banner info mt-8"><span>❓</span><div>${esc(nameOf(last.pid))} سأل: «${esc(last.q || '')}»</div></div>`;
-  else if (last && last.kind === 'dup') lastHTML = `<div class="banner warn mt-8"><span>🔁</span><div>السؤال ده اتسأل قبل كده — ${esc(nameOf(last.pid))} خسر دوره، والسؤال ما اتبعتش. الدور راح لـ ${esc(nameOf(last.to))}.</div></div>`;
-  else if (last && last.kind === 'solved') lastHTML = `<div class="banner ok mt-8"><span>🎉</span><div>${esc(nameOf(last.pid))} عرف اسمه (${WHOAMI_ORD[(last.place || 1) - 1] || arD(last.place)}) — اسمه ${esc(last.name)}، والدور راح لـ ${esc(nameOf(last.to))}.</div></div>`;
+  if (last && last.kind === 'yes') lastHTML = `<div class="banner ok mt-8"><span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check" xlink:href="#i-check"/></svg></span><div>أيوة — ${esc(nameOf(last.pid))} بيكمّل ويسأل تاني.</div></div>`;
+  else if (last && last.kind === 'no') lastHTML = `<div class="banner warn mt-8"><span></span><div>لأ — الدور راح لـ ${esc(nameOf(last.to))}.</div></div>`;
+  else if (last && last.kind === 'wrong') lastHTML = `<div class="banner warn mt-8"><span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-x" xlink:href="#i-x"/></svg></span><div>${esc(nameOf(last.pid))} خمّن «${esc(last.guess)}» وطلع غلط — دوره خلص، والدور راح لـ ${esc(nameOf(last.to))}.</div></div>`;
+  else if (last && last.kind === 'asked') lastHTML = `<div class="banner info mt-8"><span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-question" xlink:href="#i-question"/></svg></span><div>${esc(nameOf(last.pid))} سأل: «${esc(last.q || '')}»</div></div>`;
+  else if (last && last.kind === 'dup') lastHTML = `<div class="banner warn mt-8"><span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-refresh" xlink:href="#i-refresh"/></svg></span><div>السؤال ده اتسأل قبل كده — ${esc(nameOf(last.pid))} خسر دوره، والسؤال ما اتبعتش. الدور راح لـ ${esc(nameOf(last.to))}.</div></div>`;
+  else if (last && last.kind === 'solved') lastHTML = `<div class="banner ok mt-8"><span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-star" xlink:href="#i-star"/></svg></span><div>${esc(nameOf(last.pid))} عرف اسمه (${WHOAMI_ORD[(last.place || 1) - 1] || arD(last.place)}) — اسمه ${esc(last.name)}، والدور راح لـ ${esc(nameOf(last.to))}.</div></div>`;
 
   if (pub.phase === 'done') {
     node.innerHTML = `${head}
-      <div class="card center"><div style="font-size:44px">🏆</div>
+      <div class="card center"><div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-trophy" xlink:href="#i-trophy"/></svg></div>
       <div class="bold mt-8">خلص الماتش</div>
       <div class="tiny muted mt-8">${esc((pub.finishNote || '').slice(0, 160))}</div></div>`;
     return;
@@ -13486,7 +13685,7 @@ function renderWhoAmI(node) {
     const gk = 'l' + pub.turn;
     if (whoamiGateKey !== gk) {
       node.innerHTML = `${head}${lastHTML}
-        <div class="card center"><div style="font-size:44px">📱</div>
+        <div class="card center"><div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-phone" xlink:href="#i-phone"/></svg></div>
         <div class="bold mt-8">دور ${esc(curName)}</div>
         <div class="tiny muted mt-8">${esc(curName)} يبعد عن الشاشة، والباقي يمسكوا الموبايل — الاسم لازم يبان لكل اللي مش ${esc(curName)}.</div>
         <button class="btn btn-primary btn-block mt-12" data-act="wagate">إحنا الباقي — ورّينا الاسم</button></div></div>`;
@@ -13580,6 +13779,7 @@ function connLabel(st) {
   const x = st || connState();
   if (x === 'online') return 'متصل';
   if (x === 'connecting') return 'بنوصل للسيرفر…';
+  if (S.db && S.db.reason === 'busy') return 'السيرفر مشغول دلوقتي';
   return 'من غير إنترنت';
 }
 /* الغرفة المحلية مش محتاجة سيرفر، فبنقولها زي ما هي بدل ما نقول «من غير إنترنت» */
@@ -13616,7 +13816,7 @@ function connBack() {
   if (connGraceTimer) { clearTimeout(connGraceTimer); connGraceTimer = null; }
   if (connShownOffline) {
     connShownOffline = false;
-    toast('رجع النت ✨', 'ok');
+    toast('رجع النت', 'ok');
   }
   setOnlineState(true);
 }
@@ -13706,7 +13906,12 @@ async function initBackend() {
     setOnlineState(true);
   } catch (err) {
     console.warn('firebase unavailable', err && (err.code || err.message));
-    const reason = (err && (err.code === 'auth/configuration-not-found' || err.message === 'AUTH_TIMEOUT' || err.code === 'TIMEOUT')) ? 'no-anon' : 'offline';
+    /* «السيرفر مشغول» ≠ «مفيش نت»: فايربيز بيرجّع peak connections limit لما
+       عدد الاتصالات المتزامنة يعدّي حد الخطة — بنقولها بصراحة ونحاول تاني لوحدنا. */
+    const errTxt = String((err && (err.code || err.message)) || '') + ' ' + String((err && err.message) || '');
+    const busy = /peak connections|maximum number of connections|too many connections|resource-exhausted|RESOURCE_EXHAUSTED/i.test(errTxt);
+    const reason = busy ? 'busy' : ((err && (err.code === 'auth/configuration-not-found' || err.message === 'AUTH_TIMEOUT' || err.code === 'TIMEOUT')) ? 'no-anon' : 'offline');
+    if (busy) setTimeout(() => { try { retryFirebaseInBackground(); } catch (e) { } }, 12000);
     S.db = createLocalBackend(reason);
     S.deviceDb = S.db;
     S.backendKind = 'local';
@@ -13746,7 +13951,7 @@ async function retryFirebaseInBackground() {
   S.infoWired = false;
   try { setOnlineState(true); } catch (e) { }
   try { watchConnectivity(); } catch (e) { }
-  if (wasLocal) toast('وصلنا للسيرفر ✨ — الغرف الأونلاين شغالة', 'ok');
+  if (wasLocal) toast('وصلنا للسيرفر — الغرف الأونلاين شغالة', 'ok');
   if (S.screen === 'create') { try { renderCreate(); } catch (e) { } }
   /* ممنوع نرجّع الجهاز لغرفته لوحده — شاشة البداية تفضل لحد ما يدوس «يلا نلعب».
      البانر في الرئيسية هو اللي بيعرض «فيه غرفة كنت فيها». لكن لو اللاعب جوه
@@ -13895,20 +14100,20 @@ document.addEventListener('DOMContentLoaded', async () => {
    بينقذ نفسه مرة واحدة في المباراة، والمافيا تقدر تقتله.
    اللي فضل من المصادر المكتوبة:
    ١) وثيقة مواصفات مشروع «اللعبة الحلوة» (وثيقة سيف)، القسم ١٢.٣ Mafia:
-      المراحل: الليل (كل دور بينفّذ فعله سرًا) ← إعلان نتيجة النهار ← النقاش ←
-      التصويت ← تنفيذ قرار التصويت ← استمرار الجولات لحد شرط الفوز.
+      المراحل: الليل (كل دور بينفّذ فعله سرًا) ثم إعلان نتيجة النهار ثم النقاش ثم
+      التصويت ثم تنفيذ قرار التصويت ثم استمرار الجولات لحد شرط الفوز.
    ٢) rondovo.com/articles/how-to-play-mafia — التصويت بـ«الأكتر أصوات»
       والتعادل = محدش بيخرج، شرط فوز كل فريق، كشف دور اللي بيخرج،
       ومدة النقاش ٣–٥ دقايق.
-   ٣) gamingrooms.net/blog/en/mafia-rules — ترتيب الليل (مافيا ← دكتور)،
+   ٣) gamingrooms.net/blog/en/mafia-rules — ترتيب الليل (مافيا ثم دكتور)،
       إعلان «محدش مات» لو الدكتور حمى الضحية، والدكتور يقدر يحمي نفسه مرة واحدة
       في المباراة.
    ========================================================================== */
 
 const MAFIA_ROLES = {
-  mafia: { name: 'مافيا', icon: '🔪', team: 'mafia' },
-  doctor: { name: 'دكتور', icon: '🩺', team: 'town' },
-  citizen: { name: 'مواطن', icon: '🧑', team: 'town' }
+  mafia: { name: 'مافيا', icon: 'knife', team: 'mafia' },
+  doctor: { name: 'دكتور', icon: 'steth', team: 'town' },
+  citizen: { name: 'مواطن', icon: 'user', team: 'town' }
 };
 
 const MAFIA_ROLE_TEXT = {
@@ -14464,7 +14669,7 @@ function mafiaChips(ids) {
 
 function mafiaPickButtons(ids, attr) {
   return ids.map(id => `<button class="btn btn-ghost btn-block mt-8" ${attr}="${id}">
-      <span style="margin-inline-end:8px">${esc(avatarFor(mafiaNameOf(id)))}</span>${esc(mafiaNameOf(id))}
+      <span style="margin-inline-end:8px">${avatarHTML({ name: mafiaNameOf(id) })}</span>${esc(mafiaNameOf(id))}
     </button>`).join('');
 }
 
@@ -14489,7 +14694,7 @@ function renderMafia(node) {
   const head = `<div class="content-pad">
     <div class="row" style="justify-content:flex-start;margin-bottom:6px;gap:6px">
       <button class="btn btn-ghost btn-sm" data-act="guide">إزاي نلعب؟</button>
-      ${pub.day ? `<span class="chip gray">${['dawn', 'discuss', 'vote', 'voteResult'].includes(pub.phase) ? '☀️ النهار' : '🌙 الليلة'} ${arD(pub.day)}</span>` : ''}
+      ${pub.day ? `<span class="chip gray">${['dawn', 'discuss', 'vote', 'voteResult'].includes(pub.phase) ? '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-sun" xlink:href="#i-sun"/></svg> النهار' : '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-moon" xlink:href="#i-moon"/></svg> الليلة'} ${arD(pub.day)}</span>` : ''}
       ${mafiaActPending ? '<span class="chip gray">بعتنا للمضيف…</span>' : ''}
     </div>`;
 
@@ -14557,7 +14762,7 @@ function renderMafia(node) {
     );
     /* أونلاين: كل واحد على جهازه — الورقة بتظهر على جهاز صاحبها بس */
     if (!sharedDevice() && !myPlayers().some(p => p.id === pid)) {
-      node.innerHTML = `${head}<div class="card center"><div style="font-size:40px">⏳</div><div class="bold mt-8">مستنيين ${esc(mafiaNameOf(pid))} يشوف دوره</div><div class="tiny muted mt-8">${arD(idx + 1)} من ${arD(pub.order.length)}</div><div class="chip gray mt-8" id="mafia-deal-left">${fmtTime(dealLeft())}</div></div></div>`;
+      node.innerHTML = `${head}<div class="card center"><div style="font-size:40px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock" xlink:href="#i-clock"/></svg></div><div class="bold mt-8">مستنيين ${esc(mafiaNameOf(pid))} يشوف دوره</div><div class="tiny muted mt-8">${arD(idx + 1)} من ${arD(pub.order.length)}</div><div class="chip gray mt-8" id="mafia-deal-left">${fmtTime(dealLeft())}</div></div></div>`;
       node.onclick = (e) => { if (e.target.closest('[data-act="guide"]')) showGuide('mafia'); };
       startDealTick();
       return;
@@ -14566,7 +14771,7 @@ function renderMafia(node) {
       const dl = mafiaGateDeadline(gateKey, MAFIA_GATE_MS);
       node.innerHTML = `${head}
         <div class="card center">
-          <div style="font-size:44px">📱</div>
+          <div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-phone" xlink:href="#i-phone"/></svg></div>
           <div class="bold mt-8" style="font-size:19px">مرر الجهاز لـ ${esc(mafiaNameOf(pid))}</div>
           <div class="tiny muted mt-8">هتشوف دورك لوحدك. متخليش حد يبص على الشاشة.</div>
           <button class="btn btn-primary btn-block mt-12" data-act="reveal">أنا ${esc(mafiaNameOf(pid))} — ورّيني دوري</button>
@@ -14598,7 +14803,7 @@ function renderMafia(node) {
     }
     node.innerHTML = `${head}
       <div class="card center">
-        <div style="font-size:52px">${info.icon}</div>
+        <div style="color:#6d5bd0">${ico(info.icon, 'xl')}</div>
         <h2>${esc(info.name)}</h2>
         <div class="chip ${info.team === 'mafia' ? '' : 'mint'}">${info.team === 'mafia' ? 'فريق المافيا' : 'فريق المدينة'}</div>
         <p class="small mt-8">${esc(MAFIA_ROLE_TEXT[role] || '')}</p>
@@ -14639,7 +14844,7 @@ function renderMafia(node) {
       const gateKey = 'night-mafia:' + pub.day;
       const who = team.map(mafiaNameOf).join(' و ');
       if (!sharedDevice() && !myPlayers().some(p => team.indexOf(p.id) !== -1)) {
-        node.innerHTML = `${head}<div class="card center"><div style="font-size:40px">🌙</div><div class="bold mt-8">المافيا بتختار دلوقتي</div><div class="tiny muted mt-8">لو انت من الفريق هتشوف الاختيار على جهازك.</div><div class="chip gray mt-8" id="mafia-night-left">${fmtTime(nightLeft())}</div></div></div>`;
+        node.innerHTML = `${head}<div class="card center"><div style="font-size:40px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-moon" xlink:href="#i-moon"/></svg></div><div class="bold mt-8">المافيا بتختار دلوقتي</div><div class="tiny muted mt-8">لو انت من الفريق هتشوف الاختيار على جهازك.</div><div class="chip gray mt-8" id="mafia-night-left">${fmtTime(nightLeft())}</div></div></div>`;
         node.onclick = (e) => { if (e.target.closest('[data-act="guide"]')) showGuide('mafia'); };
         startNightTick();
         return;
@@ -14648,7 +14853,7 @@ function renderMafia(node) {
         const dl = mafiaGateDeadline(gateKey, MAFIA_GATE_MS);
         node.innerHTML = `${head}
           <div class="card center">
-            <div style="font-size:44px">🔪</div>
+            <div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-knife" xlink:href="#i-knife"/></svg></div>
             <div class="bold mt-8" style="font-size:19px">مرر الجهاز للمافيا</div>
             <div class="small mt-8">${esc(who)}</div>
             <div class="tiny muted mt-8">المافيا بس هي اللي تبص. الباقي يبعد.</div>
@@ -14672,7 +14877,7 @@ function renderMafia(node) {
       }
       node.innerHTML = `${head}
         <div class="card">
-          <div class="row-between mb-8"><div class="bold">🔪 اختاروا ضحية الليلة</div><div class="chip bold" id="mafia-night-left">${fmtTime(nightLeft())}</div></div>
+          <div class="row-between mb-8"><div class="bold"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-knife" xlink:href="#i-knife"/></svg> اختاروا ضحية الليلة</div><div class="chip bold" id="mafia-night-left">${fmtTime(nightLeft())}</div></div>
           <div class="tiny muted mb-8">المافيا: ${esc(who)}. اختاروا مع بعض واحد من المدينة. لو الوقت خلص، محدش بيموت الليلة.</div>
           ${mafiaPickButtons(town, 'data-victim')}
         </div></div>`;
@@ -14692,7 +14897,7 @@ function renderMafia(node) {
       if (!docId) { node.innerHTML = `${head}<div class="card center"><div class="bold">بنجهز النتيجة...</div></div></div>`; return; }
       const gateKey = 'night-doctor:' + pub.day + ':' + dIdx;
       if (!sharedDevice() && !myPlayers().some(p => p.id === docId)) {
-        node.innerHTML = `${head}<div class="card center"><div style="font-size:40px">🩺</div><div class="bold mt-8">الدكتور بيختار دلوقتي</div><div class="tiny muted mt-8">لو انت الدكتور هتشوف الاختيار على جهازك.</div><div class="chip gray mt-8" id="mafia-night-left">${fmtTime(nightLeft())}</div></div></div>`;
+        node.innerHTML = `${head}<div class="card center"><div style="font-size:40px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-steth" xlink:href="#i-steth"/></svg></div><div class="bold mt-8">الدكتور بيختار دلوقتي</div><div class="tiny muted mt-8">لو انت الدكتور هتشوف الاختيار على جهازك.</div><div class="chip gray mt-8" id="mafia-night-left">${fmtTime(nightLeft())}</div></div></div>`;
         node.onclick = (e) => { if (e.target.closest('[data-act="guide"]')) showGuide('mafia'); };
         startNightTick();
         return;
@@ -14701,7 +14906,7 @@ function renderMafia(node) {
         const dl = mafiaGateDeadline(gateKey, MAFIA_GATE_MS);
         node.innerHTML = `${head}
           <div class="card center">
-            <div style="font-size:44px">🩺</div>
+            <div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-steth" xlink:href="#i-steth"/></svg></div>
             <div class="bold mt-8" style="font-size:19px">مرر الجهاز للدكتور</div>
             <div class="small mt-8">${esc(mafiaNameOf(docId))}</div>
             ${docs.length > 1 ? `<div class="tiny muted mt-8">دكتور ${arD(dIdx + 1)} من ${arD(docs.length)}</div>` : ''}
@@ -14727,7 +14932,7 @@ function renderMafia(node) {
       const targets = alive.filter(id => canSelf || id !== docId);
       node.innerHTML = `${head}
         <div class="card">
-          <div class="row-between mb-8"><div class="bold">🩺 ${esc(mafiaNameOf(docId))} — مين هتحميه الليلة؟</div><div class="chip bold" id="mafia-night-left">${fmtTime(nightLeft())}</div></div>
+          <div class="row-between mb-8"><div class="bold"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-steth" xlink:href="#i-steth"/></svg> ${esc(mafiaNameOf(docId))} — مين هتحميه الليلة؟</div><div class="chip bold" id="mafia-night-left">${fmtTime(nightLeft())}</div></div>
           <div class="tiny muted mb-8">${canSelf ? 'تقدر تحمي نفسك مرة واحدة بس في المباراة.' : 'حميت نفسك قبل كده — مينفعش تحميها تاني.'}</div>
           ${mafiaPickButtons(targets, 'data-protect')}
         </div></div>`;
@@ -14752,10 +14957,10 @@ function renderMafia(node) {
       return Math.max(0, (((p2 && p2.dawnAt) || 0) + MAFIA_STEP_MS) - nowMs());
     };
     const body = last
-      ? `<div style="font-size:44px">💀</div>
+      ? `<div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-skull" xlink:href="#i-skull"/></svg></div>
          <div class="bold mt-8" style="font-size:19px">${esc(mafiaNameOf(last.pid))} خرج من اللعبة</div>
          <div class="small mt-8">كان ${esc(mafiaRoleName(last.role))}</div>`
-      : `<div style="font-size:44px">🌤️</div>
+      : `<div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-sun" xlink:href="#i-sun"/></svg></div>
          <div class="bold mt-8" style="font-size:19px">محدش مات الليلة</div>
          <div class="small mt-8">${mafiaDoctorCount(pub) > 1 ? 'الدكاترة حمّوا اللي المافيا اختارته.' : 'الدكتور حمى اللي المافيا اختارته.'}</div>`;
     node.innerHTML = `${head}
@@ -14839,7 +15044,7 @@ function renderMafia(node) {
       }
     );
     if (!sharedDevice() && !myPlayers().some(p => p.id === voter)) {
-      node.innerHTML = `${head}<div class="card center"><div style="font-size:40px">🗳️</div><div class="bold mt-8">مستنيين تصويت ${esc(mafiaNameOf(voter))}</div><div class="tiny muted mt-8">${arD((pub.voteIdx || 0) + 1)} من ${arD(alive.length)}</div><div class="chip gray mt-8" id="mafia-vote-left">${fmtTime(voteLeft())}</div></div></div>`;
+      node.innerHTML = `${head}<div class="card center"><div style="font-size:40px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-vote" xlink:href="#i-vote"/></svg></div><div class="bold mt-8">مستنيين تصويت ${esc(mafiaNameOf(voter))}</div><div class="tiny muted mt-8">${arD((pub.voteIdx || 0) + 1)} من ${arD(alive.length)}</div><div class="chip gray mt-8" id="mafia-vote-left">${fmtTime(voteLeft())}</div></div></div>`;
       node.onclick = (e) => { if (e.target.closest('[data-act="guide"]')) showGuide('mafia'); };
       startVoteTick();
       return;
@@ -14848,7 +15053,7 @@ function renderMafia(node) {
       const dl = mafiaGateDeadline(gateKey, MAFIA_GATE_MS);
       node.innerHTML = `${head}
         <div class="card center">
-          <div style="font-size:44px">🗳️</div>
+          <div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-vote" xlink:href="#i-vote"/></svg></div>
           <div class="bold mt-8" style="font-size:19px">مرر الجهاز لـ ${esc(mafiaNameOf(voter))}</div>
           <div class="tiny muted mt-8">التصويت علني — الكل هيشوف صوتك.</div>
           <button class="btn btn-primary btn-block mt-12" data-act="reveal">أنا ${esc(mafiaNameOf(voter))} — تمام</button>
@@ -14898,10 +15103,10 @@ function renderMafia(node) {
       return `<div class="row-between mt-8"><span>${esc(mafiaNameOf(id))}</span><span class="chip bold">${n === 2 ? 'صوتين' : arD(n) + ' ' + (n === 1 ? 'صوت' : n <= 10 ? 'أصوات' : 'صوت')}</span></div>`;
     }).join('');
     const outTxt = res.out
-      ? `<div style="font-size:44px">🚪</div>
+      ? `<div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-door" xlink:href="#i-door"/></svg></div>
          <div class="bold mt-8" style="font-size:19px">${esc(mafiaNameOf(res.out))} خرج بالتصويت</div>
          <div class="small mt-8">كان ${esc(mafiaRoleName(mafiaRole(pub, res.out)))}</div>`
-      : `<div style="font-size:44px">🤝</div>
+      : `<div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-handshake" xlink:href="#i-handshake"/></svg></div>
          <div class="bold mt-8" style="font-size:19px">محدش خرج</div>
          <div class="small mt-8">الأصوات تعادلت.</div>`;
     node.innerHTML = `${head}
@@ -14946,7 +15151,7 @@ function renderMafia(node) {
   if (pub.phase === 'stopped') {
     node.innerHTML = `${head}
       <div class="card center">
-        <div style="font-size:40px">⏹️</div>
+        <div style="font-size:40px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-stop" xlink:href="#i-stop"/></svg></div>
         <div class="bold mt-8">${esc(pub.stopNote || 'الماتش اتوقف')}</div>
         <div class="tiny muted mt-8">مفيش نتيجة ومفيش نقط لحد — ابدأوا ماتش جديد من الغرفة.</div>
         <button class="btn btn-primary btn-block mt-12" data-act="torooma">ارجع للغرفة</button>
@@ -14956,7 +15161,7 @@ function renderMafia(node) {
   }
   node.innerHTML = `${head}
     <div class="card center">
-      <div style="font-size:44px">🌙</div>
+      <div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-moon" xlink:href="#i-moon"/></svg></div>
       <div class="bold mt-8">${pub.winner === 'mafia' ? 'المافيا كسبت' : 'المدينة كسبت'}</div>
       ${pub.winner ? `<button class="btn btn-primary btn-block mt-12" data-act="finish">شوف النتيجة</button>` : ''}
     </div></div>`;
@@ -15302,14 +15507,14 @@ function renderAct(node) {
   const teamName = team === 'a' ? 'فريق أ' : 'فريق ب';
   const head = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">إزاي نلعب؟</button></div>
     <div class="section-title"><h3>تمثيل</h3><span class="chip gray">${esc(teamName)}</span></div>
-    ${pub.sudden ? `<div class="banner warn mb-12"><span>⚖️</span><div>تعادل — جولة فاصلة ${arD(pub.tieRound || 1)} من ٣: دور واحد لكل فريق.</div></div>` : ''}`;
+    ${pub.sudden ? `<div class="banner warn mb-12"><span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-scales" xlink:href="#i-scales"/></svg></span><div>تعادل — جولة فاصلة ${arD(pub.tieRound || 1)} من ٣: دور واحد لكل فريق.</div></div>` : ''}`;
 
   if (pub.phase === 'pick') {
     const mine = myPlayers().some(p => p.id === actor);
     const gateKey = 'p' + (pub.turn || 0);
     if (!mine) {
       node.innerHTML = `${head}
-        <div class="card center"><div style="font-size:44px">🎭</div>
+        <div class="card center"><div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mask" xlink:href="#i-mask"/></svg></div>
         <div class="bold mt-8">${esc(nameOf(actor))} بيختار الفئة</div>
         <div class="tiny muted mt-8">هو اللي هيمثّل الدور ده.</div>
         ${pub.pickDeadline ? `<div class="tiny muted mt-8">مستنيين اختياره — لو عدّت دقيقة هنبدأ «كلمات عادية».</div>` : ''}</div>
@@ -15318,7 +15523,7 @@ function renderAct(node) {
     }
     if (actGateKey !== gateKey && sharedDevice()) {
       node.innerHTML = `${head}
-        <div class="card center"><div style="font-size:44px">📱</div>
+        <div class="card center"><div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-phone" xlink:href="#i-phone"/></svg></div>
         <div class="bold mt-8">مرر الجهاز ل${esc(nameOf(actor))}</div>
         <div class="tiny muted mt-8">هو اللي هيمثّل، والباقي بيخمّن.</div>
         <button class="btn btn-primary btn-block mt-12" data-act="actgate">أنا ${esc(nameOf(actor))} — تمام</button></div></div>`;
@@ -15349,7 +15554,7 @@ function renderAct(node) {
     const mineActor = myPlayers().some(p => p.id === actor);
     if (!mineActor) {
       node.innerHTML = `${head}
-        <div class="card center"><div style="font-size:44px">🤐</div>
+        <div class="card center"><div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-silent" xlink:href="#i-silent"/></svg></div>
         <div class="bold mt-8">${esc(nameOf(actor))} بيمثّل لفريقه</div>
         <div class="tiny muted mt-8">فريقكم بيخمّن — استنوا لحد ما الوقت يخلص.</div>
         ${pub.autoPick ? '<div class="tiny muted mt-8">الممثل ماختارش في الوقت، فبدأنا «كلمات عادية».</div>' : ''}</div>
@@ -15365,7 +15570,7 @@ function renderAct(node) {
         <div class="tiny muted center">الفئة: ${pub.category === 'films' ? 'أفلام مصرية' : 'كلمات عادية'} · ${arD((pub.idx || 0) + 1)} من ${arD((pub.deck || []).length)}</div>
         <button class="btn btn-primary btn-block mt-12" data-act="actok">صح! الفريق خمّن</button>
         <button class="btn btn-ghost btn-block mt-8" data-act="actskip">تخطي</button>
-        <button class="btn btn-ghost btn-block mt-8" data-act="actend">خلصت دوري ✅</button>
+        <button class="btn btn-ghost btn-block mt-8" data-act="actend">خلصت دوري <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check" xlink:href="#i-check"/></svg></button>
         <div class="tiny muted center mt-8">لو خلصت بدري، اقفل الدور بنفسك — الوقت الباقي مش هيتحسب لحد.</div>
       </div>
       ${actTeamRow(pub, players)}</div>`;
@@ -15390,7 +15595,7 @@ function renderAct(node) {
   if (pub.phase === 'turnEnd') {
     const sc = pub.scores || {};
     node.innerHTML = `${head}
-      <div class="card center"><div style="font-size:40px">⏱️</div>
+      <div class="card center"><div style="font-size:40px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock" xlink:href="#i-clock"/></svg></div>
         <div class="bold mt-8">خلص الدور</div>
         <div class="tiny muted mt-8">${esc(nameOf(actor))} كان بيمثّل لفريق ${team === 'a' ? 'أ' : 'ب'} — ${esc(teamName)} جاب ${arD(pub.turnScore || 0)} في الدور ده.</div>
         <div class="tiny muted mt-4">المجموع: فريق أ ${arD((pub.scores || {}).a || 0)} — فريق ب ${arD((pub.scores || {}).b || 0)}</div></div>
@@ -16103,9 +16308,9 @@ function renderAuction(node) {
     node.innerHTML = `${head}
       <div class="card center">
         <div class="tiny muted">${esc(card.n)} — ${esc(card.c)} · ${AUCTION_POS[card.p] || ''} · تقييم ${arD(card.r)}</div>
-        ${last.winner ? `<div style="font-size:40px;margin-top:8px">🔨</div>
+        ${last.winner ? `<div style="font-size:40px;margin-top:8px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-hand" xlink:href="#i-hand"/></svg></div>
           <div class="bold mt-8">${esc(winnerName)} خد ${esc(card.n)} بـ ${arD(last.price)} مليون</div>`
-        : `<div style="font-size:40px;margin-top:8px">😶</div>
+        : `<div style="font-size:40px;margin-top:8px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-silent" xlink:href="#i-silent"/></svg></div>
           <div class="bold mt-8">محدش زايد على ${esc(card.n)} — الكارت طلع من غير بيع</div>`}
       </div>
       ${hiddenRows ? `<div class="card"><div class="bold mb-8">اللاعيبة الخفية اللي الباقي خدوها ببلاش</div>${hiddenRows}</div>` : ''}
@@ -16130,7 +16335,7 @@ function renderAuction(node) {
 /* ============================= إمبوستر ============================= */
 /* القواعد متأخدة من نسخة «لعبة كلمة الإمبوستر» (imposter word game):
    المدنيين بياخدوا الفئة والكلمة السرية، والإمبوستر بياخد الفئة بس.
-   الجولة: كارت لكل واحد ← كلمة من كل واحد لفّتين ← دقيقة نقاش ← تصويت ←
+   الجولة: كارت لكل واحد ثم كلمة من كل واحد لفّتين ثم دقيقة نقاش ثم تصويت ثم
    تخمين واحد لو الإمبوستر اتكشف. المصدر: sideeyegame.com/how-to-play */
 
 const IMP_TALK_MS = 60 * 1000;
@@ -16704,7 +16909,7 @@ function renderImposter(node) {
   const scoreRow = players.map(p => `<span class="chip" style="margin:3px;font-size:14px;padding:7px 12px">${esc(p.name)} <b style="font-size:16px">${arD(sc[p.id] || 0)}</b> نقطة</span>`).join('');
   const head = (cls) => `<div class="content-pad ${cls || ''}"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">إزاي نلعب؟</button></div>
     <div class="section-title"><h3>إمبوستر</h3><span class="chip gray">${pub.sudden ? `جولة فاصلة ${arD(Math.max(1, (pub.round || 1) - (pub.total || 1)))}` : `جولة ${arD(pub.round || 1)} من ${arD(pub.total || 1)}`}</span></div>
-    ${pub.sudden ? '<div class="banner warn mb-12"><span>⚖️</span><div>تعادل — جولة فاصلة. اللي يكسبها ياخد الماتش.</div></div>' : ''}`;
+    ${pub.sudden ? '<div class="banner warn mb-12"><span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-scales" xlink:href="#i-scales"/></svg></span><div>تعادل — جولة فاصلة. اللي يكسبها ياخد الماتش.</div></div>' : ''}`;
 
   /* زرار «اقفل الماتش» بيتظبط مرة واحدة لكل عقدة: كل مرحلة بتستبدل node.onclick،
      فلو ربطنا الزرار جوه كل مرحلة كان هيتكرر أو يتوه */
@@ -16723,7 +16928,7 @@ function renderImposter(node) {
     const leftName = pub.abandonedName || 'لاعب';
     node.innerHTML = `${head('imp-center')}
       <div class="card center">
-        <div style="font-size:40px">🚪</div>
+        <div style="font-size:40px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-door" xlink:href="#i-door"/></svg></div>
         <div class="bold mt-8">الجولة اتلغت — ${esc(leftName)} خرج ومردش</div>
         <div class="tiny muted mt-8">نقاط الماتش محفوظة. نكمل نفس الجولة باللي فاضل.</div>
         ${isHost()
@@ -16745,7 +16950,7 @@ function renderImposter(node) {
     const mine = cur && myPlayers().some(p => p.id === cur);
     if (!mine) {
       node.innerHTML = `${head('imp-center')}
-        <div class="card center"><div style="font-size:44px">🃏</div>
+        <div class="card center"><div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-card" xlink:href="#i-card"/></svg></div>
         <div class="bold mt-8">${esc(curName)} بيشوف كارته</div>
         <div class="tiny muted mt-8">مستنيينه يخلص — والباقي ميبصش في الشاشة.</div>
         <div class="tiny muted mt-8">${arD((pub.dealIdx || 0) + 1)} من ${arD((pub.order || []).length)}</div>
@@ -16757,7 +16962,7 @@ function renderImposter(node) {
     const gateKey = 'd' + pub.round + ':' + pub.dealIdx;
     if (impGateKey !== gateKey) {
       node.innerHTML = `${head('imp-center')}
-        <div class="card center"><div style="font-size:44px">📱</div>
+        <div class="card center"><div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-phone" xlink:href="#i-phone"/></svg></div>
         <div class="bold mt-8">مرر الجهاز لـ ${esc(curName)}</div>
         <div class="tiny muted mt-8">كل واحد بيشوف كارته لوحده.</div>
         <button class="btn btn-primary btn-block mt-12" data-act="impgate">أنا ${esc(curName)} — تمام</button>
@@ -16773,7 +16978,7 @@ function renderImposter(node) {
       <div class="card center" id="imp-card">
         <div class="tiny muted">كارت ${esc(curName)}</div>
         <div id="imp-cover" style="min-height:150px;display:flex;align-items:center;justify-content:center;border:2px dashed var(--line,#d8cfe8);border-radius:14px;margin-top:10px">
-          <div><div style="font-size:36px">🕵️</div><div class="bold mt-8">دوس مطوّل تشوف كارته</div></div>
+          <div><div style="font-size:36px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mask" xlink:href="#i-mask"/></svg></div><div class="bold mt-8">دوس مطوّل تشوف كارته</div></div>
         </div>
         <div id="imp-face" style="display:none">${impCardFaceHTML(pub, cur)}</div>
         <button class="btn btn-primary btn-block mt-12" data-act="impdone">شفتها — تمام</button>
@@ -16825,7 +17030,7 @@ function renderImposter(node) {
     node.innerHTML = `${head('imp-center')}
       <div class="card center">
         <div class="row-between"><span class="chip">لفة ${arD(lap)} من ٢</span><span class="chip gray">الفئة: ${esc(pub.cat)}</span></div>
-        <div style="font-size:40px;margin-top:8px">❓</div>
+        <div style="font-size:40px;margin-top:8px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-question" xlink:href="#i-question"/></svg></div>
         <div class="bold mt-8" style="font-size:21px">${esc(askerP ? askerP.name : '...')} اسأل ${esc(targetP ? targetP.name : '...')}</div>
         <div class="tiny muted mt-8">سؤال واحد عن الكلمة، والإجابة قصيرة. محدش يقول الكلمة نفسها ولا الفئة.</div>
         ${mine
@@ -16905,7 +17110,7 @@ function renderImposter(node) {
     const gateKey = 'v' + pub.round + ':' + pub.phase + ':' + seat;
     if (impGateKey !== gateKey) {
       node.innerHTML = `${head('imp-center')}
-        <div class="card center"><div style="font-size:44px">📱</div>
+        <div class="card center"><div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-phone" xlink:href="#i-phone"/></svg></div>
         <div class="bold mt-8">مرر الجهاز لـ ${esc(voterP ? voterP.name : '...')}</div>
         <div class="tiny muted mt-8">التصويت سرّي — حد تاني ميبصش.</div>
         <button class="btn btn-primary btn-block mt-12" data-act="impvgate">أنا ${esc(voterP ? voterP.name : '')} — تمام</button>
@@ -16968,7 +17173,7 @@ function renderImposter(node) {
     const mine = myPlayers().some(p => impIsImp(pub, p.id));
     if (!mine) {
       node.innerHTML = `${head('imp-center')}
-        <div class="card center"><div style="font-size:44px">🤔</div>
+        <div class="card center"><div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-shrug" xlink:href="#i-shrug"/></svg></div>
         <div class="bold mt-8">${esc(impName)} هو الإمبوستر</div>
         <div class="tiny muted mt-8">مسكتوه! بس ليه محاولة واحدة يخمّن بيها الكلمة السرية.</div></div></div>`;
       return;
@@ -16976,7 +17181,7 @@ function renderImposter(node) {
     const gateKey = 'g' + pub.round;
     if (impGateKey !== gateKey) {
       node.innerHTML = `${head('imp-center')}
-        <div class="card center"><div style="font-size:44px">📱</div>
+        <div class="card center"><div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-phone" xlink:href="#i-phone"/></svg></div>
         <div class="bold mt-8">مرر الجهاز لـ ${esc(impName)}</div>
         <div class="tiny muted mt-8">مسكوك. عندك محاولة واحدة تخمّن بيها الكلمة.</div>
         <button class="btn btn-primary btn-block mt-12" data-act="impggate">أنا ${esc(impName)} — تمام</button>
@@ -17568,8 +17773,8 @@ function renderMyside(node) {
   const mine = pid => myPlayers().some(p => p.id === pid);
   const askerName = nm(pub.asker), answererName = nm(pub.answerer);
   const myGrid = mine(pub.asker) ? mysideGrid(pub, pub.asker) : mysideGrid(pub, (myPlayers()[0] || {}).id);
-  const guideBtn = '<div class="row" style="justify-content:space-between;gap:8px;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">إزاي نلعب؟</button><button class="btn btn-ghost btn-sm" data-act="myside-leave">🚪 انسحاب</button></div>';
-  const head = `<div class="section-title myside-head"><h3>اقف في صفي</h3><span class="chip">🧍 ${esc(askerName)} بيسأل ${esc(answererName)}</span></div>`;
+  const guideBtn = '<div class="row" style="justify-content:space-between;gap:8px;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">إزاي نلعب؟</button><button class="btn btn-ghost btn-sm" data-act="myside-leave"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-door" xlink:href="#i-door"/></svg> انسحاب</button></div>';
+  const head = `<div class="section-title myside-head"><h3>اقف في صفي</h3><span class="chip"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-user" xlink:href="#i-user"/></svg> ${esc(askerName)} بيسأل ${esc(answererName)}</span></div>`;
   /* التمرير = أكتر من لاعب على نفس الجهاز. غير كده كل واحد على جهازه،
      فمفيش كلام عن تمرير الموبايل في الغرفة الأونلاين. */
   const passMode = myPlayers().length > 1;
@@ -17578,14 +17783,14 @@ function renderMyside(node) {
     ? `<div class="banner warn mt-8"><div>السؤال «${esc(pub.dupNote.t)}» اتسأل قبل كده — ${esc(nm(pub.dupNote.by))} خسر دوره، والسؤال مش بيتحسب.</div></div>`
     : '';
   const gridChips = (list, strike) => list.map(i => strike
-    ? `<button class="chip myside-name" style="font-size:13px;border:0" data-strike="${i}" title="دوس تشيله من جريدك">${esc(mysideName(i))} ✕</button>`
+    ? `<button class="chip myside-name" style="font-size:13px;border:0" data-strike="${i}" title="دوس تشيله من جريدك">${esc(mysideName(i))} <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-x" xlink:href="#i-x"/></svg></button>`
     : `<span class="chip myside-name" style="font-size:13px">${esc(mysideName(i))}</span>`).join('');
 
   /* ------------------------- الخصم ساب الماتش ------------------------- */
   if (pub.phase === 'aborted') {
     node.innerHTML = `<div class="content-pad myside-wrap">${guideBtn}
       <div class="card center">
-        <div style="font-size:40px">🚪</div>
+        <div style="font-size:40px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-door" xlink:href="#i-door"/></svg></div>
         <div class="bold mt-8">${esc(pub.abortedBy || 'الخصم')} خرج من الماتش</div>
         <div class="tiny muted mt-8">الماتش خلص. ارجع للغرفة وابدأوا من جديد.</div>
         <button class="btn btn-primary btn-block mt-12" data-act="myside-leave">اخرج من الماتش</button>
@@ -17611,7 +17816,7 @@ function renderMyside(node) {
       if (mysideRevealKey !== key) {
         node.innerHTML = `<div class="content-pad myside-wrap">${guideBtn}
           <div class="card center">
-            <div style="font-size:44px">📱</div>
+            <div style="font-size:44px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-phone" xlink:href="#i-phone"/></svg></div>
             <div class="bold mt-8">${passMode ? `مرر الموبايل لـ ${esc(nm(pid))}` : `دور ${esc(nm(pid))} — افتح لاعبك السري`}</div>
             <div class="tiny muted mt-8">${passMode ? 'لاعبك السري هيظهر لوحده. حد تاني ميبصش على الشاشة.' : 'لاعبك السري هيظهر لوحده على جهازك، ومحدش بيشوفه غيرك.'}</div>
             <button class="btn btn-primary btn-block mt-12" data-act="sec">أنا ${esc(nm(pid))} — تمام</button>
@@ -17629,7 +17834,7 @@ function renderMyside(node) {
       if (secret === null) {
         node.innerHTML = `<div class="content-pad myside-wrap">${guideBtn}
           <div class="card center">
-            <div style="font-size:36px">⏳</div>
+            <div style="font-size:36px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock" xlink:href="#i-clock"/></svg></div>
             <div class="bold mt-8">بنجهز لاعبك السري...</div>
           </div></div>`;
         return;
@@ -17651,7 +17856,7 @@ function renderMyside(node) {
     }
     node.innerHTML = `<div class="content-pad myside-wrap">${guideBtn}
       <div class="card center">
-        <div style="font-size:40px">⏳</div>
+        <div style="font-size:40px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock" xlink:href="#i-clock"/></svg></div>
         <div class="bold mt-8">مستنيين: ${esc(unacked.map(nm).join('، ') || '...')}</div>
         <div class="tiny muted mt-8">كل واحد لازم يشوف لاعبه السري الأول.</div>
       </div>
@@ -17664,7 +17869,7 @@ function renderMyside(node) {
     if (!mine(pub.asker)) {
       node.innerHTML = `<div class="content-pad myside-wrap">${guideBtn}${head}${dupBanner}
         <div class="card center">
-          <div style="font-size:40px">🤔</div>
+          <div style="font-size:40px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-shrug" xlink:href="#i-shrug"/></svg></div>
           <div class="bold mt-8">${esc(askerName)} بيسأل ${esc(answererName)}</div>
           <div class="tiny muted mt-8">فاضل في جريدك ${mysidePl(myGrid.length)}.</div>
         </div>
@@ -17684,7 +17889,7 @@ function renderMyside(node) {
       const onlyIdx = grid[0];
       node.innerHTML = `<div class="content-pad myside-wrap">${guideBtn}${head}
         <div class="card center">
-          <div style="font-size:38px">🎯</div>
+          <div style="font-size:38px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-target" xlink:href="#i-target"/></svg></div>
           <div class="bold mt-8">فاضل لاعب واحد في جريدك</div>
           <div class="tiny muted mt-8">مفيش سؤال بيفيد دلوقتي، فالتخمين هو الخطوة الجاية.</div>
         </div>
@@ -17732,7 +17937,7 @@ function renderMyside(node) {
         <div class="bold">دورك تسأل ${esc(answererName)}</div>
         <div class="tiny muted mt-4">فاضل في جريدك ${mysidePl(grid.length)}. اسأل سؤال أيوة/لأ، أو خمّن على طول.</div>
       </div>
-      <button class="btn btn-mint btn-block" data-act="guessmode">🎯 خمّن لاعب ${esc(answererName)}</button>
+      <button class="btn btn-mint btn-block" data-act="guessmode"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-target" xlink:href="#i-target"/></svg> خمّن لاعب ${esc(answererName)}</button>
       ${dupBanner}
       <div class="card">
         <div class="tiny muted">اكتب سؤالك انت — لازم يتجاوب عليه بأيوة أو لأ</div>
@@ -17812,7 +18017,7 @@ function renderMyside(node) {
     const iCheck = mine(pub.answerer);
     node.innerHTML = `<div class="content-pad myside-wrap">${guideBtn}${head}
       <div class="card center">
-        <div style="font-size:40px">🎯</div>
+        <div style="font-size:40px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-target" xlink:href="#i-target"/></svg></div>
         <div class="bold mt-8">${esc(nm(g.by))} خمّن ${esc(mysideName(g.idx))}</div>
         <div class="tiny muted mt-8">${iCheck ? 'بنتأكد من التخمين...' : `مستنيين تأكيد ${esc(answererName)}.`}</div>
         ${iCheck ? '' : mysideOfflineNote(pub.answerer)}
@@ -17835,7 +18040,7 @@ function renderMyside(node) {
     let body = '';
     if (guess && !guess.ok) {
       body = `<div class="card">
-        <div class="bold" style="font-size:18px">غلط ❌</div>
+        <div class="bold" style="font-size:18px">غلط <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-x" xlink:href="#i-x"/></svg></div>
         <div class="mt-4">${esc(mysideName(guess.idx))} مش لاعب ${esc(answererName)}. الدور ضاع.</div>
       </div>`;
     } else if (last) {
@@ -17914,7 +18119,7 @@ const VOICE = (function () {
     name: '',
     sess: '',         // رقم الجلسة الصوتية بتاعتي (بيتغيّر مع كل تبديل مايك)
     stream: null,
-    peers: new Map(), // uid → { pc, audio, sender, ice, pending, ... }
+    peers: new Map(), // uid => { pc, audio, sender, ice, pending, ... }
     subs: [],
     d: {},            // الأجهزة اللي في المكالمة من الداتابيز
     talker: null,
@@ -18495,10 +18700,10 @@ body.vc-open #toast-host { position: fixed; top: 10px; left: 10px; right: 10px; 
   }
 
   function icon() {
-    if (V.st === 'live') return (V.mode === 'turn' && !(V.talker && V.talker.uid === V.uid)) ? '🔈' : '🎙️';
-    if (V.st === 'mute') return '🔇';
-    if (V.st === 'listen') return '🔈';
-    return '🎙️';
+    if (V.st === 'live') return (V.mode === 'turn' && !(V.talker && V.talker.uid === V.uid)) ? '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-speaker" xlink:href="#i-speaker"/></svg>' : '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mic" xlink:href="#i-mic"/></svg>';
+    if (V.st === 'mute') return '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mute" xlink:href="#i-mute"/></svg>';
+    if (V.st === 'listen') return '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-speaker" xlink:href="#i-speaker"/></svg>';
+    return '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mic" xlink:href="#i-mic"/></svg>';
   }
 
   function label() {
@@ -18528,12 +18733,12 @@ body.vc-open #toast-host { position: fixed; top: 10px; left: 10px; right: 10px; 
 
   function peopleHTML() {
     const list = present();
-    if (!list.length) return `<div class="vc-person"><span class="vc-pico">🔇</span><span class="grow">مفيش حد فاتح المايك لسه</span></div>`;
+    if (!list.length) return `<div class="vc-person"><span class="vc-pico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mute" xlink:href="#i-mute"/></svg></span><span class="grow">مفيش حد فاتح المايك لسه</span></div>`;
     return list.map(x => {
       const mine = x.uid === V.uid;
       const peer = V.peers.get(x.uid);
       const talking = V.mode === 'turn' && V.talker && V.talker.uid === x.uid && talkerFresh();
-      const ico = talking ? '🗣️' : (x.s === 'listen' ? '🔈' : x.s === 'mute' ? '🔇' : '🎙️');
+      const ico = talking ? '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-speak" xlink:href="#i-speak"/></svg>' : (x.s === 'listen' ? '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-speaker" xlink:href="#i-speaker"/></svg>' : x.s === 'mute' ? '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mute" xlink:href="#i-mute"/></svg>' : '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mic" xlink:href="#i-mic"/></svg>');
       const right = mine
         ? `<span class="vc-pst ok">جهازك</span>`
         : `<span class="vc-pst ${peerCls(peer)}">${peerLabel(peer)}</span>`;
@@ -18556,14 +18761,14 @@ body.vc-open #toast-host { position: fixed; top: 10px; left: 10px; right: 10px; 
 
   function mainActionHTML() {
     if (V.st === 'off') {
-      return `<button class="btn btn-primary btn-block" data-voice="start">🎙️ افتح المايك</button>`;
+      return `<button class="btn btn-primary btn-block" data-voice="start"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mic" xlink:href="#i-mic"/></svg> افتح المايك</button>`;
     }
     if (V.mode === 'turn' && V.st === 'live') {
       const me = V.talker && V.talker.uid === V.uid && talkerFresh();
-      return `<button class="btn ${me ? 'btn-yellow' : 'btn-primary'} btn-block" data-voice="talk">${me ? '✋ سيب الكلام' : '🗣️ اتكلم'}</button>`;
+      return `<button class="btn ${me ? 'btn-yellow' : 'btn-primary'} btn-block" data-voice="talk">${me ? '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-hand" xlink:href="#i-hand"/></svg> سيب الكلام' : '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-speak" xlink:href="#i-speak"/></svg> اتكلم'}</button>`;
     }
-    if (V.st === 'live') return `<button class="btn btn-secondary btn-block" data-voice="mute">🔇 اكتم بسرعة</button>`;
-    return `<button class="btn btn-primary btn-block" data-voice="unmute">🎙️ شغّل المايك</button>`;
+    if (V.st === 'live') return `<button class="btn btn-secondary btn-block" data-voice="mute"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mute" xlink:href="#i-mute"/></svg> اكتم بسرعة</button>`;
+    return `<button class="btn btn-primary btn-block" data-voice="unmute"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mic" xlink:href="#i-mic"/></svg> شغّل المايك</button>`;
   }
 
   function cardHTML() {
@@ -18593,7 +18798,7 @@ body.vc-open #toast-host { position: fixed; top: 10px; left: 10px; right: 10px; 
     b.id = 'btn-mic';
     b.className = 'icon-btn vc-btn hidden';
     b.setAttribute('aria-label', 'الصوت');
-    b.innerHTML = '<span class="vc-ico">🎙️</span><i class="vc-dot"></i>';
+    b.innerHTML = '<span class="vc-ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mic" xlink:href="#i-mic"/></svg></span><i class="vc-dot"></i>';
     const conn = document.getElementById('conn-state');
     if (conn && conn.parentElement === bar) bar.insertBefore(b, conn);
     else bar.appendChild(b);
@@ -18643,18 +18848,18 @@ body.vc-open #toast-host { position: fixed; top: 10px; left: 10px; right: 10px; 
     const me = V.talker && V.talker.uid === V.uid && talkerFresh();
     let acts = '';
     if (V.st === 'off') {
-      acts = `<button class="btn btn-primary btn-block" data-voice="start">🎙️ افتح المايك</button>
-              <button class="btn btn-ghost btn-block" data-voice="listen">🔈 اسمع بس (من غير مايك)</button>`;
+      acts = `<button class="btn btn-primary btn-block" data-voice="start"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mic" xlink:href="#i-mic"/></svg> افتح المايك</button>
+              <button class="btn btn-ghost btn-block" data-voice="listen"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-speaker" xlink:href="#i-speaker"/></svg> اسمع بس (من غير مايك)</button>`;
     } else {
       if (V.mode === 'turn' && V.st === 'live') {
-        acts += `<button class="btn ${me ? 'btn-yellow' : 'btn-primary'} btn-block" data-voice="talk">${me ? '✋ سيب الكلام' : '🗣️ اتكلم'}</button>`;
+        acts += `<button class="btn ${me ? 'btn-yellow' : 'btn-primary'} btn-block" data-voice="talk">${me ? '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-hand" xlink:href="#i-hand"/></svg> سيب الكلام' : '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-speak" xlink:href="#i-speak"/></svg> اتكلم'}</button>`;
       } else if (V.st === 'live') {
-        acts += `<button class="btn btn-secondary btn-block" data-voice="mute">🔇 اكتم بسرعة</button>`;
+        acts += `<button class="btn btn-secondary btn-block" data-voice="mute"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mute" xlink:href="#i-mute"/></svg> اكتم بسرعة</button>`;
       } else {
-        acts += `<button class="btn btn-primary btn-block" data-voice="unmute">🎙️ شغّل المايك</button>`;
+        acts += `<button class="btn btn-primary btn-block" data-voice="unmute"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mic" xlink:href="#i-mic"/></svg> شغّل المايك</button>`;
       }
-      if (V.st === 'live') acts += `<button class="btn btn-ghost btn-block" data-voice="listen">🔈 اقفل المايك واسمع بس</button>`;
-      acts += `<button class="btn btn-danger btn-block" data-voice="off">✖ اقفل المايك خالص</button>`;
+      if (V.st === 'live') acts += `<button class="btn btn-ghost btn-block" data-voice="listen"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-speaker" xlink:href="#i-speaker"/></svg> اقفل المايك واسمع بس</button>`;
+      acts += `<button class="btn btn-danger btn-block" data-voice="off"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-x" xlink:href="#i-x"/></svg> اقفل المايك خالص</button>`;
     }
     return `
       <div class="row-between">
@@ -18662,7 +18867,7 @@ body.vc-open #toast-host { position: fixed; top: 10px; left: 10px; right: 10px; 
           <div class="vc-sh-title">الصوت في الغرفة</div>
           <div class="vc-sh-sub">${esc(label())}${list.length ? ' · ' + arD(list.length) + ' أجهزة' : ''}</div>
         </div>
-        <button class="vc-close" data-voice="close" aria-label="قفل">✕</button>
+        <button class="vc-close" data-voice="close" aria-label="قفل"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-x" xlink:href="#i-x"/></svg></button>
       </div>
       ${V.msg ? `<div class="vc-err" role="status">${esc(V.msg)}</div>` : ''}
       <div class="vc-people">${peopleHTML()}</div>
@@ -18711,7 +18916,7 @@ body.vc-open #toast-host { position: fixed; top: 10px; left: 10px; right: 10px; 
     else if (a === 'close') closeSheet();
   }, true);
 
-  /* زر التوب بار: من قافل → يفتح المايك على طول، ومن فاتح → لوحة التحكم */
+  /* زر التوب بار: من قافل => يفتح المايك على طول، ومن فاتح => لوحة التحكم */
   function onMicTap() {
     if (V.st === 'off') start(true);
     else openSheet();
