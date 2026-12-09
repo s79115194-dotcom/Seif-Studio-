@@ -314,6 +314,10 @@ body.dark .topbar { background: rgba(28, 19, 48, .9); }
 }
 
 .screen { display: none; animation: fadeUp .32s var(--ease) both; }
+/* إعادة رسم شاشة النتيجة مايعيدش الأنيميشن */
+.no-anim, .no-anim * { animation: none !important; }
+/* شريط الغياب بيمشي فوق المحتوى: بنسيب مساحة تحته عشان مايغطيش صف النقط */
+#screen-play.has-away-bar { padding-bottom: 96px; }
 .screen.active { display: block; }
 
 /* bottom nav */
@@ -1957,7 +1961,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
  * ملف واحد يحتوي الواجهة والتصميم ومحركات الألعاب.
  * السيرفر: Firebase Realtime Database (مشروع saif-family-game)
  */
-const SG_BUILD = 'e6817239';
+const SG_BUILD = '7b3e91ac';
 const SG_LAYERS = {"rather":{"easy":[{"a":"تاكل كشري كل يوم","b":"تاكل بيتزا كل يوم"},{"a":"تقعد على البحر","b":"تقعد في الجبل"},{"a":"تسمع أغاني عربي بس","b":"تسمع أغاني أجنبي بس"},{"a":"تلعب كورة كل يوم","b":"تلعب بلايستيشن كل يوم"},{"a":"تبقى مشهور","b":"تبقى غني"},{"a":"تعيش من غير موبايل","b":"تعيش من غير نت"},{"a":"تسافر أسوان","b":"تسافر مرسى مطروح"},{"a":"تاكل حلو","b":"تاكل مالح"},{"a":"تقعد مع الشلة","b":"تقعد لوحدك"},{"a":"تشتري جزمة غالية","b":"تشتري ٣ جزم رخيصة"},{"a":"تدرس طب","b":"تدرس هندسة"},{"a":"تلعب في الأهلي","b":"تلعب في الزمالك"},{"a":"تبقى حارس مرمى","b":"تبقى مهاجم"},{"a":"تسكن في مدينة كبيرة","b":"تسكن في قرية هادية"},{"a":"تتفرج الماتش من الملعب","b":"تتفرج عليه من البيت"},{"a":"تاكل في مطعم","b":"تاكل أكل البيت"},{"a":"تلبس بدلة","b":"تلبس تراكسوت"},{"a":"تروح حفلة","b":"تروح سينما"},{"a":"تعمل فطار","b":"تعمل عشا"},{"a":"تبقى دكتور","b":"تبقى مدرس"},{"a":"معاك فلوس كتير","b":"معاك وقت كتير"},{"a":"تعيش في القاهرة","b":"تعيش في الإسكندرية"},{"a":"تشتغل صبح","b":"تشتغل بالليل"},{"a":"تتفرج فيلم رعب","b":"تتفرج فيلم كوميدي"},{"a":"تسمع بودكاست","b":"تسمع راديو"},{"a":"تاكل شوكولاتة","b":"تاكل شيبسي"},{"a":"تلعب كورة في الشارع","b":"تلعب كورة في النادي"},{"a":"تشتري هدوم جديدة","b":"تشتري موبايل جديد"},{"a":"تتعشى برا","b":"تتعشى في البيت"},{"a":"تصيف في مصر","b":"تصيف برا مصر"}],"hard":[{"a":"تعرف كل اللي بيتقال عنك","b":"متعرفش حد بيتكلم عنك"},{"a":"تبقى أذكى واحد في الأوضة","b":"تبقى أغنى واحد في الأوضة"},{"a":"تسامح حد خانك","b":"تقطع علاقتك بيه للأبد"},{"a":"تقول الحقيقة اللي تزعل","b":"تسكت وتريّح"},{"a":"تبقى مشهور ومحبوب من بعيد","b":"تبقى قريب وملوش اسم"},{"a":"تشتغل اللي بتحبه بفلوس قليلة","b":"شغل مش بتحبه بفلوس كتير"},{"a":"تفضل شاب للأبد","b":"تعيش ١٠٠ سنة"},{"a":"تعيد سنة من حياتك","b":"تعيش سنة زيادة"},{"a":"تعرف مين بيكرهك","b":"متعرفش خالص"},{"a":"تبقى صادق ومكروه","b":"تبقى كداب ومحبوب"},{"a":"تاخد مليون جنيه دلوقتي","b":"تاخد ٣ مليون بعد ١٠ سنين"},{"a":"تفكر في المستقبل","b":"تعيش اللحظة"},{"a":"تختار عيلتك","b":"تختار صحابك"},{"a":"تغير حاجة في شكلك","b":"تغير حاجة في شخصيتك"},{"a":"تعيش من غير حب","b":"تعيش من غير فلوس"},{"a":"تبقى مدير","b":"تبقى صاحب شغل"},{"a":"تسكن في بيت قديم كبير","b":"تسكن في شقة جديدة صغيرة"},{"a":"تسمع كل أسرار الناس","b":"محدش يعرف سرك"},{"a":"تحقق حلمك بصعوبة","b":"تعيش حياة هادية من غير حلم"},{"a":"تبقى الأول في الدراسة","b":"تبقى الأول في الملعب"},{"a":"تسافر لوحدك","b":"تسافر مع الشلة"},{"a":"تعيد أول يوم في الجامعة","b":"تعيد آخر يوم في الجامعة"},{"a":"تفضل في نفس الوظيفة ٤٠ سنة","b":"تغير شغل كل ٥ سنين"},{"a":"تتعلم لغة جديدة","b":"تتعلم آلة موسيقية"},{"a":"تفتكر كل حاجة حصلتلك","b":"تنسى كل حاجة وحشة"},{"a":"تبقى قدوة لحد","b":"متبقاش مسؤول عن حد"},{"a":"تنام ٤ ساعات وتبقى منتج","b":"تنام ١٠ ساعات وتبقى مرتاح"},{"a":"تعرف قيمة الحاجة قبل ما تخسرها","b":"تعرفها بعد ما تخسرها"},{"a":"تبقى غني لوحدك","b":"تبقى متوسط ومعاك الشلة"},{"a":"تفتكر حياة سابقة","b":"تشوف المستقبل"}]},"whoami":{"easy":["ليونيل ميسي","كريستيانو رونالدو","نيمار","كيليان مبابي","إيرلينج هالاند","دييجو مارادونا","بيليه","رونالدينيو","زين الدين زيدان","محمد علي كلاي","مايكل جوردن","أوسين بولت","روجر فيدرر","رافاييل نادال","سيرينا ويليامز","ليبرون جيمس","إيلون ماسك","بيل جيتس","ستيف جوبز","مارك زوكربيرغ","ألبرت أينشتاين","إسحاق نيوتن","توماس إديسون","نيكولا تسلا","ماري كوري","تشارلي شابلن","ليوناردو دي كابريو","توم كروز","براد بيت","أنجلينا جولي","ويل سميث","جاكي شان","أرنولد شوارزنيجر","مورجان فريمان","جوني ديب","إيما واتسون","دانيال رادكليف","مايكل جاكسون","مادونا","بيونسيه","تايلور سويفت","شاكيرا","إد شيران","ذا ويكند","إلفيس بريسلي","جون لينون","فريدي ميركوري","نابليون بونابرت","كليوباترا","رمسيس الثاني","صلاح الدين الأيوبي","المهاتما غاندي","نيلسون مانديلا","نجيب الريحاني","إسماعيل ياسين","عمر الشريف","فريد شوقي","يوسف وهبي","محمد منير","أحمد مكي"],"hard":["يوسف إدريس","إحسان عبد القدوس","مصطفى محمود","عباس محمود العقاد","بيرم التونسي","فؤاد حداد","أمل دنقل","عبد الرحمن الشرقاوي","مصطفى لطفي المنفلوطي","جبران خليل جبران","مي زيادة","يوسف السباعي","أنيس منصور","مصطفى أمين","محمد حسنين هيكل","علاء الأسواني","أحمد مراد","يوسف شاهين","شادي عبد السلام","صلاح أبو سيف","هنري بركات","فطين عبد الوهاب","عاطف سالم","شريف عرفة","مروان حامد","محمد دياب","يسري نصر الله","خيري بشارة","داوود عبد السيد","أمير رمسيس","توفيق الدقن","محمود المليجي","زكي رستم","شكري سرحان","رشدي أباظة","صلاح ذو الفقار","لبنى عبد العزيز","نادية لطفي","ماجدة","صباح","محمد فوزي","كارم محمود","علي الحجار","مدحت صالح","إيهاب توفيق","بهاء سلطان","هاني شاكر","محمد ثروت","شعبان عبد الرحيم","حكيم","خالد الصاوي","محمد ممدوح","آسر ياسين","عمرو يوسف","محمد فراج","أحمد داود","أمينة خليل","أحمد بدير","ياسمين رئيس","فاروق الفيشاوي"]},"who":{"easy":[{"n":"ليونيل ميسي","h":["مهاجم قصير وصانع ألعاب، أكتر لاعب فاز بالكرة الذهبية، وكسب كأس العالم ٢٠٢٢.","برشلونة","أرجنتيني"]},{"n":"كريستيانو رونالدو","h":["مهاجم بيسجل بالراس وبالشمال، هداف تاريخي في دوري أبطال أوروبا، ولعب في إنجلترا وإسبانيا وإيطاليا.","ريال مدريد","برتغالي"]},{"n":"نيمار","h":["جناح مهاري بيعمل مراوغات كتير، أغلى انتقال في التاريخ، ولعب في إسبانيا وفرنسا.","باريس سان جيرمان","برازيلي"]},{"n":"كيليان مبابي","h":["مهاجم سريع جدًا، سجل هاتريك في نهائي كأس العالم، وأصغر لاعب يسجل في نهائي المونديال بعد بيليه.","باريس سان جيرمان","فرنسي"]},{"n":"إيرلينج هالاند","h":["مهاجم طويل بيجيب أهداف بالكوم، كسر رقم أهداف الموسم في الدوري الإنجليزي، وفاز بدوري أبطال أوروبا.","مانشستر سيتي","نرويجي"]},{"n":"كريم بنزيما","h":["مهاجم بيلعب برا الصندوق كمان، فاز بالكرة الذهبية ٢٠٢٢ ودوري أبطال أوروبا كذا مرة.","ريال مدريد","فرنسي"]},{"n":"لوكا مودريتش","h":["لاعب وسط بتمريرات طويلة دقيقة، كسر احتكار ميسي ورونالدو للكرة الذهبية سنة ٢٠١٨.","ريال مدريد","كرواتي"]},{"n":"توني كروس","h":["لاعب وسط بيمرر بجسمه وعينه، فاز بكأس العالم ودوري أبطال أوروبا كذا مرة.","ريال مدريد","ألماني"]},{"n":"سيرجيو راموس","h":["قلب دفاع قوي بيسجل بالراس، سجل هدف التعادل الشهير في نهائي دوري أبطال أوروبا ٢٠١٤.","ريال مدريد","إسباني"]},{"n":"لويس سواريز","h":["مهاجم بيضغط على المدافعين، فاز بالحذاء الذهبي الأوروبي مرتين، ولعب في إنجلترا وإسبانيا.","برشلونة","أوروجوياني"]},{"n":"سيرجيو أجويرو","h":["مهاجم قصير قوي، سجل هدف التتويج بالدوري الإنجليزي في آخر دقيقة سنة ٢٠١٢.","مانشستر سيتي","أرجنتيني"]},{"n":"زلاتان إبراهيموفيتش","h":["مهاجم طويل بيعمل أهداف أكروباتيك، لعب في إيطاليا وفرنسا وإنجلترا، وواثق جدًا في نفسه.","ميلان","سويدي"]},{"n":"روبرت ليفاندوفسكي","h":["مهاجم بوكس بيسجل بكل حاجة، سجل ٥ أهداف في ٩ دقايق في مباراة واحدة، وهداف الدوري الألماني كذا مرة.","بايرن ميونخ","بولندي"]},{"n":"كيفن دي بروين","h":["صانع ألعاب بيمرر بطريقة مش طبيعية، ملك التمريرات الحاسمة في الدوري الإنجليزي.","مانشستر سيتي","بلجيكي"]},{"n":"فيرجيل فان دايك","h":["قلب دفاع طويل وقوي في الهوا، غيّر دفاع فريقه وأصبح أغلى مدافع في العالم.","ليفربول","هولندي"]},{"n":"هاري كين","h":["مهاجم بيلعب كمان ورا المهاجم، هداف منتخبه التاريخي وهداف الدوري الإنجليزي كذا مرة.","توتنهام","إنجليزي"]},{"n":"بول بوغبا","h":["لاعب وسط طويل بيمرر بلمسة واحدة، فاز بكأس العالم ٢٠١٨ ولعب في إنجلترا وإيطاليا.","يوفنتوس","فرنسي"]},{"n":"تيبو كورتوا","h":["حارس طويل بيمسك الكرات الصعبة، كان رجل المباراة النهائي لدوري أبطال أوروبا ٢٠٢٢.","ريال مدريد","بلجيكي"]},{"n":"أليسون بيكر","h":["حارس بيلعب بالرجلين زي لاعب الوسط، سجل هدف بالراس في آخر الدقايق، وفاز بدوري الأبطال والدوري الإنجليزي.","ليفربول","برازيلي"]},{"n":"فينيسيوس جونيور","h":["جناح سريع بيعمل مراوغات من الشمال، سجل هدف التتويج بدوري أبطال أوروبا ٢٠٢٢.","ريال مدريد","برازيلي"]},{"n":"جود بيلينغهام","h":["لاعب وسط شاب بيسجل أهداف كتير، انتقل لإسبانيا وهو عنده ٢٠ سنة تقريبًا.","ريال مدريد","إنجليزي"]},{"n":"لامين يامال","h":["جناح صغير في السن، لعب في يورو وهو عنده ١٦ سنة وسجل فيها هدف.","برشلونة","إسباني"]},{"n":"رودري","h":["لاعب وسط مدافع، سجل هدف التتويج بدوري أبطال أوروبا ٢٠٢٣ وفاز بالكرة الذهبية بعدها.","مانشستر سيتي","إسباني"]},{"n":"لاوتارو مارتينيز","h":["مهاجم قصير قوي، قائد فريقه وبطل كأس العالم ٢٠٢٢.","إنتر ميلان","أرجنتيني"]},{"n":"أنطوان جريزمان","h":["مهاجم بيلعب ورا المهاجم، فاز بكأس العالم ٢٠١٨ وكان نجم نهائي يورو ٢٠١٦.","أتلتيكو مدريد","فرنسي"]},{"n":"محمد النني","h":["لاعب وسط بيلعب في إنجلترا سنين طويلة، سجل هدف في نهائي كأس الأمم الأفريقية ٢٠١٧.","أرسنال","مصري"]},{"n":"رمضان صبحي","h":["جناح سريع لعب في إنجلترا وهو صغير، وشارك في كأس العالم ٢٠١٨ وأولمبياد طوكيو.","الأهلي","مصري"]},{"n":"محمود حسن تريزيجيه","h":["جناح بيلعب على اليمين، لعب في تركيا وإنجلترا، وسجل في كأس الأمم الأفريقية ٢٠١٩.","قاسم باشا","مصري"]},{"n":"مصطفى محمد","h":["مهاجم طويل بيلعب بالراس، لعب في تركيا وفرنسا، وكان هداف منتخبه في كأس الأمم ٢٠٢١.","الزمالك","مصري"]},{"n":"عمر مرموش","h":["مهاجم سريع بيلعب في ألمانيا، بيسجل ويصنع في الدوري الألماني.","آينتراخت فرانكفورت","مصري"]},{"n":"إمام عاشور","h":["لاعب وسط مهاجم بيسدد من بعيد، انتقل بين القطبين ولعب في الدوري الدنماركي.","الأهلي","مصري"]},{"n":"أحمد سيد زيزو","h":["جناح بيسدد الكرات الثابتة والركلات الحرة، هداف فريقه في الدوري كذا موسم.","الزمالك","مصري"]},{"n":"محمد الشناوي","h":["حارس مرمى طويل، حارس منتخبه في كأس الأمم ٢٠٢١ ونهائي دوري أبطال أفريقيا كذا مرة.","الأهلي","مصري"]},{"n":"أحمد حجازي","h":["قلب دفاع قوي في الهوا، لعب في السعودية والإمارات، وكان قائد دفاع منتخبه في المونديال.","الاتحاد","مصري"]},{"n":"محمد عبد المنعم","h":["قلب دفاع شاب قوي، لعب نهائي كأس الأمم ٢٠٢١ ودوري أبطال أفريقيا كذا مرة.","الأهلي","مصري"]},{"n":"حمدي فتحي","h":["لاعب وسط مدافع بيجري كتير، لعب في قطر، وسجل في نهائي كأس الأمم ٢٠٢١.","الوكرة","مصري"]},{"n":"أكرم توفيق","h":["ظهير أيمن بيلعب في أي مركز، شارك في كأس الأمم ٢٠٢١ وأولمبياد طوكيو.","الأهلي","مصري"]},{"n":"محمد شريف","h":["مهاجم بوكس، كان هداف الدوري المصري مع فريقه قبل ما يسافر الخليج.","الأهلي","مصري"]},{"n":"حسين الشحات","h":["جناح سريع بيلعب على اليمين، سجل في نهائي دوري أبطال أفريقيا ٢٠٢٠.","الأهلي","مصري"]},{"n":"محمد مجدي أفشة","h":["صانع ألعاب بيسدد من بعيد، سجل هدف التتويج بدوري أبطال أفريقيا ٢٠٢٠.","الأهلي","مصري"]}],"hard":[{"n":"ميراليم بيانيتش","h":["صانع ألعاب بيسدد الكرات الثابتة بدقة، لعب نهائي دوري أبطال أوروبا ٢٠١٧.","يوفنتوس","بوسني"]},{"n":"إيفان راكيتيتش","h":["لاعب وسط بيلعب في أي مكان في النص، فاز بدوري أبطال أوروبا ٢٠١٥ وكأس العالم ٢٠١٨.","برشلونة","كرواتي"]},{"n":"إيفان بيريشيتش","h":["جناح طويل بيلعب على الشمال، سجل في نهائي كأس العالم ٢٠١٨ ونهائي دوري أبطال أوروبا ٢٠٢٠.","إنتر ميلان","كرواتي"]},{"n":"ماريو ماندزوكيتش","h":["مهاجم طويل بيسجل بالأكروبات، سجل هدف المقصية في نهائي دوري أبطال أوروبا ٢٠١٧.","يوفنتوس","كرواتي"]},{"n":"إيدين دجيكو","h":["مهاجم قوي بيلعب برجله الشمال، هداف تاريخي لمنتخبه ولعب في إيطاليا سنين.","مانشستر سيتي","بوسني"]},{"n":"نيمانيا فيديتش","h":["قلب دفاع شرس، فاز بدوري أبطال أوروبا ٢٠٠٨ وكان من أقوى المدافعين في إنجلترا.","مانشستر يونايتد","صربي"]},{"n":"برانيسلاف إيفانوفيتش","h":["ظهير أيمن قوي بيهاجم من الأطراف، فاز بدوري أبطال أوروبا ٢٠١٢.","تشيلسي","صربي"]},{"n":"ديان ستانكوفيتش","h":["لاعب وسط بيسدد من بعيد، فاز بدوري أبطال أوروبا ٢٠١٠ وكأس العالم للأندية.","إنتر ميلان","صربي"]},{"n":"يان أوبلاك","h":["حارس مرمى طويل، فاز بجائزة زامورا لأحسن حارس في إسبانيا كذا مرة.","أتلتيكو مدريد","سلوفيني"]},{"n":"ميروسلاف كلوزه","h":["مهاجم طويل بيسجل بالراس، هداف تاريخي لكأس العالم بـ ١٦ هدف.","لاتسيو","ألماني"]},{"n":"لوكاس بودولسكي","h":["مهاجم بيلعب على الشمال وبيشوط صواريخ، لعب في إنجلترا وتركيا.","كولن","ألماني"]},{"n":"ماريو بالوتيلي","h":["مهاجم موهوب ومشاغب، سجل هدفين في نصف نهائي يورو ٢٠١٢.","ميلان","إيطالي"]},{"n":"أنطونيو دي ناتالي","h":["مهاجم قصير سريع، قضى أغلب مسيرته في نادي صغير وكان هداف الدوري الإيطالي مرة.","أودينيزي","إيطالي"]},{"n":"فابيو كوالياريلا","h":["مهاجم بيسجل بأكروبات ومقصيات، لعب في إيطاليا وإسبانيا سنين طويلة.","سامبدوريا","إيطالي"]},{"n":"أليساندرو ديل بييرو","h":["مهاجم وصانع ألعاب، سجل هدف التتويج بكأس العالم ٢٠٠٦ وكان قائد فريقه سنين.","يوفنتوس","إيطالي"]},{"n":"كلارنس سيدورف","h":["لاعب وسط قوي، فاز بدوري أبطال أوروبا مع ناديين مختلفين.","ميلان","هولندي"]},{"n":"إدغار ديفيدز","h":["لاعب وسط بيلعب بنظارة، فاز بدوري أبطال أوروبا ١٩٩٥ ولعب في إنجلترا وإيطاليا.","يوفنتوس","هولندي"]},{"n":"رود فان نيستلروي","h":["مهاجم بوكس، كان هداف دوري أبطال أوروبا والدوري الإنجليزي.","مانشستر يونايتد","هولندي"]},{"n":"باتريك كلايفرت","h":["مهاجم طويل، سجل هدف التتويج بدوري أبطال أوروبا ١٩٩٥ ولعب في إسبانيا وإنجلترا.","أياكس","هولندي"]},{"n":"مارك أوفرمارس","h":["جناح سريع، فاز بدوري أبطال أوروبا ١٩٩٥ ولعب في إسبانيا وإنجلترا.","أياكس","هولندي"]},{"n":"مايكل إيسيان","h":["لاعب وسط قوي بيسدد من بعيد، كان أساسي في تشيلسي سنين.","تشيلسي","غاني"]},{"n":"كيفن برينس بواتينغ","h":["لاعب وسط مهاجم قوي، لعب لمنتخبين مختلفين ولعب في إيطاليا وإسبانيا.","ميلان","غاني"]},{"n":"جون أوبي ميكيل","h":["لاعب وسط مدافع، فاز بدوري أبطال أوروبا ٢٠١٢ وكأس الأمم الأفريقية ٢٠١٣.","تشيلسي","نيجيري"]},{"n":"فيكتور موسيس","h":["جناح سريع، فاز بالدوري الإنجليزي وكأس الأمم الأفريقية ٢٠١٣.","تشيلسي","نيجيري"]},{"n":"فنسنت إينياما","h":["حارس مرمى، فاز بكأس الأمم الأفريقية ٢٠١٣ وكان من أحسن الحراس في فرنسا.","ليل","نيجيري"]},{"n":"ياسر القحطاني","h":["مهاجم بيسجل بالراس، كان هداف الدوري في بلده كذا مرة ولعب كأس العالم ٢٠٠٦.","الهلال","سعودي"]},{"n":"سامي الجابر","h":["مهاجم لعب ٤ كؤوس عالم، وسجل في مونديال ٢٠٠٦.","الهلال","سعودي"]},{"n":"سالم الدوسري","h":["جناح سريع بيلعب على اليمين، سجل هدف الفوز على الأرجنتين في مونديال ٢٠٢٢.","الهلال","سعودي"]},{"n":"محمد الدعيع","h":["حارس مرمى لعب ٤ كؤوس عالم، وكان حارس منتخبه الأول سنين طويلة.","الهلال","سعودي"]},{"n":"عمر عبد الرحمن","h":["صانع ألعاب قصير مهاري، اتألق في كأس آسيا ٢٠١٥ ووصل نهائيها.","العين","إماراتي"]},{"n":"إسماعيل مطر","h":["مهاجم قائد منتخبه سنين، فاز بكأس الخليج وسجل أهداف حاسمة.","الوحدة","إماراتي"]},{"n":"علي مبخوت","h":["مهاجم طويل، هداف تاريخي لمنتخبه ولعب كأس آسيا كذا مرة.","الجزيرة","إماراتي"]},{"n":"يونس محمود","h":["مهاجم قوي، قاد منتخبه للقب كأس آسيا ٢٠٠٧ وسجل في النهائي.","العراق","عراقي"]},{"n":"عبد الرزاق حمد الله","h":["مهاجم بيسجل بالراس والشمال، كان هداف الدوري في السعودية وقطر.","النصر","مغربي"]},{"n":"بافيتمبي جوميز","h":["مهاجم فرنسي لعب في الخليج سنين وسجل أهداف كتير، وفاز بدوري أبطال آسيا.","الهلال","فرنسي"]},{"n":"أشرف بن شرقي","h":["جناح مهاري بيلعب على الشمال، فاز بالدوري والكأس مع فريقه المصري.","الزمالك","مغربي"]},{"n":"فرجاني ساسي","h":["لاعب وسط بيسدد الكرات الثابتة، فاز بالدوري والكأس مع فريقه المصري ولعب كأس العالم ٢٠١٨.","الزمالك","تونسي"]},{"n":"علي معلول","h":["ظهير أيسر بيهاجم كتير ويصنع أهداف، فاز بدوري أبطال أفريقيا كذا مرة.","الأهلي","تونسي"]},{"n":"وليد أزارو","h":["مهاجم بيسجل بالراس، كان هداف فريقه المصري في الدوري ودوري الأبطال.","الأهلي","مغربي"]},{"n":"حسام غالي","h":["لاعب وسط قائد، لعب في إنجلترا وهولندا وفاز بالدوري المصري ودوري أبطال أفريقيا.","الأهلي","مصري"]}]}};
 
 /* ==========================================================================
@@ -2287,6 +2291,18 @@ function normalizeRoomState(st) {
     pub.high = Object.assign({ amount: 0, seat: null }, pub.high || {});
   } else if (pub.high && !pub.high.seat && !pub.high.amount) {
     delete pub.high;
+  }
+  /* علامة الإلغاء على مسار منفصل (meta): مسار حفظ المسودات بيكتب pub كامل من
+     نسخة قديمة وبيرجّع الجولة بعد «الغي الجولة» (باج مراجع أتوبيس/اقف في صفي).
+     العلامة دي بترجّع حالة الإلغاء مهما حصل، وبتبطل لوحدها بعد ٣ دقايق. */
+  const mark = (S.room && S.room.meta && S.room.meta.abandonMark) || null;
+  if (mark && (nowMs() - Number(mark.at || 0)) < 180000
+    && Number(mark.round || 0) === Number(st.round || 0)
+    && pub.phase !== 'abandoned' && pub.phase !== 'done' && pub.phase !== 'finished') {
+    pub.phase = 'abandoned';
+    pub.abandonedName = mark.name || '';
+    pub.abandonedId = mark.id || null;
+    pub.abandonedLeft = !!mark.left;
   }
   st.pub = pub;
   return st;
@@ -5575,6 +5591,9 @@ async function createRoom({ gameId, name, expected, mode, code: wantedCode }) {
     name: name || 'غرفة جديدة',
     gameId,
     hostUid: uid,
+    /* صاحب الغرفة الأصلي: المضيفية ممكن تتنقل مؤقتًا لو جهازه سكت، لكن
+       «العبوا تاني» لازم ترجّعها له — كانت بتفضل مع الضيف اللي داس الزرار. */
+    ownerUid: uid,
     status: 'waiting',
     expected: expected || GAMES[gameId].min,
     mode: mode || 'online',
@@ -6055,6 +6074,16 @@ async function abandonRound(tp) {
     toast('مش قادر ألغي الجولة دلوقتي — جرّب تاني', 'err');
     return;
   }
+  /* العلامة على meta عشان أي كتابة قديمة على pub ماتلخبطهاش */
+  try {
+    await S.db.update({
+      [`rooms/${S.room.code}/meta/abandonMark`]: {
+        round: (S.room.state && S.room.state.round) || 0,
+        name: next.abandonedName || '', id: next.abandonedId || null,
+        left: !!next.abandonedLeft, at: nowMs()
+      }
+    });
+  } catch (e) { }
   /* الشريط بيتشال على طول — مش بنستنى الدورة الجاية */
   renderAwayBar(null);
 }
@@ -6069,7 +6098,9 @@ function awayBarReady(tpId) {
   if (S.barTurnId !== tpId || S.barSince == null) {
     const p = playerById(tpId);
     const dev = (p && p.deviceUid) ? ((S.room && S.room.devices) || {})[p.deviceUid] : null;
-    S.barSince = (dev && dev.lastSeen) ? (dev.lastSeen + PRESENCE_BEAT_MS) : nowMs();
+    /* العتبة بتتحسب من آخر نبضة مسجلة على طول: زيادة نبضة كاملة كانت بتخلي
+       الشريط يظهر بعد ٢٥ ثانية في بعض الألعاب بدل ١٥. */
+    S.barSince = (dev && dev.lastSeen) ? dev.lastSeen : nowMs();
     S.barTurnId = tpId;
   }
   return (nowMs() - (S.barSince || nowMs())) >= BAR_GRACE_MS;
@@ -6099,7 +6130,13 @@ function awayBarTick() {
 }
 function renderAwayBar(name, pid) {
   let bar = document.getElementById('away-bar');
-  if (!name) { if (bar) bar.remove(); if (awayTick) { clearInterval(awayTick); awayTick = null; } return; }
+  if (!name) {
+    if (bar) bar.remove();
+    /* الشريط كان بيركب على صف النقط وبيغطي شيب «مش موجود» (باج مراجع كاتافلام) */
+    try { document.querySelectorAll('.has-away-bar').forEach(x => x.classList.remove('has-away-bar')); } catch (e) { }
+    if (awayTick) { clearInterval(awayTick); awayTick = null; }
+    return;
+  }
   if (!bar) {
     bar = document.createElement('div');
     bar.id = 'away-bar';
@@ -6128,6 +6165,11 @@ function renderAwayBar(name, pid) {
   }
   bar.dataset.pid = pid || '';
   bar.dataset.name = name || '';
+  /* مساحة تحت المحتوى بقدر الشريط، عشان مايغطيش آخر سطر في الشاشة */
+  try {
+    const sc = document.getElementById('screen-play');
+    if (sc) sc.classList.add('has-away-bar');
+  } catch (e) { }
   awayBarTick();
 }
 
@@ -6953,7 +6995,12 @@ function renderRoom() {
   const presentUids = Array.from(new Set(players.filter(p => p && p.deviceUid).map(p => p.deviceUid)));
   const devices = presentUids.filter(u => !devMap[u] || devMap[u].online !== false).map(u => devMap[u] || {});
   const mismatch = buildMismatch();
-  const canStart = !mismatch && players.length >= (g.min || 2) && players.length <= (g.max || 6);
+  /* البدء بيحصل بالحاضرين فعلًا (نفس اللي startMatchInner بيستخدمه)، فالزرار
+     ممنوع يبقى شكله شغال وهو هيرفض: لاعب بعيد كان بيخلي canStart يقول آه
+     والدالة تقول «محتاجين ٣» — والمضيف يقف على زرار مابيعملش حاجة. */
+  const liveN = liveRoundPlayers().length;
+  const awayNames = players.filter(p => playerAway(p, AWAY_TAG_MS)).map(p => p.name);
+  const canStart = !mismatch && liveN >= (g.min || 2) && players.length <= (g.max || 6);
   const waiting = players.length < (g.min || 2);
   const host = isHost();
   const link = location.origin + location.pathname + '?room=' + S.room.code;
@@ -7006,7 +7053,7 @@ function renderRoom() {
             <div class="lr-title">${esc(p.name)} ${isHostPlayer ? '<span class="chip yellow tiny">المضيف</span>' : ''}${away ? ' <span class="chip gray tiny">مش موجود</span>' : ''}</div>
             <div class="lr-sub">${mine ? 'على الجهاز ده' : 'جهاز تاني'}${p.cardCount ? ` · ${cardsLabel(p.cardCount)}` : ''}</div>
           </div>
-          ${host && !isHostPlayer && meta.status !== 'playing' ? `<button class="btn btn-sm btn-ghost" data-remove="${p.id}"${away ? ' disabled' : ''}>إزالة</button>` : ''}
+          ${host && !isHostPlayer && meta.status !== 'playing' ? `<button class="btn btn-sm btn-ghost" data-remove="${p.id}">إزالة</button>` : ''}
         </div>`;
   }).join('')}
     </div>
@@ -7020,7 +7067,7 @@ function renderRoom() {
       ? `<button class="btn btn-primary btn-lg btn-block" data-act="resume">المباراة شغالة — ارجع للعبة</button>`
       : (host
         ? `<button class="btn btn-primary btn-lg btn-block" data-act="start" ${canStart ? '' : 'disabled'}>
-             ${canStart ? 'ابدأ المباراة' : (mismatch ? 'في تحديث — حدّثوا الصفحة' : (players.length > (g.max || 6) ? `الغرفة كاملة — ${arD(g.max || 6)} لاعبين بالكتير` : `محتاجين ${arD(g.min)} لاعبين على الأقل`))}
+             ${canStart ? 'ابدأ المباراة' : (mismatch ? 'في تحديث — حدّثوا الصفحة' : (players.length > (g.max || 6) ? `الغرفة كاملة — ${arD(g.max || 6)} لاعبين بالكثير` : (liveN < (g.min || 2) && awayNames.length ? `محتاجين ${arD(g.min || 2)} لاعبين — ${esc(awayNames.slice(0, 2).join(' و '))}${awayNames.length > 2 ? ' وغيرهم' : ''} مش موجود` : `محتاجين ${arD(g.min || 2)} لاعبين على الأقل`)))}
            </button>`
         : `<div class="banner info"><span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock" xlink:href="#i-clock"/></svg></span><div>مستنيين المضيف يبدأ المباراة.</div></div>`)}
       <button class="btn btn-ghost" data-act="leave">مغادرة الغرفة</button>
@@ -7064,7 +7111,22 @@ function renderRoom() {
       addPlayersFlow(); return;
     }
     if (act === 'resume') { S.roomHold = false; show('play', { replace: true }); }
-    if (act === 'start') startMatch();
+    if (act === 'start') {
+      /* جهاز مش مضيف (المضيفية اتنقلت بعد ريفريش) ممنوع يضغط ويحصل سكات.
+         بنقرا meta من السيرفر قبل البدء: الشاشة ممكن تكون شايفة hostUid قديم
+         (نفس باج المراجع: الزرار شغال على الجهاز القديم). */
+      if (!sgLock('start-room', 1500)) return;
+      let freshMeta = null;
+      try { freshMeta = await S.db.get(`rooms/${S.room.code}/meta`); } catch (e) { freshMeta = null; }
+      if (freshMeta && freshMeta.hostUid && S.db.uid && freshMeta.hostUid !== S.db.uid) {
+        S.room.meta = Object.assign({}, S.room.meta, freshMeta);
+        try { renderRoom(); } catch (e) { }
+        toast('المضيفية اتنقلت لجهاز تاني — مستنيين المضيف يبدأ المباراة', 'err');
+        return;
+      }
+      if (!isHost()) { toast('مستنيين المضيف يبدأ المباراة', 'err'); return; }
+      startMatch();
+    }
     if (act === 'leave') {
       const playing = leaveNeedsConfirm();
       if (playing) {
@@ -7520,7 +7582,13 @@ async function startMatch() {
   try {
     /* كل تجهيز الماتش تحت سقف زمني: الكتابة على السيرفر ممكن تعلّق للأبد
        والزرار يفضل على «بنجهز...» من غير أي رسالة. */
-    await withTimeout(startMatchInner(g, players), 15000, 'start');
+    const started = await withTimeout(startMatchInner(g, players), 15000, 'start');
+    /* startMatchInner بيرجع false لو منع البدء (نسخة قديمة على جهاز) — قبل كده
+       كنا بنروح لشاشة اللعب والزرار يفضل «بنجهز...» كأن حاجة بدأت. */
+    if (started === false) {
+      if (btn) { btn.disabled = false; btn.textContent = 'ابدأ المباراة'; }
+      return;
+    }
     S.roomHold = false;
     show('play', { replace: true });
   } catch (e) {
@@ -7538,7 +7606,7 @@ async function startMatchInner(g, players) {
      فبنمنع البدء ونقول السبب بدل ما الزرار يبقى شكله شغال. */
   if (buildMismatch()) {
     toast('في تحديث — حدّثوا الصفحة. في جهاز شغّال على نسخة قديمة، والجولة مش هتبدأ غير لما الكل يحدّث.', 'err', true);
-    return;
+    return false;
   }
   if (g.id === 'shayeb') await startShayeb(players);
   else if (g.id === 'basra') await startBasra(players);
@@ -7559,8 +7627,10 @@ async function startMatchInner(g, players) {
   else if (TRICK_GAMES[g.id]) await startTrickGame(g.id, players);
   else if (SHED_GAMES[g.id]) await startShedGame(g.id, players);
   else if (MELD_GAMES[g.id]) await startMeldGame(g.id, players);
-  /* الغرفة تعرف إن الماتش بدأ: بيمنع «ابدأ المباراة» و«إزالة» وسط اللعب */
-  try { await withTimeout(S.db.update({ [`rooms/${S.room.code}/meta/status`]: 'playing' }), NET_WRITE_TIMEOUT_MS, 'start'); } catch (e) { }
+  /* الغرفة تعرف إن الماتش بدأ: بيمنع «ابدأ المباراة» و«إزالة» وسط اللعب.
+     ورسالة «مش قادرين نكمل» بتتشال مع بداية أي ماتش. */
+  try { await withTimeout(S.db.update({ [`rooms/${S.room.code}/meta/status`]: 'playing', [`rooms/${S.room.code}/meta/cantContinue`]: null }), NET_WRITE_TIMEOUT_MS, 'start'); } catch (e) { }
+  return true;
 }
 
 /* ------------------------------ نتائج المباراة ------------------------------ */
@@ -7628,8 +7698,9 @@ async function publishResults({ winnerIds, loserIds, rows, orderIds, matchId, ti
   const speedByRule = !!(SPEED_TIE && winIds.length === 1 && SPEED_TIE.id === winIds[0] && SPEED_TIE.startedAt === startedNow);
   /* ألعاب مالهاش نقط أصلًا (غمازة، الشايب، تمثيل): الفايز فيها جاي من قواعد
      اللعبة مش من مجموع النقط، فمسح الفايز هنا كان بيلغي فوز مستحق. */
-  const scorelessGame = (S.room.meta.gameId === 'wink' || S.room.meta.gameId === 'shayeb' || S.room.meta.gameId === 'act');
-  if (allZero && !scorelessGame && !speedTie && !speedByRule) { winIds = []; loseIds = players.map(p => p.id); }
+  const scorelessGame = (S.room.meta.gameId === 'wink' || S.room.meta.gameId === 'shayeb' || S.room.meta.gameId === 'act' || S.room.meta.gameId === 'myside');
+  const forcedWin = !!(FORCED_WIN && FORCED_WIN === startedNow);
+  if (allZero && !scorelessGame && !speedTie && !speedByRule && !forcedWin) { winIds = []; loseIds = players.map(p => p.id); }
   /* تمثيل ٠–٠: تعادل بين الفريقين — مفيش فايز ومفيش خاسر، والسجل يتسجل tie
      عشان شاشة النتيجة ما تكتبش «كسب بجولة فاصلة» على تعادل. */
   const actDraw = (S.room.meta.gameId === 'act') && winIds.length === 0;
@@ -7688,6 +7759,14 @@ async function publishResults({ winnerIds, loserIds, rows, orderIds, matchId, ti
     speedNote: (speedByRule || speedTie)
       ? ('كسب ' + (((scored || []).find(x => winIds.indexOf(x.id) >= 0) || {}).name || '') + ' بجولة فاصلة — أسرع إجابات.').replace('كسب  ', 'كسب ')
       : null,
+    /* سطر مؤقت (يتشال بعد ما نتأكد): أزمنة كل لاعب في الجولة الفاصلة */
+    speedTimes: (() => {
+      if (!(speedByRule || speedTie)) return null;
+      const am = (pubNow && pubNow.answerMs) || {}, an = (pubNow && pubNow.answerN) || {};
+      const parts = scored.filter(x => Number(an[x.id] || 0) > 0 && am[x.id] != null)
+        .map(x => esc(x.name) + ': ' + arD((Math.round(((am[x.id] / an[x.id]) / 100)) / 10).toFixed(1)) + 'ث');
+      return parts.length ? parts.join(' — ') : null;
+    })(),
     /* كسب واحد بعد جولة/جولات فاصلة — شاشة النتيجة بتكتب السطر ده تحت اسمه */
     /* في ألعاب الفرق الفايز فريق (٢ لاعبين) — الشرط القديم (فايز واحد) كان
        بيسجّل tieBreak:false مع إن الشاشة بتقول «كسب بجولة فاصلة». */
@@ -7782,6 +7861,12 @@ async function publishMissingResult() {
 
 function renderResults() {
   const node = $('#screen-results');
+  /* الأنيميشن بيتشغل مرة واحدة لأول ظهور للنتيجة: كل re-render كان بيعيد
+     fadeUp، فالترتيب يلمع ويختفي واللاعب يفتكر النتيجة ضاعت (باج مراجع إمبوستر). */
+  const animKey = (S.room && S.room.meta && S.room.meta.startedAt) || '';
+  const firstPaint = S.resultsAnimKey !== animKey;
+  if (firstPaint) S.resultsAnimKey = animKey;
+  try { node.classList.toggle('no-anim', !firstPaint); } catch (e) { }
   const hist = S.room && S.room.history ? Object.values(S.room.history) : [];
   let entry = hist[hist.length - 1];
   if (!entry) {
@@ -7878,10 +7963,15 @@ function renderResults() {
      جولة فاصلة (meta.tieRound + meta.tieMatch)، فلو السجل اتكتب من جهاز مش
      شايف العدّاد السطر بيظهر برضه. */
   const tieShownFromRoom = roomTieMark() > 0;
+  /* السطر «كسب بجولة فاصلة» كان بيتكرر لما سطر النهاية نفسه بيقولها
+     (تمثيل: «كسب X بجولة فاصلة — أسرع إجابات» + السطر تحته) */
+  const noteSaysTie = /بجولة فاصلة/.test(String(
+    (S.room && S.room.state && S.room.state.pub && (S.room.state.pub.finishNote || S.room.state.pub.reason)) || entry.finishNote || ''
+  ));
   /* «محدش جاب نقطة» للحالة اللي مفيش فيها كسبان خالص (أو تعادل كله أصفار).
      لعبة زي غمازة مفيهاش نقط أصلًا لكن فيها كسبان — ما ينفعش تتكتب «محدش جاب نقطة». */
   const teamDraw = entry.gameId === 'act' && winners.length === 0;
-  const nobodyScored = ((winners.length === 0 && entry.gameId !== 'shayeb' && entry.gameId !== 'act' && entry.gameId !== 'wink') || (isTie && allZero));
+  const nobodyScored = ((winners.length === 0 && entry.gameId !== 'shayeb' && entry.gameId !== 'act' && entry.gameId !== 'wink' && entry.gameId !== 'myside') || (isTie && allZero));
   /* ماتش خلص من غير نقط: كسبان واحد بمقعد. العنوان «مبروك»، وتحته سطر صغير
      يوضح إن الماتش مافيهوش نقط أصلًا عشان اللاعب ما يفتكرش إن الحساب غلط. */
   /* «من غير نقط» بس لما كل النقط صفر فعلًا — مش لما أعلى نقطة ≤ ٠ */
@@ -7960,32 +8050,54 @@ function renderResults() {
     ? 'محدش جاب نقطة'
     : (isTie
       ? `تعادل: ${namesTxt}`
-      : (mineWin
-        ? (winnerNames.length > 1 ? `مبروك! كسبتوا: ${namesTxt}` : `مبروك! كسب ${namesTxt}`)
-        : (winnerNames.length > 1 ? `كسبوا: ${namesTxt}` : `كسب: ${namesTxt}`)));
+      /* شكل واحد لسطر الفايز في كل الألعاب — «مبروك! كسب X» و«كسب: X» كانوا
+         بيطلعوا على نفس الحالة بنصين مختلفين حسب مين بيبص (باج مراجع المزاد). */
+      : (winnerNames.length > 1 ? `كسبوا: ${namesTxt}` : `كسب ${namesTxt}`));
   const icoKind = (teamDraw || isTie) ? 'tie' : (nobodyScored ? 'zero' : (mineWin ? 'win' : 'other'));
   const headIcon = resIcon(icoKind);
   const otherWinners = primaryWin ? [] : winners.map(p => p.name);
+  /* قاعدة واحدة في كل الألعاب: سطر سبب واحد (أوضح واحد) + سطر معلومة واحد على
+     الأكثر. قبل كده الشاشة كانت بتجمع السبب من أربع مصادر مستقلة فبيتكرر. */
+  const finishNoteTxt = (() => {
+    const pn = S.room && S.room.state && S.room.state.pub;
+    return pn && pn.finishNote ? String(pn.finishNote) : '';
+  })();
+  const tieLineWanted = !!((entry.tieBreak || tieShownFromRoom) && !nobodyScored && !isTie && !teamDraw && winners.length > 0);
+  let reasonTxt = '';
+  if (winners.length > 0) {
+    if (entry.speedNote) reasonTxt = String(entry.speedNote);
+    else if (tieLineWanted) reasonTxt = 'كسب بجولة فاصلة';
+    else if (aucReason) reasonTxt = 'كسب لأن ' + aucReason;
+    else if (finishNoteTxt) reasonTxt = finishNoteTxt;
+  } else if (finishNoteTxt) reasonTxt = finishNoteTxt;
+  const infoTxt = zeroWin ? 'الماتش خلص من غير نقط'
+    : (nobodyScored ? (entry.gameId === 'auction' ? 'خلصت المباراة من غير أي تقييم' : 'خلصت المباراة من غير أي نقط')
+      : (entry.forfeit ? 'الماتش خلص لأن الباقي خرج.'
+        : (entry.speedTimes && winners.length ? ('أزمنة الجولة الفاصلة: ' + entry.speedTimes) : gameName(entry.gameId))));
   node.innerHTML = `
     <div class="panel center" style="background:linear-gradient(160deg,${mineWin ? '#fff6d6, #fff' : '#efe9fe, #fff'})">
       <div class="res-ico ${icoKind}">${headIcon}</div>
       <h2>${esc(headTxt)}</h2>
-      ${((entry.tieBreak || tieShownFromRoom) && !nobodyScored && !isTie && !teamDraw && winners.length > 0) ? '<p class="muted small tie-line">كسب بجولة فاصلة</p>' : ''}
-      ${(entry.speedNote && winners.length > 0) ? `<p class="muted small tie-line">${esc(entry.speedNote)}</p>` : ''}
-      <p class="muted small">${zeroWin ? 'الماتش خلص من غير نقط' : (nobodyScored ? (entry.gameId === 'auction' ? 'خلصت المباراة من غير أي تقييم' : 'خلصت المباراة من غير أي نقط') : esc(gameName(entry.gameId)))}</p>
-      ${entry.forfeit ? '<p class="muted small">الماتش خلص لأن الباقي خرج.</p>' : ''}
+      ${reasonTxt ? `<p class="muted small tie-line">${esc(reasonTxt)}</p>` : ''}
+      ${infoTxt ? `<p class="muted small">${esc(infoTxt)}</p>` : ''}
     </div>
 
     ${(() => {
       const pn = S.room && S.room.state && S.room.state.pub;
-      return pn && pn.finishNote ? `<div class="banner info mt-8"><div>${esc(pn.finishNote)}</div></div>` : '';
+      /* لو سطر السبب فوق بيقول نفس الحكاية (أسرع إجابات) مفيش داعي بانر تاني
+         تحته — كانت «لو خيروك» بتطلع ٤ سطور لنفس السبب */
+      const noteTxt = pn && pn.finishNote ? String(pn.finishNote) : '';
+      /* البانر بيتشال لو بيكرر نفس سبب السطر اللي فوقه (فاصلة أو أسرع إجابات) */
+      const dupSpeed = !!(noteTxt && reasonTxt && /فاصلة|أسرع إجابات/.test(noteTxt) && /فاصلة|أسرع إجابات/.test(reasonTxt));
+      const alreadyShown = !!(noteTxt && reasonTxt && noteTxt.trim() === reasonTxt.trim());
+      return noteTxt && !dupSpeed && !alreadyShown ? `<div class="banner info mt-8"><div>${esc(noteTxt)}</div></div>` : '';
     })()}
 
     <div id="results-notices"></div>
 
     ${actTeamBlock}
     ${basraTeamBlock}
-    ${(aucReason && winners.length) ? `<div class="tiny muted mt-4" style="margin-bottom:8px">كسب لأن ${esc(aucReason)}</div>` : ''}
+    ${''}
     <div class="section-title"${basraTeamBlock ? ' style="display:none"' : ''}><h3>${entry.gameId === 'act' ? 'اللاعبين' : 'الترتيب'}</h3></div>
     <div class="podium"${basraTeamBlock ? ' style="display:none"' : ''}>
       ${(() => {
@@ -8022,7 +8134,7 @@ function renderResults() {
           ${scoreless ? '' : `<div class="rank-badge r${ranks[i]}">${arD(ranks[i])}</div>`}
           <div class="avatar">${avatarHTML(p)}</div>
           <div class="grow">
-            <div class="bold">${esc(p.name)}${(!scoreless && !teamGame && !isTie && tied[ranks[i]] > 1 && (p.score || 0) > 0 && (p.score || 0) === topScore) ? ' <span class="tie-pill">نفس المركز</span>' : ''}</div>
+            <div class="bold">${esc(p.name)}${(!scoreless && !teamGame && !isTie && tied[ranks[i]] > 1 && (p.score || 0) > 0 && (p.score || 0) === topScore) ? ' <span class="tie-pill">نفس النقط</span>' : ''}</div>
             <div class="tiny muted">${entry.gameId === 'shayeb' ? (p.win ? 'فوز' : 'عليه العقاب <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-target" xlink:href="#i-target"/></svg>') : (entry.gameId === 'wink' ? (p.win ? 'كسب' : 'خسر') : (entry.gameId === 'act' ? (teamDraw ? 'تعادل' : (p.win ? 'فريق كسبان' : 'فريق خسران')) : ((isTie && p.win) ? 'تعادل' : (p.win ? 'فوز' : 'خسران'))))}</div>
           </div>
           ${(entry.gameId === 'wink' || entry.gameId === 'act') ? '' : `<div class="score-chip"><b>${arD(p.score)}</b> <span>${entry.gameId === 'auction' ? 'تقييم' : 'نقطة'}</span></div>`}
@@ -8087,10 +8199,18 @@ async function resetRoom() {
   if (!sgLock('again', 2000)) return;
   const code = S.room.code;
   const players = allPlayers();
+  /* المضيفية بترجع لصاحب الغرفة الأصلي بعد «العبوا تاني» لو جهازه لسه موجود
+     ومش مقفول. غير كده الزرار اللي داسه ضيف كان بياخد المضيفية بالغلط. */
+  const ownerUid = (S.room.meta && S.room.meta.ownerUid) || null;
+  const ownerDev = ownerUid ? ((S.room.devices || {})[ownerUid] || null) : null;
+  const hostBack = !!(ownerUid && ownerDev && ownerDev.online !== false);
   const updates = {
     [`rooms/${code}/state`]: { rev: nextRev(), phase: 'waiting', round: 0, turnPlayerId: null, gameId: S.room.meta.gameId, pub: {}, msg: null },
+    ...(hostBack ? { [`rooms/${code}/meta/hostUid`]: ownerUid } : {}),
     [`rooms/${code}/meta/status`]: 'waiting',
     [`rooms/${code}/meta/startedAt`]: null,
+    [`rooms/${code}/meta/abandonMark`]: null,
+    [`rooms/${code}/meta/cantContinue`]: null,
     [`rooms/${code}/answers`]: null,
     [`rooms/${code}/submitted`]: null,
     [`rooms/${code}/scores`]: null,
@@ -8135,6 +8255,55 @@ async function resetRoom() {
       if (S.screen !== 'room') show('room', { replace: true });
     } catch (e) { }
   }, 400);
+}
+
+/* اللاعبين قلّوا عن الحد الأدنى: الماتش مايقفش على شاشة ميتة.
+   فضل واحد → نتيجة عادية بفايز واحد باسمه. مفيش حد → الشاشة بتقول كده بوضوح. */
+/* «مش قادرين نكمل» بتتكتب على الغرفة وتفضل على الشاشة — التوست السريع كان
+   بيطير فيقلب الزرار شكله ميت والمضيف مش فاهم حصل إيه. */
+async function noteCantContinue(msg) {
+  const txt = String(msg || '').trim();
+  if (!txt) return;
+  try {
+    await S.db.update({ [`rooms/${S.room.code}/meta/cantContinue`]: { msg: txt, at: nowMs() } });
+  } catch (e) { }
+  try { toast(txt, 'err'); } catch (e) { }
+}
+
+/* أسماء اللي مش موجودين دلوقتي (خرجوا أو بعيدين) */
+function missingNamesNow(liveList) {
+  const live = {};
+  (liveList || []).forEach(p => { live[p.id] = true; });
+  return allPlayers().filter(p => !live[p.id]).map(p => p.name).join(' و ');
+}
+
+async function resolveShortHanded(gid, pl) {
+  const gg = GAMES[gid] || { min: 2 };
+  if (pl && pl.length >= gg.min) return false;
+  const players = allPlayers();
+  if (pl && pl.length === 1) {
+    const w = pl[0];
+    const goneNames = players.filter(p => p.id !== w.id).map(p => p.name).join('، ');
+    FORCED_WIN = (S.room && S.room.meta && S.room.meta.startedAt) || null;
+    try {
+      await publishResults({
+        winnerIds: [w.id],
+        loserIds: players.filter(p => p.id !== w.id).map(p => p.id),
+        rows: players.map(p => ({ id: p.id, score: p.score || 0 })),
+        matchId: `${gid}_${(S.room && S.room.meta && S.room.meta.startedAt) || nowMs()}`
+      });
+    } catch (e) { }
+    FORCED_WIN = null;
+    try {
+      await S.db.update({
+        [`rooms/${S.room.code}/state/pub/finishNote`]: goneNames ? `كسب ${w.name} — ${goneNames} مش موجود` : `كسب ${w.name}`,
+        [`rooms/${S.room.code}/state/phase`]: 'finished',
+        [`rooms/${S.room.code}/state/rev`]: nextRev()
+      });
+    } catch (e) { }
+    return true;
+  }
+  return false;
 }
 
 /* ------------------------------ بوابة تمرير الجهاز ------------------------------ */
@@ -8418,10 +8587,15 @@ const GACT = {
   basraFinish: () => basraFinishRound(),
   actPick: (a) => actPick(a[0], !!a[1]),
   redeal: (a) => trickRedeal(a[0] ? { bump: true } : {}),
-  shedNew: (a) => {
+  shedNew: async (a) => {
     const g = SHED_GAMES[a[0]] || GAMES[a[0]];
     const pl = liveRoundPlayers();
-    if (g && pl.length < g.min) { toast(`محتاجين ${arD(g.min)} لاعبين على الأقل — في لاعب خرج من الغرفة`, 'err'); return Promise.resolve(); }
+    if (g && pl.length < g.min) {
+      /* فضل واحد في الغرفة فعلًا → فايز باسمه؛ الغياب لوحده مش خروج */
+      if (await resolveShortHanded(a[0], allPlayers())) return;
+      toast(`محتاجين ${arD(g.min)} لاعبين على الأقل — في لاعب خرج من الغرفة`, 'err');
+      return;
+    }
     return startShedGame(a[0], pl);
   },
   /* اللاعب ممكن يكون اتشال من الغرفة خلاص — ساعتها بنلغي الجولة برضه،
@@ -8480,6 +8654,21 @@ function renderPlayBase() {
   if (!S.room || !S.room.state) return;
   const st = S.room.state;
   if (st.phase === 'finished') { show('results', { replace: true }); return; }
+  /* رسالة «مش قادرين نكمل» بتفضل على الشاشة بزرار خروج، مش توست بيطير */
+  const ccNote = S.room.meta && S.room.meta.cantContinue;
+  if (ccNote && ccNote.msg) {
+    const nodeCC = $('#screen-play');
+    nodeCC.innerHTML = `<div class="content-pad">
+      <div class="banner warn"><div>${esc(ccNote.msg)}</div></div>
+      <div class="tiny muted center mt-8">الماتش مش هيكمل. تقدر ترجع للرئيسية أو تعمل غرفة جديدة.</div>
+      <button class="btn btn-primary btn-block mt-12" data-act="cc-home">ارجع للرئيسية</button>
+    </div>`;
+    nodeCC.onclick = (e) => {
+      if (!e.target.closest('[data-act="cc-home"]')) return;
+      show('home', { replace: true });
+    };
+    return;
+  }
   const gid = S.room.meta.gameId;
   const node = $('#screen-play');
   /* كلاس مافيا كان بيتضاف ومابيتشالش، فأي لعبة تانية بعدها كانت تاخد تخطيط
@@ -8493,7 +8682,9 @@ function renderPlayBase() {
     node.innerHTML = `<div class="content-pad">
       <div class="banner warn"><div>${abandonLine(pubA)}</div></div>
       <div class="tiny muted center mt-8">${abandonWho(pubA)} ${abandonWhy(pubA)}. اضغط جولة جديدة ونبدأ من الأول.</div>
-      <button class="btn btn-primary btn-block mt-12" data-act="newround-shared">جولة جديدة</button>
+      ${isHost()
+        ? `<button class="btn btn-primary btn-block mt-12" data-act="newround-shared">جولة جديدة</button>`
+        : `<div class="banner info mt-12"><div>المضيف هو اللي يبدأ الجولة — قوله يبدأ.</div></div>`}
     </div>`;
     node.onclick = async (e) => {
       if (!e.target.closest('[data-act="newround-shared"]')) return;
@@ -8501,7 +8692,13 @@ function renderPlayBase() {
       renderAwayBar(null);
       /* اللاعب اللي خرج ميرجعش في الجولة الجديدة، والحد الأدنى بيتشيك قبل البدء */
       const gg = GAMES[gid], pl = liveRoundPlayers();
-      if (pl.length < gg.min) { toast(`محتاجين ${arD(gg.min)} لاعبين على الأقل — في لاعب خرج من الغرفة`, 'err'); return; }
+      /* فضل واحد → فايز باسمه؛ مفيش حد → رسالة واضحة وزرار يرجّع للرئيسية */
+      if (await resolveShortHanded(gid, pl)) return;
+      if (pl.length < gg.min) {
+        const gone = missingNamesNow(pl);
+        await noteCantContinue(`مش قادرين نكمل — محتاجين ${arD(gg.min)} لاعبين على الأقل${gone ? ` (${gone} مش موجود)` : ''}`);
+        return;
+      }
       await startMatchInner(gg, pl);
     };
     return;
@@ -8833,7 +9030,7 @@ async function shayebDraw(meId, fromId, chosenId, opts) {
     const myName = (playerById(meId) || {}).name || 'لاعب';
     /* الرسالة اللي بتتزامن مع الكل مابتقولش اسم الورقة — الساحب بس هو اللي شافها */
     const msg = res.paired
-      ? `${myName} سحب ورقة من ${(playerById(fromId) || {}).name || 'الجار'} وطابق زوج ورماه <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-star" xlink:href="#i-star"/></svg>`
+      ? `${myName} سحب ورقة من ${(playerById(fromId) || {}).name || 'الجار'} وطابق زوج ورماه ★`
       : `${myName} سحب ورقة من ${(playerById(fromId) || {}).name || 'الجار'}`;
 
     upd[`rooms/${code}/state`] = {
@@ -9415,7 +9612,11 @@ async function basraNextRound() {
   /* التوزيع بيتبني من الحاضرين بس: «جولة جديدة» بعد «الغي الجولة» كانت بتوزّع
      للاعب الغايب وتوقف الدور عليه تاني، فالإلغاء اليدوي مالوش أي فايدة. */
   const players = liveRoundPlayers();
-  if (players.length < 2) { toast('محتاجين لاعبين اتنين على الأقل — الباقي بعيد', 'err'); return; }
+  if (players.length < 2) {
+    const gone = missingNamesNow(players);
+    await noteCantContinue(`مش قادرين نكمل — محتاجين لاعبين اتنين على الأقل${gone ? ` (${gone} مش موجود)` : ''}`);
+    return;
+  }
   await basraDealRound(players, (S.room.state.round || 1) + 1, false);
 }
 
@@ -9605,7 +9806,7 @@ function renderAutobis(node) {
       ${players.map(p => `<div class="list-row ${autobisSubmitted(round, p.id) ? 'me' : ''}">
         <div class="avatar">${avatarHTML(p)}</div>
         <div class="lr-main">
-          <div class="lr-title">${esc(p.name)}${playerAway(p, AWAY_TAG_MS) ? ' <span class="chip gray tiny">مش موجود</span>' : ''}</div>
+          <div class="lr-title">${esc(p.name)}${(playerAway(p, AWAY_TAG_MS) || awayOffScreen(p)) ? ' <span class="chip gray tiny">مش موجود</span>' : ''}</div>
           <div class="lr-sub">${playerStatus(p)}</div>
         </div>
         <span class="bold" style="color:var(--violet-700)">${arD(p.score || 0)}</span>
@@ -10084,10 +10285,12 @@ async function trickBid(amount) {
       }
       next.phase = 'play';
       next.trump = cfg.fixedTrump || null;
-      next.turn = (next.dealer + 1) % 4;
+      /* أول دور في اللعب بيتخطى الغايب/الكرسي الفاضي — كان بيبدأ على الكرسي
+         اللي بعد الموزّع حتى لو مش موجود، والجولة تقف عنده (باج استيميشن). */
+      next.turn = trickAdvanceSeat(next, next.dealer);
     } else {
       const nb = trickNextBidder(next, cfg);
-      if (nb === null) { next.phase = 'play'; next.trump = cfg.fixedTrump || null; next.turn = (next.dealer + 1) % 4; }
+      if (nb === null) { next.phase = 'play'; next.trump = cfg.fixedTrump || null; next.turn = trickAdvanceSeat(next, next.dealer); }
       else next.turn = nb;
     }
     await trickCommit(next);
@@ -10146,6 +10349,10 @@ async function trickRedeal(opts) {
   const st = S.room.state, pub = st && st.pub;
   if (!pub) return;
   const cfg = TRICK_GAMES[pub.game];
+  /* فضل لاعب واحد في الغرفة فعلًا: مفيش معنى نوزّع لباقي المقاعد الفاضية.
+     الغياب مش خروج — الغايب مقعده بيفضل واللفة بتتخطاه (trickSeatDead)،
+     فالحسم ببيانات الغرفة نفسها مش بالحاضرين دلوقتي. */
+  if (cfg && await resolveShortHanded(pub.game, allPlayers())) return;
   const hakemMode = cfg && cfg.mode === 'hakem';
   const players = trickSeats();
   const hands = trickDeal(cryptoRng());
@@ -10178,14 +10385,26 @@ async function trickRedeal(opts) {
 function trickOutSeats(pub) {
   const seats = (pub && pub.seats) || [];
   const all = allPlayers();
+  const stuck = (pub && pub.outSeats) || {};
   const res = {};
   for (let s = 0; s < 4; s++) {
     const id = seats[s];
     const p = id ? all.find(x => x.id === id) : null;
+    /* كرسي اتحسب «بره الجولة» مرة بيفضل بره لآخر الجولة: العدّ بيتغير في نص
+       اللفة كان بيلخبط اللمّات، والإيد تفضل فاضية والدور مايخلصش. */
+    if (stuck[s]) { res[s] = true; continue; }
     if (!p) { res[s] = true; continue; }
-    if (playerAway(p, AWAY_TAG_MS)) res[s] = true;
   }
   return res;
+}
+/* الكرسي اللي الدور واقف عليه ومينفعش يلعب: مش في الغرفة، أو معندوش ورق، أو غايب */
+function trickSeatDead(pub, seat) {
+  const seats = (pub && pub.seats) || [];
+  const id = seats[seat];
+  const p = id ? allPlayers().find(x => x.id === id) : null;
+  if (!p) return true;
+  if (typeof p.cardCount === 'number' && p.cardCount <= 0) return true;
+  return playerAway(p, AWAY_TAG_MS);
 }
 function trickActiveSeats(pub) {
   const out = trickOutSeats(pub);
@@ -10201,22 +10420,55 @@ function trickNextSeat(pub, from) {
   }
   return from;
 }
+/* بيدوّر على الكرسي الجاي اللي يقدر يلعب فعلًا، وبيسجّل الغايب «بره الجولة» */
+function trickAdvanceSeat(pub, from) {
+  let cur = from;
+  for (let i = 0; i < 4; i++) {
+    const s = trickNextSeat(pub, cur);
+    if (s === cur) return cur;
+    if (!trickSeatDead(pub, s)) return s;
+    pub.outSeats = pub.outSeats || {};
+    pub.outSeats[s] = true;
+    cur = s;
+  }
+  return cur;
+}
 /* المضيف بس: الدور واقف على كرسي غايب → يتخطاه عشان الجولة تكمّل للنتيجة */
 let trickSkipBusy = false;
 async function trickSkipDeadTurn() {
   if (trickSkipBusy || !S.room || !S.db || !isHost() || S.screen !== 'play') return;
   const st = S.room.state || {}, pub = st && st.pub;
   if (!pub || pub.kind !== 'trick' || pub.phase !== 'play') return;
-  const out = trickOutSeats(pub);
-  if (!out[pub.turn]) return;
+  if (!trickSeatDead(pub, pub.turn)) return;
   const next = JSON.parse(JSON.stringify(pub));
-  const to = trickNextSeat(next, pub.turn);
+  next.outSeats = next.outSeats || {};
+  next.outSeats[pub.turn] = true;
+  const to = trickAdvanceSeat(next, pub.turn);
   if (to === pub.turn) return;
   next.turn = to;
   trickSkipBusy = true;
   try { await trickCommit(next); } catch (e) { } finally { trickSkipBusy = false; }
 }
+/* المزاد (مرحلة التقدير) كان بيقف للأبد لو الدور وقع على مقعد مش موجود:
+   مفيش جهاز بيعرض «دورك» فمحدش بيزايد، والشاشة تفضل على صفر. المضيف بيتخطى
+   المقعد ده زي مرحلة اللعب. */
+async function trickSkipDeadBid() {
+  if (trickSkipBusy || !S.room || !S.db || !isHost() || S.screen !== 'play') return;
+  const st = S.room.state || {}, pub = st && st.pub;
+  if (!pub || pub.kind !== 'trick' || pub.phase !== 'bidding') return;
+  const seat = pub.turn || 0;
+  if (!trickSeatDead(pub, seat)) return;
+  const next = JSON.parse(JSON.stringify(pub));
+  next.outSeats = next.outSeats || {};
+  next.outSeats[seat] = true;
+  const to = trickAdvanceSeat(next, seat);
+  if (to === seat) return;
+  next.turn = to;
+  trickSkipBusy = true;
+  try { await trickCommit(next); } catch (e) { } finally { trickSkipBusy = false; }
+}
 setInterval(() => { trickSkipDeadTurn().catch(() => { }); }, 4000);
+setInterval(() => { trickSkipDeadBid().catch(() => { }); }, 4000);
 
 async function trickPlay(cardId) {
   const st = S.room.state, pub = st && st.pub;
@@ -10262,7 +10514,7 @@ async function trickPlay(cardId) {
       }
     }
   } else {
-    next.turn = trickNextSeat(next, seat);
+    next.turn = trickAdvanceSeat(next, seat);
   }
   await trickCommit(next, extra);
 }
@@ -10521,10 +10773,28 @@ function trickTableHTML(pub, youSeat) {
    قبل كده الطاولة ماكانش فيها أي علامة غير نص صغير بدل عدد اللمّات. */
 /* شيب «بعيد» جنب أي اسم لاعب في شاشة لعب — نفس شيب شاشة الغرفة.
    بيتستخدم في كل طاولة/قايمة أسماء جوه اللعب. */
+/* جهاز اللاعب لسه جوه التطبيق بس مش على شاشة اللعب (دخل الرئيسية مثلًا):
+   نبضاته شغالة، فـ playerAway بترجّع «حاضر» وهو مش في اللعبة. الشريط كان
+   بيحسب الحالتين والشيب لأ — فبقى الشيب بيستخدم نفس الشرط. */
+function awayOffScreen(p) {
+  if (!p || typeof p !== 'object' || !p.id) return false;
+  const devices = (S.room && S.room.devices) || {};
+  let d = p.deviceUid ? devices[p.deviceUid] : null;
+  /* بعض الألعاب بتعمل اللاعبين بنفسها من غير deviceUid — بنلاقي الجهاز اللي
+     شايله في playerIds، وإلا الشيب كان بيغيب في الألعاب دي. */
+  if (!d) {
+    const carrier = Object.keys(devices).filter(u => {
+      const x = devices[u];
+      return x && Array.isArray(x.playerIds) && x.playerIds.indexOf(p.id) >= 0;
+    })[0];
+    d = carrier ? devices[carrier] : null;
+  }
+  return !!(d && d.screen && d.screen !== 'play' && d.screen !== 'results');
+}
 function awayChip(p) {
   /* آمنة لأي قيمة: بتتنادى من قوايم كتير بعضها بيمرّر اسم مش كائن لاعب */
   if (!p || typeof p !== 'object' || !p.id) return '';
-  return playerAway(p, AWAY_TAG_MS) ? ' <span class="chip gray tiny">مش موجود</span>' : '';
+  return (playerAway(p, AWAY_TAG_MS) || awayOffScreen(p)) ? ' <span class="chip gray tiny">مش موجود</span>' : '';
 }
 
 function trickSeatLineHTML(p, tricks) {
@@ -10754,11 +11024,16 @@ async function startShedGame(gid, players) {
   /* أي إيد مش داخلة التوزيع الجديد تتفضّى: لاعب لسه عضو بس بعيد كان بيحتفظ
      بورق الجولة اللي فاتت، فالمجموع يبقى ٦٥ والتوزيع يتفرّق بين الأجهزة
      (باج مراجع الرئيس: ١٨/١٧/١٧ للحاضرين + ١٣ للغايب). */
+  let ghostSeat = 50;
   Object.keys((S.room && S.room.players) || {}).forEach(pid => {
     if (players.some(p => p && p.id === pid)) return;
     upd[`rooms/${code}/hands/${pid}`] = null;
     upd[`rooms/${code}/rest/${pid}`] = null;
     upd[`rooms/${code}/players/${pid}/cardCount`] = 0;
+    /* الكرسي بتاع اللي مش داخل التوزيع بيتزحزح لآخر الترتيب: كان بيفضل على رقمه
+       القديم، فبيتصادم مع كرسي واحد من الحاضرين والدور يتحسب على الغايب
+       (باج مراجع الرئيس: «جولة جديدة» والدور واقف على الكرسي الفاضي). */
+    upd[`rooms/${code}/players/${pid}/seat`] = ghostSeat++;
     /* مش «خلص ورقنه» — هو مش داخل التوزيع. out=true من جولة فاتت كان بيخليه
        يحسب كأنه كسب الترتيب */
     upd[`rooms/${code}/players/${pid}/out`] = false;
@@ -11353,7 +11628,11 @@ async function meldNextRound() {
   if (!pub || pub.kind !== 'meld') return;
   /* الحاضرين بس — نفس قاعدة البصرة */
   const players = liveRoundPlayers();
-  if (players.length < 2) { toast('محتاجين لاعبين اتنين على الأقل — الباقي بعيد', 'err'); return; }
+  if (players.length < 2) {
+    const gone = missingNamesNow(players);
+    await noteCantContinue(`مش قادرين نكمل — محتاجين لاعبين اتنين على الأقل${gone ? ` (${gone} مش موجود)` : ''}`);
+    return;
+  }
   const roundNo = ((st.round) || 1) + 1;
   const rotated = players.slice(1).concat([players[0]]);
   await meldDealRound(rotated, roundNo, false);
@@ -11387,7 +11666,11 @@ function renderMeld(node) {
       /* الحد الأدنى: رسالة واضحة بدل زرار ميت */
       const gg = GAMES[pub.game] || GAMES[S.room.meta.gameId];
       const pl = liveRoundPlayers();
-      if (gg && pl.length < gg.min) { toast(`محتاجين ${arD(gg.min)} لاعبين على الأقل — في لاعب خرج من الغرفة`, 'err'); return; }
+      if (gg && pl.length < gg.min) {
+        const gone = missingNamesNow(pl);
+        await noteCantContinue(`مش قادرين نكمل — محتاجين ${arD(gg.min)} لاعبين على الأقل${gone ? ` (${gone} مش موجود)` : ''}`);
+        return;
+      }
       await meldNextRound();
     };
     return;
@@ -11963,6 +12246,8 @@ function tieSpeedWinner(players, pub) {
 /* علامة «الحسم بأسرع إجابات» للماتش الجاري: publishResults بتقراها عشان ما
    تمسحش الفايز لما كل النقط تبقى صفر. */
 let SPEED_TIE = null;
+/* فوز بحسم إداري (فضل لاعب واحد في الغرفة): مايتلغيش لما النقط كلها صفر */
+let FORCED_WIN = null;
 
 /* تمثيل (لعبة فرق): سرعة الفريق = متوسط الوقت الفاضل من وقت الدور لما الدور
    يقفل — كل ما فاضل أكتر، الفريق كان أسرع. بتحدد الفايز لو الماتش كله ٠–٠. */
@@ -12145,24 +12430,50 @@ async function proverbNext() {
   /* جولة فاصلة: ديكها سؤال واحد بس، فـ«السؤال اللي بعده» مش موجود. لازم الجولة
      الفاصلة تتقفل بعد سؤالها (كسب/تعادل جديد)، وإلا الشاشة تفضل «بنجهز الأسئلة»
      للأبد لأن qi بيعدّي آخر سؤال في الديك. */
-  const inTie = (pub.tieRound || 0) > 0 && (pub.questions || []).length < total;
-  if (next.asked >= total || inTie) {
+  /* الجولة الفاصلة = دورة كاملة: سؤال واحد لكل لاعب متعادل بالترتيب.
+     الدورة مابتتقطعش في نصها (باج مراجع: ٥ أسئلة من ٨ ووقف). */
+  const tieQs = Number(pub.tieQs || 0);
+  const inTie = (pub.tieRound || 0) > 0 && tieQs > 0;
+  const tieRoundDone = inTie && next.asked >= tieQs;
+  if (inTie && !tieRoundDone) {
+    const order0 = pub.order || [];
+    const tieSeats0 = (pub.tieIds || []).map(id => order0.indexOf(id)).filter(i => i >= 0).sort((a, b) => a - b);
+    if (tieSeats0.length) {
+      const at0 = tieSeats0.indexOf(pub.turn);
+      next.turn = tieSeats0[(at0 + 1) % tieSeats0.length];
+    }
+  }
+  if (next.asked >= total || tieRoundDone) {
     const players = allPlayers();
     const sc = next.scores || {};
     const best = Math.max.apply(null, players.map(p => sc[p.id] || 0));
     let winners = players.filter(p => (sc[p.id] || 0) === best).map(p => p.id);
     /* تعادل على القمة: جولة فاصلة بسقف ٣، وبعدها كاسب واحد.
        ٠–٠ تعادل زي أي تعادل: المقعد آخر حل أخير، مش أول حل. */
-    const tRes = tieResolve(players, sc, pub);
+    /* سقف دورتين فاصلتين كاملتين (قرار سيف)، وبعدهم الفايز بأسرع إجابة */
+    const tRes = tieResolve(players, sc, pub, { cap: 2 });
     if (winners.length > 1 && tRes.kind === 'winner') {
-      winners = [tRes.id];
+      if ((pub.tieRound || 0) >= 2) {
+        const tiedNow = players.filter(p => winners.indexOf(p.id) >= 0);
+        const wSp = tieSpeedWinner(tiedNow, pub);
+        if (wSp) {
+          winners = [wSp.id];
+          SPEED_TIE = { id: wSp.id, startedAt: (S.room && S.room.meta && S.room.meta.startedAt) || null };
+        } else winners = [tRes.id];
+      } else winners = [tRes.id];
     } else if (winners.length > 1 && tRes.kind === 'tiebreak') {
-      const deck2 = proverbDeck(players, 3, diffLevel(), (pub.used || []));
-      /* مين بيسأل في الجولة الفاصلة: بيلف على الكراسي مع كل جولة فاصلة —
-         قبل كده كان turn: 0 كل مرة فـنفس اللاعب بياخد سؤالين ورا بعض. */
-      const tieTurn = ((pub.tieRound || 0) % Math.max(1, (pub.order || []).length));
-      /* جولة فاصلة = سؤال واحد: أول ما حد يتقدّم الماتش يخلص فورًا (موت مفاجئ) */
-      await tieBreakRound(pub, { questions: deck2.list.slice(0, 1), qi: 0, asked: 0, used: deck2.used, phase: 'ask', reveal: null, turn: tieTurn, qStartAt: nowMs() }, (pub.order || [])[tieTurn]);
+      /* دورة فاصلة كاملة: سؤال واحد لكل لاعب متعادل، من الأسئلة اللي
+         مااتسألتش في الماتش (الفاضي الأول). */
+      const tieIds = winners.slice();
+      const deck2 = proverbDeck(tieIds, 1, diffLevel(), (pub.used || []));
+      const order1 = pub.order || [];
+      const tieSeats = tieIds.map(id => order1.indexOf(id)).filter(i => i >= 0).sort((a, b) => a - b);
+      const tieUsed = (pub.used || []).concat(deck2.list.map(it => proverbNorm(it.q)));
+      const startSeat = tieSeats.length ? tieSeats[0] : 0;
+      await tieBreakRound(pub, {
+        questions: deck2.list, qi: 0, asked: 0, tieQs: deck2.list.length, tieIds,
+        used: tieUsed, phase: 'ask', reveal: null, turn: startSeat, qStartAt: nowMs()
+      }, order1[startSeat]);
       return;
     }
     next.phase = 'done';
@@ -12329,7 +12640,8 @@ async function ratherVote(seat, choice) {
        التصويت بيمشي بالترتيب، فاللي بيصوّت التاني كان بيستنى الأول — وزمن
        الانتظار كان بيتحسب عليه، فالمقارنة كانت بتقيس ترتيب الكرسي مش السرعة
        (باج مراجع لو خيروك: الأبطأ بيكسب). */
-    const took = Math.max(0, nowMs() - Number(p.voterStartAt || p.qStartAt || nowMs()));
+    const shownAt = Number(S.ratherShownAt || 0);
+    const took = Math.max(0, nowMs() - Number(shownAt || p.voterStartAt || p.qStartAt || nowMs()));
     p.voteMs = Object.assign({}, p.voteMs || {}, { [seat]: took });
     p.answerMs = Object.assign({}, p.answerMs || {});
     p.answerN = Object.assign({}, p.answerN || {});
@@ -12556,6 +12868,13 @@ function renderRather(node) {
     <div class="section-title" style="margin-top:6px"><h3>النقاط</h3></div>
     <div class="row wrap" style="gap:4px">${scoreRow}</div>
   </div>`;
+  /* ساعة السرعة لكل جهاز على حدة: بتبدأ لحظة ما شاشة الاختيار ظهرت لصاحب الدور،
+     مش من بداية السؤال (اللي كانت بتحسب عليه استنى الأول) ومش من لحظة وصول الدور
+     (اللي كانت بتدي التاني ساعة جديدة نضيفة فيبقى دايمًا هو الأسرع). */
+  if (mineVote) {
+    const shownKey = pub.round + '|' + pub.qi + '|' + pub.voter + '|' + (pub.tieRound || 0);
+    if (S.ratherShownKey !== shownKey) { S.ratherShownKey = shownKey; S.ratherShownAt = nowMs(); }
+  }
   node.onclick = async (e) => {
     const b = e.target.closest('[data-vote]');
     if (!b || !mineVote) return;
@@ -13079,6 +13398,37 @@ async function ttSubmit(texts, lieIdx) {
   });
 }
 
+/* أول مصوّت حاضر بعد from — التخطي ممنوع يطلّع المؤشر بره القايمة */
+function ttNextVoter(p, from) {
+  const voters = (p && p.voters) || [];
+  const all = allPlayers();
+  for (let i = Math.max(0, from); i < voters.length; i++) {
+    const pl = all.find(x => x.id === voters[i]);
+    if (pl && !playerAway(pl, AWAY_TAG_MS)) return i;
+  }
+  return -1;
+}
+/* حساب أصوات الجولة مرة واحدة: آخر مصوّت، أو امتناع/تخطي، أو مفيش حد فاضل */
+function ttTallyVote(p) {
+  const writer = (p.order || [])[p.turn];
+  const trueLie = (p.lie || {})[writer];
+  const correct = [], fooled = [];
+  (p.voters || []).forEach((vid, i) => {
+    const v = (p.votes || {})[i];
+    if (v === undefined || v === null) return;
+    if (v === trueLie) correct.push(vid); else fooled.push(vid);
+  });
+  p.scores = Object.assign({}, p.scores || {});
+  correct.forEach(id => { p.scores[id] = (p.scores[id] || 0) + 1; });
+  if (fooled.length) p.scores[writer] = (p.scores[writer] || 0) + fooled.length;
+  markFirstPoint(p, correct.concat(fooled.length ? [writer] : []));
+  p.phase = 'reveal';
+  p.roundPhase = 'reveal';
+  p.deadline = null;
+  p.last = { correct, fooled, lie: trueLie };
+  return p;
+}
+
 async function ttVote(seat, idx) {
   const pub = ttPub();
   if (!pub || pub.phase !== 'vote') return;
@@ -13112,8 +13462,9 @@ async function ttVote(seat, idx) {
       p.last = { correct, fooled, lie: trueLie };
       p.deadline = null;
     } else {
-      p.voter = seat + 1;
-      p.deadline = nowMs() + diffMs(TT_VOTE_MS);
+      const nx = ttNextVoter(p, seat + 1);
+      if (nx < 0) ttTallyVote(p);
+      else { p.voter = nx; p.deadline = nowMs() + diffMs(TT_VOTE_MS); }
     }
     return p;
   });
@@ -13218,8 +13569,9 @@ async function ttAbstain(seat, why) {
     const p = (cur && cur.kind === 'party' && cur.game === 'twotruths') ? cur : null;
     if (!p || p.phase !== 'vote' || (p.voter || 0) !== seat) return undefined;
     const voters = p.voters || [];
-    if (seat + 1 < voters.length) {
-      p.voter = seat + 1;
+    const nx = ttNextVoter(p, seat + 1);
+    if (nx >= 0) {
+      p.voter = nx;
       p.deadline = nowMs() + diffMs(TT_VOTE_MS);
       return p;
     }
@@ -13374,9 +13726,13 @@ function renderTwoTruths(node) {
     if (!mine) {
       node.innerHTML = `${head}
         <div class="card"><div class="tiny muted">عبارات ${esc(writerName)}</div>${list}</div>
-        <div class="card center mt-12"><div class="bold">دور ${esc(voterP ? voterP.name : '...')} في التصويت</div>
+        ${voterP
+          ? `<div class="card center mt-12"><div class="bold">دور ${esc(voterP.name)} في التصويت</div>
         <div class="tiny muted mt-8">مستنيينه يختار الكذبة${pub.deadline ? ' — فاضل <b id="tt-clock">' + esc(ttLeft(pub)) + '</b>' : ''}.</div>
-        ${isHost() ? '<button class="btn btn-ghost btn-sm mt-12" data-act="ttskipvote">عدّي تصويت ' + esc(voterP ? voterP.name : '') + '</button>' : ''}</div>`;
+        ${isHost() ? '<button class="btn btn-ghost btn-sm mt-12" data-act="ttskipvote">عدّي تصويت ' + esc(voterP.name) + '</button>' : ''}</div>`
+          : `<div class="card center mt-12"><div class="bold">التصويت خلص</div>
+        <div class="tiny muted mt-8">مفيش مصوّت حاضر فاضل — بنحسب الأصوات.</div>
+        ${isHost() ? '<button class="btn btn-primary btn-block mt-12" data-act="ttskipvote">احسب الأصوات</button>' : '<div class="tiny muted mt-8">المضيف بيحسب الأصوات.</div>'}</div>`}`;
       node.onclick = async (e) => {
         if (e.target.closest('[data-act="ttskipvote"]')) await ttAbstain(pub.voter || 0, 'host');
       };
@@ -14922,7 +15278,11 @@ async function whoamiFinishMatch(pub) {
   const next = JSON.parse(JSON.stringify(pub));
   next.phase = 'done';
   next.roundPhase = 'done';
-  next.finishNote = 'الأسماء كانت: ' + players.map(p => (names[p.id] || '') + ' لـ ' + p.name).join(' · ');
+  /* لاعب اتخطى وماخدش اسم: مكانه في السطر كان بيفضل فاضي («لـ منة») */
+  next.finishNote = 'الأسماء كانت: ' + players.map(p => {
+    const nm = String(names[p.id] || '').trim();
+    return nm ? (nm + ' لـ ' + p.name) : (p.name + ' (مش موجود)');
+  }).join(' · ');
   const upd = {};
   upd[`rooms/${code}/state/pub`] = next;
   upd[`rooms/${code}/state/rev`] = nextRev();
@@ -15355,6 +15715,8 @@ function hideSplash() {
 }
 
 async function enterApp() {
+  if (S.entered) return;
+  S.entered = true;
   /* إعادة تحميل وماتش شغال: بنسيب السبلايش فوق لحد ما نحاول نرجّعه للطاولة،
      بدل ما يشوف «يلا نلعب» ويحتاج دوسة. لو الرجوع فشل بنشيل السبلايش عادي. */
   const pendingResume = !!(ST.lastRoom && ST.lastRoom.code && !S.room);
@@ -15444,6 +15806,31 @@ document.addEventListener('DOMContentLoaded', async () => {
     const rp = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
     if (/^[A-Z0-9]{6}$/.test(rp)) S.dbReady.then(() => setTimeout(() => { try { if (!S.room) enterApp(); } catch (e) { } }, 700));
   } catch (e) { }
+  /* إعادة تحميل وماتش شغال: ممنوع اللاعب يلاقي شاشة «يلا نلعب» ويستنى دوسة
+     (ده اللي كان بيحصل في إمبوستر وكل لعبة بتكتب pub من غير status='playing').
+     بنسأل السيرفر عن الغرفة المحفوظة، ولو الماتش لسه شغال بندخل على طول بنفس
+     مسار لينك الدعوة. غرفة الانتظار أو الغرفة الميتة مابتخطفش اللاعب. */
+  S.dbReady.then(async () => {
+    try {
+      await new Promise(r => setTimeout(r, 600));
+      const lastR = ST.lastRoom;
+      if (!lastR || !lastR.code || S.room || S.entered) return;
+      if (nowMs() - (lastR.at || 0) > 3 * 3600 * 1000) return;
+      const dbx = (lastR.kind === 'local' ? null : (S.db || S.deviceDb)) || S.db || S.deviceDb;
+      if (!dbx) return;
+      let metaR = null, stR = null;
+      try { metaR = await dbx.get(`rooms/${lastR.code}/meta`); } catch (e) { return; }
+      if (!metaR || S.room || S.entered) return;
+      try { stR = await dbx.get(`rooms/${lastR.code}/state`); } catch (e) { stR = null; }
+      /* الريفريش في غرفة الانتظار كان بيرجّع لشاشة البداية، وده مش منطقي
+         جنب إن الماتش بيرجع لوحده. بنرجّع للغرفة طالما لسه موجودة ومفتوحة. */
+      const deadSt = metaR.status && ['finished', 'done', 'closed', 'abandoned'].indexOf(metaR.status) >= 0;
+      if (deadSt) return;
+      if (!roomMatchLive(metaR, stR) && metaR.status !== 'waiting' && metaR.status !== 'lobby') return;
+      sgLog('boot: الغرفة المحفوظة لسه شغالة — دخول تلقائي');
+      enterApp();
+    } catch (e) { }
+  });
   /* خطاف تشخيص: يشتغل بس لو العنوان فيه ?debug=1 */
   if (new URLSearchParams(location.search).get('debug') === '1') {
     window.__SG_LIVE__ = {
@@ -15577,6 +15964,36 @@ function mafiaRolesFor(n, m, d) {
   while (list.length < n) list.push('citizen');
   return shuffle(list, cryptoRng());
 }
+
+/* مافيا مالهاش زرار مغادرة في شاشة اللعب (كل مرحلة بتركّب هاندلر لوحدها)،
+   فالخروج كان مستخبي في زرار الرجوع بس واللاعب مابيلاقيهوش. الهاندلر هنا
+   بيمسك الدوسة قبل أي مرحلة. */
+async function mafiaLeaveAsk() {
+  const pub = mafiaPub();
+  const live = !!(pub && S.room && S.room.meta && S.room.meta.status === 'playing');
+  const ok = await confirmBox('مغادرة الغرفة',
+    live ? 'الماتش شغال. لو خرجت هتشيل لاعبك من الجولة، والباقي بيكمّلوا من غيرك.'
+      : 'هتخرج من الغرفة وتشيل لاعبينك منها. متأكد؟',
+    'اخرج', true);
+  if (!ok) return;
+  await leaveRoom({ confirmed: true });
+}
+
+/* خروج من شاشة اللعب في الألعاب اللي مالهاش زرار خروج خاص (مافيا والمزاد) */
+async function gameLeaveAsk() {
+  const live = !!(S.room && S.room.meta && S.room.meta.status === 'playing');
+  const ok = await confirmBox('مغادرة الغرفة',
+    live ? 'الماتش شغال. لو خرجت هتشيل لاعبك من الجولة، والباقي بيكمّلوا من غيرك.'
+      : 'هتخرج من الغرفة وتشيل لاعبينك منها. متأكد؟',
+    'اخرج', true);
+  if (!ok) return;
+  await leaveRoom({ confirmed: true });
+}
+$('#screen-play').addEventListener('click', (e) => {
+  if (!e.target.closest('[data-act="mafia-leave"]') && !e.target.closest('[data-act="game-leave"]')) return;
+  e.stopPropagation();
+  gameLeaveAsk();
+}, true);
 
 function mafiaPub() {
   const st = S.room && S.room.state;
@@ -16065,9 +16482,13 @@ function mafiaChips(ids) {
 }
 
 function mafiaPickButtons(ids, attr) {
-  return ids.map(id => `<button class="btn btn-ghost btn-block mt-8" ${attr}="${id}">
-      <span style="margin-inline-end:8px">${avatarHTML({ name: mafiaNameOf(id) })}</span>${esc(mafiaNameOf(id))}
-    </button>`).join('');
+  return ids.map(id => {
+    /* شيب «مش موجود» جنب اسم الغايب في لستة التصويت — زي باقي الألعاب */
+    const pp = allPlayers().find(x => x.id === id);
+    return `<button class="btn btn-ghost btn-block mt-8" ${attr}="${id}">
+      <span style="margin-inline-end:8px">${avatarHTML({ name: mafiaNameOf(id) })}</span>${esc(mafiaNameOf(id))}${awayChip(pp)}
+    </button>`;
+  }).join('');
 }
 
 /* skipLast: الكارت اللي فوق بيقول نفس الخبر، فمش بنكرره تحت */
@@ -16091,6 +16512,7 @@ function renderMafia(node) {
   const head = `<div class="content-pad">
     <div class="row" style="justify-content:flex-start;margin-bottom:6px;gap:6px">
       <button class="btn btn-ghost btn-sm" data-act="guide">إزاي نلعب؟</button>
+      <button class="btn btn-ghost btn-sm" data-act="mafia-leave">مغادرة الغرفة</button>
       ${pub.day ? `<span class="chip gray">${['dawn', 'discuss', 'vote', 'voteResult'].includes(pub.phase) ? '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-sun" xlink:href="#i-sun"/></svg> النهار' : '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-moon" xlink:href="#i-moon"/></svg> الليلة'} ${arD(pub.day)}</span>` : ''}
       ${mafiaActPending ? '<span class="chip gray">بعتنا للمضيف…</span>' : ''}
     </div>`;
@@ -17427,7 +17849,50 @@ async function auctionNext() {
   if (!pub || pub.phase !== 'reveal' || !isHost()) return;
   const code = S.room.code;
   const idx = (pub.roundIdx || 0) + 1;
-  if (idx >= auctionTotal(pub)) { await auctionFinish(pub); return; }
+  if (idx >= auctionTotal(pub)) {
+    /* جولة فاصلة في المزاد: كل اللاعبين على نفس المجموع (وأحيانًا الكل صفر) —
+       ممنوع ماتش يخلص من غير فايز. بنلعب قطعة واحدة زيادة، وكل واحد بياخد
+       رصيد إضافي متساوي (٢٠٪ من ميزانية البداية)، واللي ياخدها يكسب الماتش. */
+    const playersNow = allPlayers();
+    const totalsNow = {};
+    playersNow.forEach(x => {
+      const sq = ((pub.squads || {})[x.id]) || [];
+      totalsNow[x.id] = ((pub.carry || {})[x.id] || 0) + sq.reduce((s, y) => s + (y.r || 0), 0);
+    });
+    const vals = playersNow.map(x => totalsNow[x.id] || 0);
+    const allEqual = vals.length > 1 && vals.every(v => v === vals[0]);
+    if (!pub.sudden && allEqual) {
+      if (!sgLock('auction:sudden', 1500)) return;
+      const rng = cryptoRng();
+      const extra = AUCTION_PLAYERS[Math.floor(rng() * AUCTION_PLAYERS.length)];
+      const card0 = { n: extra.n, c: extra.c, p: extra.p, r: extra.r };
+      const addBudget = Math.round(AUCTION_BUDGET * 0.2);
+      await sgTx(`rooms/${code}/state`, (cur) => {
+        if (!cur || !cur.pub || cur.pub.game !== 'auction' || cur.pub.phase !== 'reveal') return undefined;
+        const p = cur.pub;
+        if (p.sudden) return undefined;
+        p.sudden = true; p.suddenCount = 1;
+        p.carry = Object.assign({}, p.carry || {}, totalsNow);
+        p.budgets = p.budgets || {};
+        playersNow.forEach(x => { p.budgets[x.id] = (p.budgets[x.id] || 0) + addBudget; });
+        p.squads = {};
+        playersNow.forEach(x => { p.squads[x.id] = []; });
+        p.suddenCard = card0;
+        p.card = card0;
+        p.roundIdx = idx;
+        p.phase = 'bid'; p.roundPhase = 'bid';
+        p.deadline = auctionNow() + diffMs(AUCTION_MS);
+        p.top = null; p.last = null;
+        delete p.deck;
+        cur.round = (cur.round || 1) + 1;
+        cur.rev = (cur.rev || 0) + 1;
+        return cur;
+      });
+      return;
+    }
+    await auctionFinish(pub);
+    return;
+  }
   if (!sgLock('auction:next:' + idx, 800)) return;
   const card = auctionCardAt(pub, idx);
   if (!card) { toast('مش عارف أطلع الكارت اللي بعده', 'err'); return; }
@@ -17474,8 +17939,17 @@ async function auctionFinish(basePub) {
   /* مفيش تعادل في المزاد: كسر تعادل تصاعدي — الأقل صرفًا من ميزانيته،
      بعده أعلى تقييم لاعب واحد، وبعده الأسبق في المقعد. مفيش مزاد إضافي. */
   if (winners.length > 1 && !(best > 0)) {
-    /* الكل صفر: محدش قيّم حاجة، فمفيش فايز — مش «كسب بالمقعد» */
-    winners = [];
+    /* الكل صفر بعد الجولة الفاصلة كمان: لازم فايز واحد برضه — الترتيب على
+       الأقل صرفًا ثم أول كرسي، ومفيش ماتش بيخلص من غير فايز. */
+    if (pub.sudden && players.length > 1) {
+      const spent0 = id => AUCTION_BUDGET - (((next.budgets || {})[id]) || 0);
+      const seatOf0 = id => ((players.find(p => p.id === id) || {}).seat || 0);
+      winners.sort((a, b) => (spent0(a) - spent0(b)) || (seatOf0(a) - seatOf0(b)));
+      reason = 'جولة فاصلة';
+      winners = [winners[0]];
+    } else {
+      winners = [];
+    }
   } else if (winners.length > 1) {
     const spent = id => AUCTION_BUDGET - (((next.budgets || {})[id]) || 0);
     const topCard = id => Math.max.apply(null, (((next.squads || {})[id]) || []).map(x => x.r || 0).concat([0]));
@@ -17639,7 +18113,7 @@ function renderAuction(node) {
   /* المهلة بتتحسب من أول ما اللاعب يشوف خطوة اختيار المود في الماتش الحالي */
   if (pub.phase !== 'mode') S.aucModeSeenAt = null;
   const nameOf = (id) => { const p = players.find(x => x.id === id); return p ? p.name : ''; };
-  const head = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px"><button class="btn btn-ghost btn-sm" data-act="guide">إزاي نلعب؟</button></div>
+  const head = `<div class="content-pad"><div class="row" style="justify-content:flex-start;margin-bottom:6px;gap:6px"><button class="btn btn-ghost btn-sm" data-act="guide">إزاي نلعب؟</button><button class="btn btn-ghost btn-sm" data-act="game-leave">مغادرة الغرفة</button></div>
     <div class="section-title"><h3>المزاد</h3><span class="chip gray">${pub.mode ? AUCTION_MODES[pub.mode].label : 'اختيار المود'}</span></div>`;
   const guideBtnBind = (n) => {
     n.onclick = (e) => {
@@ -18894,6 +19368,20 @@ async function mysideLeaveAsk() {
   const cur = mysidePub();
   if (cur && cur.phase !== 'aborted' && S.room && S.room.meta && S.room.meta.status === 'playing') {
     const who = myPlayers().map(p => p.name).join(' و ') || 'الخصم';
+    /* الانسحاب = انسحاب: اللي فضل ياخد الماتش بشاشة نتيجة عادية وفوز يتحسب
+       في إحصائياته، بدل شاشة ميتة «الماتش خلص». */
+    const goneIds = myPlayers().map(p => p.id);
+    const restP = allPlayers().filter(p => goneIds.indexOf(p.id) < 0);
+    if (restP.length) {
+      try {
+        await publishResults({
+          winnerIds: [restP[0].id],
+          loserIds: goneIds,
+          rows: allPlayers().map(p => ({ id: p.id, score: p.score || 0 })),
+          matchId: `myside_${S.room.meta.startedAt}`
+        });
+      } catch (e) { }
+    }
     try {
       await sgTx(roomPath('state/pub'), (pp) => {
         if (!pp || pp.game !== 'myside' || pp.phase === 'aborted') return undefined;
@@ -19305,7 +19793,11 @@ function renderMyside(node) {
       if (!e.target.closest('[data-act="myside-new"]')) return;
       if (!sgLock('myside-new', 1500)) return;
       const pl = liveRoundPlayers();
-      if (pl.length < 2) { toast('محتاجين لاعبين اتنين على الأقل — الباقي بعيد', 'err'); return; }
+      if (pl.length < 2) {
+        const gone = missingNamesNow(pl);
+        await noteCantContinue(`مش قادرين نكمل — محتاجين لاعبين اتنين على الأقل${gone ? ` (${gone} مش موجود)` : ''}`);
+        return;
+      }
       await startMyside(pl);
     };
     return;
@@ -19333,7 +19825,12 @@ function renderMyside(node) {
     node.innerHTML = `<div class="content-pad myside-wrap">${guideBtn}
       <div class="card center">
         <div style="font-size:40px"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-door" xlink:href="#i-door"/></svg></div>
-        <div class="bold mt-8">${esc(pub.abortedBy || 'الخصم')} خرج من الماتش</div>
+        <div class="bold mt-8">${(() => {
+          const hist = (S.room && S.room.history) || {};
+          const last = Object.values(hist).filter(x => x && x.gameId === 'myside').sort((a, b) => (b.at || 0) - (a.at || 0))[0];
+          const w = last && (last.players || []).find(x => x.win);
+          return w ? ('كسب ' + esc(w.name) + ' — ' + esc(pub.abortedBy || 'الخصم') + ' انسحب') : (esc(pub.abortedBy || 'الخصم') + ' خرج من الماتش');
+        })()}</div>
         <div class="tiny muted mt-8">الماتش خلص. ارجع للغرفة وابدأوا من جديد.</div>
         <button class="btn btn-primary btn-block mt-12" data-act="myside-leave">اخرج من الماتش</button>
       </div>
