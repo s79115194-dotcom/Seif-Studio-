@@ -1,8 +1,29 @@
 /* service worker: network-first لصفحة اللعبة، والكاش باسم البيلد.
    كل بيلد جديد بياخد كاش جديد، وأول تفعيل بيمسح كل الكاش القديم. */
-const CACHE = 'sweet-game-4fbf92f7';
+const CACHE = 'sweet-game-8bfc99e0';
 
-self.addEventListener('install', function () { self.skipWaiting(); });
+/* ملفات التطبيق (manifest + الأيقونات): بنخزّنها مع التثبيت عشان
+   «إضافة إلى الشاشة الرئيسية» تشتغل والأيقونة تظهر من غير نت. */
+const SHELL = [
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-192.png',
+  './icon-maskable-512.png'
+];
+
+self.addEventListener('install', function (e) {
+  e.waitUntil((async function () {
+    try {
+      const c = await caches.open(CACHE);
+      await Promise.all(SHELL.map(async function (u) {
+        /* كل ملف لوحده: لو واحد ناقص مايفشّلش تثبيت الـsw كله */
+        try { await c.add(new Request(u, { cache: 'reload' })); } catch (err) { }
+      }));
+    } catch (err) { }
+    await self.skipWaiting();
+  })());
+});
 
 self.addEventListener('activate', function (e) {
   e.waitUntil((async function () {
@@ -26,6 +47,24 @@ self.addEventListener('fetch', function (e) {
       } catch (err) {
         const hit = await caches.match(req);
         return hit || Response.error();
+      }
+    })());
+    return;
+  }
+  /* manifest والأيقونات: كاش الأول (اسم الكاش بيتغيّر مع كل بيلد، فمفيش خطر قديم). */
+  if (/\/(manifest\.json|icon-(192|512|maskable-192|maskable-512)\.png)$/.test(path)) {
+    e.respondWith((async function () {
+      const hit = await caches.match(req);
+      if (hit) return hit;
+      try {
+        const fresh = await fetch(req);
+        if (fresh && fresh.ok) {
+          const c = await caches.open(CACHE);
+          try { c.put(req, fresh.clone()); } catch (err) { }
+        }
+        return fresh;
+      } catch (err) {
+        return Response.error();
       }
     })());
     return;
