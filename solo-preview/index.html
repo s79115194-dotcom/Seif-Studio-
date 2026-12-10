@@ -4612,10 +4612,10 @@ function renderDetails() {
       <button class="btn btn-primary btn-lg btn-block" data-act="room">اعمل غرفة باللعبة دي</button>
       ${SOLO_BOTS[g.id] ? `<button class="btn btn-mint btn-lg btn-block" data-act="solo">العب لوحدي مع بوت</button>` : ''}
       ${isOnlineOnly(g.id)
-      ? `<div class="mode-note"><span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-globe" xlink:href="#i-globe"/></svg></span><div>اللعبة دي أونلاين بس — كل واحد بيلعب على تليفونه في نفس الوقت، فمش بتنفع على جهاز واحد بالتمرير.</div></div>`
+      ? (SOLO_BOTS[g.id] ? '' : `<div class="mode-note"><span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-globe" xlink:href="#i-globe"/></svg></span><div>اللعبة دي أونلاين بس — كل واحد بيلعب على تليفونه في نفس الوقت، فمش بتنفع على جهاز واحد بالتمرير.</div></div>`)
       : `<button class="btn btn-mint btn-lg btn-block" data-act="local">العب على الجهاز ده</button>`}
     </div>
-    <div class="mt-16 center tiny muted">${isOnlineOnly(g.id) ? 'اللعب على جهاز واحد متاح في الشايب بس.'
+    <div class="mt-16 center tiny muted">${isOnlineOnly(g.id) ? (SOLO_BOTS[g.id] ? 'تقدر تلعب لوحدك مع بوت من فوق، أو تعمل غرفة مع أصحابك.' : 'اللعب على جهاز واحد متاح في الشايب بس.')
       : (g.min === g.max ? `${arD(g.min)} لاعبين على نفس الجهاز بالظبط.` : `عدد اللاعبين: ${rangeAr(g.min, g.max)}`)}</div>
   `;
   node.onclick = e => {
@@ -9550,8 +9550,19 @@ async function publishResults({ winnerIds, loserIds, rows, orderIds, matchId, ti
     speedTimes: (() => {
       if (!(speedByRule || speedTie)) return null;
       const am = (pubNow && pubNow.answerMs) || {}, an = (pubNow && pubNow.answerN) || {};
-      const parts = scored.filter(x => Number(an[x.id] || 0) > 0 && am[x.id] != null)
-        .map(x => esc(x.name) + ': ' + arD((Math.round(((am[x.id] / an[x.id]) / 100)) / 10).toFixed(1)) + 'ث');
+      const sm2 = (pubNow && pubNow.speedLeft) || {}, sn2 = (pubNow && pubNow.speedN) || {};
+      const base = (pubNow && pubNow.tieBase) || null;
+      const dOf2 = (obj, bobj, id) => Number(obj[id] || 0) - Number((bobj && bobj[id]) || 0);
+      /* أزمنة الجولة الفاصلة بس، وللمشاركين فيها بس — نفس الأرقام اللي
+         بيحسم بيها tieSpeedWinner. */
+      const parts = scored.map(x => {
+        const n1 = dOf2(an, base && base.an, x.id), m1 = dOf2(am, base && base.am, x.id);
+        if (n1 > 0 && m1 > 0) return { x, v: m1 / n1 };
+        const n2 = dOf2(sn2, base && base.sn, x.id), m2 = dOf2(sm2, base && base.sm, x.id);
+        if (n2 > 0) return { x, v: m2 / n2 };
+        return null;
+      }).filter(Boolean)
+        .map(o => esc(o.x.name) + ': ' + arD((Math.round((o.v / 100)) / 10).toFixed(1)) + 'ث');
       return parts.length ? parts.join(' — ') : null;
     })(),
     /* كسب واحد بعد جولة/جولات فاصلة — شاشة النتيجة بتكتب السطر ده تحت اسمه */
@@ -10068,7 +10079,19 @@ function renderResults() {
     if (b.dataset.act === 'home') { await leaveRoomSilent(); show('home', { replace: true }); }
     if (b.dataset.act === 'roomback') { S.resSkelTries = 0; show('room', { replace: true }); }
     if (b.dataset.act === 'history') show('history');
-    if (b.dataset.act === 'again') { await resetRoom(); }
+    if (b.dataset.act === 'again') {
+      /* وضع اللعب لوحده: مفيش غرفة انتظار — «العبوا تاني» بتبدأ ماتش جديد
+         على طول بنفس اللعبة والصعوبة وعدد اللاعبين. */
+      if (soloRoom()) {
+        const m = (S.room && S.room.meta) || {};
+        const gid = m.gameId || ((S.room.state || {}).gameId);
+        if (gid && SOLO_BOTS[gid]) {
+          await startSolo(gid, { difficulty: (m.settings || {}).difficulty || 'medium', players: allPlayers().length });
+          return;
+        }
+      }
+      await resetRoom();
+    }
   };
 }
 
@@ -15135,7 +15158,6 @@ const PROVERB_LEVELS = {
     { q: 'إيد واحدة ...', a: 'ما تسقفش', w: ['ما تكسبش', 'ما تبطش', 'ما تتعبش'] },
     { q: 'اللي يعيش ...', a: 'ياما يشوف', w: ['ياما يسمع', 'ياما يخسر', 'ياما يسافر'] },
     { q: 'الباب اللي يجيلك منه الريح ...', a: 'سده واستريح', w: ['افتحه وارتاح', 'سيبه وشوف', 'حاول تقفله'] },
-    { q: 'اللي اختشوا ...', a: 'ماتوا', w: ['كسبوا', 'عاشوا', 'اتعلموا'] },
     { q: 'القرد في عين أمه ...', a: 'غزال', w: ['قرد', 'أسد', 'أرنب'] },
     { q: 'الجار ...', a: 'قبل الدار', w: ['قبل الفلوس', 'قبل الأهل', 'قبل الصاحب'] },
     { q: 'اسأل مجرب ...', a: 'ولا تسأل طبيب', w: ['ولا تسأل حكيم', 'ولا تسأل صاحب', 'ولا تسأل غريب'] },
@@ -15187,7 +15209,6 @@ const PROVERB_LEVELS = {
      { q: 'العجلة من ...', a: 'الشيطان', w: ['الخير', 'النجاح', 'الصبر'] },
      { q: 'أكل العيش ...', a: 'مر', w: ['حلو', 'ساهل', 'رخيص'] },
      { q: 'اللي ما له أول ...', a: 'ما له آخر', w: ['ما له فلوس', 'ما له صاحب', 'ما له بيت'] },
-    { q: 'اللي بيته من قزاز ...', a: 'ما يرميش الناس بالطوب', w: ['ما يبصش للناس', 'ما يزعلش من الناس', 'ما يقفلش بيته'] },
     { q: 'الكلاب تعوي ...', a: 'والقافلة تسير', w: ['والناس نايمة', 'والليل طويل', 'والدنيا فانية'] },
     { q: 'اضرب الحديد ...', a: 'وهو سخن', w: ['وهو بارد', 'وهو ناعم', 'وهو لسه جديد'] },
     { q: 'من خرج من داره ...', a: 'اتقل مقداره', w: ['اتغير حاله', 'كترت أسفاره', 'قلّ خيره'] },
@@ -15351,13 +15372,24 @@ function tieSpeedWinner(players, pub) {
   const am = (pub && pub.answerMs) || {}, an = (pub && pub.answerN) || {};
   const sm = (pub && pub.speedLeft) || {}, sn = (pub && pub.speedN) || {};
   const fp = (pub && pub.firstPointAt) || {};
-  const timed = list.filter(p => Number(an[p.id] || 0) > 0 && am[p.id] != null);
+  /* العدّادات بتتحسب من بداية الجولة الفاصلة بس (tieBase)، واللاعب اللي ما
+     جاوبش فيها يبقى عدّاده صفر وما يدخلش المقارنة. */
+  const base = (pub && pub.tieBase) || null;
+  const dOf = (obj, bobj, id) => Number(obj[id] || 0) - Number((bobj && bobj[id]) || 0);
+  const dm = {}, dn = {}, dsm = {}, dsn = {};
+  list.forEach(p => {
+    dm[p.id] = dOf(am, base && base.am, p.id);
+    dn[p.id] = dOf(an, base && base.an, p.id);
+    dsm[p.id] = dOf(sm, base && base.sm, p.id);
+    dsn[p.id] = dOf(sn, base && base.sn, p.id);
+  });
+  const timed = list.filter(p => dn[p.id] > 0 && dm[p.id] > 0);
   if (timed.length) {
-    return timed.slice().sort((a, b) => ((am[a.id] / an[a.id]) - (am[b.id] / an[b.id])) || (seatOf(a) - seatOf(b)))[0];
+    return timed.slice().sort((a, b) => ((dm[a.id] / dn[a.id]) - (dm[b.id] / dn[b.id])) || (seatOf(a) - seatOf(b)))[0];
   }
-  const fast = list.filter(p => Number(sn[p.id] || 0) > 0);
+  const fast = list.filter(p => dsn[p.id] > 0);
   if (fast.length) {
-    return fast.slice().sort((a, b) => ((sm[b.id] / sn[b.id]) - (sm[a.id] / sn[a.id])) || (seatOf(a) - seatOf(b)))[0];
+    return fast.slice().sort((a, b) => ((dsm[b.id] / dsn[b.id]) - (dsm[a.id] / dsn[a.id])) || (seatOf(a) - seatOf(b)))[0];
   }
   const scored = list.filter(p => Number(fp[p.id] || 0) > 0);
   if (scored.length) {
@@ -15450,6 +15482,15 @@ async function tieBreakRound(pub, patch, turnPid) {
   const next = JSON.parse(JSON.stringify(pub));
   Object.assign(next, patch);
   next.tieRound = (next.tieRound || 0) + 1;
+  /* زمن الجولة الفاصلة بيتقاس من لحظة بدايتها. قبل كده كان الحسم بالسرعة
+     بيستخدم متوسط الماتش كله، فكان بيكتب أزمنة ناس ما شاركوش في الفاصلة
+     أصلًا، وبيحسم بينهم بالمتوسط ده. */
+  next.tieBase = {
+    am: Object.assign({}, next.answerMs || {}),
+    an: Object.assign({}, next.answerN || {}),
+    sm: Object.assign({}, next.speedLeft || {}),
+    sn: Object.assign({}, next.speedN || {})
+  };
   const upd = {};
   upd[`rooms/${code}/state/pub`] = next;
   upd[`rooms/${code}/state/rev`] = nextRev();
@@ -15620,6 +15661,9 @@ async function proverbNext() {
          مااتسألتش في الماتش (الفاضي الأول). */
       const tieIds = winners.slice();
       const deck2 = proverbDeck(tieIds, 1, diffLevel(), (pub.used || []));
+      /* أسئلة الجولة الفاصلة بتتسجل مع الباقي، وإلا تفضل بره القايمة وتتكرر
+         في ماتش جديد بعد ما الصفحة تتقفل وتتفتح. */
+      if (soloRoom()) soloProverbRemember(diffLevel(), deck2.list.map(it => proverbNorm(it.q)));
       const order1 = pub.order || [];
       const tieSeats = tieIds.map(id => order1.indexOf(id)).filter(i => i >= 0).sort((a, b) => a - b);
       const tieUsed = (pub.used || []).concat(deck2.list.map(it => proverbNorm(it.q)));
@@ -19592,10 +19636,23 @@ const AUTOBIS_BANK = {
   'لون': ['أزرق', 'أبيض', 'أحمر', 'أسود', 'بنفسجي', 'بيج', 'بني', 'برتقالي', 'تركواز', 'تينك', 'جملي', 'جاردينيا', 'خمري', 'خرز', 'دهبي', 'دبدوب', 'رمادي', 'رصاصي', 'زهري', 'زيتي', 'سماوي', 'سيمون', 'شامبانيا', 'شيكولاتي', 'صحراوي', 'طوبي', 'عسلي', 'عنبري', 'فستقي', 'فيروزي', 'قرمزي', 'كحلي', 'كريمي', 'ليموني', 'لبني', 'موف', 'نحاسي', 'نبيتي', 'هندي', 'وردي', 'ياسميني']
 };
 
+/* الحروف اللي ليها أكتر من شكل في الكتابة (هـ/ه، أ/ا/إ/آ، ى/ي، ة/ه، ؤ/و، ئ/ي)
+   لازم تتطابق كلها — قبل كده كان فيه استثناء للحرف «أ» بس، فجولة «هـ»
+   كانت تطلع من غير أي إجابة من البوتات. */
+function autobisLetterKey(ch) {
+  let c = String(ch || '').charAt(0);
+  if (c === '\u0640') c = '';
+  if (c === 'أ' || c === 'إ' || c === 'آ' || c === 'ٱ') return 'ا';
+  if (c === 'ى' || c === 'ئ' || c === 'ي') return 'ي';
+  if (c === 'ة') return 'ه';
+  if (c === 'ؤ') return 'و';
+  if (c === 'ک') return 'ك';
+  return c;
+}
 function autobisBotAnswer(cat, letter) {
   const list = AUTOBIS_BANK[cat] || [];
-  const first = (w) => String(w || '').charAt(0);
-  const hit = list.filter(w => first(w) === letter || (letter === 'أ' && (first(w) === 'ا' || first(w) === 'أ')));
+  const key = autobisLetterKey(letter);
+  const hit = list.filter(w => autobisLetterKey(String(w || '').charAt(0)) === key);
   if (!hit.length) return '';
   return hit[Math.floor(Math.random() * hit.length)];
 }
