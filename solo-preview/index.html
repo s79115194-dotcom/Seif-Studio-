@@ -11267,6 +11267,7 @@ function renderShayeb(node) {
     ${st.pub && st.pub.lastEvent ? `<div class="banner info mt-12"><span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-megaphone" xlink:href="#i-megaphone"/></svg></span><div>${esc(st.pub.lastEvent)}</div></div>` : ''}
 
     ${showHand ? `
+      ${mineTurn ? '<div class="card mt-8" style="border:1px solid var(--mint)"><div class="bold center" style="font-size:16px">دورك — اختار ورقة من اللي قدامك</div></div>' : ''}
       <div class="section-title"><h3>أوراقك (${arD(handCount(hand))})</h3></div>
       <div class="hand">
         ${sortHand(hand).map(id => cardHTML(id)).join('') || '<div class="muted small">بنجهز أوراقك...</div>'}
@@ -11453,6 +11454,8 @@ async function shayebDraw(meId, fromId, chosenId, opts) {
 
     upd[`rooms/${code}/players/${meId}/cardCount`] = handCount(res.hand);
     upd[`rooms/${code}/players/${fromId}/cardCount`] = Object.keys(fromHand).length - 1;
+    /* العدّاد اللي بيتعرض جنب الاسم لازم يطابق الإيد اللي في الداتابيز بالظبط،
+       مش حساب على لقطة قراءة قد تكون اتأخرت. بنعيد حسابه بعد التحديث تحت. */
     players.forEach(p => { upd[`rooms/${code}/players/${p.id}/out`] = p.out; });
 
     const myName = (playerById(meId) || {}).name || 'لاعب';
@@ -11477,6 +11480,18 @@ async function shayebDraw(meId, fromId, chosenId, opts) {
     };
     await S.db.update(upd);
 
+    /* إعادة قراءة العدّادات من الداتابيز بعد ما الورق اتحرك: لو أي لقطة قراءة
+       كانت قديمة، الرقم اللي اللاعب شايفه جنب اسمه بيتصلّح على الحقيقة. */
+    try {
+      const mhNow = (await S.db.get(`rooms/${code}/hands/${meId}`)) || {};
+      const fhNow = (await S.db.get(`rooms/${code}/hands/${fromId}`)) || {};
+      const fix = {};
+      const mc = Object.keys(mhNow).length, fc = Object.keys(fhNow).length;
+      if (((playerById(meId) || {}).cardCount || 0) !== mc) fix[`rooms/${code}/players/${meId}/cardCount`] = mc;
+      if (((playerById(fromId) || {}).cardCount || 0) !== fc) fix[`rooms/${code}/players/${fromId}/cardCount`] = fc;
+      if (Object.keys(fix).length) await S.db.update(fix);
+    } catch (e) { }
+
     if (finished) {
       /* الخسران جاي من حالة الجولة نفسها (pub.loser) — مش من ترتيب اللاعبين */
       const winnerIds = allPlayers().filter(p => p.id !== loserId).map(p => p.id);
@@ -11485,6 +11500,8 @@ async function shayebDraw(meId, fromId, chosenId, opts) {
       const scoreUpd = {};
       allPlayers().forEach(p => { scoreUpd[`rooms/${code}/players/${p.id}/score`] = (loserId && p.id === loserId) ? 0 : 1; });
       await S.db.update(scoreUpd);
+      /* وقفة قصيرة قبل شاشة النتيجة: الحركة الأخيرة واللي كسب ما ينطّوش على طول */
+      await new Promise(r => setTimeout(r, 1400));
       await publishResults({
         winnerIds,
         loserIds: loserId ? [loserId] : [],
@@ -15278,8 +15295,13 @@ async function startProverb(players) {
   const perPlayer = 3;
   const order = shuffle(players.map(p => p.id), cryptoRng());
   const level = diffLevel();
-  const prevUsed = (S.room.state && S.room.state.pub && S.room.state.pub.used) || [];
+  /* في وضع اللعب لوحده كل ماتش بيبدأ غرفة جديدة، فقايمة «اللي اتسأل» كانت
+     بترجع فاضية والمثل يتكرر على اللاعب في ماتش ورا ماتش. بنضم اللي اتسأل
+     في ماتشات السولو السابقة على نفس المستوى. */
+  const prevUsed = ((S.room.state && S.room.state.pub && S.room.state.pub.used) || [])
+    .concat(soloRoom() ? soloProverbSeen(level) : []);
   const deck = proverbDeck(players, perPlayer, level, prevUsed);
+  if (soloRoom()) soloProverbRemember(level, deck.list.map(it => proverbNorm(it.q)));
   const questions = deck.list;
   const upd = {};
   players.forEach(p => { upd[`rooms/${code}/players/${p.id}/score`] = 0; });
@@ -18820,6 +18842,25 @@ const SOLO_BOTS = {};      // gameId -> { seats, tick() } — كل لعبة بت
 const SOLO = { seq: 0, busy: false, think: {}, beatAt: 0 };
 
 function isBotPlayer(p) { return !!(p && p.bot); }
+/* أسئلة «كمّل المثل» اللي اتسألت في ماتشات السولو — بتتخزن على المستوى
+   عشان المثل ما يتكررش على اللاعب في ماتش ورا ماتش. */
+const SOLO_PROVERB_KEY = 'solo_proverb_seen_v1';
+function soloProverbSeen(level) {
+  try {
+    const all = JSON.parse(localStorage.getItem(SOLO_PROVERB_KEY) || '{}') || {};
+    return Array.isArray(all[level]) ? all[level] : [];
+  } catch (e) { return []; }
+}
+function soloProverbRemember(level, norms) {
+  try {
+    const all = JSON.parse(localStorage.getItem(SOLO_PROVERB_KEY) || '{}') || {};
+    const cur = Array.isArray(all[level]) ? all[level] : [];
+    const merged = cur.concat(norms || []);
+    all[level] = merged.slice(-400);
+    localStorage.setItem(SOLO_PROVERB_KEY, JSON.stringify(all));
+  } catch (e) { }
+}
+
 function soloRoom() { return !!(S.room && S.room.meta && S.room.meta.mode === 'solo'); }
 
 /* باك-إند في الذاكرة: نفس واجهة الباك-إند المحلي بالظبط، بس مش بيكتب في
@@ -18993,10 +19034,16 @@ function openSoloSheet(gameId) {
    المفتاح فيه صاحب الدور ووقت بداية الدور، فدور جديد = مهلة جديدة. */
 function botThinkDelay(key, lo, hi) {
   const sp = Number(SOLO.speed) > 0 ? Number(SOLO.speed) : 1;
-  const a = (Number(lo) || 800) * sp, b = (Number(hi) || 1700) * sp;
+  /* اللاعب البشري لازم يلحق يقرأ اللي بيحصل: مفيش حركتين بوت ورا بعض
+     بأقل من ثانية ونص، مهما كانت اللعبة. */
+  const MIN_GAP = 1500;
+  const a = Math.max(Number(lo) || 800, MIN_GAP) * sp;
+  const b = Math.max(Number(hi) || 1700, a / sp + 600) * sp;
   if (!SOLO.think[key]) { SOLO.think[key] = nowMs() + a + Math.random() * Math.max(0, b - a); return false; }
   if (nowMs() < SOLO.think[key]) return false;
+  if (nowMs() - (SOLO.lastBotAt || 0) < MIN_GAP * sp) return false;
   delete SOLO.think[key];
+  SOLO.lastBotAt = nowMs();
   return true;
 }
 
@@ -19479,7 +19526,7 @@ SOLO_BOTS.who = {
 /* خطاف اختبار داخلي: بيشتغل بس مع ?selftest=1 (زي خطاف المايك) — مش بيأثر على اللعب */
 try {
   if (new URLSearchParams(location.search).get('selftest') === '1') {
-    window.__SG = { S, GAMES, SOLO_BOTS, SOLO, startSolo, openDetails, allPlayers, myPlayers, playerById, isMyTurn, render, show, parseCard, shedRankVal, shedPlay, shedPass, basraPlay, basraCaptureOptions, trickBid, trickPlay, trickChooseTrump, trickLegal, trickWinner, trickSeatPlayer , proverbAnswer };
+    window.__SG = { S, GAMES, SOLO_BOTS, SOLO, startSolo, openDetails, allPlayers, myPlayers, playerById, isMyTurn, render, show, parseCard, shedRankVal, shedPlay, shedPass, basraPlay, basraCaptureOptions, trickBid, trickPlay, trickChooseTrump, trickLegal, trickWinner, trickSeatPlayer , proverbAnswer, trickNextRound, trickRedeal };
   }
 } catch (e) { }
 
