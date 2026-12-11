@@ -4352,6 +4352,10 @@ function resumeCardShows(rm) {
   } catch (e) { return false; }
 }
 
+/* الألعاب اللي تتلعب مع البوت، بترتيب اللعب المعتاد — القايمة اللي بتظهر
+   في الرئيسية عشان اللاعب يفتكر إيه المتاح من غير ما يحاول يفتكر. */
+const SOLO_GAME_ORDER = ['shayeb', 'basra', 'raes', 'hokm', 'tarneeb41', 'estimation', 'autobis', 'proverb', 'auction', 'who'];
+
 function renderHome() {
   const node = $('#screen-home');
   const p = ST.profile;
@@ -4397,6 +4401,21 @@ function renderHome() {
       </button>
     </div>
 
+    <div class="card mt-16" id="home-solo-list">
+      <div class="row-between">
+        <div class="bold">الألعاب اللي تلعبها مع البوت</div>
+        <span class="chip mint">${arD(SOLO_GAME_ORDER.length)} ألعاب</span>
+      </div>
+      <div class="tiny muted mt-8">اضغط على أي لعبة، اختار الصعوبة، وابدأ لوحدك مع البوتات — من غير ما حد تاني يدخل الغرفة.</div>
+      <div class="row wrap mt-12" style="gap:8px">
+        ${SOLO_GAME_ORDER.map(id => {
+      const g = GAMES[id];
+      if (!g || !SOLO_BOTS[id]) return '';
+      return `<button class="chip" style="padding:10px 14px;font-weight:700" data-sologame="${id}">${esc(g.name)}</button>`;
+    }).join('')}
+      </div>
+    </div>
+
     <div class="section-title">
       <h3>العب دلوقتي</h3>
       <button class="link" data-act="library">كل الألعاب</button>
@@ -4427,6 +4446,9 @@ function renderHome() {
   `;
 
   node.onclick = e => {
+    /* سطر «الألعاب اللي تلعبها مع البوت» بيفتح شيت اللعب لوحدي على طول */
+    const sg = e.target.closest('[data-sologame]');
+    if (sg) { openSoloSheet(sg.dataset.sologame); return; }
     /* كارت اللعبة عنده data-game بس — لازم يتفحص قبل data-act */
     const gc = e.target.closest('[data-game]');
     if (gc) { openDetails(gc.dataset.game); return; }
