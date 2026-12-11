@@ -186,8 +186,8 @@
     for (i = 0; i < ops.length; i++) {
       var op = ops[i];
       if (op.a > cur + 0.001) { box(W, (cur + op.a) / 2, y0 + h / 2, zc, op.a - cur, h, t, colr, o); col(cur, zc - t / 2, op.a, zc + t / 2); }
-      if (op.y0 > y0 + 0.001) { box(W, (op.a + op.b) / 2, (y0 + op.y0) / 2, zc, op.b - op.a, op.y0 - y0, t, colr, o); col(op.a, zc - t / 2, op.b, zc + t / 2); }
-      if (op.y1 < y0 + h - 0.001) { box(W, (op.a + op.b) / 2, (op.y1 + y0 + h) / 2, zc, op.b - op.a, y0 + h - op.y1, t, colr, o); col(op.a, zc - t / 2, op.b, zc + t / 2); }
+      if (op.y0 > y0 + 0.001) { box(W, (op.a + op.b) / 2, (y0 + op.y0) / 2, zc, op.b - op.a, op.y0 - y0, t, colr, o); if (!op.door) col(op.a, zc - t / 2, op.b, zc + t / 2); }
+      if (op.y1 < y0 + h - 0.001) { box(W, (op.a + op.b) / 2, (op.y1 + y0 + h) / 2, zc, op.b - op.a, y0 + h - op.y1, t, colr, o); if (!op.door) col(op.a, zc - t / 2, op.b, zc + t / 2); }
       cur = op.b;
     }
     if (cur < x2 - 0.001) { box(W, (cur + x2) / 2, y0 + h / 2, zc, x2 - cur, h, t, colr, o); col(cur, zc - t / 2, x2, zc + t / 2); }
@@ -198,8 +198,8 @@
     for (i = 0; i < ops.length; i++) {
       var op = ops[i];
       if (op.a > cur + 0.001) { box(W, xc, y0 + h / 2, (cur + op.a) / 2, t, h, op.a - cur, colr, o); col(xc - t / 2, cur, xc + t / 2, op.a); }
-      if (op.y0 > y0 + 0.001) { box(W, xc, (y0 + op.y0) / 2, (op.a + op.b) / 2, t, op.y0 - y0, op.b - op.a, colr, o); col(xc - t / 2, op.a, xc + t / 2, op.b); }
-      if (op.y1 < y0 + h - 0.001) { box(W, xc, (op.y1 + y0 + h) / 2, (op.a + op.b) / 2, t, y0 + h - op.y1, op.b - op.a, colr, o); col(xc - t / 2, op.a, xc + t / 2, op.b); }
+      if (op.y0 > y0 + 0.001) { box(W, xc, (y0 + op.y0) / 2, (op.a + op.b) / 2, t, op.y0 - y0, op.b - op.a, colr, o); if (!op.door) col(xc - t / 2, op.a, xc + t / 2, op.b); }
+      if (op.y1 < y0 + h - 0.001) { box(W, xc, (op.y1 + y0 + h) / 2, (op.a + op.b) / 2, t, y0 + h - op.y1, op.b - op.a, colr, o); if (!op.door) col(xc - t / 2, op.a, xc + t / 2, op.b); }
       cur = op.b;
     }
     if (cur < z2 - 0.001) { box(W, xc, y0 + h / 2, (cur + z2) / 2, t, h, z2 - cur, colr, o); col(xc - t / 2, cur, xc + t / 2, z2); }
@@ -340,7 +340,7 @@
     box(W, 0, 2.62, 3.82, 2.3, 0.14, 0.5, C.woodDark, { j: 0 });
     box(W, -1.02, 1.4, 3.82, 0.14, 2.9, 0.5, C.woodDark, { j: 0 });
     box(W, 1.02, 1.4, 3.82, 0.14, 2.9, 0.5, C.woodDark, { j: 0 });
-    box(W, -0.86, 1.36, 3.55, 0.07, 2.3, 0.9, C.wood, { ry: 0.9, j: 0 });  // door leaf ajar
+    box(W, -1.5, 1.36, 3.45, 0.07, 2.3, 0.9, C.wood, { j: 0 });  // door leaf open, flat on the hall wall
     // plinth band
     box(W, -4.0, 0.5, 3.86, 6.0, 0.62, 0.42, C.plinth, { j: 0 });
     box(W, 4.0, 0.5, 3.86, 6.0, 0.62, 0.42, C.plinth, { j: 0 });
