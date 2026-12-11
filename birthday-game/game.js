@@ -417,6 +417,31 @@
     box(W, 5.2, 3.0, 4.05, 0.9, 0.6, 0.42, C.metal, { j: 0 });
     // house number plate by the door
     box(W, 1.5, 2.0, 4.02, 0.34, 0.24, 0.06, C.trim, { j: 0 });
+    // ---- recessed window openings (dark reveal behind the glass)
+    function reveal(x1, x2, zc, y0, y1) { box(W, (x1 + x2) / 2, (y0 + y1) / 2, zc, x2 - x1, y1 - y0, 0.02, HEX(0x4e4a42), { j: 0 }); }
+    function revealZ(z1, z2, xc, y0, y1) { box(W, xc, (y0 + y1) / 2, (z1 + z2) / 2, 0.02, y1 - y0, z2 - z1, HEX(0x4e4a42), { j: 0 }); }
+    reveal(-5.7, -3.1, 3.66, 1.1, 2.5); reveal(3.3, 5.7, 3.66, 1.25, 2.45);
+    reveal(-0.9, 0.9, -8.66, 1.2, 2.3);
+    revealZ(-0.4, 1.8, -6.66, 1.1, 2.5); revealZ(-7.6, -5.6, -6.66, 1.1, 2.5);
+    revealZ(-0.6, 1.4, 6.66, 1.25, 2.45); revealZ(-7.4, -6.2, 6.66, 1.9, 2.6);
+    // ---- cornice band above the ground floor
+    box(W, 0, 3.02, 3.92, 14.4, 0.18, 0.5, C.trim, { j: 0 });
+    box(W, -6.92, 3.02, 0, 0.5, 0.18, 13.4, C.trim, { j: 0 });
+    box(W, 6.92, 3.02, 0, 0.5, 0.18, 13.4, C.trim, { j: 0 });
+    box(W, 0, 3.02, -8.92, 14.4, 0.18, 0.5, C.trim, { j: 0 });
+    // ---- corner quoins
+    for (var q = 0; q < 5; q++) {
+      var qy = 0.28 + q * 0.56, qw = (q % 2 ? 0.5 : 0.34);
+      box(W, -6.78, qy, 3.98, qw, 0.5, 0.22, C.trim, { j: 0 });
+      box(W, 6.78, qy, 3.98, qw, 0.5, 0.22, C.trim, { j: 0 });
+    }
+    // ---- porch columns under the canopy
+    [-1.15, 1.15].forEach(function (px) {
+      cyl(W, px, 0.16, 2.35, 0.11, 2.62, 8, C.trim, { j: 0, noCap: true });
+      box(W, px, 0.24, 2.35, 0.32, 0.16, 0.32, C.plinth, { j: 0 });
+      box(W, px, 2.82, 2.35, 0.3, 0.12, 0.3, C.trim, { j: 0 });
+      col(px - 0.18, 2.17, px + 0.18, 2.53);
+    });
     // interior colliders for furniture are added where furniture is built
   }
 
@@ -459,23 +484,34 @@
     ground(W, -13.6, -11.6, 13.6, 8.6, 0.155, C.grass2, 1);
     ground(W, -13.6, -11.6, 13.6, 8.6, 0.158, C.grass, 1);
   }
+  function palmLeaf(a, b, w, nx, nz) {
+    W.qn([a[0] + nx * w, a[1], a[2] + nz * w], [b[0] + nx * w * 0.65, b[1], b[2] + nz * w * 0.65],
+      [b[0] - nx * w * 0.65, b[1], b[2] - nz * w * 0.65], [a[0] - nx * w, a[1], a[2] - nz * w], C.palmLeaf, 1);
+    W.qn([a[0] - nx * w, a[1], a[2] - nz * w], [b[0] - nx * w * 0.65, b[1], b[2] - nz * w * 0.65],
+      [b[0] + nx * w * 0.65, b[1], b[2] + nz * w * 0.65], [a[0] + nx * w, a[1], a[2] + nz * w], C.palmLeaf2, 1);
+  }
   function palm(x, z, h) {
-    var seg = 6, y = 0.16, r = 0.22;
-    for (var i = 0; i < seg; i++) {
+    var seg = 5, y = 0.16, lean = 0.55, i;
+    for (i = 0; i < seg; i++) {
       var t0 = i / seg, t1 = (i + 1) / seg;
-      cyl(W, x + Math.sin(t0 * 1.2) * 0.18, y + h * t0, z, r * (1 - t0 * 0.35), h / seg + 0.02, 6, C.palmTrunk, { j: 0.05, noCap: true });
-      r = 0.22;
+      var px = x + Math.sin(t0 * 1.1) * lean * t0, px2 = x + Math.sin(t1 * 1.1) * lean * t1;
+      cyl(W, (px + px2) / 2, y + h * t0, z, 0.25 - t0 * 0.1, h / seg + 0.02, 6, C.palmTrunk, { j: 0.09, noCap: true });
     }
-    var tx = x + Math.sin(1.2) * 0.18, ty = y + h;
-    for (var f = 0; f < 7; f++) {
-      var a = f / 7 * Math.PI * 2 + 0.3, len = rr(1.5, 2.0), droop = rr(0.5, 0.95);
-      var ex = tx + Math.cos(a) * len, ez = z + Math.sin(a) * len, ey = ty + 0.35 - droop;
-      var mx = tx + Math.cos(a) * len * 0.5, mz = z + Math.sin(a) * len * 0.5, my = ty + 0.45;
-      var px = -Math.sin(a) * 0.3, pz = Math.cos(a) * 0.3;
-      W.qn([tx, ty, z], [mx + px, my, mz + pz], [ex, ey, ez], [mx - px, my, mz - pz], C.palmLeaf, 1);
-      W.qn([tx, ty, z], [mx - px, my, mz - pz], [ex, ey, ez], [mx + px, my, mz + pz], C.palmLeaf2, 1);
+    var tx = x + Math.sin(1.1) * lean, ty = y + h;
+    cyl(W, tx, ty - 0.22, z, 0.26, 0.34, 6, C.palmLeaf2, { j: 0, noCap: true, rTop: 0.12 });
+    for (var f = 0; f < 9; f++) {
+      var a = f / 9 * Math.PI * 2 + 0.4;
+      var len = 1.45 + (f % 3) * 0.3, dx = Math.cos(a), dz = Math.sin(a), nx = -dz, nz = dx;
+      var p0 = [tx, ty + 0.05, z];
+      var p1 = [tx + dx * len * 0.38, ty + 0.5, z + dz * len * 0.38];
+      var p2 = [tx + dx * len * 0.8, ty + 0.32, z + dz * len * 0.8];
+      var p3 = [tx + dx * len * 1.22, ty - 0.42, z + dz * len * 1.22];
+      palmLeaf(p0, p1, 0.4, nx, nz);
+      palmLeaf(p1, p2, 0.36, nx, nz);
+      palmLeaf(p2, p3, 0.2, nx, nz);
     }
-    ground(W, x - 1.2, z - 1.2, x + 1.2, z + 1.2, 0.163, C.grass2, 1);
+    ground(W, x - 1.3, z - 1.3, x + 1.3, z + 1.3, 0.163, C.grass2, 1);
+    ground(W, x - 0.75, z - 0.75, x + 0.75, z + 0.75, 0.166, HEX(0x5d7f42), 1);
   }
   function bush(x, z, s) {
     cyl(W, x, 0.16, z, s * 0.55, s * 0.5, 6, C.plant2, { j: 0.06, rTop: s * 0.7 });
@@ -764,29 +800,83 @@
 
   /* ------------------------------------------------------------------- museum */
   function buildMuseum() {
-    var x1 = -34, x2 = -18, z1 = 22.5, z2 = 35, h = 7.0, fl = 0.2;
-    box(W, (x1 + x2) / 2, fl + h / 2, (z1 + z2) / 2, x2 - x1, h, z2 - z1, C.stone, { j: 0.01 });
-    box(W, (x1 + x2) / 2, fl + h + 0.35, (z1 + z2) / 2, x2 - x1 + 1.2, 0.7, z2 - z1 + 1.2, C.trim, { j: 0 });
-    // steps
-    for (var s = 0; s < 3; s++) box(W, (x1 + x2) / 2, 0.16 + s * 0.09, z1 - 0.6 - s * 0.5, 11.0, 0.18 + s * 0.09, 1.1, C.trim, { j: 0 });
-    // columns
-    for (var i = 0; i < 6; i++) {
-      var cx = x1 + 1.6 + i * 2.56;
-      cyl(W, cx, 0.36, z1 - 0.9, 0.42, 6.0, 8, C.trim, { j: 0.02, noCap: true });
-      box(W, cx, 6.45, z1 - 0.9, 1.0, 0.35, 1.0, C.trim, { j: 0 });
-      box(W, cx, 0.32, z1 - 0.9, 1.0, 0.35, 1.0, C.trim, { j: 0 });
-      col(cx - 0.45, z1 - 1.35, cx + 0.45, z1 - 0.45);
+    var x1 = -34, x2 = -18, z1 = 22.5, z2 = 35, h = 7.0, fl = 0.2, mid = (x1 + x2) / 2;
+    // ---- shell
+    ground(W, x1 + 0.4, z1 + 0.4, x2 - 0.4, z2 - 0.4, fl, HEX(0xa89b85), 0.95);
+    for (var cx2 = x1 + 1.5; cx2 < x2 - 0.6; cx2 += 3) ground(W, cx2, z1 + 0.6, cx2 + 1.4, z2 - 0.6, fl + 0.004, HEX(0x8b806c), 0.95);
+    wallX(x1, x2, z1 + 0.25, 0.5, fl, h, HEX(0x6e6252), [{ a: mid - 2.2, b: mid + 2.2, y0: fl, y1: 4.3, door: true }]);
+    wallX(x1, x2, z2 - 0.25, 0.5, fl, h, HEX(0x6e6252), []);
+    wallZ(z1, z2, x1 + 0.25, 0.5, fl, h, HEX(0x6e6252), []);
+    wallZ(z1, z2, x2 - 0.25, 0.5, fl, h, HEX(0x6e6252), []);
+    ceil(W, x1 + 0.5, z1 + 0.5, x2 - 0.5, z2 - 0.5, fl + h - 0.12, HEX(0x453d34), 1.0);
+    box(W, mid, fl + h + 0.2, (z1 + z2) / 2, x2 - x1 + 1.0, 0.4, z2 - z1 + 1.0, C.roofEdge, { j: 0 });
+    // ---- interior hall
+    for (var lz = z1 + 4; lz < z2 - 2; lz += 4) {
+      box(EM, mid, fl + h - 0.2, lz, 6.4, 0.14, 1.4, HEX(0xfff1d2), { j: 0 });
+      ground(W, mid - 3.4, lz - 2.1, mid + 3.4, lz + 2.1, fl + 0.008, HEX(0xffe2ae), 1);
     }
-    // entablature + pediment
-    box(W, (x1 + x2) / 2, 6.95, z1 - 0.9, x2 - x1, 0.7, 1.4, C.trim, { j: 0 });
-    var mid = (x1 + x2) / 2;
+    ground(W, mid - 1.1, z1 + 1.0, mid + 1.1, z2 - 3.5, fl + 0.012, HEX(0x8f2f2a), 1);
+    ground(W, mid - 0.95, z1 + 1.1, mid + 0.95, z2 - 3.6, fl + 0.014, HEX(0xa03a33), 1);
+    // pedestals + exhibits, two rows
+    var ex = [x1 + 3.2, x1 + 6.6, x2 - 6.6, x2 - 3.2];
+    for (var r = 0; r < 3; r++) {
+      for (var c = 0; c < 4; c++) {
+        var px = ex[c], pz = z1 + 4.6 + r * 3.4;
+        box(W, px, fl + 0.55, pz, 1.0, 1.1, 1.0, HEX(0xd8cdb2), { j: 0 });
+        box(W, px, fl + 1.14, pz, 1.16, 0.12, 1.16, HEX(0x9b8f72), { j: 0 });
+        var kind = (r * 4 + c) % 5;
+        if (kind === 0) { cyl(W, px, fl + 1.2, pz, 0.3, 0.72, 10, HEX(0xb9743f), { j: 0.04, rTop: 0.19 }); cyl(W, px, fl + 1.94, pz, 0.19, 0.12, 10, HEX(0x8e5528), { j: 0.02 }); }
+        else if (kind === 1) { taper(W, px, fl + 1.2, pz, 0.5, 0.5, 0.26, 0.26, 0.9, HEX(0xe8dcb8), { j: 0 }); box(W, px, fl + 2.26, pz, 0.42, 0.32, 0.42, HEX(0xe8dcb8), { j: 0 }); box(W, px, fl + 2.46, pz, 0.16, 0.1, 0.16, HEX(0xd8b34a), { j: 0 }); }
+        else if (kind === 2) { box(W, px, fl + 1.16, pz, 0.32, 0.1, 0.32, HEX(0x7a6a48), { j: 0 }); box(W, px, fl + 1.56, pz, 0.64, 0.62, 0.14, HEX(0xd8b34a), { j: 0 }); box(W, px - 0.16, fl + 1.68, pz, 0.1, 0.14, 0.18, HEX(0x2a2418), { j: 0 }); }
+        else if (kind === 3) { box(W, px, fl + 1.42, pz, 0.58, 0.4, 0.58, HEX(0x6f6455), { j: 0 }); cyl(W, px, fl + 1.62, pz, 0.16, 0.4, 6, HEX(0xc9b98a), { j: 0, rTop: 0.22 }); box(W, px, fl + 2.04, pz, 0.2, 0.14, 0.2, HEX(0xc9b98a), { j: 0 }); }
+        else { box(W, px, fl + 1.32, pz, 0.2, 0.88, 0.46, HEX(0x9c7a52), { j: 0 }); box(W, px, fl + 1.8, pz, 0.26, 0.1, 0.5, HEX(0x7d5c3a), { j: 0 }); }
+        col(px - 0.55, pz - 0.55, px + 0.55, pz + 0.55);
+      }
+    }
+    // wall niches with art
+    for (var wz = z1 + 3.5; wz < z2 - 2; wz += 3.2) {
+      box(W, x1 + 0.62, fl + 2.6, wz, 0.16, 1.6, 1.5, HEX(0xbfb6a2), { j: 0 });
+      box(W, x1 + 0.72, fl + 2.6, wz, 0.05, 1.3, 1.2, HEX(0x7d6a4a), { j: 0 });
+      box(W, x2 - 0.62, fl + 2.6, wz, 0.16, 1.6, 1.5, HEX(0xbfb6a2), { j: 0 });
+      box(W, x2 - 0.72, fl + 2.6, wz, 0.05, 1.3, 1.2, HEX(0x6a7d5a), { j: 0 });
+    }
+    // dark baseboard + framed mural so the hall doesn't read as empty plaster
+    box(W, mid, fl + 0.45, z1 + 0.62, x2 - x1 - 1.2, 0.9, 0.12, HEX(0x3c342a), { j: 0 });
+    box(W, mid, fl + 0.45, z2 - 0.62, x2 - x1 - 1.2, 0.9, 0.12, HEX(0x3c342a), { j: 0 });
+    box(W, x1 + 0.62, fl + 0.45, (z1 + z2) / 2, 0.12, 0.9, z2 - z1 - 1.2, HEX(0x3c342a), { j: 0 });
+    box(W, x2 - 0.62, fl + 0.45, (z1 + z2) / 2, 0.12, 0.9, z2 - z1 - 1.2, HEX(0x3c342a), { j: 0 });
+    box(W, mid, 3.7, z2 - 0.55, 7.8, 3.1, 0.1, HEX(0x8a7645), { j: 0 });
+    box(W, mid, 4.15, z2 - 0.64, 7.0, 1.55, 0.06, HEX(0x9db9cc), { j: 0 });
+    box(W, mid, 2.9, z2 - 0.64, 7.0, 0.95, 0.06, HEX(0xd8c391), { j: 0 });
+    cyl(W, mid + 2.3, 4.45, z2 - 0.69, 0.3, 0.05, 10, HEX(0xf2d27a), { j: 0 });
+    W.tri([mid - 2.4, 3.38, z2 - 0.69], [mid - 0.4, 3.38, z2 - 0.69], [mid - 1.4, 4.3, z2 - 0.69], HEX(0xb99a5e));
+    W.tri([mid - 0.4, 3.38, z2 - 0.69], [mid - 2.4, 3.38, z2 - 0.69], [mid - 1.4, 4.3, z2 - 0.69], HEX(0xb99a5e));
+    W.tri([mid + 0.2, 3.38, z2 - 0.69], [mid + 1.6, 3.38, z2 - 0.69], [mid + 0.9, 4.0, z2 - 0.69], HEX(0xc4a468));
+    W.tri([mid + 1.6, 3.38, z2 - 0.69], [mid + 0.2, 3.38, z2 - 0.69], [mid + 0.9, 4.0, z2 - 0.69], HEX(0xc4a468));
+    // a big centre piece
+    box(W, mid, fl + 0.3, z2 - 4.5, 3.0, 0.6, 3.0, HEX(0xc6bda8), { j: 0 });
+    box(W, mid, fl + 0.62, z2 - 4.5, 2.4, 0.1, 2.4, HEX(0x9c8f74), { j: 0 });
+    col(mid - 1.5, z2 - 6, mid + 1.5, z2 - 3);
+    // ---- entrance: steps, frame, open doors
+    for (var st = 0; st < 3; st++) box(W, mid, 0.16 + st * 0.09, z1 - 0.55 - st * 0.5, 6.0, 0.18 + st * 0.09, 1.1, C.trim, { j: 0 });
+    box(W, mid, 4.42, z1 - 0.05, 4.9, 0.28, 0.7, C.trim, { j: 0 });
+    box(W, mid - 2.35, 2.2, z1 - 0.05, 0.3, 4.4, 0.7, C.trim, { j: 0 });
+    box(W, mid + 2.35, 2.2, z1 - 0.05, 0.3, 4.4, 0.7, C.trim, { j: 0 });
+    box(W, mid - 2.1, 2.15, z1 + 0.75, 0.1, 4.0, 1.9, HEX(0x6d4a2c), { j: 0 });
+    box(W, mid + 2.1, 2.15, z1 + 0.75, 0.1, 4.0, 1.9, HEX(0x6d4a2c), { j: 0 });
+    // ---- colonnade
+    for (var i = 0; i < 6; i++) {
+      var ccx = x1 + 1.6 + i * 2.56;
+      cyl(W, ccx, 0.36, z1 - 0.9, 0.42, 6.0, 10, C.trim, { j: 0.02, noCap: true });
+      cyl(W, ccx, 5.9, z1 - 0.9, 0.5, 0.35, 10, C.trim, { j: 0, rTop: 0.62 });
+      box(W, ccx, 6.45, z1 - 0.9, 1.1, 0.35, 1.1, C.trim, { j: 0 });
+      box(W, ccx, 0.32, z1 - 0.9, 1.1, 0.35, 1.1, C.trim, { j: 0 });
+      col(ccx - 0.45, z1 - 1.35, ccx + 0.45, z1 - 0.45);
+    }
+    box(W, mid, 6.95, z1 - 0.9, x2 - x1, 0.7, 1.4, C.trim, { j: 0 });
     W.tri([x1, 7.3, z1 - 0.9], [x2, 7.3, z1 - 0.9], [mid, 8.6, z1 - 0.9], C.trim);
     W.tri([x2, 7.3, z1 - 0.9], [x1, 7.3, z1 - 0.9], [mid, 8.6, z1 - 0.9], C.trim);
-    // door
-    box(W, mid, 1.9, z1 + 0.1, 3.2, 3.4, 0.2, C.woodDark, { j: 0 });
-    box(W, mid, 3.62, z1 + 0.05, 3.7, 0.2, 0.3, C.trim, { j: 0 });
-    col(mid - 1.6, z1 - 0.2, mid + 1.6, z1 + 0.4);
-    // sign
+    box(W, mid, 8.15, z1 - 1.2, 3.0, 0.9, 0.1, C.plinth, { j: 0 });
     var sign = makeSign('متحف الآثار', 8.0, 0.9, { bg: '#2b2a26', fg: '#e9d9a8', border: '#8a7645' });
     sign.position.set(mid, 5.9, z1 - 1.62);
     sign.rotation.y = Math.PI;
@@ -1217,6 +1307,38 @@
     return true;
   };
   window.__unfree = function () { FREE = false; return true; };
+  window.__zscan = function (z0, z1) {
+    var g = worldMesh.geometry.attributes.position, res = [], n = g.count;
+    for (var f = 0; f < n; f += 3) {
+      var zs = [g.getZ(f), g.getZ(f + 1), g.getZ(f + 2)];
+      if (Math.abs(zs[0] - z0) < 0.02 && Math.abs(zs[1] - z0) < 0.02 && Math.abs(zs[2] - z0) < 0.02) {
+        res.push([+(f / 3), +Math.min(g.getX(f), g.getX(f + 1), g.getX(f + 2)).toFixed(2), +Math.max(g.getX(f), g.getX(f + 1), g.getX(f + 2)).toFixed(2), +Math.min(g.getY(f), g.getY(f + 1), g.getY(f + 2)).toFixed(2), +Math.max(g.getY(f), g.getY(f + 1), g.getY(f + 2)).toFixed(2)]);
+        if (res.length > 14) return res;
+      }
+    }
+    return res;
+  };
+  window.__geoCheck = function () {
+    var g = worldMesh.geometry.attributes.position.array, bad = [], big = [];
+    for (var i = 0; i < g.length; i += 3) {
+      if (!isFinite(g[i]) || !isFinite(g[i + 1]) || !isFinite(g[i + 2])) { if (bad.length < 6) bad.push(i / 3); }
+      else if (Math.abs(g[i]) > 90 || Math.abs(g[i + 1]) > 40 || Math.abs(g[i + 2]) > 95) { if (big.length < 8) big.push([i / 3, +g[i].toFixed(1), +g[i + 1].toFixed(1), +g[i + 2].toFixed(1)]); }
+    }
+    return { verts: g.length / 3, nanVerts: bad, farVerts: big };
+  };
+  window.__pick = function (nx, ny) {
+    var rc = new THREE.Raycaster();
+    rc.setFromCamera(new THREE.Vector2(nx, ny), camera);
+    var hits = rc.intersectObjects(scene.children, true);
+    return hits.slice(0, 4).map(function (h) {
+      var g = h.object.geometry && h.object.geometry.attributes.position, tri = null;
+      if (g && h.faceIndex !== undefined && h.faceIndex !== null) {
+        var f = h.faceIndex * 3;
+        tri = [[+g.getX(f).toFixed(2), +g.getY(f).toFixed(2), +g.getZ(f).toFixed(2)], [+g.getX(f + 1).toFixed(2), +g.getY(f + 1).toFixed(2), +g.getZ(f + 1).toFixed(2)], [+g.getX(f + 2).toFixed(2), +g.getY(f + 2).toFixed(2), +g.getZ(f + 2).toFixed(2)]];
+      }
+      return { p: [+h.point.x.toFixed(2), +h.point.y.toFixed(2), +h.point.z.toFixed(2)], d: +h.distance.toFixed(2), id: h.object.id, face: h.faceIndex, tri: tri };
+    });
+  };
   window.__setPose = function (x, z, yaw, pitch) { FREE = false; P.x = x; P.z = z; P.yaw = yaw; P.pitch = pitch || 0; P.vx = P.vz = 0; applyCamera(); };
   window.__probe = function (x, z, yaw, pitch) {
     // walk forward from a pose for n steps, return where it stops (collision test)
