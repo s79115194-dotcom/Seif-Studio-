@@ -1199,7 +1199,7 @@
     var E = {
       cash: 0, shelves: 1, slots: [], sold: 0, tickets: 0,
       shelfCost: 400, ticket: 150,
-      stock: [0, 0, 0, 0], price: [1900, 480, 340, 560]
+      stock: [0, 0, 0, 0], price: [1900, 480, 340, 560], pending: [0, 0, 0, 0]
     };
     var PER = 4, MAXS = 3;
     for (var z0 = 0; z0 < PER * MAXS; z0++) E.slots.push(0);   // 0 empty, else product index+1
@@ -1216,9 +1216,10 @@
       return -1;
     }
     function stockTotal() { var n = 0; for (var i = 0; i < 4; i++) n += E.stock[i]; return n; }
+    function pendingTotal() { var n = 0; for (var i = 0; i < 4; i++) n += E.pending[i]; return n; }
 
     /* ---- dynamic meshes */
-    var shelfMesh = null, stockMesh = null, npcs = [], actEl = null, panelEl = null, toastEl = null, toastT = 0;
+    var shelfMesh = null, stockMesh = null, boxMesh = null, npcs = [], actEl = null, panelEl = null, toastEl = null, toastT = 0;
     var tMus = 1.5, tShop = 5, open = false;
 
     function drop(m) { if (m) { scene.remove(m); if (m.geometry) m.geometry.dispose(); } }
@@ -1252,6 +1253,30 @@
         box(B, p.x, p.y + 0.006, p.z, t.w * 1.02, 0.012, t.d * 1.02, HEX(0x1a1c20), { j: 0 });
       }
       if (n) { stockMesh = new THREE.Mesh(B.geo(), worldMat); scene.add(stockMesh); }
+    }
+
+    // a delivery box lands by the shop door; walk to it and open it to get the goods
+    var BOXP = { x: 31.4, z: 23.2 };
+    function rebuildBox() {
+      drop(boxMesh); boxMesh = null;
+      if (!pendingTotal()) return;
+      var B = new Builder();
+      box(B, BOXP.x, 0.5, BOXP.z, 0.78, 0.6, 0.66, HEX(0xb08a5c), { j: 0 });
+      box(B, BOXP.x, 0.81, BOXP.z, 0.8, 0.03, 0.68, HEX(0x9c7847), { j: 0 });
+      box(B, BOXP.x, 0.5, BOXP.z, 0.1, 0.62, 0.7, HEX(0x8f6f45), { j: 0 });
+      box(B, BOXP.x, 0.74, BOXP.z + 0.34, 0.34, 0.14, 0.02, HEX(0xf2efe6), { j: 0 });
+      boxMesh = new THREE.Mesh(B.geo(), worldMat);
+      scene.add(boxMesh);
+    }
+    function nearBox() {
+      return pendingTotal() > 0 && Math.abs(P.x - BOXP.x) < 1.7 && Math.abs(P.z - BOXP.z) < 1.7;
+    }
+    function collect() {
+      if (!pendingTotal()) return;
+      for (var i = 0; i < 4; i++) { E.stock[i] += E.pending[i]; E.pending[i] = 0; }
+      rebuildBox();
+      toast('فتحت الكرتونة — الحاجات بقت في المخزن');
+      refresh();
     }
 
     /* ---- UI */
@@ -1296,7 +1321,10 @@
       actEl.className = 'actbtn';
       actEl.style.display = 'none';
       actEl.textContent = 'الكمبيوتر — اشتري وبيع';
-      actEl.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); openPanel(); });
+      actEl.addEventListener('pointerdown', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        if (actMode === 'box') collect(); else openPanel();
+      });
       document.getElementById('app').appendChild(actEl);
 
       panelEl = document.createElement('div');
@@ -1309,7 +1337,7 @@
         e.preventDefault(); e.stopPropagation();
         var i = parseInt(el.getAttribute('data-i') || '0', 10);
         if (a === 'pm') setPrice(i, parseInt(el.getAttribute('data-d') || '0', 10));
-        else if (a === 'ord') order(i);
+        else if (a === 'ord') order(i, parseInt(el.getAttribute('data-q') || '1', 10));
         else if (a === 'shelf') buyShelf();
         else if (a === 'place') placeStock();
         else if (a === 'close') closePanel();
@@ -1349,8 +1377,10 @@
           '<div class="pctl"><button data-a="pm" data-i="' + i + '" data-d="-1">−</button>' +
           '<b>' + E.price[i] + '£</b>' +
           '<button data-a="pm" data-i="' + i + '" data-d="1">+</button></div></div>' +
-          '<div class="p2"><div class="pst">سعر الجملة ' + p.cost + '£ · في المخزن ' + E.stock[i] + '</div>' +
-          '<button class="ord" data-a="ord" data-i="' + i + '"' + (canOrd ? '' : ' disabled') + '>اطلب ' + p.cost + '£</button></div>' +
+          '<div class="p2"><div class="pst">الجملة ' + p.cost + '£ · مخزن ' + E.stock[i] +
+          (E.pending[i] ? ' · في الطريق ' + E.pending[i] : '') + '</div>' +
+          '<button class="ord" data-a="ord" data-i="' + i + '" data-q="1"' + (canOrd ? '' : ' disabled') + '>اطلب ١</button>' +
+          '<button class="ord" data-a="ord" data-i="' + i + '" data-q="5"' + (E.cash >= p.cost * 5 ? '' : ' disabled') + '>٥</button></div>' +
           '</div>';
       }
       var canPlace = stockTotal() > 0 && freeSlot() >= 0;
@@ -1378,11 +1408,13 @@
       E.price[i] = clamp(E.price[i] + d * 20, p.cost + 20, p.cost * 3);
       renderPanel();
     }
-    function order(i) {
+    function order(i, q) {
       var p = PROD[i];
-      if (E.cash < p.cost) { toast('مش كفاية — ' + p.n + ' ب' + p.cost + '£'); return; }
-      E.cash -= p.cost; E.stock[i]++;
-      toast('وصل ' + p.n + ' للمخزن');
+      q = q || 1;
+      if (E.cash < p.cost * q) { toast('مش كفاية — ' + p.n + ' ب' + p.cost + '£'); return; }
+      E.cash -= p.cost * q; E.pending[i] += q;
+      rebuildBox();
+      toast('الطلب في الطريق — كرتونة عند باب المحل');
       refresh();
     }
     function buyShelf() {
@@ -1493,7 +1525,7 @@
     }
 
     /* ---- frame hook */
-    var actOn = false;
+    var actOn = false, actMode = '';
     function nearCounter() { return P.x > 27.0 && P.x < 32.9 && P.z > 32.4 && P.z < 34.3; }
 
     function update(dt) {
@@ -1505,13 +1537,21 @@
         if (npcs[i].dead) npcs.splice(i, 1);
       }
       if (toastT > 0) { toastT -= dt; if (toastT <= 0 && toastEl) toastEl.style.display = 'none'; }
-      var near = nearCounter();
-      if (near !== actOn && actEl) { actOn = near; actEl.style.display = (near && !open) ? 'block' : 'none'; }
-      if (actOn && open && !near) closePanel();
+      var nearC = nearCounter(), nearB = nearBox();
+      var mode = nearB ? 'box' : (nearC ? 'pc' : '');
+      if (mode !== actMode && actEl) {
+        actMode = mode;
+        if (!mode) actEl.style.display = 'none';
+        else {
+          actEl.textContent = mode === 'box' ? 'افتح الكرتونة' : 'الكمبيوتر — اشتري وبيع';
+          actEl.style.display = open ? 'none' : 'block';
+        }
+      }
+      if (open && !nearC) closePanel();
     }
 
     function snap() {
-      return { c: +E.cash.toFixed(2), sh: E.shelves, st: E.stock.slice(0), sl: E.slots.slice(0), pr: E.price.slice(0), sold: E.sold, tk: E.tickets };
+      return { c: +E.cash.toFixed(2), sh: E.shelves, st: E.stock.slice(0), sl: E.slots.slice(0), pr: E.price.slice(0), pd: E.pending.slice(0), sold: E.sold, tk: E.tickets };
     }
     function restore(s) {
       if (!s) return;
@@ -1519,10 +1559,11 @@
       if (typeof s.sh === 'number') E.shelves = clamp(s.sh, 0, MAXS);
       if (s.st && s.st.length === 4) E.stock = s.st.slice(0);
       if (s.pr && s.pr.length === 4) E.price = s.pr.slice(0);
+      if (s.pd && s.pd.length === 4) E.pending = s.pd.slice(0);
       if (s.sl && s.sl.length === E.slots.length) E.slots = s.sl.slice(0);
       if (typeof s.sold === 'number') E.sold = s.sold;
       if (typeof s.tk === 'number') E.tickets = s.tk;
-      rebuildShelves(); rebuildStock();
+      rebuildShelves(); rebuildStock(); rebuildBox();
       for (var u = 0; u < E.shelves; u++) { var x0 = unitX(u); col(x0, 35.2, x0 + 1.8, 35.72); }
       refresh();
     }
@@ -1536,7 +1577,7 @@
 
     return {
       E: E, init: init, update: update, snap: snap, restore: restore, refresh: refresh,
-      buyShelf: buyShelf, order: order, place: placeStock, spawn: spawnNPC, filled: filled,
+      buyShelf: buyShelf, order: order, place: placeStock, spawn: spawnNPC, filled: filled, collect: collect,
       npcs: npcs, panel: function (on) { if (on) openPanel(); else closePanel(); return open; }
     };
   })();
@@ -1544,7 +1585,7 @@
   window.__econ = function () {
     var E = ECON.E;
     return {
-      cash: E.cash, shelves: E.shelves, stock: E.stock.join(','), slots: E.slots.join(''),
+      cash: E.cash, shelves: E.shelves, stock: E.stock.join(','), pending: E.pending.join(','), slots: E.slots.join(''),
       price: E.price.join(','), sold: E.sold, tickets: E.tickets, npcs: ECON.npcs.length,
       draws: renderer.info.render.calls, tris: renderer.info.render.triangles
     };
@@ -1553,7 +1594,8 @@
   window.__econStep = function (n, dt) { for (var i = 0; i < n; i++) ECON.update(dt || 0.1); return window.__econ(); };
   window.__econSpawn = function (k) { ECON.spawn(k || 'mus'); return window.__econ(); };
   window.__econShelf = function () { ECON.buyShelf(); return window.__econ(); };
-  window.__econOrder = function (i, n) { for (var k = 0; k < (n || 1); k++) ECON.order(i || 0); return window.__econ(); };
+  window.__econOrder = function (i, n) { ECON.order(i || 0, n || 1); return window.__econ(); };
+  window.__econCollect = function () { ECON.collect(); return window.__econ(); };
   window.__econPlace = function () { ECON.place(); return window.__econ(); };
   window.__econPanel = function (on) { return ECON.panel(on); };
   window.__econPrice = function (i, d) { var e = document.querySelector('.panel'); if (e) { var b = e.querySelector('[data-a="pm"][data-i="' + i + '"][data-d="' + d + '"]'); if (b) b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); } return window.__econ(); };
