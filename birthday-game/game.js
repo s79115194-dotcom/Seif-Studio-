@@ -210,10 +210,25 @@
 
   /* ------------------------------------------------------- renderer / scene */
   var canvas = document.getElementById('c');
-  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: false, alpha: false, powerPreference: 'default', stencil: false, depth: true });
-  renderer.setPixelRatio(1);
-  renderer.shadowMap.enabled = false;
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  var renderer = null, GL_FAIL = false;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: false, alpha: false, powerPreference: 'default', stencil: false, depth: true });
+  } catch (e) { renderer = null; }
+  if (!renderer || !renderer.getContext || !renderer.getContext()) {
+    GL_FAIL = true;
+    window.__glFail = true;
+    renderer = {
+      domElement: canvas, shadowMap: {}, info: { render: { calls: 0, triangles: 0 } },
+      outputColorSpace: 0,
+      setPixelRatio: function () { }, setSize: function () { }, setClearColor: function () { },
+      render: function () { }, getPixelRatio: function () { return 1; },
+      getContext: function () { return null; }, dispose: function () { }
+    };
+  } else {
+    renderer.setPixelRatio(1);
+    renderer.shadowMap.enabled = false;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+  }
 
   var scene = new THREE.Scene();
   var SKY_TOP = 0x2f6fb5, SKY_HOR = 0xcfe3f2;
@@ -2057,21 +2072,46 @@
   };
 
   /* -------------------------------------------------------------------- boot */
+  function showFatal(msg) {
+    var startEl = document.getElementById('start');
+    var goBtn = document.getElementById('go');
+    if (startEl) startEl.classList.remove('hide');
+    if (goBtn) { goBtn.disabled = true; goBtn.textContent = 'مش هتفتح دلوقتي'; }
+    var box = document.getElementById('fatal');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'fatal';
+      box.className = 'fatal';
+      var card = startEl && startEl.querySelector('.card');
+      if (card) card.appendChild(box); else document.body.appendChild(box);
+    }
+    box.textContent = msg;
+  }
+  window.__fatal = showFatal;
+
   function boot() {
+    var startEl = document.getElementById('start');
+    var goBtn = document.getElementById('go');
+    if (GL_FAIL) {
+      showFatal('المتصفح ده مش مشغّل الرسوميات (WebGL) فاللعبة مش هتقدر ترسم. افتحها في كروم أو سفاري على الموبايل.');
+      return;
+    }
     resize();
     if (DEMO_MODE) {
-      document.getElementById('start').classList.add('hide');
+      startEl.classList.add('hide');
       started = true;
       DEMO.build();
       DEMO.apply(0, 0);
       applyCamera();
     } else {
-      load();
-      applyCamera();
-      var goBtn = document.getElementById('go');
+      /* the card is live from the first paint: wire the button now, build later */
+      goBtn.disabled = true;
+      goBtn.textContent = 'بيتحمّل…';
+      var ready = false;
       goBtn.addEventListener('click', function () {
+        if (!ready) return;
         started = true;
-        document.getElementById('start').classList.add('hide');
+        startEl.classList.add('hide');
         try {
           if (document.documentElement.requestFullscreen) {
             var fp = document.documentElement.requestFullscreen();
@@ -2080,13 +2120,28 @@
         } catch (e) { }
         setTimeout(function () { if (hintEl) hintEl.classList.add('gone'); }, 7000);
       });
-      setTimeout(function () { if (hintEl) hintEl.classList.add('gone'); }, 12000);
+      requestAnimationFrame(function () {
+        setTimeout(function () {
+          try {
+            load();
+            applyCamera();
+          } catch (e) {
+            showFatal('حصل خطأ وانا بجهّز العالم. اعمل ريفريش ولو اتكرر ابعتلي صورة الشاشة.');
+            return;
+          }
+          ready = true;
+          goBtn.disabled = false;
+          goBtn.textContent = 'يلا نبدأ';
+          setTimeout(function () { if (hintEl) hintEl.classList.add('gone'); }, 12000);
+          requestAnimationFrame(frame);
+        }, 40);
+      });
     }
     window.addEventListener('resize', function () { resize(); });
     window.addEventListener('orientationchange', function () { setTimeout(resize, 200); });
     window.addEventListener('pagehide', save);
     setInterval(function () { if (started && !DEMO_MODE) save(); }, 5000);
-    requestAnimationFrame(frame);
+    if (DEMO_MODE) requestAnimationFrame(frame);
   }
   boot();
 })();
