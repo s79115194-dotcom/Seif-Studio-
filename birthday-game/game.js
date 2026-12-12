@@ -771,11 +771,9 @@
     box(W, 30.0, fl + 1.13, 34.6, 5.2, 0.08, 0.95, C.counter, { j: 0 });
     box(EM, 28.2, fl + 1.3, 34.4, 0.9, 0.55, 0.06, HEX(0x2c4a66), { j: 0 });   // monitor on counter
     col(27.4, 34.1, 32.6, 35.1);
-    // wall shelves on the back
-    for (var s = 0; s < 3; s++) {
-      box(W, 36.2, fl + 1.0 + s * 0.75, z2 - 0.45, 6.0, 0.08, 0.5, C.wood, { j: 0 });
-      for (var k = 0; k < 9; k++) box(W, 33.6 + k * 0.62, fl + 1.12 + s * 0.75, z2 - 0.45, 0.32, 0.28, 0.34, k % 2 ? C.rug2 : C.shopDark, { j: 0.08 });
-    }
+    // the sales shelves are bought from the shop computer (economy round), so the
+    // wall starts bare here; only the stool in front of the counter stays
+    box(W, 30.9, fl + 0.26, 33.5, 0.55, 0.52, 0.55, C.woodDark, { j: 0 });
     // 3 stations: TV + console + beanbag
     [[28.0, 28.5], [33.3, 28.0], [38.4, 28.5]].forEach(function (p, i) {
       box(W, p[0], fl + 0.5, p[1], 1.8, 0.5, 0.6, C.tvStand, { j: 0 });
@@ -1045,6 +1043,7 @@
     P.moving = sp;
     P.bob += sp * dt * 2.1;
     if (DEMO_MODE && DEMO.active) DEMO.step(dt);
+    ECON.update(dt);
   }
 
   function applyCamera() {
@@ -1116,7 +1115,7 @@
   var SAVE_KEY = 'seif_city_v1';
   function save() {
     try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify({ x: +P.x.toFixed(2), z: +P.z.toFixed(2), yaw: +P.yaw.toFixed(3), pitch: +P.pitch.toFixed(3) }));
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ x: +P.x.toFixed(2), z: +P.z.toFixed(2), yaw: +P.yaw.toFixed(3), pitch: +P.pitch.toFixed(3), econ: ECON.snap() }));
     } catch (err) { }
   }
   function load() {
@@ -1125,6 +1124,7 @@
       if (s && typeof s.x === 'number' && isFinite(s.x) && isFinite(s.z)) {
         P.x = s.x; P.z = s.z; P.yaw = s.yaw || 0; P.pitch = s.pitch || 0;
       }
+      if (s && s.econ) ECON.restore(s.econ);
     } catch (err) { }
   }
 
@@ -1135,7 +1135,7 @@
   if (perfEl && !PERF_ON) perfEl.style.display = 'none';
   window.__perf = function (on) { if (perfEl) perfEl.style.display = on ? 'block' : 'none'; return !!on; };
   var ZONES = [
-    { n: 'محل البلايستيشن', x1: 18, z1: 21, x2: 34, z2: 36 },
+    { n: 'محل البلايستيشن', x1: 25, z1: 21, x2: 41.5, z2: 36.5 },
     { n: 'البيت', x1: -7.2, z1: -9.2, x2: 7.2, z2: 4.2 },
     { n: 'جنينة الفيلا', x1: -14, z1: -12, x2: 14, z2: 9 },
     { n: 'المتحف', x1: -34, z1: 21, x2: -18, z2: 36 },
@@ -1185,6 +1185,380 @@
       }
     }
   }
+  /* =========================================================== economy round */
+  /* shop computer modelled on Console Shop Simulator / Supermarket Simulator:
+     catalog -> order stock -> put it on the shelf -> set your own price ->
+     customers buy if the price suits them. */
+  var ECON = (function () {
+    var PROD = [
+      { n: 'بلايستيشن', cost: 1200, price: 1900, w: 0.34, h: 0.15, d: 0.24, body: 0x1d1f24, face: 0x2b4568 },
+      { n: 'دراع تحكم', cost: 250, price: 480, w: 0.2, h: 0.12, d: 0.16, body: 0x24262b, face: 0x3f6fa8 },
+      { n: 'لعبة', cost: 180, price: 340, w: 0.16, h: 0.17, d: 0.03, body: 0x2b4568, face: 0x8fe3ff },
+      { n: 'سماعة', cost: 300, price: 560, w: 0.18, h: 0.14, d: 0.14, body: 0x33363c, face: 0x7a4b8a }
+    ];
+    var E = {
+      cash: 0, shelves: 1, slots: [], sold: 0, tickets: 0,
+      shelfCost: 400, ticket: 150,
+      stock: [0, 0, 0, 0], price: [1900, 480, 340, 560]
+    };
+    var PER = 4, MAXS = 3;
+    for (var z0 = 0; z0 < PER * MAXS; z0++) E.slots.push(0);   // 0 empty, else product index+1
+
+    function slotPos(i) {
+      var u = Math.floor(i / PER), j = i % PER;
+      var x0 = 33.7 + u * 1.95, row = Math.floor(j / 2), c = j % 2;
+      return { x: x0 + 0.45 + c * 0.85, y: 1.25 + row * 0.8, z: 35.45 };
+    }
+    function unitX(u) { return 33.7 + u * 1.95; }
+    function filled() { var n = 0; for (var i = 0; i < E.slots.length; i++) if (E.slots[i]) n++; return n; }
+    function freeSlot() {
+      for (var i = 0; i < E.slots.length; i++) { if (Math.floor(i / PER) >= E.shelves) break; if (!E.slots[i]) return i; }
+      return -1;
+    }
+    function stockTotal() { var n = 0; for (var i = 0; i < 4; i++) n += E.stock[i]; return n; }
+
+    /* ---- dynamic meshes */
+    var shelfMesh = null, stockMesh = null, npcs = [], actEl = null, panelEl = null, toastEl = null, toastT = 0;
+    var tMus = 1.5, tShop = 5, open = false;
+
+    function drop(m) { if (m) { scene.remove(m); if (m.geometry) m.geometry.dispose(); } }
+
+    function rebuildShelves() {
+      drop(shelfMesh); shelfMesh = null;
+      if (!E.shelves) return;
+      var B = new Builder(), u, x0, cx;
+      for (u = 0; u < E.shelves; u++) {
+        x0 = unitX(u); cx = x0 + 0.9;
+        box(B, cx, 1.35, 35.62, 1.8, 2.3, 0.08, C.cabinet, { j: 0 });
+        box(B, cx, 1.18, 35.45, 1.7, 0.07, 0.42, C.wood, { j: 0 });
+        box(B, cx, 1.98, 35.45, 1.7, 0.07, 0.42, C.wood, { j: 0 });
+        box(B, cx, 2.62, 35.45, 1.7, 0.07, 0.42, C.wood, { j: 0 });
+        box(B, x0 + 0.05, 1.42, 35.45, 0.08, 2.55, 0.46, C.woodDark, { j: 0 });
+        box(B, x0 + 1.75, 1.42, 35.45, 0.08, 2.55, 0.46, C.woodDark, { j: 0 });
+      }
+      shelfMesh = new THREE.Mesh(B.geo(), worldMat);
+      scene.add(shelfMesh);
+    }
+
+    function rebuildStock() {
+      drop(stockMesh); stockMesh = null;
+      var B = new Builder(), i, p, k, t, n = 0;
+      for (i = 0; i < E.slots.length; i++) {
+        k = E.slots[i];
+        if (!k) continue;
+        p = slotPos(i); t = PROD[k - 1]; n++;
+        box(B, p.x, p.y + t.h / 2, p.z, t.w, t.h, t.d, HEX(t.body), { j: 0 });
+        box(B, p.x, p.y + t.h * 0.62, p.z + t.d / 2 + 0.005, t.w * 0.72, t.h * 0.34, 0.01, HEX(t.face), { j: 0 });
+        box(B, p.x, p.y + 0.006, p.z, t.w * 1.02, 0.012, t.d * 1.02, HEX(0x1a1c20), { j: 0 });
+      }
+      if (n) { stockMesh = new THREE.Mesh(B.geo(), worldMat); scene.add(stockMesh); }
+    }
+
+    /* ---- UI */
+    function injectCSS() {
+      var css = '' +
+        '.actbtn{position:fixed;right:20px;bottom:210px;z-index:30;padding:14px 20px;border-radius:16px;' +
+        'background:linear-gradient(180deg,#3fa9f5,#1f6fd0);color:#fff;font:700 17px/1.2 system-ui,sans-serif;' +
+        'box-shadow:0 8px 22px rgba(0,0,0,.45);border:0;text-align:center;max-width:56vw;direction:rtl}' +
+        '.actbtn:active{transform:scale(.97)}' +
+        '.panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;width:min(92vw,440px);' +
+        'max-height:86vh;overflow:auto;background:#141b26;border:1px solid #2b3a4f;border-radius:20px;padding:16px;' +
+        'direction:rtl;font-family:system-ui,sans-serif;color:#e8eef7;box-shadow:0 20px 60px rgba(0,0,0,.6)}' +
+        '.panel h3{margin:0 0 10px;font-size:19px;color:#8fe3ff}' +
+        '.panel .row{display:flex;justify-content:space-between;font-size:15px;padding:4px 0;color:#b9c6d6}' +
+        '.panel .row b{color:#fff}' +
+        '.panel .prod{border-top:1px solid #24303f;padding:8px 0 6px}' +
+        '.panel .p1{display:flex;align-items:center;justify-content:space-between;gap:6px}' +
+        '.panel .pname{font-size:15px;font-weight:700;color:#fff}' +
+        '.panel .pctl{display:flex;align-items:center;gap:8px}' +
+        '.panel .pctl b{min-width:64px;text-align:center;color:#ffd479;font-size:15px}' +
+        '.panel .pctl button{width:38px;height:34px;border-radius:10px;border:0;background:#26364a;color:#dce8f6;font:700 18px system-ui}' +
+        '.panel .p2{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px}' +
+        '.panel .pst{font-size:13px;color:#93a3b7}' +
+        '.panel button.ord{padding:9px 12px;border-radius:11px;border:0;background:#2a6fd4;color:#fff;font:700 14px system-ui}' +
+        '.panel button.ord:disabled{background:#2a3340;color:#68768a}' +
+        '.panel button.big{display:block;width:100%;margin-top:10px;padding:13px;border-radius:13px;border:0;' +
+        'background:#2f8a5b;color:#fff;font:700 16px system-ui,sans-serif}' +
+        '.panel button.big:disabled{background:#2a3340;color:#68768a}' +
+        '.panel button.ghost{display:block;width:100%;margin-top:8px;padding:11px;border-radius:13px;border:0;' +
+        'background:#2a3340;color:#c6d2e2;font:700 15px system-ui,sans-serif}' +
+        '#toast{position:fixed;left:50%;bottom:290px;transform:translateX(-50%);z-index:35;background:#0e2a1c;' +
+        'border:1px solid #2f7d55;color:#b6f0cd;padding:11px 18px;border-radius:14px;font:700 15px system-ui,sans-serif;' +
+        'direction:rtl;box-shadow:0 10px 26px rgba(0,0,0,.5);max-width:80vw;text-align:center}';
+      var st = document.createElement('style');
+      st.textContent = css;
+      document.head.appendChild(st);
+    }
+
+    function buildUI() {
+      injectCSS();
+      actEl = document.createElement('button');
+      actEl.className = 'actbtn';
+      actEl.style.display = 'none';
+      actEl.textContent = 'الكمبيوتر — اشتري وبيع';
+      actEl.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); openPanel(); });
+      document.getElementById('app').appendChild(actEl);
+
+      panelEl = document.createElement('div');
+      panelEl.className = 'panel';
+      panelEl.style.display = 'none';
+      panelEl.addEventListener('pointerdown', function (e) {
+        var el = e.target;
+        var a = el && el.getAttribute && el.getAttribute('data-a');
+        if (!a) return;
+        e.preventDefault(); e.stopPropagation();
+        var i = parseInt(el.getAttribute('data-i') || '0', 10);
+        if (a === 'pm') setPrice(i, parseInt(el.getAttribute('data-d') || '0', 10));
+        else if (a === 'ord') order(i);
+        else if (a === 'shelf') buyShelf();
+        else if (a === 'place') placeStock();
+        else if (a === 'close') closePanel();
+      });
+      document.getElementById('app').appendChild(panelEl);
+
+      toastEl = document.createElement('div');
+      toastEl.id = 'toast';
+      toastEl.style.display = 'none';
+      document.getElementById('app').appendChild(toastEl);
+    }
+
+    function toast(msg) {
+      if (!toastEl) return;
+      toastEl.textContent = msg;
+      toastEl.style.display = 'block';
+      toastT = 2.2;
+    }
+    function refresh() {
+      var c = document.getElementById('cash');
+      if (c) c.textContent = String(Math.round(E.cash));
+      if (open) renderPanel();
+    }
+
+    function renderPanel() {
+      if (!panelEl) return;
+      var h = '<h3>كمبيوتر المحل</h3>' +
+        '<div class="row"><span>فلوسك</span><b>' + Math.round(E.cash) + ' £</b></div>' +
+        '<div class="row"><span>الرفوف</span><b>' + E.shelves + ' / ' + MAXS + '</b></div>' +
+        '<div class="row"><span>على الرفوف للبيع</span><b>' + filled() + ' / ' + (E.shelves * PER) + '</b></div>' +
+        '<div class="row"><span>مبيعات</span><b>' + E.sold + '</b></div>';
+      for (var i = 0; i < 4; i++) {
+        var p = PROD[i];
+        var canOrd = E.cash >= p.cost;
+        h += '<div class="prod">' +
+          '<div class="p1"><div class="pname">' + p.n + '</div>' +
+          '<div class="pctl"><button data-a="pm" data-i="' + i + '" data-d="-1">−</button>' +
+          '<b>' + E.price[i] + '£</b>' +
+          '<button data-a="pm" data-i="' + i + '" data-d="1">+</button></div></div>' +
+          '<div class="p2"><div class="pst">سعر الجملة ' + p.cost + '£ · في المخزن ' + E.stock[i] + '</div>' +
+          '<button class="ord" data-a="ord" data-i="' + i + '"' + (canOrd ? '' : ' disabled') + '>اطلب ' + p.cost + '£</button></div>' +
+          '</div>';
+      }
+      var canPlace = stockTotal() > 0 && freeSlot() >= 0;
+      h += '<button class="big" data-a="place"' + (canPlace ? '' : ' disabled') + '>حط اللي في المخزن على الرف</button>';
+      h += '<button class="ghost" data-a="shelf"' + (E.shelves < MAXS && E.cash >= E.shelfCost ? '' : ' disabled') +
+        '>اشتري رف جديد — ' + E.shelfCost + '£</button>';
+      h += '<button class="ghost" data-a="close">اقفل</button>';
+      panelEl.innerHTML = h;
+    }
+
+    function openPanel() {
+      open = true;
+      if (panelEl) panelEl.style.display = 'block';
+      if (actEl) actEl.style.display = 'none';
+      renderPanel();
+    }
+    function closePanel() {
+      open = false;
+      if (panelEl) panelEl.style.display = 'none';
+    }
+
+    /* ---- actions */
+    function setPrice(i, d) {
+      var p = PROD[i];
+      E.price[i] = clamp(E.price[i] + d * 20, p.cost + 20, p.cost * 3);
+      renderPanel();
+    }
+    function order(i) {
+      var p = PROD[i];
+      if (E.cash < p.cost) { toast('مش كفاية — ' + p.n + ' ب' + p.cost + '£'); return; }
+      E.cash -= p.cost; E.stock[i]++;
+      toast('وصل ' + p.n + ' للمخزن');
+      refresh();
+    }
+    function buyShelf() {
+      if (E.shelves >= MAXS) { toast('مفيش مكان لرف تاني'); return; }
+      if (E.cash < E.shelfCost) { toast('الرف ب' + E.shelfCost + '£'); return; }
+      E.cash -= E.shelfCost; E.shelves++;
+      rebuildShelves();
+      var x0 = unitX(E.shelves - 1);
+      col(x0, 35.2, x0 + 1.8, 35.72);
+      toast('الرف اتوصّل');
+      refresh();
+    }
+    function placeStock() {
+      var i, done = 0;
+      for (i = 0; i < 4; i++) {
+        while (E.stock[i] > 0) {
+          var s = freeSlot();
+          if (s < 0) { if (!done) toast('الرفوف مليانة — اشتري رف'); else toast('اتحط ' + done + ' على الرف'); refresh(); return; }
+          E.stock[i]--; E.slots[s] = i + 1; done++;
+        }
+      }
+      rebuildStock();
+      if (done) toast('اتحط ' + done + ' على الرف — حدد سعرك');
+      refresh();
+    }
+
+    /* ---- customers */
+    function spawnNPC(kind) {
+      var B = new Builder();
+      var shirt = kind === 'shop' ? HEX(0x3f5a7a) : (rnd() > 0.5 ? HEX(0x6b4a6b) : HEX(0x7a6a3a));
+      if (kind === 'shop' && rnd() > 0.5) shirt = HEX(0x4a6b52);
+      box(B, -0.09, 0.42, 0, 0.16, 0.84, 0.22, HEX(0x2b2f38), { j: 0 });
+      box(B, 0.09, 0.42, 0, 0.16, 0.84, 0.22, HEX(0x2b2f38), { j: 0 });
+      box(B, 0, 1.12, 0, 0.44, 0.62, 0.26, shirt, { j: 0 });
+      box(B, -0.29, 1.12, 0, 0.11, 0.52, 0.14, shirt, { j: 0 });
+      box(B, 0.29, 1.12, 0, 0.11, 0.52, 0.14, shirt, { j: 0 });
+      cyl(B, 0, 1.56, 0, 0.115, 0.26, 8, HEX(0xd9b18a), { j: 0 });
+      box(B, 0, 1.71, 0, 0.21, 0.07, 0.21, HEX(0x2a2418), { j: 0 });
+      var m = new THREE.Mesh(B.geo(), worldMat);
+      var n = { mesh: m, kind: kind, x: 0, z: 0, i: 0, wp: [], wait: 0, paid: 0, dead: false, slot: -1, budget: 0 };
+      if (kind === 'shop') {
+        var list = [], s;
+        for (s = 0; s < E.slots.length; s++) if (E.slots[s]) list.push(s);
+        var tgt = list[Math.floor(rnd() * list.length)];
+        var p = slotPos(tgt);
+        n.slot = tgt;
+        n.budget = 0;
+        n.x = 33.3; n.z = 18.6;
+        n.wp = [[33.3, 21.4], [33.3, 25.2], [p.x, 34.3], [33.3, 25.2], [33.3, 18.6]];
+        n.browseAt = 2;
+      } else {
+        n.x = -26; n.z = 18.2;
+        n.wp = [[-26, 21.2], [-26, 24.4], [-26, 29.5], [-26, 24.4], [-26, 18.2]];
+        n.browseAt = 2;
+      }
+      m.position.set(n.x, 0.18, n.z);
+      scene.add(m);
+      npcs.push(n);
+      return n;
+    }
+    function killNPC(n) {
+      scene.remove(n.mesh);
+      if (n.mesh.geometry) n.mesh.geometry.dispose();
+      n.dead = true;
+    }
+    function countKind(k) { var c = 0; for (var i = 0; i < npcs.length; i++) if (npcs[i].kind === k && !npcs[i].dead) c++; return c; }
+
+    function npcStep(n, dt) {
+      if (n.wait > 0) {
+        n.wait -= dt;
+        if (n.wait <= 0) { n.i++; if (n.kind === 'shop') doSale(n); }
+        return;
+      }
+      var wp = n.wp[n.i];
+      if (!wp) { killNPC(n); return; }
+      var dx = wp[0] - n.x, dz = wp[1] - n.z, d = Math.sqrt(dx * dx + dz * dz);
+      if (d < 0.22) {
+        if (n.i === n.browseAt) { n.wait = 1.7; return; }
+        n.i++; return;
+      }
+      var sp = 1.55;
+      n.x += dx / d * sp * dt; n.z += dz / d * sp * dt;
+      n.mesh.position.set(n.x, 0.18, n.z);
+      n.mesh.rotation.y = Math.atan2(dx, dz);
+      if (n.kind === 'mus' && !n.paid && n.z > 24.2) {
+        n.paid = 1; E.cash += E.ticket; E.tickets++;
+        toast('زائر دفع تذكرة — +' + E.ticket + '£');
+        refresh();
+      }
+    }
+
+    function doSale(n) {
+      var i = n.slot;
+      if (i < 0 || !E.slots[i]) { for (var k = 0; k < E.slots.length; k++) if (E.slots[k]) { i = k; break; } }
+      if (i < 0 || !E.slots[i]) return;
+      var t = E.slots[i] - 1, price = E.price[t], name = PROD[t].n;
+      // what a customer is willing to pay depends on the item's market value, not on
+      // the price you set - so pricing high really does lose the sale
+      if (!n.budget) n.budget = Math.round(PROD[t].price * rr(0.85, 1.15));
+      if (price > n.budget) {
+        toast('زبون شاف ' + name + ' وقال غالي ومشي');
+        return;
+      }
+      E.slots[i] = 0; E.cash += price; E.sold++;
+      rebuildStock();
+      toast('زبون اشترى ' + name + ' — +' + price + '£');
+      refresh();
+    }
+
+    /* ---- frame hook */
+    var actOn = false;
+    function nearCounter() { return P.x > 27.0 && P.x < 32.9 && P.z > 32.4 && P.z < 34.3; }
+
+    function update(dt) {
+      tMus -= dt; tShop -= dt;
+      if (tMus <= 0) { tMus = rr(4, 8); if (countKind('mus') < 2) spawnNPC('mus'); }
+      if (tShop <= 0) { tShop = rr(6, 11); if (countKind('shop') < 2 && filled() > 0) spawnNPC('shop'); }
+      for (var i = npcs.length - 1; i >= 0; i--) {
+        npcStep(npcs[i], dt);
+        if (npcs[i].dead) npcs.splice(i, 1);
+      }
+      if (toastT > 0) { toastT -= dt; if (toastT <= 0 && toastEl) toastEl.style.display = 'none'; }
+      var near = nearCounter();
+      if (near !== actOn && actEl) { actOn = near; actEl.style.display = (near && !open) ? 'block' : 'none'; }
+      if (actOn && open && !near) closePanel();
+    }
+
+    function snap() {
+      return { c: +E.cash.toFixed(2), sh: E.shelves, st: E.stock.slice(0), sl: E.slots.slice(0), pr: E.price.slice(0), sold: E.sold, tk: E.tickets };
+    }
+    function restore(s) {
+      if (!s) return;
+      if (typeof s.c === 'number' && isFinite(s.c)) E.cash = s.c;
+      if (typeof s.sh === 'number') E.shelves = clamp(s.sh, 0, MAXS);
+      if (s.st && s.st.length === 4) E.stock = s.st.slice(0);
+      if (s.pr && s.pr.length === 4) E.price = s.pr.slice(0);
+      if (s.sl && s.sl.length === E.slots.length) E.slots = s.sl.slice(0);
+      if (typeof s.sold === 'number') E.sold = s.sold;
+      if (typeof s.tk === 'number') E.tickets = s.tk;
+      rebuildShelves(); rebuildStock();
+      for (var u = 0; u < E.shelves; u++) { var x0 = unitX(u); col(x0, 35.2, x0 + 1.8, 35.72); }
+      refresh();
+    }
+
+    function init() {
+      buildUI();
+      rebuildShelves();
+      for (var u = 0; u < E.shelves; u++) { var x0 = unitX(u); col(x0, 35.2, x0 + 1.8, 35.72); }
+      refresh();
+    }
+
+    return {
+      E: E, init: init, update: update, snap: snap, restore: restore, refresh: refresh,
+      buyShelf: buyShelf, order: order, place: placeStock, spawn: spawnNPC, filled: filled,
+      npcs: npcs, panel: function (on) { if (on) openPanel(); else closePanel(); return open; }
+    };
+  })();
+
+  window.__econ = function () {
+    var E = ECON.E;
+    return {
+      cash: E.cash, shelves: E.shelves, stock: E.stock.join(','), slots: E.slots.join(''),
+      price: E.price.join(','), sold: E.sold, tickets: E.tickets, npcs: ECON.npcs.length,
+      draws: renderer.info.render.calls, tris: renderer.info.render.triangles
+    };
+  };
+  window.__econGive = function (v) { ECON.E.cash = v; ECON.refresh(); return window.__econ(); };
+  window.__econStep = function (n, dt) { for (var i = 0; i < n; i++) ECON.update(dt || 0.1); return window.__econ(); };
+  window.__econSpawn = function (k) { ECON.spawn(k || 'mus'); return window.__econ(); };
+  window.__econShelf = function () { ECON.buyShelf(); return window.__econ(); };
+  window.__econOrder = function (i, n) { for (var k = 0; k < (n || 1); k++) ECON.order(i || 0); return window.__econ(); };
+  window.__econPlace = function () { ECON.place(); return window.__econ(); };
+  window.__econPanel = function (on) { return ECON.panel(on); };
+  window.__econPrice = function (i, d) { var e = document.querySelector('.panel'); if (e) { var b = e.querySelector('[data-a="pm"][data-i="' + i + '"][data-d="' + d + '"]'); if (b) b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); } return window.__econ(); };
+
+  ECON.init();
 
   /* -------------------------------------------------------------- demo / bench */
   var LAST = { dt: 16, cpu: 0 };
