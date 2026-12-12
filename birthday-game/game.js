@@ -243,7 +243,7 @@
   var camera = new THREE.PerspectiveCamera(80, 1, 0.08, 320);
   camera.rotation.order = 'YXZ';
 
-  var VIEW_W = 1, VIEW_H = 1, renderScale = 1;
+  var VIEW_W = 1, VIEW_H = 1, renderScale = 1, qLowT = 0, lastDay = -1;
   function resize() {
     var w = window.innerWidth || 360, h = window.innerHeight || 640;
     VIEW_W = w; VIEW_H = h;
@@ -273,6 +273,7 @@
     dome.renderOrder = -10;
     dome.frustumCulled = false;
     scene.add(dome);
+    window.__skyMat = m;
     // sun disc
     var sg = new THREE.CircleGeometry(9, 16);
     var sm = new THREE.MeshBasicMaterial({ color: 0xfff4d0, fog: false, depthWrite: false, transparent: true, opacity: 0.95 });
@@ -281,6 +282,7 @@
     sun.lookAt(0, 0, 0);
     sun.renderOrder = -9;
     scene.add(sun);
+    window.__sunDisc = sun;
   })();
 
   /* ------------------------------------------------------------------ ground */
@@ -820,8 +822,8 @@
       box(W, x2 - 0.34, fl + 1.75, pz, 0.12, 3.1, 0.22, HEX(0xe4e8ee), { j: 0 });
     }
     // display wall behind the sales shelves + neon strip over it
-    box(W, 36.55, fl + 1.6, z2 - 0.42, 7.2, 3.0, 0.1, HEX(0x1b2430), { j: 0 });
-    box(W, 29.6, fl + 1.6, z2 - 0.42, 6.6, 3.0, 0.1, HEX(0x22303f), { j: 0 });
+    box(W, 36.55, fl + 1.6, z2 - 0.42, 7.2, 3.0, 0.1, HEX(0x2c3a4c), { j: 0 });
+    box(W, 29.6, fl + 1.6, z2 - 0.42, 6.6, 3.0, 0.1, HEX(0x34445a), { j: 0 });
     box(W, 29.6, fl + 2.62, z2 - 0.36, 6.6, 0.1, 0.12, HEX(0xc9a227), { j: 0 });
     box(W, 29.6, fl + 0.32, z2 - 0.34, 6.6, 0.2, 0.12, HEX(0x8f2f2a), { j: 0 });
     for (var bw = 26.8; bw < 32.6; bw += 0.42) box(W, bw, fl + 1.6, z2 - 0.35, 0.16, 2.9, 0.06, HEX(0x2b3846), { j: 0 });
@@ -1113,18 +1115,32 @@
 
   /* ------------------------------------------------------------- build scene */
   buildGround();
-  buildVilla();
-  buildGarden();
-  buildInterior();
   buildCar(10.2, 2.4);
   buildShop();
-  buildMuseum();
   buildBlocks();
   buildStreetProps();
 
   // world boundary
   col(-60, -40, -56, 70); col(88, -40, 92, 70);
   col(-60, -42, 92, -38); col(-60, 68, 92, 72);
+
+  /* ---- day clock: 08:00 open, 21:00 close */
+  var CLOCK = { day: 1, h: 9.0, open: false, hps: 0.036, last: 0 };
+  window.CLOCK = CLOCK;
+  function clockLabel() {
+    var hh = Math.floor(CLOCK.h), mm = Math.floor((CLOCK.h - hh) * 60);
+    var am = hh < 12;
+    var h12 = hh % 12; if (h12 === 0) h12 = 12;
+    return 'يوم ' + CLOCK.day + ' · ' + h12 + ':' + (mm < 10 ? '0' + mm : mm) + (am ? ' ص' : ' م') + (CLOCK.open ? '' : ' · مقفول');
+  }
+  var SKY_D = { bg: 0xcfe3f2, sun: 0.95, hemi: 1.45, amb: 0.55 };
+  var SKY_N = { bg: 0x0d1524, sun: 0.03, hemi: 0.30, amb: 0.20 };
+  function daylight(h) {
+    if (h < 6 || h >= 20) return 0;
+    if (h < 8) return (h - 6) / 2;
+    if (h < 17) return 1;
+    return 1 - (h - 17) / 3;
+  }
 
   /* ---- quality tier: 'high' uses real lighting + shadows, 'low' is the flat fast path */
   var QUAL = 'high';
@@ -1139,8 +1155,10 @@
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     var hemi = new THREE.HemisphereLight(0xeaf6ff, 0x8b7a5f, 1.45);
     scene.add(hemi);
+    window.__hemi = hemi;
     var amb = new THREE.AmbientLight(0xffffff, 0.55);
     scene.add(amb);
+    window.__amb = amb;
     var sun = new THREE.DirectionalLight(0xfff1cf, 0.95);
     sun.position.set(-34, 46, 22);
     sun.castShadow = true;
@@ -1170,6 +1188,8 @@
   }
 
   /* ------------------------------------------------------------------ player */
+  scene.add(camera);
+
   var START = { x: 0, z: 11.4, yaw: 0.06, pitch: -0.02 };
   var P = { x: START.x, z: START.z, yaw: START.yaw, pitch: START.pitch, vx: 0, vz: 0, bob: 0, moving: 0 };
   var EYE = 1.74, RAD = 0.34;
@@ -1265,15 +1285,18 @@
   window.addEventListener('pointercancel', stickEnd);
 
   var LOOK_SENS = 0.0032;
+  var tapX = 0, tapY = 0, tapT = 0, tapMove = 0;
   padEl.addEventListener('pointerdown', function (e) {
     if (!started) return;
     lookId = e.pointerId; lookPX = e.clientX; lookPY = e.clientY;
+    tapX = e.clientX; tapY = e.clientY; tapT = performance.now(); tapMove = 0;
     if (hintEl && !hintEl.classList.contains('gone')) hintEl.classList.add('gone');
     e.preventDefault();
   });
   window.addEventListener('pointermove', function (e) {
     if (e.pointerId !== lookId) return;
     var dx = e.clientX - lookPX, dy = e.clientY - lookPY;
+    tapMove += Math.abs(dx) + Math.abs(dy);
     lookPX = e.clientX; lookPY = e.clientY;
     P.yaw -= dx * LOOK_SENS;
     P.pitch = clamp(P.pitch - dy * LOOK_SENS * 0.9, -1.45, 1.45);
@@ -1281,7 +1304,14 @@
     if (P.yaw < -Math.PI) P.yaw += Math.PI * 2;
     e.preventDefault();
   }, { passive: false });
-  window.addEventListener('pointerup', function (e) { if (e.pointerId === lookId) lookId = null; });
+  window.addEventListener('pointerup', function (e) {
+    if (e.pointerId !== lookId) return;
+    lookId = null;
+    /* a short touch that did not drag the camera is a tap on the world */
+    if (tapMove < 16 && performance.now() - tapT < 480 && window.__onTap) {
+      try { window.__onTap(e.clientX, e.clientY); } catch (err) { }
+    }
+  });
   window.addEventListener('pointercancel', function (e) { if (e.pointerId === lookId) lookId = null; });
 
   window.addEventListener('keydown', function (e) { KEY[e.key.toLowerCase()] = true; });
@@ -1306,7 +1336,7 @@
     } catch (err) { }
   }
 
-  var fpsEl = document.getElementById('fps'), perfMore = document.getElementById('perfmore'), zoneEl = document.getElementById('zone');
+  var fpsEl = document.getElementById('fps'), perfMore = document.getElementById('perfmore'), zoneEl = document.getElementById('zone'), clockEl = document.getElementById('clock');
   // perf counter is hidden unless asked for: add ?perf=1 to the url, or call __perf(true) in the console
   var perfEl = document.getElementById('perf');
   var PERF_ON = /[?&]perf=1/.test(location.search);
@@ -1341,6 +1371,28 @@
     update(simDt);
     if (!FREE) applyCamera();
     if (HIGHQ && window.__sun) { window.__sun.position.set(P.x - 34, 46, P.z + 22); window.__sun.target.position.set(P.x, 0, P.z); }
+    // sky + light follow the clock
+    var nowMs = performance.now();
+    if (!CLOCK.last) CLOCK.last = nowMs;
+    var realDt = Math.min(1.0, (nowMs - CLOCK.last) / 1000);
+    CLOCK.last = nowMs;
+    if (CLOCK.open) { CLOCK.h += realDt * CLOCK.hps; if (CLOCK.h >= 21) { CLOCK.h = 21; CLOCK.open = false; if (window.__onClose) window.__onClose(); } }
+    var d = daylight(CLOCK.h);
+    if (Math.abs(d - lastDay) > 0.004) {
+      lastDay = d;
+      var bg = new THREE.Color(SKY_N.bg).lerp(new THREE.Color(SKY_D.bg), d);
+      scene.background.copy(bg);
+      scene.fog.color.copy(bg);
+      if (HIGHQ && window.__sun) {
+        window.__sun.intensity = SKY_N.sun + (SKY_D.sun - SKY_N.sun) * d;
+        window.__hemi.intensity = SKY_N.hemi + (SKY_D.hemi - SKY_N.hemi) * d;
+        window.__amb.intensity = SKY_N.amb + (SKY_D.amb - SKY_N.amb) * d;
+      }
+      if (window.__skyMat) window.__skyMat.color.setRGB(0.14 + 0.86 * d, 0.16 + 0.84 * d, 0.26 + 0.74 * d);
+      if (window.__sunDisc) window.__sunDisc.visible = d > 0.15;
+      var tk = 0.28 + 0.72 * d;
+      if (!HIGHQ) { worldMat.color.setRGB(tk, tk, tk * 1.05); modelMat.color.setRGB(tk, tk, tk * 1.05); }
+    }
     renderer.render(scene, camera);
     var c1 = performance.now();
     LAST.dt = dt * 1000; LAST.cpu = c1 - c0;
@@ -1355,7 +1407,7 @@
         fpsEl.textContent = fpsNow.toFixed(0);
         if (perfMore) perfMore.textContent = ' · ' + cpuAvg.toFixed(1) + 'ms · ' + renderer.info.render.calls + 'dc · ' + (renderer.info.render.triangles / 1000).toFixed(1) + 'k';
       }
-      if (hudT) { zoneEl.textContent = zoneName(); }
+      if (hudT) { zoneEl.textContent = zoneName(); if (clockEl) clockEl.textContent = clockLabel(); }
       hudT = 1;
       // if the high tier can't hold a playable rate, drop to the fast tier once
       if (HIGHQ && !DEMO_MODE && !window.__noDrop) {
@@ -1369,487 +1421,363 @@
       }
     }
   }
-  /* =========================================================== economy round */
-  /* shop computer modelled on Console Shop Simulator / Supermarket Simulator:
-     catalog -> order stock -> put it on the shelf -> set your own price ->
-     customers buy if the price suits them. */
+  /* ============================================================ shop & economy
+     the five verbs: open · sell · order · stock · price
+     catalogue ladder: PlayStation -> PC -> Xbox, each one behind a licence. */
   var ECON = (function () {
-    var PROD = [
-      { n: 'بلايستيشن', cost: 1200, price: 1900, w: 0.34, h: 0.15, d: 0.24, body: 0x1d1f24, face: 0x2b4568 },
-      { n: 'دراع تحكم', cost: 250, price: 480, w: 0.2, h: 0.12, d: 0.16, body: 0x24262b, face: 0x3f6fa8 },
-      { n: 'لعبة', cost: 180, price: 340, w: 0.16, h: 0.17, d: 0.03, body: 0x2b4568, face: 0x8fe3ff },
-      { n: 'سماعة', cost: 300, price: 560, w: 0.18, h: 0.14, d: 0.14, body: 0x33363c, face: 0x7a4b8a }
+    var FAM = [
+      { id: 'ps', name: 'بلايستيشن', lic: 0, tone: 0x2b6fc4 },
+      { id: 'pc', name: 'كمبيوتر', lic: 3000, tone: 0x2f8a5b },
+      { id: 'xb', name: 'إكس بوكس', lic: 9000, tone: 0x3f9a4a }
     ];
-    var E = {
-      cash: 0, shelves: 1, slots: [], sold: 0, tickets: 0,
-      shelfCost: 400, ticket: 150,
-      stock: [0, 0, 0, 0], price: [1900, 480, 340, 560], pending: [0, 0, 0, 0]
+    var PROD = [
+      { n: 'بلايستيشن ٥', fam: 0, cost: 120, mkt: 190, face: 0x2b6fc4, ic: 'console' },
+      { n: 'دراع ديوال سنس', fam: 0, cost: 25, mkt: 48, face: 0x3f6fa8, ic: 'pad' },
+      { n: 'لعبة', fam: 0, cost: 18, mkt: 34, face: 0x8fe3ff, ic: 'disc' },
+      { n: 'سماعة', fam: 0, cost: 30, mkt: 56, face: 0x7a4b8a, ic: 'headset' },
+      { n: 'كيسة جيمنج', fam: 1, cost: 300, mkt: 470, face: 0x2f8a5b, ic: 'tower' },
+      { n: 'شاشة ١٤٤', fam: 1, cost: 90, mkt: 150, face: 0x3a4a5a, ic: 'screen' },
+      { n: 'كيبورد ميكانيكي', fam: 1, cost: 40, mkt: 70, face: 0x8a6a44, ic: 'keys' },
+      { n: 'ماوس', fam: 1, cost: 22, mkt: 40, face: 0x5a6a7a, ic: 'mouse' },
+      { n: 'إكس بوكس سيريس', fam: 2, cost: 110, mkt: 175, face: 0x2f7a3a, ic: 'console' },
+      { n: 'دراع إكس بوكس', fam: 2, cost: 22, mkt: 42, face: 0x3f9a4a, ic: 'pad' },
+      { n: 'جيم باس', fam: 2, cost: 30, mkt: 55, face: 0x6a9a2f, ic: 'disc' },
+      { n: 'هيدست', fam: 2, cost: 28, mkt: 52, face: 0x4a7a6a, ic: 'headset' }
+    ];
+    var SH = {
+      console: [0.2, 0.4, 0.14], pad: [0.18, 0.17, 0.1], disc: [0.14, 0.19, 0.03], headset: [0.22, 0.24, 0.12],
+      tower: [0.24, 0.46, 0.24], screen: [0.34, 0.24, 0.08], keys: [0.36, 0.07, 0.14], mouse: [0.1, 0.1, 0.14]
     };
-    var PER = 4, MAXS = 3;
-    for (var z0 = 0; z0 < PER * MAXS; z0++) E.slots.push(0);   // 0 empty, else product index+1
+    var NP = PROD.length, PER = 4, WALLU = 3, ISLN = 2, NSLOT = PER * (WALLU + ISLN);
+    var ISLZ = [27.4, 24.2], ISLX = 28.6;
 
-    function slotPos(i) {
-      var u = Math.floor(i / PER), j = i % PER;
-      var x0 = 33.7 + u * 1.95, row = Math.floor(j / 2), c = j % 2;
-      return { x: x0 + 0.45 + c * 0.9, y: 0.49 + row * 0.54, z: 35.15 };
-    }
+    var E = {
+      cash: 1200, sold: 0, lic: [1, 0, 0], units: 1, islands: 0,
+      slots: [], slotPrice: [], stock: [], pending: [], cart: {},
+      staff: { cleaner: 0, stocker: 0 },
+      day: { n: 0, happy: 0, angry: 0, income: 0, expense: 0 }
+    };
+    var SALARY = { cleaner: 100, stocker: 140 };
+    var ROLES = [
+      { id: 'cleaner', name: 'عامل نظافة', cost: 1500, desc: 'بيمسح الأرض ويلم الزبالة' },
+      { id: 'stocker', name: 'عامل مخزن', cost: 2200, desc: 'بيشيل الكراتين ويحطها على الرفوف' }
+    ];
+    var q0;
+    for (q0 = 0; q0 < NSLOT; q0++) { E.slots.push(0); E.slotPrice.push(0); }
+    for (q0 = 0; q0 < NP; q0++) { E.stock.push(0); E.pending.push(0); }
+
     function unitX(u) { return 33.7 + u * 1.95; }
-    function filled() { var n = 0; for (var i = 0; i < E.slots.length; i++) if (E.slots[i]) n++; return n; }
-    function freeSlot() {
-      for (var i = 0; i < E.slots.length; i++) { if (Math.floor(i / PER) >= E.shelves) break; if (!E.slots[i]) return i; }
+    function rackOf(i) { return Math.floor(i / PER); }
+    function rackBuilt(r) { return r < E.units || (r >= WALLU && r - WALLU < E.islands); }
+    function rackFam(r) { return r < WALLU ? r : -1; }
+    function rackCenter(r) { return r < WALLU ? { x: unitX(r) + 0.9, z: 34.9 } : { x: ISLX, z: ISLZ[r - WALLU] }; }
+    function slotPos(i) {
+      var r = rackOf(i), j = i % PER;
+      /* four tiers, one facing each, so the rack never looks half empty */
+      if (r < WALLU) return { x: unitX(r) + 0.9, y: 0.47 + j * 0.52, z: 35.14, dir: -1 };
+      var side = j < 2 ? 1 : -1, tier = j % 2;
+      return { x: ISLX, y: 0.86 + tier * 0.5, z: ISLZ[r - WALLU] + side * 0.34, dir: side };
+    }
+    function freeIn(r) {
+      if (!rackBuilt(r)) return -1;
+      for (var j = 0; j < PER; j++) { var i = r * PER + j; if (!E.slots[i]) return i; }
       return -1;
     }
-    function stockTotal() { var n = 0; for (var i = 0; i < 4; i++) n += E.stock[i]; return n; }
-    function pendingTotal() { var n = 0; for (var i = 0; i < 4; i++) n += E.pending[i]; return n; }
+    function filled() { var n = 0; for (var i = 0; i < NSLOT; i++) if (E.slots[i]) n++; return n; }
+    function stockTotal() { var n = 0; for (var i = 0; i < NP; i++) n += E.stock[i]; return n; }
+    function pendingTotal() { var n = 0; for (var i = 0; i < NP; i++) n += E.pending[i]; return n; }
+    function cartUnits() { var n = 0; for (var k in E.cart) if (E.cart.hasOwnProperty(k)) n += E.cart[k]; return n; }
+    function cartTotal() { var n = 0; for (var k in E.cart) if (E.cart.hasOwnProperty(k)) n += E.cart[k] * PROD[k].cost; return n; }
+    function fmt(v) { return Math.round(v) + '£'; }
 
-    /* ---- dynamic meshes */
-    var shelfMesh = null, stockMesh = null, boxMesh = null, npcs = [], actEl = null, panelEl = null, toastEl = null, toastT = 0;
+    /* ---- shared bits used by the people code ---- */
     var PAY = { x: 30.2, z: 30.15 };
-    var tillEl = null, tillNpc = null, tillStep = '', tillNote = 0, tillChange = 0, tillCard = '';
+    var QSPOTS = [[30.2, 30.15], [30.2, 28.85], [30.2, 27.6]];
+    var qCounter = 0;
+    function queueSpot(rank) { return QSPOTS[Math.min(rank, QSPOTS.length - 1)]; }
+    function queueRank(n) {
+      var r = 0;
+      for (var i = 0; i < npcs.length; i++) {
+        var o = npcs[i];
+        if (o === n || o.dead || o.kind !== 'shop') continue;
+        if (o.served || o.qnum === undefined || n.qnum === undefined) continue;
+        if (o.qnum < n.qnum) r++;
+      }
+      return r;
+    }
+
+    var npcs = [], staff = [], dust = [], dustT = 0, crates = [], held = null, heldMesh = null;
+    var shelfMesh = null, stockMesh = null, tagMesh = null, ghostMesh = null, boxMesh = null;
+    var actEl = null, panelEl = null, tillEl = null, priceEl = null, rackEl = null, sumEl = null, toastEl = null, toastT = 0;
+    var tillNpc = null, tillStep = '', tillNote = 0, tillGive = 0, tillTyped = '';
     var drawerMesh = null, drawerHome = 0, drawerOpen = 0, termScreen = null, termMat = null;
-    var tMus = 1.5, tShop = 5, open = false;
+    var open = false, tab = 'prod', priceSlot = -1, rackSlots = -1;
 
-    function drop(m) { if (m) { scene.remove(m); if (m.geometry) m.geometry.dispose(); } }
-
-    var shelfSigns = [];
-    function buildShelfSigns() {
-      var labels = ['أجهزة', 'دراعات', 'ألعاب'];
-      for (var u = 0; u < 3; u++) {
-        var sg = makeSign(labels[u], 1.7, 0.26, { bg: '#d8b02f', fg: '#1c1508', border: '#f6e3a0', size: 0.72 });
-        sg.position.set(unitX(u) + 0.9, 2.52, 35.5);
-        sg.rotation.y = Math.PI;
-        sg.visible = false;
-        shelfSigns.push(sg);
-      }
+    function drop(m) {
+      if (!m) return;
+      if (m.parent) m.parent.remove(m); else scene.remove(m);
+      if (m.geometry) m.geometry.dispose();
     }
-    var shelfModels = [];
-    function rebuildShelves() {
+    /* meshes built after the world need their own normals or Lambert lights them black */
+    function mkMesh(B, mat) {
+      var g = B.geo();
+      if (typeof HIGHQ !== 'undefined' && HIGHQ) g.computeVertexNormals();
+      return new THREE.Mesh(g, mat || worldMat);
+    }
+    function famName(f) { return FAM[f] ? FAM[f].name : ''; }
+    function famTone(f) { return FAM[f] ? FAM[f].tone : 0x8fa2b8; }
+
+    /* ---- racks ---- */
+    var rackModels = [], rackMesh = null, rackSigns = [];
+    function buildRacks() {
       var q;
-      for (q = 0; q < shelfModels.length; q++) drop(shelfModels[q]);
-      shelfModels.length = 0;
-      drop(shelfMesh); shelfMesh = null;
-      for (q = 0; q < shelfSigns.length; q++) shelfSigns[q].visible = q < E.shelves;
-      if (!E.shelves) return;
-      for (var u = 0; u < E.shelves; u++) {
-        var m = addModel('shelf_a', unitX(u) + 0.9, 0.2, 35.2, 0.849, Math.PI / 2);
-        if (m) {
-          m.material = modelMat.clone();
-          m.material.color.setHex(0xcbb79c);   // warm the rack so it fits the wood shop
-          shelfModels.push(m);
-        }
+      for (q = 0; q < rackModels.length; q++) drop(rackModels[q]);
+      rackModels.length = 0;
+      for (q = 0; q < rackSigns.length; q++) drop(rackSigns[q]);
+      rackSigns.length = 0;
+      for (q = 0; q < E.units; q++) {
+        var sg = makeSign(famName(q), 1.7, 0.28, { bg: '#d8b02f', fg: '#1c1508', border: '#f6e3a0', size: 0.66 });
+        sg.position.set(unitX(q) + 0.9, 2.42, 35.44);
+        sg.rotation.y = Math.PI;
+        sg.scale.x = -1;   /* a PI-turned plane renders its texture mirrored */
+        rackSigns.push(sg);
       }
-      if (!shelfModels.length) {
-        /* fallback: plain box shelving if the model files are missing */
+      for (q = 0; q < E.islands; q++) {
+        var sg2 = makeSign('عرض', 1.0, 0.24, { bg: '#d8b02f', fg: '#1c1508', border: '#f6e3a0', size: 0.62 });
+        sg2.position.set(ISLX, 1.62, ISLZ[q] + 0.52);
+        rackSigns.push(sg2);
+        var sg3 = makeSign('عرض', 1.0, 0.24, { bg: '#d8b02f', fg: '#1c1508', border: '#f6e3a0', size: 0.62 });
+        sg3.position.set(ISLX, 1.62, ISLZ[q] - 0.52);
+        sg3.rotation.y = Math.PI;
+        sg3.scale.x = -1;
+        rackSigns.push(sg3);
+      }
+      drop(rackMesh); rackMesh = null;
+      for (var u = 0; u < E.units; u++) {
+        var m = addModel('shelf_a', unitX(u) + 0.9, 0.2, 35.2, 0.849, Math.PI / 2);
+        if (m) { m.material = modelMat.clone(); m.material.color.setHex(0xcbb79c); rackModels.push(m); }
+      }
+      if (E.islands) {
         var B = new Builder();
-        for (var u2 = 0; u2 < E.shelves; u2++) {
-          var x0 = unitX(u2), cx = x0 + 0.9;
-          box(B, cx, 1.35, 35.62, 1.8, 2.3, 0.08, C.cabinet, { j: 0 });
-          box(B, cx, 1.03, 35.45, 1.7, 0.07, 0.42, C.wood, { j: 0 });
-          box(B, cx, 1.57, 35.45, 1.7, 0.07, 0.42, C.wood, { j: 0 });
-          box(B, x0 + 0.05, 1.42, 35.45, 0.08, 2.55, 0.46, C.woodDark, { j: 0 });
-          box(B, x0 + 1.75, 1.42, 35.45, 0.08, 2.55, 0.46, C.woodDark, { j: 0 });
+        for (var k = 0; k < E.islands; k++) {
+          var zz = ISLZ[k];
+          box(B, ISLX, 0.3, zz, 1.4, 0.6, 0.8, C.woodDark, { j: 0 });
+          box(B, ISLX, 0.64, zz, 1.6, 0.09, 0.95, HEX(0xa2764a), { j: 0 });
+          box(B, ISLX, 0.78, zz, 1.5, 0.2, 0.7, HEX(0x8d6b4b), { j: 0 });
+          box(B, ISLX, 1.2, zz, 1.62, 0.07, 0.98, HEX(0xc39a63), { j: 0 });
+          box(B, ISLX, 1.36, zz, 1.0, 0.24, 0.06, HEX(0xc9a227), { j: 0 });
         }
-        shelfMesh = new THREE.Mesh(B.geo(), worldMat);
-        scene.add(shelfMesh);
+        rackMesh = mkMesh(B);
+        scene.add(rackMesh);
+      }
+    }
+    var colDone = [];
+    function rackColliders() {
+      for (var u = 0; u < E.units; u++) {
+        if (colDone[u]) continue; colDone[u] = 1;
+        var x0 = unitX(u); col(x0, 35.2, x0 + 1.8, 35.72);
+      }
+      for (var k = 0; k < E.islands; k++) {
+        var ci = WALLU + k;
+        if (colDone[ci]) continue; colDone[ci] = 1;
+        col(ISLX - 0.85, ISLZ[k] - 0.52, ISLX + 0.85, ISLZ[k] + 0.52);
       }
     }
 
+    /* ---- product boxes standing on the shelf, face out ---- */
     function rebuildStock() {
       drop(stockMesh); stockMesh = null;
-      var B = new Builder(), i, p, k, t, n = 0;
-      for (i = 0; i < E.slots.length; i++) {
-        k = E.slots[i];
+      var B = new Builder(), n = 0, i, u;
+      for (i = 0; i < NSLOT; i++) {
+        var k = E.slots[i];
         if (!k) continue;
-        p = slotPos(i); t = PROD[k - 1]; n++;
-        /* retail boxes standing face-out so you can tell what they are */
-        if (k === 1) {          /* console box: white with a blue face */
-          box(B, p.x, p.y + 0.22, p.z, 0.36, 0.44, 0.13, HEX(0xf4f6f8), { j: 0 });
-          box(B, p.x, p.y + 0.24, p.z - 0.072, 0.3, 0.34, 0.012, HEX(0x2b6fc4), { j: 0 });
-          box(B, p.x, p.y + 0.24, p.z - 0.08, 0.16, 0.2, 0.01, HEX(0x0f1a2a), { j: 0 });
-          box(B, p.x, p.y + 0.05, p.z, 0.37, 0.05, 0.14, HEX(0xd6dbe2), { j: 0 });
-        } else if (k === 2) {   /* controller box */
-          box(B, p.x, p.y + 0.14, p.z, 0.3, 0.28, 0.12, HEX(0xf4f6f8), { j: 0 });
-          box(B, p.x, p.y + 0.15, p.z - 0.066, 0.24, 0.2, 0.012, HEX(0x1f3a5f), { j: 0 });
-          box(B, p.x - 0.055, p.y + 0.16, p.z - 0.075, 0.07, 0.06, 0.01, HEX(0x8fe3ff), { j: 0 });
-          box(B, p.x + 0.055, p.y + 0.16, p.z - 0.075, 0.07, 0.06, 0.01, HEX(0x8fe3ff), { j: 0 });
-        } else if (k === 3) {   /* game case, cover facing the aisle */
-          box(B, p.x, p.y + 0.15, p.z, 0.2, 0.3, 0.05, HEX(0x1c2b45), { j: 0 });
-          box(B, p.x, p.y + 0.16, p.z - 0.028, 0.16, 0.24, 0.008, HEX(0x2b6fc4), { j: 0 });
-          box(B, p.x, p.y + 0.26, p.z - 0.034, 0.12, 0.03, 0.006, HEX(0xf4f6f8), { j: 0 });
-          box(B, p.x, p.y + 0.03, p.z - 0.026, 0.2, 0.03, 0.006, HEX(0x8fe3ff), { j: 0 });
-        } else {                /* headset box */
-          box(B, p.x, p.y + 0.15, p.z, 0.3, 0.3, 0.12, HEX(0xf4f6f8), { j: 0 });
-          box(B, p.x, p.y + 0.16, p.z - 0.066, 0.24, 0.22, 0.012, HEX(0x6a3f7a), { j: 0 });
-          box(B, p.x - 0.06, p.y + 0.17, p.z - 0.075, 0.06, 0.09, 0.01, HEX(0xf4f6f8), { j: 0 });
-          box(B, p.x + 0.06, p.y + 0.17, p.z - 0.075, 0.06, 0.09, 0.01, HEX(0xf4f6f8), { j: 0 });
+        var p = slotPos(i), t = PROD[k - 1], s = SH[t.ic] || SH.console;
+        var w = s[0], h = s[1], d = s[2];
+        /* a facing is not one lonely box: stock it across the shelf */
+        var fit = Math.max(1, Math.min(4, Math.floor(0.95 / (w + 0.03))));
+        var gap = w + 0.03;
+        for (u = 0; u < fit; u++) {
+          var bx = p.x + (u - (fit - 1) / 2) * gap;
+          box(B, bx, p.y + h / 2, p.z, w, h, d, HEX(0xf4f6f8), { j: 0 });
+          var fz = p.z + p.dir * (d / 2 + 0.008);
+          box(B, bx, p.y + h * 0.62, fz, w * 0.82, h * 0.56, 0.012, HEX(t.face), { j: 0 });
+          box(B, bx, p.y + h * 0.68, fz + p.dir * 0.006, w * 0.34, h * 0.26, 0.008, HEX(0x0d1622), { j: 0 });
+          box(B, bx, p.y + h * 0.40, fz + p.dir * 0.006, w * 0.7, h * 0.05, 0.008, HEX(0xf4f6f8), { j: 0 });
+          box(B, bx, p.y + h * 0.14, fz, w * 0.74, h * 0.16, 0.012, HEX(0x1b2430), { j: 0 });
+          box(B, bx, p.y + h * 0.14, fz + p.dir * 0.006, w * 0.3, h * 0.06, 0.008, HEX(0xdfe4ea), { j: 0 });
+          box(B, bx, p.y + h + 0.004, p.z, w * 0.9, 0.012, d * 0.9, HEX(0xdfe4ea), { j: 0 });
         }
-        /* yellow price tag on the shelf lip */
-        box(B, p.x, p.y - 0.045, p.z + 0.2, 0.17, 0.09, 0.012, HEX(0xe8c14a), { j: 0 });
-        box(B, p.x, p.y - 0.032, p.z + 0.207, 0.12, 0.035, 0.006, HEX(0x2a2418), { j: 0 });
+        n++;
       }
-      if (n) { stockMesh = new THREE.Mesh(B.geo(), worldMat); scene.add(stockMesh); }
+      if (n) { stockMesh = mkMesh(B); scene.add(stockMesh); }
     }
 
-    // a delivery box lands by the shop door; walk to it and open it to get the goods
-    var BOXP = { x: 31.4, z: 23.2 };
-    function rebuildBox() {
-      drop(boxMesh); boxMesh = null;
-      if (!pendingTotal()) return;
-      var B = new Builder();
-      box(B, BOXP.x, 0.5, BOXP.z, 0.78, 0.6, 0.66, HEX(0xb08a5c), { j: 0 });
-      box(B, BOXP.x, 0.81, BOXP.z, 0.8, 0.03, 0.68, HEX(0x9c7847), { j: 0 });
-      box(B, BOXP.x, 0.5, BOXP.z, 0.1, 0.62, 0.7, HEX(0x8f6f45), { j: 0 });
-      box(B, BOXP.x, 0.74, BOXP.z + 0.34, 0.34, 0.14, 0.02, HEX(0xf2efe6), { j: 0 });
-      boxMesh = new THREE.Mesh(B.geo(), worldMat);
-      scene.add(boxMesh);
-    }
-    function nearBox() {
-      return pendingTotal() > 0 && Math.abs(P.x - BOXP.x) < 1.7 && Math.abs(P.z - BOXP.z) < 1.7;
-    }
-    function collect() {
-      if (!pendingTotal()) return;
-      for (var i = 0; i < 4; i++) { E.stock[i] += E.pending[i]; E.pending[i] = 0; }
-      rebuildBox();
-      toast('فتحت الكرتونة — الحاجات بقت في المخزن');
-      refresh();
-    }
-
-    /* ---- UI */
-    function injectCSS() {
-      var css = '' +
-        '.actbtn{position:fixed;right:20px;bottom:210px;z-index:30;padding:14px 20px;border-radius:16px;' +
-        'background:linear-gradient(180deg,#3fa9f5,#1f6fd0);color:#fff;font:700 17px/1.2 system-ui,sans-serif;' +
-        'box-shadow:0 8px 22px rgba(0,0,0,.45);border:0;text-align:center;max-width:56vw;direction:rtl}' +
-        '.actbtn:active{transform:scale(.97)}' +
-        '.panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;width:min(92vw,440px);' +
-        'max-height:86vh;overflow:auto;background:#141b26;border:1px solid #2b3a4f;border-radius:20px;padding:16px;' +
-        'direction:rtl;font-family:system-ui,sans-serif;color:#e8eef7;box-shadow:0 20px 60px rgba(0,0,0,.6)}' +
-        '.panel h3{margin:0 0 10px;font-size:19px;color:#8fe3ff}' +
-        '.panel .row{display:flex;justify-content:space-between;font-size:15px;padding:4px 0;color:#b9c6d6}' +
-        '.panel .row b{color:#fff}' +
-        '.panel .prod{border-top:1px solid #24303f;padding:8px 0 6px}' +
-        '.panel .p1{display:flex;align-items:center;justify-content:space-between;gap:6px}' +
-        '.panel .pname{font-size:15px;font-weight:700;color:#fff}' +
-        '.panel .pctl{display:flex;align-items:center;gap:8px}' +
-        '.panel .pctl b{min-width:64px;text-align:center;color:#ffd479;font-size:15px}' +
-        '.panel .pctl button{width:38px;height:34px;border-radius:10px;border:0;background:#26364a;color:#dce8f6;font:700 18px system-ui}' +
-        '.panel .p2{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px}' +
-        '.panel .pst{font-size:13px;color:#93a3b7}' +
-        '.panel button.ord{padding:9px 12px;border-radius:11px;border:0;background:#2a6fd4;color:#fff;font:700 14px system-ui}' +
-        '.panel button.ord:disabled{background:#2a3340;color:#68768a}' +
-        '.panel button.big{display:block;width:100%;margin-top:10px;padding:13px;border-radius:13px;border:0;' +
-        'background:#2f8a5b;color:#fff;font:700 16px system-ui,sans-serif}' +
-        '.panel button.big:disabled{background:#2a3340;color:#68768a}' +
-        '.panel button.ghost{display:block;width:100%;margin-top:8px;padding:11px;border-radius:13px;border:0;' +
-        'background:#2a3340;color:#c6d2e2;font:700 15px system-ui,sans-serif}' +
-        '.panel .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;' +
-        'font:700 16px system-ui,sans-serif;color:#8fe3ff}' +
-        '.panel .ph span{color:#ffd479;font-size:14px}' +
-        '.panel .prow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;' +
-        'font:600 14px system-ui,sans-serif;color:#c6d2e2}' +
-        '.panel button.chipbtn{flex:1 1 28%;min-width:74px;padding:12px 6px;border-radius:12px;border:1px solid #34465c;' +
-        'background:#1d2836;color:#e8eef7;font:700 16px system-ui,sans-serif}' +
-        '.panel button.chipbtn:active{background:#2a3d55}' +
-        '.panel .cardno{letter-spacing:6px;font:700 20px ui-monospace,monospace;color:#8fe3ff}' +
-        '#toast{position:fixed;left:50%;bottom:290px;transform:translateX(-50%);z-index:35;background:#0e2a1c;' +
-        'border:1px solid #2f7d55;color:#b6f0cd;padding:11px 18px;border-radius:14px;font:700 15px system-ui,sans-serif;' +
-        'direction:rtl;box-shadow:0 10px 26px rgba(0,0,0,.5);max-width:80vw;text-align:center}';
-      var st = document.createElement('style');
-      st.textContent = css;
-      document.head.appendChild(st);
-    }
-
-    function injectCSS2() {
-      var css = '' +
-        '.panel{background:linear-gradient(180deg,#101a28,#0a121b);border:1px solid #2b4462;border-radius:22px;padding:14px}' +
-        '.panel h3{font-size:18px;color:#8fe3ff;margin:0 0 8px;letter-spacing:.2px}' +
-        '.stats{display:flex;gap:6px;margin-bottom:8px}' +
-        '.stats div{flex:1;background:#16212f;border:1px solid #26384c;border-radius:11px;padding:6px 4px;text-align:center}' +
-        '.stats span{display:block;font-size:10px;color:#8fa2b8}' +
-        '.stats b{font-size:13px;color:#eaf2fb}' +
-        '.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}' +
-        '.card{background:#16212f;border:1px solid #26384c;border-radius:15px;padding:8px}' +
-        '.card .ic{height:62px;border-radius:11px;background:linear-gradient(180deg,#233345,#182230);display:flex;align-items:center;justify-content:center}' +
-        '.card .nm{font-size:13px;font-weight:700;margin-top:6px;color:#eaf2fb}' +
-        '.card .pr{display:flex;align-items:center;justify-content:space-between;margin-top:5px}' +
-        '.card .pr b{color:#ffd479;font-size:14px}' +
-        '.card .pr button{width:30px;height:28px;border-radius:9px;border:0;background:#24384f;color:#dce8f6;font:700 16px system-ui}' +
-        '.card .st{font-size:11px;color:#8fa2b8;margin-top:4px;min-height:14px}' +
-        '.card .ord2{display:flex;gap:5px;margin-top:6px}' +
-        '.card .ord2 button{flex:1;padding:8px 0;border-radius:10px;border:0;background:#2a6fd4;color:#fff;font:700 13px system-ui,sans-serif}' +
-        '.card .ord2 button:disabled{background:#243040;color:#5d6d80}' +
-        '.panel button.big{background:linear-gradient(180deg,#38a169,#2a7d4f)}' +
-        '.panel button.ghost{background:#1b2735;color:#b9c9dc}';
-      var st = document.createElement('style');
-      st.textContent = css;
-      document.head.appendChild(st);
-    }
-
-    var ICON = [
-      '<svg width="46" height="46" viewBox="0 0 46 46"><rect x="11" y="40" width="24" height="3" rx="1.5" fill="#1b1c20"/><rect x="14" y="5" width="18" height="35" rx="3" fill="#f4f6f8"/><rect x="17" y="9" width="12" height="25" rx="2" fill="#2b6fc4"/><rect x="19" y="12" width="8" height="12" rx="1" fill="#0f1a2a"/></svg>',
-      '<svg width="46" height="46" viewBox="0 0 46 46"><rect x="7" y="15" width="32" height="15" rx="7.5" fill="#2b3038"/><circle cx="16" cy="22.5" r="3.4" fill="#3f6fa8"/><circle cx="30" cy="22.5" r="3.4" fill="#3f6fa8"/><rect x="19.5" y="20" width="7" height="3.4" rx="1.7" fill="#8fe3ff"/></svg>',
-      '<svg width="46" height="46" viewBox="0 0 46 46"><rect x="11" y="7" width="24" height="32" rx="2" fill="#1c2b45"/><rect x="14" y="10" width="18" height="21" fill="#2b6fc4"/><rect x="14" y="33" width="18" height="2.6" fill="#8fe3ff"/><rect x="14" y="15" width="9" height="3" fill="#f4f6f8"/></svg>',
-      '<svg width="46" height="46" viewBox="0 0 46 46"><path d="M10 27a13 13 0 0 1 26 0" stroke="#6a3f7a" stroke-width="4.5" fill="none"/><rect x="6" y="24" width="9" height="13" rx="4" fill="#33363c"/><rect x="31" y="24" width="9" height="13" rx="4" fill="#33363c"/><rect x="8.5" y="27" width="4" height="7" rx="2" fill="#f4f6f8"/><rect x="33.5" y="27" width="4" height="7" rx="2" fill="#f4f6f8"/></svg>'
-    ];
-
-    /* ---- real cashier: till with a sliding cash drawer + card terminal */
-    var CT_TOP = 1.29;
-    function buildCashier() {
-      var B = new Builder();
-      box(B, 0, 0.08, 0, 0.6, 0.16, 0.46, HEX(0x2b333c), { j: 0 });
-      box(B, 0, 0.17, 0, 0.52, 0.04, 0.4, HEX(0x3d4855), { j: 0 });
-      box(B, 0, 0.21, -0.16, 0.3, 0.04, 0.08, HEX(0x1b2129), { j: 0 });
-      var body = new THREE.Mesh(B.geo(), worldMat);
-      body.position.set(30.35, CT_TOP, 31.35);
-      scene.add(body);
-
-      var D = new Builder();
-      box(D, 0, 0, 0, 0.56, 0.13, 0.42, HEX(0x4b3a28), { j: 0 });
-      box(D, 0, 0.055, 0, 0.5, 0.02, 0.36, HEX(0x2a2118), { j: 0 });
-      box(D, -0.15, 0.075, 0.02, 0.14, 0.02, 0.26, HEX(0x3f7a4a), { j: 0 });
-      box(D, 0.02, 0.075, 0.02, 0.14, 0.02, 0.26, HEX(0x8a3f3f), { j: 0 });
-      box(D, 0.19, 0.075, 0.02, 0.12, 0.02, 0.24, HEX(0x3f5a8a), { j: 0 });
-      box(D, 0, 0.05, -0.21, 0.34, 0.05, 0.03, HEX(0xc9a227), { j: 0 });
-      drawerMesh = new THREE.Mesh(D.geo(), worldMat);
-      drawerHome = 31.13;
-      drawerMesh.position.set(30.35, CT_TOP + 0.02, drawerHome);
-      scene.add(drawerMesh);
-
-      var T = new Builder();
-      box(T, 0, 0.06, 0, 0.22, 0.12, 0.3, HEX(0x23282e), { j: 0 });
-      box(T, 0, 0.13, -0.04, 0.19, 0.03, 0.2, HEX(0x161b20), { j: 0 });
-      for (var r2 = 0; r2 < 3; r2++) for (var c2 = 0; c2 < 3; c2++)
-        box(T, -0.06 + c2 * 0.06, 0.135, -0.1 + r2 * 0.06, 0.04, 0.012, 0.04, HEX(0x39424d), { j: 0 });
-      box(T, 0, 0.02, 0.14, 0.18, 0.03, 0.06, HEX(0x2b333c), { j: 0 });
-      var term = new THREE.Mesh(T.geo(), worldMat);
-      term.position.set(31.15, CT_TOP, 31.3);
-      scene.add(term);
-
-      termMat = new THREE.MeshBasicMaterial({ color: 0x1d4f7a });
-      termScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.09), termMat);
-      termScreen.position.set(31.15, CT_TOP + 0.16, 31.27);
-      termScreen.rotation.x = -0.55;
-      scene.add(termScreen);
-    }
-    function setTermScreen(colr) { if (termMat) termMat.color.setHex(colr); }
-
-    function tillInfo() {
-      var i = tillNpc ? tillNpc.slot : -1;
-      var t = (i >= 0 && E.slots[i]) ? E.slots[i] - 1 : 0;
-      return { t: t, name: PROD[t].n, price: E.price[t] };
-    }
-    function openTill(n) {
-      if (!n) return;
-      tillNpc = n; tillStep = 'choose'; tillChange = 0; tillCard = '';
-      if (actEl) actEl.style.display = 'none';
-      renderTill();
-    }
-    function closeTill() {
-      tillNpc = null; tillStep = '';
-      if (tillEl) tillEl.style.display = 'none';
-      setTermScreen(0x1d4f7a);
-    }
-    function renderTill() {
-      if (!tillEl) return;
-      if (!tillNpc) { tillEl.style.display = 'none'; return; }
-      var info = tillInfo(), h = '';
-      h += '<div class="ph"><b>الكاشير</b><span>' + info.name + ' — ' + info.price + '£</span></div>';
-      if (tillStep === 'choose') {
-        h += '<div class="prow"><button class="big" data-a="cash">الزبون دفع كاش</button></div>';
-        h += '<div class="prow"><button class="big" data-a="card">الدفع بالفيزا</button></div>';
-      } else if (tillStep === 'cash') {
-        h += '<div class="prow"><span>الزبون مدّ ' + tillNote + '£</span></div>';
-        h += '<div class="prow"><span>الباقي المطلوب: <b>' + (tillNote - info.price) + '£</b></span></div>';
-        h += '<div class="prow"><span>سلّمت لحد دلوقتي: <b>' + tillChange + '£</b></span></div>';
-        [1000, 500, 200, 100, 50, 20].forEach(function (v) {
-          h += '<button class="chipbtn" data-a="give" data-v="' + v + '">' + v + '£</button>';
-        });
-        h += '<div class="prow"><button class="big" data-a="done">سلّم الباقي واقفل الدرج</button></div>';
-      } else if (tillStep === 'card') {
-        h += '<div class="prow"><span>ماكينة الفيزا — المطلوب ' + info.price + '£</span></div>';
-        h += '<div class="prow"><span class="cardno">' + (tillCard ? tillCard.replace(/[0-9]/g, '•') : '----') + '</span></div>';
-        for (var k = 1; k <= 9; k++) h += '<button class="chipbtn" data-a="key" data-v="' + k + '">' + k + '</button>';
-        h += '<button class="chipbtn" data-a="key" data-v="0">0</button>';
-        h += '<div class="prow"><button class="big" data-a="pay">دفع</button></div>';
+    /* ---- yellow price tags: one mesh, one atlas, redrawn when a price moves ---- */
+    var tagTex = null, tagCv = null, tagCtx = null;
+    function buildTagMesh() {
+      drop(tagMesh); tagMesh = null;
+      tagCv = document.createElement('canvas');
+      tagCv.width = 1024; tagCv.height = 640;
+      tagCtx = tagCv.getContext('2d');
+      tagTex = new THREE.CanvasTexture(tagCv);
+      tagTex.colorSpace = THREE.SRGBColorSpace;
+      tagTex.minFilter = THREE.LinearFilter;
+      tagTex.generateMipmaps = false;
+      var pos = [], uv = [], idx = [], v = 0, i;
+      for (i = 0; i < NSLOT; i++) {
+        var p = slotPos(i), w = 0.3, h = 0.15;
+        var zz = p.z + p.dir * 0.36, y = p.y - 0.075;
+        pos.push(p.x - w / 2, y - h / 2, zz, p.x + w / 2, y - h / 2, zz, p.x + w / 2, y + h / 2, zz, p.x - w / 2, y + h / 2, zz);
+        var cw = 1 / 4, chh = 1 / 5, u0 = (i % 4) * cw, v1 = 1 - Math.floor(i / 4) * chh, v0 = v1 - chh;
+        var uL = u0, uR = u0 + cw;
+        if (p.dir < 0) { uL = u0 + cw; uR = u0; }   /* seen from -z, world +x is on the viewer's left */
+        uv.push(uL, v0, uR, v0, uR, v1, uL, v1);
+        idx.push(v, v + 1, v + 2, v, v + 2, v + 3); v += 4;
       }
-      h += '<div class="prow"><button class="ghost" data-a="close">إلغاء</button></div>';
-      tillEl.innerHTML = h;
-      tillEl.style.display = 'block';
+      var g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      g.setIndex(idx);
+      g.computeBoundingSphere();
+      tagMesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tagTex, side: THREE.DoubleSide }));
+      scene.add(tagMesh);
+      drawTags();
     }
-    function tillTap(a, v) {
-      if (a === 'close') { closeTill(); return; }
-      if (!tillNpc) return;
-      var info = tillInfo();
-      if (a === 'cash') {
-        tillStep = 'cash';
-        tillNote = Math.max(Math.ceil(info.price / 100) * 100, info.price + 100);
-        tillChange = 0;
-        drawerOpen = 0.9;
-        setTermScreen(0x1d4f7a);
-      } else if (a === 'card') {
-        tillStep = 'card'; tillCard = ''; drawerOpen = 0;
-        setTermScreen(0x2f6fb5);
-      } else if (a === 'give') {
-        tillChange += v;
-      } else if (a === 'done') {
-        if (tillChange === tillNote - info.price) { serveCustomer('cash'); return; }
-        toast('الباقي غلط — الزبون مستني ' + (tillNote - info.price) + '£');
-        tillChange = 0;
-      } else if (a === 'key') {
-        if (tillCard.length < 4) tillCard += String(v);
-      } else if (a === 'pay') {
-        if (tillCard.length < 4) { toast('اكتب ٤ أرقام الكارت الأول'); renderTill(); return; }
-        setTermScreen(0x3fa06a);
-        serveCustomer('card');
-        return;
-      }
-      renderTill();
-    }
-
-    function buildUI() {
-      injectCSS();
-      injectCSS2();
-      actEl = document.createElement('button');
-      actEl.className = 'actbtn';
-      actEl.style.display = 'none';
-      actEl.textContent = 'الكمبيوتر — اشتري وبيع';
-      actEl.addEventListener('pointerdown', function (e) {
-        e.preventDefault(); e.stopPropagation();
-        if (actMode === 'box') collect();
-        else if (actMode === 'serve') openTill(waitingCustomer());
-        else openPanel();
-      });
-      document.getElementById('app').appendChild(actEl);
-
-      panelEl = document.createElement('div');
-      panelEl.className = 'panel';
-      panelEl.style.display = 'none';
-      panelEl.addEventListener('pointerdown', function (e) {
-        var el = e.target;
-        var a = el && el.getAttribute && el.getAttribute('data-a');
-        if (!a) return;
-        e.preventDefault(); e.stopPropagation();
-        var i = parseInt(el.getAttribute('data-i') || '0', 10);
-        if (a === 'pm') setPrice(i, parseInt(el.getAttribute('data-d') || '0', 10));
-        else if (a === 'ord') order(i, parseInt(el.getAttribute('data-q') || '1', 10));
-        else if (a === 'shelf') buyShelf();
-        else if (a === 'place') placeStock();
-        else if (a === 'close') closePanel();
-      });
-      document.getElementById('app').appendChild(panelEl);
-
-      tillEl = document.createElement('div');
-      tillEl.className = 'panel';
-      tillEl.style.display = 'none';
-      tillEl.addEventListener('pointerdown', function (e) {
-        var el = e.target;
-        var a = el && el.getAttribute && el.getAttribute('data-a');
-        if (!a) return;
-        e.preventDefault(); e.stopPropagation();
-        tillTap(a, parseInt(el.getAttribute('data-v') || '0', 10));
-      });
-      document.getElementById('app').appendChild(tillEl);
-
-      toastEl = document.createElement('div');
-      toastEl.id = 'toast';
-      toastEl.style.display = 'none';
-      document.getElementById('app').appendChild(toastEl);
-    }
-
-    function toast(msg) {
-      if (!toastEl) return;
-      toastEl.textContent = msg;
-      toastEl.style.display = 'block';
-      toastT = 2.2;
-    }
-    function refresh() {
-      var c = document.getElementById('cash');
-      if (c) c.textContent = String(Math.round(E.cash));
-      if (open) renderPanel();
-    }
-
-    function renderPanel() {
-      if (!panelEl) return;
-      var h = '<h3>كمبيوتر المحل</h3>' +
-        '<div class="stats">' +
-        '<div><span>فلوسك</span><b>' + Math.round(E.cash) + '£</b></div>' +
-        '<div><span>الرفوف</span><b>' + E.shelves + '/' + MAXS + '</b></div>' +
-        '<div><span>للبيع</span><b>' + filled() + '</b></div>' +
-        '<div><span>مبيعات</span><b>' + E.sold + '</b></div>' +
-        '</div><div class="grid">';
-      for (var i = 0; i < 4; i++) {
-        var p = PROD[i], can1 = E.cash >= p.cost, can5 = E.cash >= p.cost * 5;
-        h += '<div class="card">' +
-          '<div class="ic">' + ICON[i] + '</div>' +
-          '<div class="nm">' + p.n + '</div>' +
-          '<div class="pr"><button data-a="pm" data-i="' + i + '" data-d="-1">−</button>' +
-          '<b>' + E.price[i] + '£</b>' +
-          '<button data-a="pm" data-i="' + i + '" data-d="1">+</button></div>' +
-          '<div class="st">جملة ' + p.cost + '£ · مخزن ' + E.stock[i] + (E.pending[i] ? ' · طريق ' + E.pending[i] : '') + '</div>' +
-          '<div class="ord2"><button data-a="ord" data-i="' + i + '" data-q="1"' + (can1 ? '' : ' disabled') + '>اطلب ١</button>' +
-          '<button data-a="ord" data-i="' + i + '" data-q="5"' + (can5 ? '' : ' disabled') + '>٥</button></div>' +
-          '</div>';
-      }
-      h += '</div>';
-      var canPlace = stockTotal() > 0 && freeSlot() >= 0;
-      h += '<button class="big" data-a="place"' + (canPlace ? '' : ' disabled') + '>حط اللي في المخزن على الرف</button>';
-      h += '<button class="ghost" data-a="shelf"' + (E.shelves < MAXS && E.cash >= E.shelfCost ? '' : ' disabled') +
-        '>اشتري رف جديد — ' + E.shelfCost + '£</button>';
-      h += '<button class="ghost" data-a="close">اقفل</button>';
-      panelEl.innerHTML = h;
-    }
-
-    function openPanel() {
-      open = true;
-      if (panelEl) panelEl.style.display = 'block';
-      if (actEl) actEl.style.display = 'none';
-      renderPanel();
-    }
-    function closePanel() {
-      open = false;
-      if (panelEl) panelEl.style.display = 'none';
-    }
-
-    /* ---- actions */
-    function setPrice(i, d) {
-      var p = PROD[i];
-      E.price[i] = clamp(E.price[i] + d * 20, p.cost + 20, p.cost * 3);
-      renderPanel();
-    }
-    function order(i, q) {
-      var p = PROD[i];
-      q = q || 1;
-      if (E.cash < p.cost * q) { toast('مش كفاية — ' + p.n + ' ب' + p.cost + '£'); return; }
-      E.cash -= p.cost * q; E.pending[i] += q;
-      rebuildBox();
-      toast('الطلب في الطريق — كرتونة عند باب المحل');
-      refresh();
-    }
-    function buyShelf() {
-      if (E.shelves >= MAXS) { toast('مفيش مكان لرف تاني'); return; }
-      if (E.cash < E.shelfCost) { toast('الرف ب' + E.shelfCost + '£'); return; }
-      E.cash -= E.shelfCost; E.shelves++;
-      rebuildShelves();
-      var x0 = unitX(E.shelves - 1);
-      col(x0, 35.2, x0 + 1.8, 35.72);
-      toast('الرف اتوصّل');
-      refresh();
-    }
-    function placeStock() {
-      var i, done = 0;
-      for (i = 0; i < 4; i++) {
-        while (E.stock[i] > 0) {
-          var s = freeSlot();
-          if (s < 0) { if (!done) toast('الرفوف مليانة — اشتري رف'); else toast('اتحط ' + done + ' على الرف'); refresh(); return; }
-          E.stock[i]--; E.slots[s] = i + 1; done++;
+    function drawTags() {
+      if (!tagCtx) return;
+      var g = tagCtx, i, cw = 256, chh = 128;
+      g.clearRect(0, 0, 512, 640);
+      for (i = 0; i < NSLOT; i++) {
+        if (!rackBuilt(rackOf(i))) continue;
+        var x0 = (i % 4) * cw, y0 = Math.floor(i / 4) * chh;
+        var k = E.slots[i], pr = E.slotPrice[i];
+        g.fillStyle = '#e9c24b';
+        g.fillRect(x0 + 2, y0 + 2, cw - 4, chh - 4);
+        g.strokeStyle = '#b8912c'; g.lineWidth = 3;
+        g.strokeRect(x0 + 4, y0 + 4, cw - 8, chh - 8);
+        g.fillStyle = '#2a2418';
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        if (k) {
+          g.font = '800 74px ui-monospace,monospace';
+          g.fillText(Math.round(pr) + '£', x0 + cw / 2, y0 + 50);
+          g.font = '700 30px "Noto Sans Arabic",system-ui,sans-serif';
+          g.direction = 'rtl';
+          var nm = PROD[k - 1].n;
+          if (nm.length > 14) nm = nm.slice(0, 14);
+          g.fillText(nm, x0 + cw / 2, y0 + 100);
+        } else {
+          g.font = '700 26px "Noto Sans Arabic",system-ui,sans-serif';
+          g.direction = 'rtl';
+          g.fillText('فاضي', x0 + cw / 2, y0 + chh / 2);
         }
       }
-      rebuildStock();
-      if (done) toast('اتحط ' + done + ' على الرف — حدد سعرك');
-      refresh();
+      tagTex.needsUpdate = true;
     }
 
-    /* ---- customers */
+    /* ---- delivery crates on the street ---- */
+    function crateSpot(i) { return { x: 31.3 + (i % 3) * 1.2, z: 20.4 - Math.floor(i / 3) * 1.15 }; }
+    function rebuildCrates() {
+      var i;
+      for (i = 0; i < crates.length; i++) drop(crates[i].mesh);
+      crates.length = 0;
+      var lines = [];
+      for (i = 0; i < NP; i++) if (E.pending[i] > 0) lines.push(i);
+      for (i = 0; i < lines.length && i < 6; i++) {
+        var t = lines[i], sp = crateSpot(i), B = new Builder();
+        box(B, sp.x, 0.26, sp.z, 0.74, 0.5, 0.6, HEX(0xb08a5c), { j: 0 });
+        box(B, sp.x, 0.52, sp.z, 0.76, 0.03, 0.62, HEX(0x9c7847), { j: 0 });
+        box(B, sp.x, 0.26, sp.z, 0.1, 0.52, 0.64, HEX(0x8f6f45), { j: 0 });
+        box(B, sp.x, 0.4, sp.z - 0.31, 0.34, 0.16, 0.02, HEX(famTone(PROD[t].fam)), { j: 0 });
+        var m = mkMesh(B);
+        scene.add(m);
+        crates.push({ t: t, x: sp.x, z: sp.z, mesh: m });
+      }
+    }
+    function crateNear() {
+      for (var i = 0; i < crates.length; i++) {
+        var c = crates[i], dx = P.x - c.x, dz = P.z - c.z;
+        if (dx * dx + dz * dz < 2.2) return c;
+      }
+      return null;
+    }
+    function crateCount() {
+      var n = 0;
+      for (var i = 0; i < NP; i++) n += E.pending[i];
+      return n;
+    }
+    /* one box at a time: take a single unit off the crate in front of you */
+    function pickCrate() {
+      var c = crateNear();
+      if (!c || held) return;
+      held = { t: c.t, n: 1 };
+      E.pending[c.t] = Math.max(0, E.pending[c.t] - 1);
+      buildHeldMesh();
+      rebuildCrates();
+      toast('شلت ' + PROD[c.t].n + ' — ودّيه الرف بتاعه');
+      refresh();
+    }
+    function buildHeldMesh() {
+      drop(heldMesh); heldMesh = null;
+      if (!held) return;
+      var t = PROD[held.t], s = SH[t.ic] || SH.console;
+      var B = new Builder();
+      box(B, 0, 0, 0, s[0] * 1.05, s[1] * 1.05, s[2] * 1.05, HEX(0xf4f6f8), { j: 0 });
+      box(B, 0, s[1] * 0.12, -s[2] * 0.55, s[0] * 0.8, s[1] * 0.6, 0.012, HEX(t.face), { j: 0 });
+      heldMesh = mkMesh(B);
+      heldMesh.scale.setScalar(0.8);
+      camera.add(heldMesh);
+      heldMesh.position.set(0.27, -0.40, -0.95);
+      heldMesh.rotation.set(0.15, -0.3, 0.08);
+    }
+    function rackNear() {
+      var best = -1, bd = 2.9, r;
+      for (r = 0; r < WALLU + ISLN; r++) {
+        if (!rackBuilt(r)) continue;
+        var c = rackCenter(r), dx = P.x - c.x, dz = P.z - c.z, d = Math.sqrt(dx * dx + dz * dz);
+        if (d < bd) { bd = d; best = r; }
+      }
+      return best;
+    }
+    function canPlace(r) {
+      if (!held || r < 0 || !rackBuilt(r)) return false;
+      var f = rackFam(r);
+      if (f >= 0 && PROD[held.t].fam !== f) return false;
+      return freeIn(r) >= 0;
+    }
+    function placeHeld() {
+      var r = rackNear();
+      if (!canPlace(r)) { toast('الرف ده مش بتاع ' + famName(PROD[held.t].fam)); return; }
+      var s = freeIn(r);
+      E.slots[s] = held.t + 1;
+      E.slotPrice[s] = PROD[held.t].mkt;
+      held = null;
+      buildHeldMesh();
+      rebuildStock(); drawTags(); refresh();
+      toast('المنتج اتحط على الرف — اضبط سعره من اللوحة الصفراء');
+    }
+    function updateGhost() {
+      var show = false;
+      if (held) {
+        var r = rackNear();
+        if (r >= 0 && rackBuilt(r)) {
+          var s = freeIn(r);
+          if (s >= 0) {
+            var p = slotPos(s), ok = canPlace(r);
+            if (!ghostMesh) {
+              ghostMesh = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.36, 0.16),
+                new THREE.MeshBasicMaterial({ color: 0x5ef08a, transparent: true, opacity: 0.5, depthWrite: false }));
+              scene.add(ghostMesh);
+            }
+            ghostMesh.material.color.setHex(ok ? 0x5ef08a : 0xe0574f);
+            ghostMesh.position.set(p.x, p.y + 0.18, p.z);
+            ghostMesh.visible = true;
+            show = true;
+          }
+        }
+      }
+      if (ghostMesh && !show) ghostMesh.visible = false;
+    }
+
     /* ---- model characters (baked from CC0 GLB: real face, walk cycle) */
     var CH = null;
     function b64b(s) { var bin = atob(s), n = bin.length, u = new Uint8Array(n); for (var i = 0; i < n; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
@@ -1941,8 +1869,8 @@
         n.slot = tgt;
         n.budget = 0;
         n.x = 33.3; n.z = 21.4;
-        n.wp = [[33.3, 23.4], [34.4, 25.6], [36.4, 27.4], [36.4, 33.2], [p.x, 34.15],
-                [36.4, 33.2], [33.6, 30.6], [PAY.x, PAY.z],
+        n.wp = [[33.3, 23.6], [34.6, 26.0], [36.2, 29.4], [36.2, 33.3], [p.x, 34.15],
+                [36.2, 33.3], [33.6, 30.6], [PAY.x, PAY.z],
                 [32.6, 27.4], [33.3, 24.8], [33.3, 21.2], [33.3, 15.4], [31.4, 12.6]];
         n.browseAt = 4;
         n.payAt = 7;
@@ -2030,9 +1958,10 @@
 
     function npcStep(n, dt) {
       var wp = n.wp[n.i];
+      if (n.kind === 'shop' && n.i === n.payAt) { n.rank = queueRank(n); wp = queueSpot(n.rank); }
       var dx = wp ? wp[0] - n.x : 0, dz = wp ? wp[1] - n.z : 0;
       var d = wp ? Math.sqrt(dx * dx + dz * dz) : 0;
-      var atTill = n.kind === 'shop' && n.i === n.payAt && !n.served && d < 0.35;
+      var atTill = n.kind === 'shop' && n.i === n.payAt && !n.served && n.rank === 0 && d < 0.4;
       if (n.wait > 0 || atTill) {
         var ID = n.V ? n.V.idle : (CH ? CH.idle : null);
         if (ID) {
@@ -2045,7 +1974,10 @@
           n.wait -= dt;
           if (n.wait <= 0) {
             n.i++;
-            if (n.kind === 'shop' && n.i === n.browseAt + 1 && !n.willBuy) n.i = n.wp.length - 5;
+            if (n.kind === 'shop') {
+              if (!n.willBuy) n.i = n.wp.length - 5;
+              else n.qnum = ++qCounter;
+            }
           }
         }
         return;
@@ -2066,7 +1998,7 @@
         n.i++;
         return;
       }
-      var sp = 1.55;
+      var sp = 1.9;
       n.x += dx / d * sp * dt; n.z += dz / d * sp * dt;
       var WK = n.V ? n.V.walk : (CH ? CH.walk : null);
       if (WK) { n.ft += dt; if (n.ft > 0.1) { n.ft = 0; n.fi = (n.fi + 1) % WK.length; n.mesh.geometry = WK[n.fi]; } }
@@ -2077,46 +2009,808 @@
       else n.stuck = 0;
       n.lastD = d;
       if (n.stuck > 1.4) { n.stuck = 0; n.lastD = undefined; n.i++; return; }
-      if (n.kind === 'mus' && !n.paid && n.z > 24.2) {
-        n.paid = 1; E.cash += E.ticket; E.tickets++;
-        toast('زائر دفع تذكرة — +' + E.ticket + '£');
-        refresh();
-      }
+
     }
 
+    function buildDust() {
+      for (var i = 0; i < 5; i++) {
+        var g = new THREE.PlaneGeometry(0.9, 0.9);
+        var m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x6b5a44, transparent: true, opacity: 0.32, depthWrite: false }));
+        m.rotation.x = -Math.PI / 2;
+        m.position.set(rr(28.0, 39.0), SHOP.fl + 0.011, rr(24.0, 34.6));
+        m.visible = false;
+        scene.add(m);
+        dust.push(m);
+      }
+    }
+    function newDust() {
+      for (var i = 0; i < dust.length; i++) {
+        if (!dust[i].visible) {
+          dust[i].position.set(rr(28.0, 39.0), SHOP.fl + 0.011, rr(24.0, 34.6));
+          dust[i].visible = true;
+          return true;
+        }
+      }
+      return false;
+    }
+    function spawnStaff(roleId, silent) {
+      var C = initChar();
+      if (!C) return null;
+      var all = buildVariants();
+      var V = all ? all[Math.floor(rnd() * all.length)] : null;
+      var m = new THREE.Mesh(V ? V.idle[0] : C.idle[0], C.mat.clone());
+      if (V) m.scale.set(V.s * V.w, V.s, V.s); else m.scale.setScalar(C.s);
+      if (typeof HIGHQ !== 'undefined' && HIGHQ) { m.castShadow = true; m.receiveShadow = true; }
+      var n = { mesh: m, kind: 'staff', role: roleId, x: 30.0 + rr(-1, 1), z: 33.6 + rr(-0.4, 0.4),
+        tx: 31.0, tz: 29.0, wait: 0, ft: 0, fi: 0, V: V, dead: false, i: 0, wp: [] };
+      if (roleId === 'cleaner') {
+        var br = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.9, 0.05), new THREE.MeshBasicMaterial({ color: 0x8a6a3a }));
+        br.position.set(0.28, 1.4, 0.2); br.rotation.z = 0.5;
+        m.add(br);
+      }
+      place(n);
+      scene.add(m);
+      npcs.push(n);
+      staff.push(n);
+      if (!silent) toast(roleId === 'cleaner' ? 'اتوظّف عامل نظافة' : 'اتوظّف عامل مخزن');
+      return n;
+    }
+    function moveStaff(n, dt, speed) {
+      var dx = n.tx - n.x, dz = n.tz - n.z, d = Math.sqrt(dx * dx + dz * dz);
+      if (d > 0.25) {
+        n.x += dx / d * speed * dt; n.z += dz / d * speed * dt;
+        npcResolve(n); place(n);
+        n.mesh.rotation.y = Math.atan2(dx, dz);
+        var WK = n.V ? n.V.walk : (CH ? CH.walk : null);
+        if (WK) { n.ft += dt; if (n.ft > 0.11) { n.ft = 0; n.fi = (n.fi + 1) % WK.length; n.mesh.geometry = WK[n.fi]; } }
+      } else {
+        var ID = n.V ? n.V.idle : (CH ? CH.idle : null);
+        if (ID && n.mesh.geometry !== ID[0]) n.mesh.geometry = ID[0];
+      }
+      return d;
+    }
+
+    /* ---- cashier desk: CRT till, card terminal, sliding drawer, laptop ---- */
+    var CT_TOP = 1.42;
+    function buildCashier() {
+      var B = new Builder();
+      box(B, 0, 0.08, 0, 0.6, 0.16, 0.46, HEX(0x2b333c), { j: 0 });
+      box(B, 0, 0.17, 0, 0.52, 0.04, 0.4, HEX(0x3d4855), { j: 0 });
+      box(B, 0, 0.21, -0.16, 0.3, 0.04, 0.08, HEX(0x1b2129), { j: 0 });
+      var body = mkMesh(B);
+      body.position.set(30.35, CT_TOP, 31.35);
+      scene.add(body);
+
+      var D = new Builder();
+      box(D, 0, 0, 0, 0.56, 0.13, 0.42, HEX(0x4b3a28), { j: 0 });
+      box(D, 0, 0.055, 0, 0.5, 0.02, 0.36, HEX(0x2a2118), { j: 0 });
+      box(D, -0.15, 0.075, 0.02, 0.14, 0.02, 0.26, HEX(0x3f7a4a), { j: 0 });
+      box(D, 0.02, 0.075, 0.02, 0.14, 0.02, 0.26, HEX(0x8a3f3f), { j: 0 });
+      box(D, 0.19, 0.075, 0.02, 0.12, 0.02, 0.24, HEX(0x3f5a8a), { j: 0 });
+      box(D, 0, 0.05, -0.21, 0.34, 0.05, 0.03, HEX(0xc9a227), { j: 0 });
+      drawerMesh = mkMesh(D);
+      drawerHome = 31.13;
+      drawerMesh.position.set(30.35, CT_TOP + 0.02, drawerHome);
+      scene.add(drawerMesh);
+
+      var T = new Builder();
+      box(T, 0, 0.06, 0, 0.22, 0.12, 0.3, HEX(0x23282e), { j: 0 });
+      box(T, 0, 0.13, -0.04, 0.19, 0.03, 0.2, HEX(0x161b20), { j: 0 });
+      for (var r2 = 0; r2 < 3; r2++) for (var c2 = 0; c2 < 3; c2++)
+        box(T, -0.06 + c2 * 0.06, 0.135, -0.1 + r2 * 0.06, 0.04, 0.012, 0.04, HEX(0x39424d), { j: 0 });
+      box(T, 0, 0.02, 0.14, 0.18, 0.03, 0.06, HEX(0x2b333c), { j: 0 });
+      var term = mkMesh(T);
+      term.position.set(31.15, CT_TOP, 31.3);
+      scene.add(term);
+
+      termMat = new THREE.MeshBasicMaterial({ color: 0x1d4f7a });
+      termScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.09), termMat);
+      termScreen.position.set(31.15, CT_TOP + 0.16, 31.27);
+      termScreen.rotation.x = -0.55;
+      scene.add(termScreen);
+
+      /* laptop on the counter — this is where you order stock and buy things */
+      var L = new Builder();
+      box(L, 0, 0.012, 0, 0.42, 0.025, 0.3, HEX(0xb9c0c9), { j: 0 });
+      box(L, 0, 0.03, 0.1, 0.42, 0.008, 0.12, HEX(0x2b333c), { j: 0 });
+      for (var ky = 0; ky < 4; ky++) for (var kx = 0; kx < 11; kx++)
+        box(L, -0.17 + kx * 0.034, 0.028, 0.05 + ky * 0.026, 0.028, 0.006, 0.02, HEX(0x39424d), { j: 0 });
+      box(L, 0, 0.16, -0.14, 0.42, 0.27, 0.02, HEX(0x2b333c), { j: 0 });
+      laptopMesh = mkMesh(L);
+      laptopMesh.position.set(28.35, CT_TOP + 0.06, 31.45);
+      laptopMesh.rotation.y = -0.12;
+      scene.add(laptopMesh);
+
+      laptopScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.38, 0.23), new THREE.MeshBasicMaterial({ color: 0x2f6fb5 }));
+      laptopScreen.position.set(28.35, CT_TOP + 0.24, 31.575);
+      laptopScreen.rotation.set(-0.18, -0.12, 0);
+      scene.add(laptopScreen);
+    }
+    function setTermScreen(c) { if (termMat) termMat.color.setHex(c); }
+
+    /* ---- the till ---- */
+    function tillInfo() {
+      var n = tillNpc, lines = [], total = 0, k, cart = (n && n.cart) ? n.cart : [];
+      for (k = 0; k < cart.length; k++) {
+        var i = cart[k];
+        if (i < 0 || !E.slots[i]) continue;
+        var t = E.slots[i] - 1;
+        lines.push({ name: PROD[t].n, price: E.slotPrice[i] || PROD[t].mkt });
+        total += E.slotPrice[i] || PROD[t].mkt;
+      }
+      if (!lines.length && n && n.slot >= 0 && E.slots[n.slot]) {
+        var t2 = E.slots[n.slot] - 1, pr = E.slotPrice[n.slot] || PROD[t2].mkt;
+        lines.push({ name: PROD[t2].n, price: pr }); total = pr;
+      }
+      return { lines: lines, total: total };
+    }
+    var NOTES = [5, 10, 20, 50, 100, 200, 500];
+    function noteFor(total) {
+      for (var i = 0; i < NOTES.length; i++) if (NOTES[i] >= total) return NOTES[i];
+      return Math.ceil(total / 500) * 500;
+    }
+    function openTill(n) {
+      if (!n) return;
+      tillNpc = n; tillStep = 'choose'; tillGive = 0; tillTyped = ''; tillNote = 0;
+      if (actEl) actEl.style.display = 'none';
+      renderTill();
+    }
+    function closeTill() {
+      tillNpc = null; tillStep = '';
+      if (tillEl) tillEl.style.display = 'none';
+      setTermScreen(0x1d4f7a);
+    }
+    function crtRow(label, val, cls) {
+      return '<div class="cr ' + (cls || '') + '"><span>' + label + '</span><b>' + val + '</b></div>';
+    }
+    function renderTill() {
+      if (!tillEl) return;
+      if (!tillNpc) { tillEl.style.display = 'none'; return; }
+      var info = tillInfo(), h = '', i;
+      h += '<div class="ph"><b>شاشة الكاشير</b><span>يوم ' + CLOCK.day + '</span></div>';
+      h += '<div class="belt">';
+      for (i = 0; i < info.lines.length; i++)
+        h += '<div class="bl"><span>' + info.lines[i].name + '</span><b>' + fmt(info.lines[i].price) + '</b></div>';
+      h += '<div class="bt"><span>TOTAL</span><b>' + fmt(info.total) + '</b></div></div>';
+      if (tillStep === 'choose') {
+        h += '<div class="prow"><button class="big" data-a="cash">الزبون هيدفع كاش · CASH</button></div>';
+        h += '<div class="prow"><button class="big" data-a="card">الدفع بالفيزا · CARD</button></div>';
+      } else if (tillStep === 'cash') {
+        var chg = tillNote - info.total;
+        h += '<div class="crt">';
+        h += '<div class="ctitle">CASH PAYMENT</div>';
+        h += crtRow('RECEIVED', fmt(tillNote), '');
+        h += crtRow('TOTAL', fmt(info.total), '');
+        h += crtRow('CHANGE', fmt(chg), 'chg');
+        h += crtRow('GIVING', fmt(tillGive), 'giv');
+        h += '</div>';
+        h += '<div class="den">';
+        var DN = [200, 100, 50, 20, 10, 5, 1];
+        for (i = 0; i < DN.length; i++) h += '<button data-a="give" data-v="' + DN[i] + '">' + DN[i] + '</button>';
+        h += '</div>';
+        h += '<div class="prow"><button class="chipbtn" data-a="undo">⌫</button><button class="chipbtn" data-a="clear">C</button></div>';
+        h += '<div class="prow"><button class="big" data-a="done"' + (tillGive === chg ? '' : ' disabled') + '>سلّم الباقي واقفل الدرج</button></div>';
+      } else if (tillStep === 'card') {
+        h += '<div class="crt">';
+        h += '<div class="ctitle">CARD PAYMENT</div>';
+        h += crtRow('TOTAL', fmt(info.total), '');
+        h += '<div class="cnote">INPUT THE TOTAL VALUE ON THE TERMINAL</div>';
+        h += '<div class="cinput">' + (tillTyped ? tillTyped : '—') + '</div>';
+        h += '</div>';
+        h += '<div class="keys">';
+        for (i = 1; i <= 9; i++) h += '<button data-a="key" data-v="' + i + '">' + i + '</button>';
+        h += '<button data-a="clear">C</button><button data-a="key" data-v="0">0</button><button data-a="ok">OK</button>';
+        h += '</div>';
+      }
+      h += '<div class="prow"><button class="ghost" data-a="close">سيب الكاشير · LEAVE</button></div>';
+      tillEl.innerHTML = h;
+      tillEl.style.display = 'block';
+    }
+    function tillTap(a, v) {
+      if (a === 'close') { closeTill(); return; }
+      if (!tillNpc) return;
+      var info = tillInfo(), chg = tillNote - info.total;
+      if (a === 'cash') {
+        tillStep = 'cash'; tillNote = noteFor(info.total); tillGive = 0;
+        tillGiveList = []; drawerOpen = 0.9; setTermScreen(0x1d4f7a);
+      } else if (a === 'card') {
+        tillStep = 'card'; tillTyped = ''; drawerOpen = 0; setTermScreen(0x2f6fb5);
+      } else if (a === 'give') {
+        if (tillGive + v <= chg) { tillGive += v; tillGiveList.push(v); }
+        else toast('ده أكبر من الباقي');
+      } else if (a === 'undo') {
+        if (tillGiveList.length) tillGive -= tillGiveList.pop();
+      } else if (a === 'clear') {
+        tillGive = 0; tillGiveList = []; tillTyped = '';
+      } else if (a === 'done') {
+        if (tillGive === chg) { serveCustomer('cash'); return; }
+        toast('الباقي مش مظبوط — الزبون مستني ' + fmt(chg));
+        tillGive = 0; tillGiveList = [];
+      } else if (a === 'key') {
+        if (tillTyped.length < 5) tillTyped += String(v);
+      } else if (a === 'ok') {
+        if (Number(tillTyped) !== info.total) { toast('الرقم مش زي المجموع'); tillTyped = ''; }
+        else { setTermScreen(0x3fa06a); serveCustomer('card'); return; }
+      }
+      renderTill();
+    }
+    var tillGiveList = [];
+
+    /* ---- panels ---- */
+    function injectCSS() {
+      var css = '' +
+        '.actbtn{position:fixed;right:16px;bottom:196px;z-index:30;padding:14px 18px;border-radius:16px;' +
+        'background:linear-gradient(180deg,#3fa9f5,#1f6fd0);color:#fff;font:700 16px/1.25 "Noto Sans Arabic",system-ui,sans-serif;' +
+        'box-shadow:0 8px 22px rgba(0,0,0,.45);border:0;text-align:center;max-width:58vw;direction:rtl}' +
+        '.actbtn:active{transform:scale(.97)}' +
+        '.panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;width:min(94vw,460px);' +
+        'max-height:88vh;overflow:auto;background:linear-gradient(180deg,#101a28,#0a121b);border:1px solid #2b4462;border-radius:20px;' +
+        'padding:14px;direction:rtl;font-family:"Noto Sans Arabic",system-ui,sans-serif;color:#e8eef7;box-shadow:0 20px 60px rgba(0,0,0,.65)}' +
+        '.panel h3{margin:0 0 10px;font-size:18px;color:#8fe3ff}' +
+        '.panel .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0 8px;font:700 16px "Noto Sans Arabic",system-ui;color:#8fe3ff}' +
+        '.panel .ph span{color:#ffd479;font-size:13px}' +
+        '.stats{display:flex;gap:6px;margin-bottom:8px}' +
+        '.stats div{flex:1;background:#16212f;border:1px solid #26384c;border-radius:11px;padding:6px 4px;text-align:center}' +
+        '.stats span{display:block;font-size:10px;color:#8fa2b8}' +
+        '.stats b{font-size:13px;color:#eaf2fb}' +
+        '.tabs{display:flex;gap:6px;margin-bottom:10px}' +
+        '.tabs button{flex:1;padding:9px 4px;border-radius:11px;border:1px solid #26384c;background:#16212f;color:#a9b8c9;font:700 13px "Noto Sans Arabic",system-ui}' +
+        '.tabs button.on{background:linear-gradient(180deg,#2a6fd4,#1d5199);border-color:#3f8ae0;color:#fff}' +
+        '.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}' +
+        '.card{background:#16212f;border:1px solid #26384c;border-radius:14px;padding:8px}' +
+        '.card .ic{height:54px;border-radius:10px;background:linear-gradient(180deg,#233345,#182230);display:flex;align-items:center;justify-content:center}' +
+        '.card .nm{font-size:12.5px;font-weight:700;margin-top:5px;color:#eaf2fb;min-height:32px;line-height:1.25}' +
+        '.card .cost{font-size:11px;color:#8fa2b8;margin-top:2px}' +
+        '.card .qty{display:flex;align-items:center;justify-content:space-between;margin-top:6px}' +
+        '.card .qty b{color:#ffd479;font-size:14px;min-width:26px;text-align:center}' +
+        '.card .qty button{width:32px;height:30px;border-radius:9px;border:0;background:#24384f;color:#dce8f6;font:700 17px system-ui}' +
+        '.card .qty button:disabled{background:#1b2430;color:#4d5c6e}' +
+        '.cart{background:#0b1018;border:1px solid #24303f;border-radius:12px;padding:9px 11px;margin-top:10px}' +
+        '.ctline{display:flex;justify-content:space-between;font:600 13px "Noto Sans Arabic",system-ui;color:#c6d2e2;padding:3px 0}' +
+        '.ctotal{display:flex;justify-content:space-between;margin-top:7px;padding-top:7px;border-top:1px dashed #33465c;font:800 17px "Noto Sans Arabic",system-ui;color:#8fe3ff}' +
+        '.panel button.big{display:block;width:100%;margin-top:9px;padding:13px;border-radius:13px;border:0;' +
+        'background:linear-gradient(180deg,#38a169,#2a7d4f);color:#fff;font:700 16px "Noto Sans Arabic",system-ui}' +
+        '.panel button.big:disabled{background:#222d3b;color:#66768a}' +
+        '.panel button.ghost{display:block;width:100%;margin-top:8px;padding:11px;border-radius:13px;border:0;background:#1b2735;color:#b9c9dc;font:700 15px "Noto Sans Arabic",system-ui}' +
+        '.panel .prow{display:flex;gap:8px;align-items:center;margin-top:8px}' +
+        '.panel button.chipbtn{flex:1;padding:12px 6px;border-radius:12px;border:1px solid #34465c;background:#1d2836;color:#e8eef7;font:700 16px system-ui}' +
+        '.belt{background:#0b1018;border:1px solid #24303f;border-radius:12px;padding:9px 11px}' +
+        '.bl{display:flex;justify-content:space-between;font:600 13.5px "Noto Sans Arabic",system-ui;color:#c6d2e2;padding:3px 0}' +
+        '.bt{display:flex;justify-content:space-between;margin-top:7px;padding-top:7px;border-top:1px dashed #33465c;font:800 18px ui-monospace,monospace;color:#8fe3ff;direction:ltr}' +
+        '.crt{background:#04120a;border:2px solid #1d3a25;border-radius:12px;padding:10px 12px;margin-top:9px;direction:ltr;' +
+        'box-shadow:inset 0 0 24px rgba(80,240,150,.10)}' +
+        '.ctitle{font:700 13px ui-monospace,monospace;color:#4f8a68;letter-spacing:2px;margin-bottom:6px}' +
+        '.cr{display:flex;justify-content:space-between;align-items:baseline;font:700 16px ui-monospace,monospace;color:#8ef5b6;padding:3px 0}' +
+        '.cr span{font-size:12.5px;color:#4f8a68;letter-spacing:1px}' +
+        '.cr.chg b{color:#ffd44d;font-size:20px}' +
+        '.cr.giv b{color:#5ef08a;font-size:20px}' +
+        '.cnote{font:700 10.5px ui-monospace,monospace;color:#4f8a68;letter-spacing:.5px;margin-top:6px}' +
+        '.cinput{font:800 24px ui-monospace,monospace;color:#ffd44d;text-align:right;margin-top:4px;min-height:30px}' +
+        '.den{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:9px}' +
+        '.den button{padding:12px 0;border-radius:10px;border:1px solid #34465c;background:#1d2836;color:#e8eef7;font:700 14px ui-monospace,monospace}' +
+        '.den button:active{background:#2a3d55}' +
+        '.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}' +
+        '.keys button{padding:13px 0;border-radius:10px;border:1px solid #34465c;background:#1d2836;color:#e8eef7;font:700 17px ui-monospace,monospace}' +
+        '.pdrow{display:flex;justify-content:space-between;font:600 14.5px "Noto Sans Arabic",system-ui;color:#b9c6d6;padding:4px 0}' +
+        '.pdrow b{color:#fff}' +
+        '.pdrow b.good{color:#5ef08a}.pdrow b.bad{color:#e0574f}' +
+        '.pstep{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0}' +
+        '.pstep button{width:52px;height:44px;border-radius:12px;border:0;background:#24384f;color:#dce8f6;font:700 22px system-ui}' +
+        '.pstep b{font:800 26px ui-monospace,monospace;color:#ffd479;min-width:96px;text-align:center}' +
+        '.rkrow{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#16212f;border:1px solid #26384c;border-radius:11px;padding:8px 10px;margin-top:7px;font:600 13.5px "Noto Sans Arabic",system-ui;color:#c6d2e2}' +
+        '.rkrow b{color:#ffd479}' +
+        '.rkrow button{padding:9px 12px;border-radius:10px;border:0;background:#2a6fd4;color:#fff;font:700 13px "Noto Sans Arabic",system-ui}' +
+        '#toast{position:fixed;left:50%;bottom:280px;transform:translateX(-50%);z-index:35;background:#0e2a1c;' +
+        'border:1px solid #2f7d55;color:#b6f0cd;padding:11px 18px;border-radius:14px;font:700 15px "Noto Sans Arabic",system-ui;' +
+        'direction:rtl;box-shadow:0 10px 26px rgba(0,0,0,.5);max-width:82vw;text-align:center}';
+      var st = document.createElement('style');
+      st.textContent = css;
+      document.head.appendChild(st);
+    }
+
+    function icon(sh, col) {
+      var c = '#' + ('000000' + col.toString(16)).slice(-6);
+      var S = {
+        console: '<rect x="13" y="7" width="20" height="32" rx="3" fill="#f4f6f8"/><rect x="16" y="10" width="14" height="24" rx="2" fill="' + c + '"/><rect x="19" y="13" width="8" height="10" rx="1" fill="#0f1a2a"/>',
+        pad: '<rect x="6" y="16" width="34" height="14" rx="7" fill="' + c + '"/><circle cx="16" cy="23" r="3.4" fill="#f4f6f8"/><circle cx="30" cy="23" r="3.4" fill="#f4f6f8"/>',
+        disc: '<rect x="11" y="6" width="24" height="34" rx="2" fill="' + c + '"/><rect x="14" y="10" width="18" height="20" fill="#f4f6f8"/><rect x="14" y="33" width="18" height="3" fill="#0f1a2a"/>',
+        headset: '<path d="M9 27a14 14 0 0 1 28 0" stroke="' + c + '" stroke-width="4.5" fill="none"/><rect x="5" y="24" width="9" height="13" rx="4" fill="' + c + '"/><rect x="32" y="24" width="9" height="13" rx="4" fill="' + c + '"/>',
+        tower: '<rect x="13" y="5" width="20" height="36" rx="2" fill="' + c + '"/><rect x="16" y="9" width="14" height="6" fill="#0f1a2a"/><circle cx="23" cy="26" r="5" fill="#0f1a2a"/><rect x="17" y="35" width="12" height="2.4" fill="#f4f6f8"/>',
+        screen: '<rect x="5" y="9" width="36" height="22" rx="2" fill="' + c + '"/><rect x="8" y="12" width="30" height="16" fill="#0f1a2a"/><rect x="19" y="31" width="8" height="6" fill="' + c + '"/><rect x="13" y="37" width="20" height="3" rx="1.5" fill="' + c + '"/>',
+        keys: '<rect x="4" y="16" width="38" height="16" rx="3" fill="' + c + '"/><rect x="8" y="20" width="6" height="4" fill="#0f1a2a"/><rect x="17" y="20" width="6" height="4" fill="#0f1a2a"/><rect x="26" y="20" width="6" height="4" fill="#0f1a2a"/><rect x="13" y="26" width="20" height="3" fill="#0f1a2a"/>',
+        mouse: '<rect x="15" y="10" width="16" height="26" rx="8" fill="' + c + '"/><rect x="22" y="14" width="2" height="7" fill="#f4f6f8"/>'
+      };
+      return '<svg width="42" height="42" viewBox="0 0 46 46">' + (S[sh] || S.console) + '</svg>';
+    }
+
+    function toast(msg) {
+      if (!toastEl) return;
+      toastEl.textContent = msg;
+      toastEl.style.display = 'block';
+      toastT = 2.4;
+    }
+    function refresh() {
+      var c = document.getElementById('cash');
+      if (c) c.textContent = String(Math.round(E.cash));
+      if (open) renderPanel();
+      if (priceSlot >= 0) renderPrice();
+      if (rackSlots >= 0) renderRackList();
+    }
+
+    /* ---- laptop market ---- */
+    function renderPanel() {
+      if (!panelEl) return;
+      var h = '<h3>لابتوب المحل · MARKET</h3>' +
+        '<div class="stats">' +
+        '<div><span>فلوسك</span><b>' + fmt(E.cash) + '</b></div>' +
+        '<div><span>السلة</span><b>' + cartUnits() + '/20</b></div>' +
+        '<div><span>على الرفوف</span><b>' + filled() + '</b></div>' +
+        '<div><span>مبيعات</span><b>' + E.sold + '</b></div>' +
+        '</div>' +
+        '<div class="tabs">' +
+        '<button data-a="tab" data-v="prod" class="' + (tab === 'prod' ? 'on' : '') + '">بضاعة</button>' +
+        '<button data-a="tab" data-v="furn" class="' + (tab === 'furn' ? 'on' : '') + '">أثاث ومساحة</button>' +
+        '<button data-a="tab" data-v="lic" class="' + (tab === 'lic' ? 'on' : '') + '">رخص</button>' +
+        '</div>';
+      if (tab === 'prod') {
+        h += '<div class="grid">';
+        for (var i = 0; i < NP; i++) {
+          var p = PROD[i], owned = E.lic[p.fam], q = E.cart[i] || 0;
+          if (!owned) continue;
+          h += '<div class="card"><div class="ic">' + icon(p.ic, p.face) + '</div>' +
+            '<div class="nm">' + p.n + '</div>' +
+            '<div class="cost">' + famName(p.fam) + ' · ' + p.cost + '£ · سوق ' + p.mkt + '£</div>' +
+            '<div class="qty"><button data-a="minus" data-i="' + i + '"' + (q ? '' : ' disabled') + '>−</button>' +
+            '<b>' + q + '</b>' +
+            '<button data-a="plus" data-i="' + i + '"' + (cartUnits() < 20 ? '' : ' disabled') + '>+</button></div></div>';
+        }
+        h += '</div>';
+        if (!E.lic[1] || !E.lic[2]) h += '<div class="pdrow"><span>عائلات تانية مقفولة — افتح الرخصة من تبويب «رخص»</span></div>';
+        var ct = cartTotal();
+        h += '<div class="cart">';
+        var any = false;
+        for (var k in E.cart) {
+          if (!E.cart.hasOwnProperty(k) || !E.cart[k]) continue;
+          any = true;
+          h += '<div class="ctline"><span>' + PROD[k].n + ' ×' + E.cart[k] + '</span><b>' + fmt(E.cart[k] * PROD[k].cost) + '</b></div>';
+        }
+        if (!any) h += '<div class="ctline"><span>السلة فاضية</span><b>0£</b></div>';
+        h += '<div class="ctotal"><span>TOTAL</span><b>' + fmt(ct) + '</b></div></div>';
+        h += '<button class="big" data-a="buy"' + (ct > 0 && E.cash >= ct ? '' : ' disabled') + '>اشتري — ' + fmt(ct) + '</button>';
+        h += '<button class="ghost" data-a="clear">فضّي السلة</button>';
+      } else if (tab === 'furn') {
+        h += '<div class="pdrow"><span>الرفوف بتزود أماكن للعرض. كل رف بياخد ٤ منتجات.</span></div>';
+        for (var u = 0; u < WALLU; u++) {
+          var built = u < E.units, lic = E.lic[u];
+          h += '<div class="rkrow"><span>رف ' + famName(u) + (built ? ' · موجود' : (lic ? ' · جاهز للتركيب' : ' · محتاج رخصة')) + '</span>' +
+            (built ? '<b>✓</b>' : '<button data-a="rack" data-v="' + u + '"' + (lic && E.cash >= 250 ? '' : ' disabled') + '>250£</button>') + '</div>';
+        }
+        for (var k2 = 0; k2 < ISLN; k2++) {
+          var has = k2 < E.islands, cost = k2 === 0 ? 1500 : 2500;
+          h += '<div class="rkrow"><span>جزيرة عرض ' + (k2 + 1) + (has ? ' · موجودة' : ' · ٤ أماكن زيادة في نص المحل') + '</span>' +
+            (has ? '<b>✓</b>' : '<button data-a="island" data-v="' + k2 + '"' + (E.cash >= cost ? '' : ' disabled') + '>' + cost + '£</button>') + '</div>';
+        }
+        h += '<div class="ph"><b>الموظفين</b><span>الكاشير انت بتشغله بنفسك</span></div>';
+        for (var r = 0; r < ROLES.length; r++) {
+          var R = ROLES[r], got = E.staff[R.id] || 0;
+          h += '<div class="rkrow"><span>' + R.name + ' · ' + R.desc + '<br>' + R.cost + '£ · ' + (R.id === 'cleaner' ? SALARY.cleaner : SALARY.stocker) + '£/يوم' + (got ? ' · عندك ' + got : '') + '</span>' +
+            '<button data-a="hire" data-r="' + R.id + '"' + (E.cash >= R.cost ? '' : ' disabled') + '>وظّف</button></div>';
+        }
+      } else {
+        for (var f = 0; f < 3; f++) {
+          var F = FAM[f], own = E.lic[f];
+          h += '<div class="rkrow"><span><b>' + F.name + '</b><br>' + (own ? 'مفتوحة — تقدر تطلب بضاعتها' : 'تفتح ٤ منتجات جديدة + رف بكابينة') + '</span>' +
+            (own ? '<b>✓</b>' : '<button data-a="lic" data-v="' + f + '"' + (E.cash >= F.lic ? '' : ' disabled') + '>' + F.lic + '£</button>') + '</div>';
+        }
+        h += '<div class="pdrow"><span>الرخصة بتفتح العائلة، وبعدها بتركّب رفها من «أثاث ومساحة».</span></div>';
+      }
+      h += '<button class="ghost" data-a="dayend">اقفل اليوم — ملخص يوم ' + CLOCK.day + '</button>';
+      h += '<button class="ghost" data-a="close">اقفل اللابتوب</button>';
+      panelEl.innerHTML = h;
+    }
+    function openPanel() {
+      open = true;
+      if (panelEl) panelEl.style.display = 'block';
+      if (actEl) actEl.style.display = 'none';
+      renderPanel();
+    }
+    function closePanel() {
+      open = false;
+      if (panelEl) panelEl.style.display = 'none';
+    }
+
+    /* ---- price dialog for one facing ---- */
+    function openPrice(slot) {
+      if (slot < 0 || !E.slots[slot]) { toast('الحرف ده فاضي — حط عليه منتج الأول'); return; }
+      priceSlot = slot;
+      if (actEl) actEl.style.display = 'none';
+      renderPrice();
+    }
+    function closePrice() {
+      priceSlot = -1;
+      if (priceEl) priceEl.style.display = 'none';
+    }
+    function renderPrice() {
+      if (!priceEl) return;
+      if (priceSlot < 0 || !E.slots[priceSlot]) { priceEl.style.display = 'none'; return; }
+      var t = E.slots[priceSlot] - 1, p = PROD[t], pr = E.slotPrice[priceSlot], profit = pr - p.cost;
+      var h = '<h3>' + p.n + '</h3>' +
+        '<div class="pdrow"><span>COST · التكلفة</span><b>' + fmt(p.cost) + '</b></div>' +
+        '<div class="pdrow"><span>MARKET PRICE · سعر السوق</span><b>' + fmt(p.mkt) + '</b></div>' +
+        '<div class="pdrow"><span>PROFIT · ربحك للوحدة</span><b class="' + (profit > 0 ? 'good' : 'bad') + '">' + fmt(profit) + '</b></div>' +
+        '<div class="pstep"><button data-a="pm" data-v="-1">−</button><b>' + fmt(pr) + '</b><button data-a="pm" data-v="1">+</button></div>' +
+        '<div class="pdrow"><span>لو السعر أعلى من السوق بكتير، الزبون بيسيبها ويمشي.</span></div>' +
+        '<button class="big" data-a="ok">تمام</button>';
+      priceEl.innerHTML = h;
+      priceEl.style.display = 'block';
+    }
+    function priceStep(d) {
+      if (priceSlot < 0) return;
+      var t = E.slots[priceSlot] - 1, p = PROD[t];
+      var step = E.slotPrice[priceSlot] < 100 ? 5 : 10;
+      E.slotPrice[priceSlot] = clamp(E.slotPrice[priceSlot] + d * step, Math.round(p.cost * 0.6), p.mkt * 2);
+      drawTags(); renderPrice(); refresh();
+    }
+
+    /* ---- all the prices of one rack, so it works with taps or the button ---- */
+    function openRackList(r) {
+      rackSlots = r;
+      if (actEl) actEl.style.display = 'none';
+      renderRackList();
+    }
+    function closeRackList() {
+      rackSlots = -1;
+      if (rackEl) rackEl.style.display = 'none';
+    }
+    function renderRackList() {
+      if (!rackEl) return;
+      if (rackSlots < 0) { rackEl.style.display = 'none'; return; }
+      var r = rackSlots, h = '<h3>أسعار رف ' + (r < WALLU ? famName(r) : 'جزيرة') + '</h3>';
+      for (var j = 0; j < PER; j++) {
+        var i = r * PER + j, k = E.slots[i];
+        h += '<div class="rkrow"><span>' + (k ? PROD[k - 1].n : 'فاضي') + '</span>' +
+          (k ? '<button data-a="price" data-v="' + i + '">' + fmt(E.slotPrice[i]) + '</button>' : '<b>—</b>') + '</div>';
+      }
+      h += '<button class="ghost" data-a="close">اقفل</button>';
+      rackEl.innerHTML = h;
+      rackEl.style.display = 'block';
+    }
+
+    function syncShopBtns() {
+      if (!shopBtn) return;
+      if (CLOCK.open) { shopBtn.textContent = CLOCK.h >= 21 ? 'اقفل اليوم' : 'المحل فاتح · اقفل'; shopBtn.className = 'shopbtn on'; }
+      else { shopBtn.textContent = CLOCK.h >= 21 ? 'اقفل اليوم' : 'افتح المحل'; shopBtn.className = 'shopbtn off'; }
+    }
+    var shopBtn = null;
+
+    var laptopMesh = null, laptopScreen = null, actMode = '';
+
+    /* ---- wiring ---- */
+    function buildUI() {
+      injectCSS();
+      actEl = document.createElement('button');
+      actEl.className = 'actbtn';
+      actEl.style.display = 'none';
+      actEl.addEventListener('pointerdown', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        doAct();
+      });
+      document.getElementById('app').appendChild(actEl);
+
+      panelEl = document.createElement('div');
+      panelEl.className = 'panel';
+      panelEl.style.display = 'none';
+      panelEl.addEventListener('pointerdown', function (e) {
+        var el = e.target, a = el && el.getAttribute && el.getAttribute('data-a');
+        if (!a) return;
+        e.preventDefault(); e.stopPropagation();
+        var i = parseInt(el.getAttribute('data-i') || '0', 10), v = parseInt(el.getAttribute('data-v') || '0', 10);
+        if (a === 'tab') { tab = el.getAttribute('data-v'); renderPanel(); }
+        else if (a === 'plus') cartPlus(i, 1);
+        else if (a === 'minus') cartPlus(i, -1);
+        else if (a === 'buy') cartBuy();
+        else if (a === 'clear') cartClear();
+        else if (a === 'rack') buyRack(v);
+        else if (a === 'island') buyIsland(v);
+        else if (a === 'lic') buyLic(v);
+        else if (a === 'hire') hire(el.getAttribute('data-r'));
+        else if (a === 'dayend') endDay();
+        else if (a === 'close') closePanel();
+      });
+      document.getElementById('app').appendChild(panelEl);
+
+      tillEl = document.createElement('div');
+      tillEl.className = 'panel';
+      tillEl.style.display = 'none';
+      tillEl.addEventListener('pointerdown', function (e) {
+        var el = e.target, a = el && el.getAttribute && el.getAttribute('data-a');
+        if (!a) return;
+        e.preventDefault(); e.stopPropagation();
+        tillTap(a, parseInt(el.getAttribute('data-v') || '0', 10));
+      });
+      document.getElementById('app').appendChild(tillEl);
+
+      priceEl = document.createElement('div');
+      priceEl.className = 'panel';
+      priceEl.style.display = 'none';
+      priceEl.addEventListener('pointerdown', function (e) {
+        var el = e.target, a = el && el.getAttribute && el.getAttribute('data-a');
+        if (!a) return;
+        e.preventDefault(); e.stopPropagation();
+        if (a === 'pm') priceStep(parseInt(el.getAttribute('data-v') || '0', 10));
+        else if (a === 'ok') closePrice();
+      });
+      document.getElementById('app').appendChild(priceEl);
+
+      rackEl = document.createElement('div');
+      rackEl.className = 'panel';
+      rackEl.style.display = 'none';
+      rackEl.addEventListener('pointerdown', function (e) {
+        var el = e.target, a = el && el.getAttribute && el.getAttribute('data-a');
+        if (!a) return;
+        e.preventDefault(); e.stopPropagation();
+        if (a === 'price') { closeRackList(); openPrice(parseInt(el.getAttribute('data-v') || '0', 10)); }
+        else if (a === 'close') closeRackList();
+      });
+      document.getElementById('app').appendChild(rackEl);
+
+      sumEl = document.createElement('div');
+      sumEl.className = 'panel';
+      sumEl.style.display = 'none';
+      sumEl.addEventListener('pointerdown', function (e) {
+        var a = e.target && e.target.getAttribute && e.target.getAttribute('data-a');
+        if (!a) return;
+        e.preventDefault(); e.stopPropagation();
+        if (a === 'newday') { sumEl.style.display = 'none'; syncShopBtns(); toast('يوم جديد — افتح المحل'); }
+      });
+      document.getElementById('app').appendChild(sumEl);
+
+      shopBtn = document.getElementById('openbtn');
+      if (shopBtn) shopBtn.addEventListener('pointerdown', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        if (!CLOCK.open) setOpen(true);
+        else if (CLOCK.h >= 21 || insideCount() === 0) endDay();
+        else setOpen(false);
+      });
+
+      toastEl = document.createElement('div');
+      toastEl.id = 'toast';
+      toastEl.style.display = 'none';
+      document.getElementById('app').appendChild(toastEl);
+    }
+
+    function doAct() {
+      if (held) { placeHeld(); return; }
+      var c = crateNear();
+      if (c) { pickCrate(); return; }
+      if (nearCounter()) {
+        var n = waitingCustomer();
+        if (n) { openTill(n); return; }
+        openPanel(); return;
+      }
+      var r = rackNear();
+      if (r >= 0) openRackList(r);
+    }
+
+    /* ---- buying ---- */
+    function cartPlus(i, d) {
+      var q = E.cart[i] || 0;
+      if (d > 0) { if (cartUnits() >= 20) { toast('السلة مليانة — ٢٠ قطعة'); return; } E.cart[i] = q + 1; }
+      else { if (q <= 1) delete E.cart[i]; else E.cart[i] = q - 1; }
+      renderPanel();
+    }
+    function cartClear() { E.cart = {}; renderPanel(); }
+    function cartBuy() {
+      var tot = cartTotal(), u = cartUnits(), k;
+      if (!u) return;
+      if (E.cash < tot) { toast('مش كفاية — السلة بـ' + fmt(tot)); return; }
+      E.cash -= tot; E.day.expense += tot;
+      for (k in E.cart) if (E.cart.hasOwnProperty(k)) E.pending[k] += E.cart[k];
+      E.cart = {};
+      rebuildCrates();
+      toast('الطلب وصل — كراتين بره المحل، شيلها وطلّعها الرفوف');
+      renderPanel(); refresh();
+    }
+    function buyRack(u) {
+      if (u !== E.units) return;
+      if (!E.lic[u]) { toast('محتاج رخصة ' + famName(u) + ' الأول'); return; }
+      if (E.cash < 250) { toast('الرف بـ٢٥٠£'); return; }
+      E.cash -= 250; E.day.expense += 250; E.units++;
+      buildRacks(); rackColliders(); drawTags(); rebuildStock();
+      toast('اتركّب رف ' + famName(u));
+      renderPanel(); refresh();
+    }
+    function buyIsland(k) {
+      var cost = k === 0 ? 1500 : 2500;
+      if (k !== E.islands) return;
+      if (E.cash < cost) { toast('جزيرة العرض بـ' + fmt(cost)); return; }
+      E.cash -= cost; E.day.expense += cost; E.islands++;
+      buildRacks(); rackColliders(); drawTags(); rebuildStock();
+      toast('مساحة عرض زيادة — ٤ أماكن في نص المحل');
+      renderPanel(); refresh();
+    }
+    function buyLic(f) {
+      var F = FAM[f];
+      if (E.lic[f]) return;
+      if (E.cash < F.lic) { toast('الرخصة بـ' + fmt(F.lic)); return; }
+      E.cash -= F.lic; E.day.expense += F.lic; E.lic[f] = 1;
+      toast('اتفتحت رخصة ' + F.name + ' — تقدر تطلب بضاعتها');
+      renderPanel(); refresh();
+    }
+    function hire(roleId) {
+      var role = null, i;
+      for (i = 0; i < ROLES.length; i++) if (ROLES[i].id === roleId) role = ROLES[i];
+      if (!role) return;
+      if (E.cash < role.cost) { toast(role.name + ' ب' + fmt(role.cost)); return; }
+      E.cash -= role.cost;
+      E.staff[roleId] = (E.staff[roleId] || 0) + 1;
+      spawnStaff(roleId);
+      renderPanel(); refresh();
+    }
+    /* put loose warehouse stock onto the racks (staff + tests) */
+    function placeStock() {
+      var t, s, done = 0;
+      for (t = 0; t < NP; t++) {
+        while (E.stock[t] > 0) {
+          s = -1;
+          for (var r = 0; r < WALLU + ISLN; r++) {
+            if (!rackBuilt(r)) continue;
+            if (rackFam(r) >= 0 && rackFam(r) !== PROD[t].fam) continue;
+            if (freeIn(r) >= 0) { s = freeIn(r); break; }
+          }
+          if (s < 0) break;
+          E.stock[t]--; E.slots[s] = t + 1; E.slotPrice[s] = PROD[t].mkt; done++;
+        }
+      }
+      rebuildStock(); drawTags();
+      if (done) toast('اتحط ' + done + ' على الرفوف');
+      refresh();
+    }
+
+    /* ---- customers ---- */
     function decideBuy(n) {
-      var i = n.slot;
-      if (i < 0 || !E.slots[i]) { for (var k = 0; k < E.slots.length; k++) if (E.slots[k]) { i = k; break; } }
+      var i = n.slot, k;
+      if (i < 0 || !E.slots[i]) { for (k = 0; k < NSLOT; k++) if (E.slots[k]) { i = k; break; } }
       if (i < 0 || !E.slots[i]) { n.willBuy = false; return; }
       n.slot = i;
-      var t = E.slots[i] - 1, price = E.price[t], name = PROD[t].n;
-      if (!n.budget) n.budget = Math.round(PROD[t].price * rr(0.85, 1.15));
-      if (price > n.budget) { n.willBuy = false; toast('زبون شاف ' + name + ' وقال غالي ومشي'); return; }
+      var t = E.slots[i] - 1, p = PROD[t], price = E.slotPrice[i] || p.mkt;
+      if (!n.budget) n.budget = Math.round(p.mkt * rr(0.92, 1.3));
+      if (price > n.budget) { n.willBuy = false; E.day.n++; E.day.angry++; toast('زبون شاف ' + p.n + ' وقال غالي ومشي'); return; }
+      n.cart = [i];
+      if (rnd() < 0.45) {
+        for (k = 0; k < NSLOT; k++) {
+          if (!E.slots[k] || k === i) continue;
+          var t2 = E.slots[k] - 1;
+          if ((E.slotPrice[k] || PROD[t2].mkt) <= n.budget) { n.cart.push(k); break; }
+        }
+      }
       n.willBuy = true;
       holdItem(n);
-      toast('زبون واقف على الكاشير بـ' + name);
+      toast('زبون جاي الكاشير بـ' + p.n);
     }
     function serveCustomer(method) {
       var n = tillNpc;
       if (!n || n.served) return;
-      var i = n.slot, t = (i >= 0 && E.slots[i]) ? E.slots[i] - 1 : 0;
-      var price = E.price[t];
-      if (i >= 0 && E.slots[i]) E.slots[i] = 0;
-      E.cash += price; E.sold++;
-      if (method === 'card') E.card = (E.card || 0) + 1;
-      rebuildStock(); refresh();
+      var cart = n.cart || (n.slot >= 0 ? [n.slot] : []), price = 0, k;
+      for (k = 0; k < cart.length; k++) {
+        var ii = cart[k];
+        if (ii >= 0 && E.slots[ii]) {
+          var t = E.slots[ii] - 1;
+          price += E.slotPrice[ii] || PROD[t].mkt;
+          E.slots[ii] = 0; E.slotPrice[ii] = 0; E.sold++;
+        }
+      }
+      E.cash += price; E.day.income += price; E.day.n++; E.day.happy++;
+      rebuildStock(); drawTags(); refresh();
       n.served = true;
       dropHeld(n);
       toast(method === 'card'
-        ? 'الزبون دفع ' + price + '£ بالفيزا ومشي'
-        : 'استلمت ' + price + '£ ورجّعت ' + (tillNote - price) + '£ باقي');
+        ? 'الزبون دفع ' + fmt(price) + ' بالفيزا ومشي'
+        : 'استلمت ' + fmt(price) + ' ورجّعت ' + fmt(tillNote - price) + ' باقي');
       closeTill();
       drawerOpen = 1.6;
     }
 
-    /* ---- frame hook */
-    var actOn = false, actMode = '';
-    function nearCounter() { return P.x > 27.0 && P.x < 32.2 && P.z > 32.1 && P.z < 33.9; }
+    /* ---- staff: cleaner + stock worker (never the cashier) ---- */
+    function staffStep(n, dt) {
+      if (n.wait > 0) { n.wait -= dt; return; }
+      if (n.role === 'cleaner') {
+        var best = null, bd = 1e9, i;
+        for (i = 0; i < dust.length; i++) {
+          if (!dust[i].visible) continue;
+          var dd = Math.abs(dust[i].position.x - n.x) + Math.abs(dust[i].position.z - n.z);
+          if (dd < bd) { bd = dd; best = dust[i]; }
+        }
+        if (best) {
+          n.tx = best.position.x; n.tz = best.position.z;
+          if (moveStaff(n, dt, 1.25) < 0.55) {
+            best.visible = false; n.wait = 0.9;
+            if (!dust.some(function (m) { return m.visible; })) toast('المحل نضيف');
+          }
+        } else {
+          if (moveStaff(n, dt, 1.1) < 0.4) { n.tx = rr(27.8, 39.2); n.tz = rr(24.2, 34.2); n.wait = rr(0.6, 1.6); }
+        }
+        return;
+      }
+      /* stock worker: crate -> the right rack */
+      if (n.carry === undefined || n.carry === null) n.carry = -1;
+      if (n.carry < 0) {
+        var c = null, cd = 1e9, j;
+        for (j = 0; j < crates.length; j++) {
+          var d2 = Math.abs(crates[j].x - n.x) + Math.abs(crates[j].z - n.z);
+          if (d2 < cd) { cd = d2; c = crates[j]; }
+        }
+        if (c) {
+          n.tx = c.x + 0.8; n.tz = c.z;
+          if (moveStaff(n, dt, 1.4) < 0.85) {
+            n.carry = c.t;
+            E.pending[c.t] = Math.max(0, E.pending[c.t] - 1);
+            rebuildCrates(); n.wait = 0.25;
+          }
+          return;
+        }
+        n.tx = 34.6; n.tz = 28.5; moveStaff(n, dt, 1.0); return;
+      }
+      var fam = PROD[n.carry].fam, target = -1, r;
+      for (r = 0; r < WALLU + ISLN; r++) {
+        if (!rackBuilt(r)) continue;
+        if (rackFam(r) >= 0 && rackFam(r) !== fam) continue;
+        if (freeIn(r) >= 0) { target = r; break; }
+      }
+      if (target < 0) { n.carry = -1; return; }
+      var ctr = rackCenter(target);
+      n.tx = ctr.x; n.tz = ctr.z + (target < WALLU ? -0.95 : 1.05);
+      if (moveStaff(n, dt, 1.35) < 0.85) {
+        var s = freeIn(target);
+        if (s >= 0) { E.slots[s] = n.carry + 1; E.slotPrice[s] = PROD[n.carry].mkt; rebuildStock(); drawTags(); refresh(); }
+        n.carry = -1; n.wait = 0.4;
+      }
+    }
+
+    function insideCount() {
+      var c = 0;
+      for (var i = 0; i < npcs.length; i++) if (!npcs[i].dead && npcs[i].kind === 'shop') c++;
+      return c;
+    }
+    function setOpen(on) {
+      if (on && CLOCK.h >= 21) { toast('اليوم خلص — اقفل اليوم وابدأ يوم جديد'); return; }
+      if (!on && insideCount() > 0) { toast('مش هينفع تقفل — في ' + insideCount() + ' زبون جوه المحل'); return; }
+      CLOCK.open = on;
+      syncShopBtns();
+      toast(on ? 'المحل فتح — الزباين جايين' : 'المحل قفل');
+    }
+    function endDay() {
+      if (insideCount() > 0) { toast('لسه في ' + insideCount() + ' زبون جوه — استناهم يمشوا'); return; }
+      var wages = (E.staff.cleaner || 0) * SALARY.cleaner + (E.staff.stocker || 0) * SALARY.stocker;
+      E.day.expense += wages;
+      var d = E.day, profit = d.income - d.expense;
+      E.cash -= wages;
+      E.day = { n: 0, happy: 0, angry: 0, income: 0, expense: 0 };
+      CLOCK.day++; CLOCK.h = 9; CLOCK.open = false;
+      showSummary(d, wages, profit);
+      syncShopBtns();
+      refresh();
+    }
+    function showSummary(d, wages, profit) {
+      if (!sumEl) return;
+      closePanel(); closeTill(); closePrice(); closeRackList();
+      sumEl.innerHTML =
+        '<div class="ph"><b>ملخص يوم ' + (CLOCK.day - 1) + '</b><span>' + (profit >= 0 ? 'مكسب' : 'خسارة') + '</span></div>' +
+        '<div class="belt">' +
+        '<div class="bl"><span>زباين</span><b>' + d.n + '</b></div>' +
+        '<div class="bl"><span>راضيين</span><b>' + d.happy + '</b></div>' +
+        '<div class="bl"><span>مش راضيين (غالي)</span><b>' + d.angry + '</b></div>' +
+        '<div class="bl"><span>الدخل</span><b>' + fmt(d.income) + '</b></div>' +
+        '<div class="bl"><span>المصاريف (بضاعة + مرتبات)</span><b>' + fmt(d.expense) + '</b></div>' +
+        '<div class="bl"><span>منها مرتبات</span><b>' + fmt(wages) + '</b></div>' +
+        '<div class="bt"><span>' + (profit >= 0 ? 'PROFIT' : 'LOSS') + '</span><b>' + fmt(profit) + '</b></div>' +
+        '</div>' +
+        '<button class="big" data-a="newday">ابدأ يوم ' + CLOCK.day + '</button>';
+      sumEl.style.display = 'block';
+    }
+
+    /* ---- reach checks ---- */
+    function nearCounter() { return P.x > 27.0 && P.x < 32.4 && P.z > 32.0 && P.z < 34.2; }
     function waitingCustomer() {
       for (var i = 0; i < npcs.length; i++) {
         var n = npcs[i];
@@ -2125,87 +2819,168 @@
       return null;
     }
 
+    /* ---- frame hook ---- */
     function update(dt) {
-      tMus -= dt; tShop -= dt;
-      if (tMus <= 0) { tMus = rr(4, 8); if (countKind('mus') < 2 && clearAt(-26, 18.2, 1.7)) spawnNPC('mus'); }
-      if (tShop <= 0) { tShop = rr(6, 11); if (countKind('shop') < 2 && filled() > 0 && clearAt(33.3, 21.4, 1.9)) spawnNPC('shop'); }
+      if (CLOCK.open) {
+        tShop -= dt;
+        if (tShop <= 0) {
+          tShop = rr(7, 12);
+          if (countKind('shop') < 2 && filled() > 0 && clearAt(33.3, 21.4, 1.9)) spawnNPC('shop');
+        }
+      }
       for (var i = npcs.length - 1; i >= 0; i--) {
         npcStep(npcs[i], dt);
         if (npcs[i].dead) { dropHeld(npcs[i]); npcs.splice(i, 1); }
       }
+      for (var si = 0; si < staff.length; si++) staffStep(staff[si], dt);
       separateAll();
-      // cash drawer slide
+      dustT -= dt;
+      if (dustT <= 0) {
+        dustT = rr(14, 26);
+        if ((E.staff.cleaner || 0) === 0 || dust.filter(function (m) { return m.visible; }).length < 2) newDust();
+      }
       if (drawerOpen > 0) drawerOpen -= dt;
       var want = drawerOpen > 0 ? 0.34 : 0;
-      var cur = drawerMesh.position.z - drawerHome;
-      drawerMesh.position.z = drawerHome + cur + (want - cur) * Math.min(1, dt * 8);
+      if (drawerMesh) {
+        var cur = drawerMesh.position.z - drawerHome;
+        drawerMesh.position.z = drawerHome + cur + (want - cur) * Math.min(1, dt * 8);
+      }
       if (toastT > 0) { toastT -= dt; if (toastT <= 0 && toastEl) toastEl.style.display = 'none'; }
       if (tillNpc && (tillNpc.dead || tillNpc.served)) closeTill();
-      var nearC = nearCounter(), nearB = nearBox();
+      updateGhost();
+      if (heldMesh) heldMesh.visible = !!held;
+
+      var nearC = nearCounter(), cr = crateNear(), rk = rackNear();
       var payer = waitingCustomer();
-      var mode = nearB ? 'box' : ((payer && nearC) ? 'serve' : (nearC ? 'pc' : ''));
+      var mode = '';
+      if (held) mode = canPlace(rk) ? 'drop' : 'carry';
+      else if (cr) mode = 'crate';
+      else if (nearC && payer) mode = 'serve';
+      else if (nearC) mode = 'pc';
+      else if (rk >= 0) mode = 'rack';
       if (mode !== actMode && actEl) {
         actMode = mode;
         if (!mode) actEl.style.display = 'none';
         else {
-          actEl.textContent = mode === 'box' ? 'افتح الكرتونة'
-            : mode === 'serve' ? 'خدمة الزبون — خد الفلوس'
-            : 'الكمبيوتر — اشتري وبيع';
-          actEl.style.display = (open || tillNpc) ? 'none' : 'block';
+          actEl.textContent = mode === 'drop' ? 'حط المنتج على الرف'
+            : mode === 'carry' ? 'امشي للرف بتاع ' + famName(PROD[held.t].fam)
+              : mode === 'crate' ? 'شيل الكرتونة'
+                : mode === 'serve' ? 'خدمة الزبون — خد الفلوس'
+                  : mode === 'pc' ? 'لابتوب المحل · MARKET'
+                    : 'أسعار الرف';
+          actEl.style.display = (open || tillNpc || priceSlot >= 0 || rackSlots >= 0 || sumEl.style.display === 'block') ? 'none' : 'block';
         }
       }
       if (open && !nearC) closePanel();
       if (tillNpc && !nearC) closeTill();
     }
 
+    /* ---- save ---- */
     function snap() {
-      return { c: +E.cash.toFixed(2), sh: E.shelves, st: E.stock.slice(0), sl: E.slots.slice(0), pr: E.price.slice(0), pd: E.pending.slice(0), sold: E.sold, tk: E.tickets };
+      return {
+        c: +E.cash.toFixed(2), un: E.units, il: E.islands, lic: E.lic.slice(0),
+        sl: E.slots.slice(0), sp: E.slotPrice.slice(0), st: E.stock.slice(0), pd: E.pending.slice(0),
+        sold: E.sold, sf: [E.staff.cleaner || 0, E.staff.stocker || 0]
+      };
     }
     function restore(s) {
       if (!s) return;
       if (typeof s.c === 'number' && isFinite(s.c)) E.cash = s.c;
-      if (typeof s.sh === 'number') E.shelves = clamp(s.sh, 0, MAXS);
-      if (s.st && s.st.length === 4) E.stock = s.st.slice(0);
-      if (s.pr && s.pr.length === 4) E.price = s.pr.slice(0);
-      if (s.pd && s.pd.length === 4) E.pending = s.pd.slice(0);
-      if (s.sl && s.sl.length === E.slots.length) E.slots = s.sl.slice(0);
+      if (typeof s.un === 'number') E.units = clamp(s.un, 1, WALLU);
+      if (typeof s.il === 'number') E.islands = clamp(s.il, 0, ISLN);
+      if (s.lic && s.lic.length === 3) E.lic = s.lic.slice(0);
+      if (s.sl && s.sl.length === NSLOT) E.slots = s.sl.slice(0);
+      if (s.sp && s.sp.length === NSLOT) E.slotPrice = s.sp.slice(0);
+      if (s.st && s.st.length === NP) E.stock = s.st.slice(0);
+      if (s.pd && s.pd.length === NP) E.pending = s.pd.slice(0);
       if (typeof s.sold === 'number') E.sold = s.sold;
-      if (typeof s.tk === 'number') E.tickets = s.tk;
-      rebuildShelves(); rebuildStock(); rebuildBox();
-      for (var u = 0; u < E.shelves; u++) { var x0 = unitX(u); col(x0, 35.2, x0 + 1.8, 35.72); }
+      if (s.sf && s.sf.length === 2) { E.staff.cleaner = s.sf[0]; E.staff.stocker = s.sf[1]; }
+      buildRacks(); rackColliders(); rebuildStock(); drawTags(); rebuildCrates();
+      for (var q1 = 0; q1 < (E.staff.cleaner || 0); q1++) spawnStaff('cleaner', true);
+      for (var q2 = 0; q2 < (E.staff.stocker || 0); q2++) spawnStaff('stocker', true);
       refresh();
     }
 
     function init() {
       buildUI();
+      syncShopBtns();
       buildCashier();
-      buildShelfSigns();
-      rebuildShelves();
-      for (var u = 0; u < E.shelves; u++) { var x0 = unitX(u); col(x0, 35.2, x0 + 1.8, 35.72); }
+      buildDust();
+      buildRacks();
+      rackColliders();
+      buildTagMesh();
+      rebuildStock();
+      rebuildCrates();
       refresh();
     }
 
+    /* ---- taps in the 3D view ---- */
+    function onTap(cx, cy) {
+      var r = canvas.getBoundingClientRect();
+      var nx = ((cx - r.left) / r.width) * 2 - 1, ny = -((cy - r.top) / r.height) * 2 + 1;
+      var rc = new THREE.Raycaster(), objs = [], i;
+      if (tagMesh) objs.push(tagMesh);
+      if (laptopMesh) objs.push(laptopMesh);
+      for (i = 0; i < crates.length; i++) objs.push(crates[i].mesh);
+      if (!objs.length) return false;
+      rc.setFromCamera(new THREE.Vector2(nx, ny), camera);
+      var hits = rc.intersectObjects(objs, false);
+      if (!hits.length) return false;
+      var h = hits[0], o = h.object;
+      if (o === tagMesh) {
+        if (h.distance > 4.6) return false;
+        openPrice(Math.floor(h.faceIndex / 2));
+        return true;
+      }
+      if (o === laptopMesh) {
+        if (h.distance > 4.6) return false;
+        openPanel();
+        return true;
+      }
+      for (i = 0; i < crates.length; i++) {
+        if (o !== crates[i].mesh) continue;
+        var dx = P.x - crates[i].x, dz = P.z - crates[i].z;
+        if (dx * dx + dz * dz > 6.5) return false;
+        pickCrate();
+        return true;
+      }
+      return false;
+    }
+    window.__onTap = onTap;
+
     return {
       E: E, init: init, update: update, snap: snap, restore: restore, refresh: refresh,
-      buyShelf: buyShelf, order: order, place: placeStock, spawn: spawnNPC, filled: filled, collect: collect,
-      npcs: npcs, panel: function (on) { if (on) openPanel(); else closePanel(); return open; }
+      spawn: spawnNPC, filled: filled, hire: hire, place: placeStock, panel: function (on) { if (on) openPanel(); else closePanel(); return open; },
+      addStock: function (t, q) { E.stock[t] += q; refresh(); return E.stock.slice(0); },
+      setPrice: function (slot, v) { if (E.slots[slot]) { E.slotPrice[slot] = v; drawTags(); refresh(); } return E.slotPrice.slice(0); },
+      dustCount: function () { var n = 0; for (var i = 0; i < dust.length; i++) if (dust[i].visible) n++; return n; },
+      npcs: npcs,
+      openTill: function () { var n = waitingCustomer(); if (n) openTill(n); return !!n; },
+      tap: onTap, pick: pickCrate, drop: placeHeld, price: openPrice, market: openPanel,
+      dbg: function () { return { held: held ? { t: held.t, n: held.n } : null, rack: rackNear(), built: [rackBuilt(0), rackBuilt(1), rackBuilt(2)], free: freeIn(0), can: canPlace(rackNear()), toast: toastEl ? toastEl.textContent : '' }; },
+      buy: function (t, q) { E.cart[t] = (E.cart[t] || 0) + q; cartBuy(); return E.pending.slice(0); },
+      crateCount: crateCount
     };
   })();
 
   window.__econ = function () {
     var E = ECON.E;
     return {
-      cash: E.cash, shelves: E.shelves, stock: E.stock.join(','), pending: E.pending.join(','), slots: E.slots.join(''),
-      price: E.price.join(','), sold: E.sold, tickets: E.tickets, npcs: ECON.npcs.length,
+      cash: E.cash, units: E.units, islands: E.islands, lic: E.lic.join(','),
+      stock: E.stock.join(','), pending: E.pending.join(','), slots: E.slots.join(''),
+      price: E.slotPrice.join(','), sold: E.sold, npcs: ECON.npcs.length, crates: ECON.crateCount(),
       draws: renderer.info.render.calls, tris: renderer.info.render.triangles
     };
   };
+  window.__shop = {
+    pick: ECON.pick, drop: ECON.drop, price: ECON.price, market: ECON.market,
+    till: ECON.openTill, tap: ECON.tap, filled: ECON.filled, crates: ECON.crateCount, dbg: ECON.dbg, sign: makeSign
+  };
   window.__econGive = function (v) { ECON.E.cash = v; ECON.refresh(); return window.__econ(); };
   window.__econStep = function (n, dt) { for (var i = 0; i < n; i++) ECON.update(dt || 0.1); return window.__econ(); };
-  window.__econSpawn = function (k) { ECON.spawn(k || 'mus'); return window.__econ(); };
-  window.__econShelf = function () { ECON.buyShelf(); return window.__econ(); };
-  window.__econOrder = function (i, n) { ECON.order(i || 0, n || 1); return window.__econ(); };
-  window.__econCollect = function () { ECON.collect(); return window.__econ(); };
+  window.__econSpawn = function (k) { ECON.spawn(k || 'shop'); return window.__econ(); };
+  window.__econBuy = function (t, q) { ECON.buy(t || 0, q || 1); return window.__econ(); };
+  window.__econPanel = function (on) { return ECON.panel(on); };
   window.__npcCheck = function () {
     var out = [];
     for (var i = 0; i < ECON.npcs.length; i++) {
@@ -2218,9 +2993,6 @@
     }
     return out;
   };
-  window.__econPlace = function () { ECON.place(); return window.__econ(); };
-  window.__econPanel = function (on) { return ECON.panel(on); };
-  window.__econPrice = function (i, d) { var e = document.querySelector('.panel'); if (e) { var b = e.querySelector('[data-a="pm"][data-i="' + i + '"][data-d="' + d + '"]'); if (b) b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); } return window.__econ(); };
 
   ECON.init();
 
@@ -2419,6 +3191,10 @@
     grant: function (n) { ECON.E.cash += n; ECON.refresh(); return ECON.E.cash; },
     stock: function (t, q) { ECON.E.stock[t] = (ECON.E.stock[t] || 0) + (q || 1); ECON.place(); return window.__econ(); },
     spawn: function (k) { return !!ECON.spawn(k || 'shop'); },
+    hire: function (r) { ECON.hire(r); return window.__econ(); },
+    addStock: function (t, q) { return ECON.addStock(t, q); },
+    price: function (t, v) { return ECON.setPrice(t, v); },
+    dust: function () { return ECON.dustCount(); },
     state: function () { return window.__econ(); }
   };
 
