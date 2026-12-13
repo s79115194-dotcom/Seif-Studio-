@@ -270,52 +270,6 @@ body.ready .ch i{transform:none}
 .stat b i{font-style:normal;color:rgba(246,241,233,.62)}
 .stat>span{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.55);line-height:1.35;max-width:18ch}
 
-/* ---------- work ---------- */
-.work{background:var(--cream)}
-.work__grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;grid-auto-flow:dense}
-.tile{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--cream-2);display:block;transition:transform .55s var(--ease),box-shadow .55s var(--ease)}
-.tile:hover{transform:translateY(-4px);box-shadow:0 26px 44px -30px rgba(20,20,20,.8)}
-.tile__art{position:relative;aspect-ratio:3/4;overflow:hidden}
-.tile__art>*{transition:transform .7s var(--ease)}
-.tile:hover .tile__art>*{transform:scale(1.045)}
-.tile__cap{position:absolute;left:0;right:0;bottom:0;padding:10px 12px 11px;background:var(--maroon);color:var(--cream);border-top:2px solid transparent;transition:border-color .4s ease,background .4s ease}
-.tile:hover .tile__cap{border-top-color:rgba(246,241,233,.55);background:var(--maroon-2)}
-.tile__cap b{display:block;font-family:var(--font-d);font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;line-height:1.15}
-.tile__cap i{font-style:normal;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(247,241,230,.62)}
-.tile--wide{grid-column:span 2}
-.tile--wide .tile__art{aspect-ratio:16/10}
-/* tile art variants */
-.ta{position:absolute;inset:0;display:grid;place-items:center}
-.ta--1{background:linear-gradient(170deg,#EFE3CE,#DCC7A8)}
-.ta--1 .o{width:70%;height:82%;border-radius:50% 50% 0 0;background:var(--maroon);position:absolute;bottom:0;left:15%;box-shadow:0 -8px 40px -14px rgba(20,20,20,.6)}
-.ta--1 .s{position:relative;font-family:var(--font-s);font-style:italic;font-size:clamp(26px,7vw,44px);color:#F3E7D3;z-index:2;margin-bottom:16%}
-.ta--1 .g{position:absolute;bottom:12%;left:50%;transform:translateX(-50%);width:36px;height:1px;background:rgba(243,231,211,.55)}
-.ta--2{background:linear-gradient(150deg,#2B2B2B,#101010)}
-.ta--2 .c{position:absolute;width:64%;aspect-ratio:1;border-radius:50%;border:1px dashed rgba(247,241,230,.4);animation:spin 40s linear infinite}
-.ta--2 .n{position:relative;font-family:var(--font-d);font-size:clamp(46px,14vw,90px);color:#F7F1E6;line-height:1;letter-spacing:-.02em}
-.ta--2 .n em{font-family:var(--font-s);font-style:italic;font-size:.4em;color:rgba(255,255,255,.62);display:block;text-align:center;letter-spacing:0}
-.ta--3{background:#EDE5D6}
-.ta--3 .w{width:78%;height:70%;background:#fff;border-radius:7px;overflow:hidden;position:relative;box-shadow:0 18px 30px -22px rgba(20,20,20,.7)}
-.ta--3 .w::before{content:"";position:absolute;inset:0 0 auto 0;height:12%;background:var(--maroon)}
-.ta--3 .w::after{content:"";position:absolute;left:9%;right:9%;top:24%;height:34%;background:var(--red);border-radius:4px}
-.ta--3 .hb{position:absolute;left:9%;right:9%;top:24%;height:34%;z-index:2;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:0 10px}
-.ta--3 .hb::before{content:"";height:7px;width:54%;background:rgba(255,255,255,.9);border-radius:3px}
-.ta--3 .hb::after{content:"";height:5px;width:33%;background:rgba(255,255,255,.5);border-radius:3px}
-.ta--3 .l1,.ta--3 .l2,.ta--3 .l3{position:absolute;left:9%;height:5px;background:rgba(20,20,20,.16);border-radius:3px;z-index:2}
-.ta--3 .l1{top:66%;width:56%}.ta--3 .l2{top:75%;width:38%}.ta--3 .l3{top:84%;width:68%;background:rgba(20,20,20,.28)}
-.ta--4{background:linear-gradient(160deg,#1A1A1A,#2E2E2E)}
-.ta--4 .ph{width:44%;height:74%;background:#F7F1E6;border-radius:11px;position:relative;overflow:hidden;box-shadow:0 20px 34px -20px #000}
-.ta--4 .ph::before{content:"";position:absolute;inset:0 0 auto 0;height:20%;background:var(--red)}
-.ta--4 .ph::after{content:"";position:absolute;left:12%;right:12%;top:30%;height:14%;background:rgba(20,20,20,.14);border-radius:4px}
-.ta--5{background:linear-gradient(150deg,#333333,#141414)}
-.ta--5 .pl{width:56px;height:56px;border-radius:50%;background:rgba(247,241,230,.94);display:grid;place-items:center;position:relative;z-index:2}
-.ta--5 .pl::after{content:"";width:0;height:0;border-left:16px solid var(--maroon);border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:5px}
-.ta--5 .bars{position:absolute;inset:auto 0 0 0;height:26%;background:repeating-linear-gradient(90deg,rgba(0,0,0,.3) 0 7px,transparent 7px 14px);opacity:.45}
-.ta--6{background:linear-gradient(170deg,#F2E9DA,#E2D2B8)}
-.ta--6 .t{font-family:var(--font-d);font-size:clamp(22px,6.4vw,40px);line-height:.92;text-transform:uppercase;text-align:center;color:var(--maroon);letter-spacing:-.01em}
-.ta--6 .t em{display:block;font-family:var(--font-s);font-style:italic;text-transform:none;color:var(--red);font-size:.62em;letter-spacing:0;margin-top:2px}
-.ta--6 .dots{position:absolute;inset:0;background-image:radial-gradient(rgba(20,20,20,.14) 1px,transparent 1px);background-size:12px 12px;opacity:.7}
-
 /* ---------- contact ---------- */
 .contact{background:linear-gradient(180deg,var(--cream) 0%,var(--cream-2) 100%)}
 .cards{display:grid;gap:10px;max-width:760px}
@@ -362,7 +316,6 @@ body.ready .ch i{transform:none}
 @media (min-width:560px){
   .mark__t{display:block}
   .hero__portrait{width:min(40vw,250px)}
-  .work__grid{gap:12px}
   .cards{grid-template-columns:1fr 1fr;gap:12px}
   .cards>*:last-child{grid-column:1/-1}
   .foot__cols{grid-template-columns:repeat(3,1fr)}
@@ -394,10 +347,6 @@ body.ready .ch i{transform:none}
   .why__n{font-size:34px}
   .why__item h4{font-size:19px}
   .why__item p{font-size:14.4px;max-width:56ch}
-  .work__grid{grid-template-columns:repeat(3,1fr);gap:14px}
-  .tile--wide{grid-column:span 2}
-  .tile--tall{grid-row:span 2}
-  .tile--tall .tile__art{aspect-ratio:3/6.1}
   .foot__in{grid-template-columns:1.2fr 1fr;align-items:start}
   .foot__cols{grid-template-columns:repeat(3,1fr)}
   .sec{padding:clamp(70px,7vw,120px) 0}
@@ -425,7 +374,6 @@ body.ready .ch i{transform:none}
       <a href="#home" class="on">Home</a>
       <a href="#about">About</a>
       <a href="#services">Services</a>
-      <a href="#work">Work</a>
       <a href="#contact">Contact</a>
     </nav>
     <a class="btn btn--solid nav__cta" href="#contact"><span>Let's talk</span></a>
@@ -438,8 +386,7 @@ body.ready .ch i{transform:none}
     <a href="#home"><small>01</small>Home</a>
     <a href="#about"><small>02</small>About</a>
     <a href="#services"><small>03</small>Services</a>
-    <a href="#work"><small>04</small>Work</a>
-    <a href="#contact"><small>05</small>Contact</a>
+    <a href="#contact"><small>04</small>Contact</a>
   </nav>
   <p class="menu__note"><b>Open for new projects.</b> Invitations, websites and apps, built in a day or two.</p>
   <div class="menu__foot">
@@ -479,7 +426,7 @@ body.ready .ch i{transform:none}
     <p class="hero__tag reveal" style="--i:3">I design <em>digital invitations</em>, business websites and custom apps that make small brands look big.</p>
     <div class="hero__cta reveal" style="--i:4">
       <a class="btn btn--solid" href="#contact"><span>Start a project <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h13M12 5l7 7-7 7"/></svg></span></a>
-      <a class="btn btn--ghost" href="#work"><span>See my work</span></a>
+      <a class="btn btn--ghost" href="#services"><span>See services</span></a>
     </div>
     <div class="hero__soc reveal" style="--i:5">
       <a class="soc" href="https://www.tiktok.com/@saif.hasan471" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M16.5 3a5.5 5.5 0 0 0 4.4 5.2v3.1a8.6 8.6 0 0 1-4.4-1.4v6.3a6.6 6.6 0 1 1-6.6-6.6c.3 0 .6 0 .9.1v3.2a3.4 3.4 0 1 0 2.4 3.3V3h3.3z"/></svg></a>
@@ -568,7 +515,7 @@ body.ready .ch i{transform:none}
             <li>Sent as one link on WhatsApp</li>
             <li>Countdown, RSVP and guest wishes</li>
           </ul>
-          <a class="svc__link" href="#work">See my work <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>
+          <a class="svc__link" href="#contact">Ask about this <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>
         </div>
       </article>
       <article class="svc reveal" style="--i:2">
@@ -583,7 +530,7 @@ body.ready .ch i{transform:none}
             <li>Built for phones first, then everything else</li>
             <li>Orders land on your WhatsApp or email</li>
           </ul>
-          <a class="svc__link" href="#work">See my work <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>
+          <a class="svc__link" href="#contact">Ask about this <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>
         </div>
       </article>
       <article class="svc reveal" style="--i:3">
@@ -598,7 +545,7 @@ body.ready .ch i{transform:none}
             <li>Android build included</li>
             <li>Works with your site or on its own</li>
           </ul>
-          <a class="svc__link" href="#work">See my work <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>
+          <a class="svc__link" href="#contact">Ask about this <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>
         </div>
       </article>
       <article class="svc reveal" style="--i:4">
@@ -613,7 +560,7 @@ body.ready .ch i{transform:none}
             <li>Arabic voiceover and captions</li>
             <li>Post images to match</li>
           </ul>
-          <a class="svc__link" href="#work">See my work <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>
+          <a class="svc__link" href="#contact">Ask about this <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>
         </div>
       </article>
     </div>
@@ -647,37 +594,6 @@ body.ready .ch i{transform:none}
   </div>
 </section>
 
-<section class="sec work" id="work">
-  <div class="wrap">
-    <div class="sec__head reveal">
-      <span class="eyebrow">From the archive</span>
-      <h2 class="h2">My <em>work</em>.</h2>
-      <span class="rule"></span>
-    </div>
-    <div class="work__grid">
-      <a class="tile reveal" style="--i:1" href="#contact">
-        <div class="tile__art"><div class="ta ta--1"><span class="o"></span><span class="s">Invitation</span><span class="g"></span></div></div>
-        <div class="tile__cap"><b>Invitation to Joy</b><i>Digital invitation</i></div>
-      </a>
-      <a class="tile reveal" style="--i:2" href="#contact">
-        <div class="tile__art"><div class="ta ta--2"><span class="c"></span><span class="n">1<em>year</em></span></div></div>
-        <div class="tile__cap"><b>First Birthday</b><i>Digital invitation</i></div>
-      </a>
-      <a class="tile tile--wide reveal" style="--i:3" href="#contact">
-        <div class="tile__art"><div class="ta ta--3"><span class="w"><b class="hb"></b></span><span class="l1"></span><span class="l2"></span><span class="l3"></span></div></div>
-        <div class="tile__cap"><b>Habiba Handmade</b><i>Business website</i></div>
-      </a>
-      <a class="tile reveal" style="--i:4" href="#contact">
-        <div class="tile__art"><div class="ta ta--4"><span class="ph"></span></div></div>
-        <div class="tile__cap"><b>Seif Studio App</b><i>Android app</i></div>
-      </a>
-      <a class="tile reveal" style="--i:5" href="#contact">
-        <div class="tile__art"><div class="ta ta--6"><span class="dots"></span><span class="t">Seif<br>Studio<em>brand site</em></span></div></div>
-        <div class="tile__cap"><b>Seif Studio</b><i>Brand website</i></div>
-      </a>
-    </div>
-  </div>
-</section>
 
 <section class="sec contact" id="contact">
   <div class="wrap">
@@ -732,7 +648,7 @@ body.ready .ch i{transform:none}
       <a class="foot__studio" href="https://s79115194-dotcom.github.io/Seif-Studio-/" target="_blank" rel="noopener">Seif Studio<svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
     </div>
     <div class="foot__cols">
-      <div class="foot__col"><h5>Browse</h5><a href="#about">About</a><a href="#services">Services</a><a href="#work">Work</a></div>
+      <div class="foot__col"><h5>Browse</h5><a href="#about">About</a><a href="#services">Services</a></div>
       <div class="foot__col"><h5>Services</h5><a href="#services">Invitations</a><a href="#services">Websites</a><a href="#services">Apps</a></div>
       <div class="foot__col"><h5>Get in touch</h5><a href="https://wa.me/201500511975" target="_blank" rel="noopener">WhatsApp</a><a href="mailto:s79115194@gmail.com">Email</a><a href="https://www.tiktok.com/@saif.hasan471" target="_blank" rel="noopener">TikTok</a><a href="https://www.instagram.com/saifhasan8385" target="_blank" rel="noopener">Instagram</a></div>
     </div>
