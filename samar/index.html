@@ -13,7 +13,8 @@
 html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI",system-ui,-apple-system,"Noto Kufi Arabic","Tahoma",sans-serif;color:var(--plum);background:#ffe9f4}
 #bg{position:fixed;inset:0;background:radial-gradient(120% 90% at 50% 0%,#ffe9f5 0%,#ffd6ec 45%,#ffc3e2 100%);background-size:cover;background-position:center;transition:opacity .3s}
 #bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,.05) 40%,rgba(255,220,240,.35))}
-#app{position:fixed;inset:0;display:flex;align-items:stretch;justify-content:center}
+#app{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;overflow:hidden;display:flex;align-items:stretch;justify-content:center}
+@media (min-width:520px){#app{box-shadow:0 0 0 1px rgba(255,255,255,.55),0 24px 60px rgba(150,20,80,.18);border-radius:0}}
 .scr{position:absolute;inset:0;display:none;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch}
 .scr.show{display:flex;animation:fade .22s ease}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
