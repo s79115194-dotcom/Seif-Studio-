@@ -1426,7 +1426,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports=globalThis.SAMAR_L
       tone(880, 0.16, 'triangle', 0.07);
     };
     $('#btn-hint').onclick = function () { if (game && game.state === 'play' && !busy) { hintPair = game.hint(); idle = 0; } };
-    $('#btn-restart').onclick = function () { if (game) startLevel(curLevel); };
+    var rb = $('#btn-restart'); if (rb) rb.onclick = function () { if (game) startLevel(curLevel); };
     $('#btn-pick').onclick = pickImage;
     $('#btn-bg-default').onclick = function () { S.bg = ''; save(); applyBg(); renderBg(); };
     $('#file-pick').addEventListener('change', onFile);
