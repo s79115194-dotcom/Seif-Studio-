@@ -2978,18 +2978,14 @@
         } catch (_) {}
 
         try {
-          fetch('https://api.web3forms.com/submit', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify({
-              access_key: '3fa23500-7de5-458e-9207-7db918821755',
-              subject: `رد جاهز: ${questionSnippet(item.question, 40)}`,
-              from_name: 'Seif Studio',
-              'السؤال': item.question || '',
-              'الرد': answer,
-              'وقت الرد': answeredAtText
-            })
-          }).catch(() => {});
+          const replyForm = new URLSearchParams();
+          replyForm.set('access_key', '3fa23500-7de5-458e-9207-7db918821755');
+          replyForm.set('subject', `رد جاهز: ${questionSnippet(item.question, 40)}`);
+          replyForm.set('from_name', 'Seif Studio');
+          replyForm.set('السؤال', item.question || '');
+          replyForm.set('الرد', answer);
+          replyForm.set('وقت الرد', answeredAtText);
+          fetch('https://api.web3forms.com/submit', { method: 'POST', body: replyForm }).catch(() => {});
         } catch (_) {}
       }
 
@@ -3390,26 +3386,22 @@
           const notifyTime = new Date().toLocaleString('en-GB', { timeZone: 'Africa/Cairo', dateStyle: 'short', timeStyle: 'short' });
           let notifySubject = `طلب جديد: ${notifyName} - ${notifyPkg} - ${safeTotal} جنيه - ${orderCode}`;
           if (notifySubject.length > 90) notifySubject = `${notifySubject.slice(0, 89)}…`;
-          fetch('https://api.web3forms.com/submit', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify({
-              access_key: '3fa23500-7de5-458e-9207-7db918821755',
-              subject: notifySubject,
-              from_name: 'Seif Studio',
-              'كود الطلب': orderCode,
-              'اسم العميل': clientName,
-              'رقم التليفون': phone,
-              'نوع المناسبة/الخدمة': serviceType,
-              'الباقة': draftOrder.packageLabel,
-              'الإضافات': draftOrder.addonsLabel,
-              'الإجمالي': `${safeTotal} ${t.currency}`,
-              'تاريخ المناسبة': eventDate,
-              'العنوان': address,
-              'ملاحظات': notes,
-              'وقت الطلب': notifyTime
-            })
-          }).catch(() => {});
+          const notifyForm = new URLSearchParams();
+          notifyForm.set('access_key', '3fa23500-7de5-458e-9207-7db918821755');
+          notifyForm.set('subject', notifySubject);
+          notifyForm.set('from_name', 'Seif Studio');
+          notifyForm.set('كود الطلب', orderCode);
+          notifyForm.set('اسم العميل', clientName);
+          notifyForm.set('رقم التليفون', phone);
+          notifyForm.set('نوع المناسبة/الخدمة', serviceType);
+          notifyForm.set('الباقة', draftOrder.packageLabel);
+          notifyForm.set('الإضافات', draftOrder.addonsLabel);
+          notifyForm.set('الإجمالي', `${safeTotal} ${t.currency}`);
+          notifyForm.set('تاريخ المناسبة', eventDate);
+          notifyForm.set('العنوان', address);
+          notifyForm.set('ملاحظات', notes);
+          notifyForm.set('وقت الطلب', notifyTime);
+          fetch('https://api.web3forms.com/submit', { method: 'POST', body: notifyForm }).catch(() => {});
         } catch (_) {}
 
         document.getElementById('saved-order-code').textContent = orderCode;
