@@ -5245,18 +5245,16 @@
 
   function sendQuestionEmail(question, askedAtText, transcript) {
     try {
-      fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          access_key: WEB3FORMS_KEY,
-          subject: "سؤال محتاج رد: " + shortQuestion(question),
-          from_name: "Seif Studio",
-          "السؤال": question,
-          "وقت السؤال": askedAtText,
-          "المحادثة": transcript
-        })
-      }).catch(function () {});
+      // A plain form POST: the browser sends it without a CORS preflight, and Web3Forms
+      // delivers it even though the reply is a redirect we are not allowed to read.
+      var form = new URLSearchParams();
+      form.set("access_key", WEB3FORMS_KEY);
+      form.set("subject", "سؤال جديد من موقع Seif Studio: " + shortQuestion(question));
+      form.set("from_name", "Seif Studio");
+      form.set("السؤال", question);
+      form.set("وقت السؤال", askedAtText);
+      form.set("المحادثة", transcript);
+      fetch("https://api.web3forms.com/submit", { method: "POST", body: form }).catch(function () {});
     } catch (e) {}
   }
 
