@@ -168,6 +168,38 @@
     .app-screen {
       min-height: 60vh;
     }
+
+    /* ===== Customer reviews (added Dec 14 2026) ===== */
+    .review-stars {
+      color: #f59e0b;
+      letter-spacing: 1.5px;
+      line-height: 1;
+    }
+
+    .review-star-btn {
+      background: none;
+      border: 0;
+      padding: 0 3px;
+      font-size: 28px;
+      line-height: 1;
+      color: #cbd5e1;
+      cursor: pointer;
+      font-family: inherit;
+      transition: color 0.15s ease, transform 0.15s ease;
+    }
+
+    .review-star-btn.active {
+      color: #f59e0b;
+    }
+
+    .review-star-btn:active {
+      transform: scale(0.92);
+    }
+
+    .review-card-text {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#f6f7f9] text-[#182230] selection:bg-[#2563eb] selection:text-white">
@@ -594,6 +626,58 @@
     </div>
   </section>
 
+  <!-- ===== آراء العملاء — قسم جديد، مستقل عن باقي الأقسام ===== -->
+  <section id="customer-reviews" class="max-w-6xl mx-auto w-full px-4 sm:px-6 py-6 pb-10">
+    <div class="rounded-3xl soft-card p-5 sm:p-8 space-y-5">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="space-y-2">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-xs font-bold text-[#2563eb]">
+            <span class="w-2 h-2 rounded-full bg-[#2563eb]"></span>
+            <span id="reviews-kicker">آراء العملاء</span>
+          </span>
+          <h2 id="reviews-heading" class="text-2xl sm:text-3xl font-extrabold text-[#182230] leading-tight">العملاء قالوا إيه عن Seif Studio</h2>
+          <p id="reviews-subtitle" class="text-sm text-[#526071] leading-relaxed max-w-2xl">كل رأي هنا من عميل استلم طلبه فعلاً. لو انت استلمت طلبك، اضغط «اكتب رأيك» واكتب رأيك في ثواني.</p>
+        </div>
+        <button
+          type="button"
+          id="reviews-write-btn"
+          class="cursor-pointer px-4 py-2.5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs sm:text-sm font-extrabold transition-colors shrink-0"
+        >
+          اكتب رأيك
+        </button>
+      </div>
+
+      <div id="reviews-summary" class="hidden items-center gap-3 flex-wrap rounded-2xl bg-[#f6f7f9] border border-slate-200 px-4 py-3">
+        <div class="flex items-baseline gap-1" dir="ltr">
+          <span id="reviews-average" class="text-2xl font-extrabold text-[#182230]">0</span>
+          <span id="reviews-average-max" class="text-xs font-bold text-[#526071]">/ 5</span>
+        </div>
+        <div id="reviews-average-stars" class="review-stars text-base">★★★★★</div>
+        <div id="reviews-count-label" class="text-xs font-bold text-[#526071]">0</div>
+      </div>
+
+      <div id="reviews-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
+      <div id="reviews-empty" class="hidden rounded-2xl bg-[#f6f7f9] border border-dashed border-slate-300 px-5 py-8 text-center space-y-2">
+        <div class="flex justify-center">
+          <svg viewBox="0 0 24 24" class="w-9 h-9 text-[#2563eb]" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.6 9.6 0 0 1-3.6-.7L3 21l1.8-4.9A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg>
+        </div>
+        <p id="reviews-empty-title" class="text-sm font-extrabold text-[#182230]">لسه مفيش آراء</p>
+        <p id="reviews-empty-desc" class="text-xs text-[#526071]">أول عميل يستلم طلبه ويكتب رأيه هيظهر هنا.</p>
+      </div>
+
+      <div class="text-center">
+        <button
+          type="button"
+          id="reviews-show-all-btn"
+          class="hidden cursor-pointer px-4 py-2 rounded-xl bg-[#f1f4f8] hover:bg-slate-200 text-[#182230] border border-slate-200 text-xs font-bold transition-colors"
+        >
+          عرض كل الآراء
+        </button>
+      </div>
+    </div>
+  </section>
+
   <footer class="mt-auto border-t border-slate-200 bg-white py-6 px-4 text-center">
     <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#526071]">
       <div>
@@ -757,6 +841,108 @@
         <p id="order-success-desc" class="text-xs leading-relaxed text-emerald-900">وصل طلبك لإدارة الموقع وتم حفظه بنجاح. دي بيانات طلبك:</p>
         <div id="order-summary-box" class="rounded-xl bg-white border border-emerald-200 p-3 text-xs space-y-1 text-[#182230]"></div>
         <button type="button" id="order-done-btn" class="cursor-pointer px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold transition-colors">تمام</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="review-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="review-modal-title">
+    <div class="w-full max-w-md bg-white rounded-3xl border border-slate-200 shadow-2xl p-6 space-y-4 my-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
+        <div>
+          <h3 id="review-modal-title" class="text-lg font-extrabold text-[#182230]">اكتب رأيك في Seif Studio</h3>
+          <p id="review-modal-subtitle" class="text-xs text-[#526071] leading-relaxed">لازم تكون استلمت طلبك الأول.</p>
+        </div>
+        <button
+          type="button"
+          id="close-review-modal-btn"
+          class="cursor-pointer px-3 py-1 rounded-xl bg-[#f1f4f8] hover:bg-slate-200 text-xs font-bold text-[#182230] shrink-0"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- step 1: pick the order — no code typing -->
+      <div id="review-step-pick" class="space-y-3">
+        <p id="review-pick-desc" class="text-xs text-[#526071] leading-relaxed">دوس على الطلب اللي استلمته واكتب رأيك.</p>
+        <div id="review-pick-list" class="hidden space-y-2"></div>
+        <p id="review-pick-note" class="hidden text-xs leading-relaxed"></p>
+        <button
+          type="button"
+          id="review-pick-close-btn"
+          class="cursor-pointer w-full py-2.5 px-4 rounded-xl bg-[#f1f4f8] hover:bg-slate-200 text-[#182230] border border-slate-200 text-xs font-bold transition-colors"
+        >
+          تمام
+        </button>
+      </div>
+
+      <!-- step 2: the form -->
+      <form id="review-form" class="hidden space-y-3.5">
+        <div id="review-order-pill-wrap" class="flex items-center gap-2 flex-wrap">
+          <span id="review-order-pill-label" class="text-[11px] font-bold text-[#526071]">رأيك عن الطلب:</span>
+          <span id="review-order-pill" class="px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-[#2563eb] font-cinzel font-bold text-[11px] tracking-wide">SS-0000</span>
+        </div>
+
+        <div class="space-y-1.5">
+          <span id="review-rating-label" class="block text-xs font-bold text-[#182230]">تقييمك</span>
+          <div id="review-stars-input" class="flex items-center gap-0.5">
+            <button type="button" class="review-star-btn active" data-star="1" aria-label="1">★</button>
+            <button type="button" class="review-star-btn active" data-star="2" aria-label="2">★</button>
+            <button type="button" class="review-star-btn active" data-star="3" aria-label="3">★</button>
+            <button type="button" class="review-star-btn active" data-star="4" aria-label="4">★</button>
+            <button type="button" class="review-star-btn active" data-star="5" aria-label="5">★</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="review-name-input" id="review-name-label" class="block text-xs font-bold text-[#182230] mb-1">اسمك *</label>
+          <input
+            type="text"
+            id="review-name-input"
+            required
+            maxlength="40"
+            placeholder="مثال: محمود حسن"
+            class="w-full rounded-xl bg-[#f6f7f9] border border-slate-200 px-3.5 py-2.5 text-sm text-[#182230] focus:outline-none focus:border-[#2563eb]"
+          />
+        </div>
+
+        <div>
+          <label for="review-text-input" id="review-text-label" class="block text-xs font-bold text-[#182230] mb-1">رأيك *</label>
+          <textarea
+            id="review-text-input"
+            required
+            maxlength="400"
+            rows="4"
+            placeholder="قولنا استلمت إيه ورأيك فيه..."
+            class="w-full rounded-xl bg-[#f6f7f9] border border-slate-200 px-3.5 py-2.5 text-sm text-[#182230] resize-none focus:outline-none focus:border-[#2563eb]"
+          ></textarea>
+          <div id="review-chars-left" class="text-[11px] text-[#526071] mt-1">400</div>
+        </div>
+
+        <p id="review-form-error" class="hidden text-xs font-bold text-rose-600 leading-relaxed"></p>
+
+        <button
+          type="submit"
+          id="review-submit-btn"
+          class="cursor-pointer w-full py-3 px-5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] disabled:opacity-60 text-white text-sm font-extrabold transition-colors"
+        >
+          انشر رأيي
+        </button>
+      </form>
+
+      <!-- step 3: thanks / already reviewed -->
+      <div id="review-thanks" class="hidden text-center space-y-3 py-2">
+        <div class="flex justify-center">
+          <svg viewBox="0 0 24 24" class="w-12 h-12 text-emerald-500" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.2 12.4 2.6 2.6 5-5.4"/></svg>
+        </div>
+        <p id="review-thanks-title" class="text-base font-extrabold text-[#182230]">تم، شكراً على رأيك!</p>
+        <p id="review-thanks-desc" class="text-xs text-[#526071] leading-relaxed">رأيك بقى ظاهر على الموقع.</p>
+        <button
+          type="button"
+          id="review-thanks-close-btn"
+          class="cursor-pointer w-full py-2.5 px-4 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-extrabold transition-colors"
+        >
+          تمام
+        </button>
       </div>
     </div>
   </div>
@@ -953,6 +1139,12 @@
           <h4 id="adm-orders-heading" class="text-sm font-extrabold text-[#2563eb]">4. إدارة الطلبات المسجلة (للأدمن فقط)</h4>
         </div>
         <div id="adm-orders-list" class="space-y-2"></div>
+      </div>
+
+      <div class="space-y-3 border-t border-slate-200 pt-4">
+        <h4 id="adm-reviews-heading" class="text-sm font-extrabold text-[#2563eb]">5. آراء العملاء</h4>
+        <p class="text-[11px] text-[#526071] leading-relaxed">أي رأي هنا ظاهر لكل زوار الموقع. لو فيه رأي مش مناسب دوس حذف.</p>
+        <div id="adm-reviews-list" class="space-y-2"></div>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4">
@@ -1252,6 +1444,51 @@
           nowLabel: 'الآن',
           footerTagline: 'دعوات لكل المناسبات ومواقع مشاريع وبرامج',
           footerRevision: 'أول تعديل ببلاش • أي تعديل بعده بـ 50 جنيه',
+          reviewsKicker: 'آراء العملاء',
+          reviewsHeading: 'العملاء قالوا إيه عن Seif Studio',
+          reviewsSubtitle: 'كل رأي هنا من عميل استلم طلبه فعلاً. لو انت استلمت طلبك، اضغط «اكتب رأيك» واكتب رأيك في ثواني.',
+          reviewsWriteBtn: 'اكتب رأيك',
+          reviewsWriteForOrder: 'اكتب رأيك',
+          reviewsEmptyTitle: 'لسه مفيش آراء',
+          reviewsEmptyDesc: 'أول عميل يستلم طلبه ويكتب رأيه هيظهر هنا.',
+          reviewsShowAll: 'عرض كل الآراء',
+          reviewsShowLess: 'عرض أقل',
+          reviewsCountOne: 'رأي واحد',
+          reviewsCountMany: '{n} رأي',
+          reviewsAverageSuffix: '/ 5',
+          reviewsPickTitle: 'اكتب رأيك في Seif Studio',
+          reviewsPickSubtitle: 'اختار الطلب اللي استلمته.',
+          reviewsPickDesc: 'دوس على الطلب اللي استلمته واكتب رأيك.',
+          reviewsPickOrderLabel: 'طلب',
+          reviewsNoOrderDesc: 'لو استلمت طلبك، افتح اللينك اللي وصلك من سيف على الواتساب وهتلاقي مكان تكتب فيه رأيك.',
+          reviewsChecking: 'ثانية واحدة بنتأكد من طلبك...',
+          reviewsErrorNotDelivered: 'الطلب ده لسه مش متعلم إنه اتسلم. لو استلمته كلم سيف وهو هيظبطه.',
+          reviewsErrorCheck: 'مش قادر أتأكد من الطلب دلوقتي. جرّب تاني بعد شوية.',
+          reviewsAlreadyTitle: 'انت كتبت رأيك خلاص',
+          reviewsAlreadyDesc: 'شكراً! رأيك موجود على الموقع.',
+          reviewsFormTitle: 'اكتب رأيك في Seif Studio',
+          reviewsFormSubtitle: 'رأيك هيظهر لكل اللي بيدخل الموقع.',
+          reviewsOrderPillLabel: 'رأيك عن الطلب:',
+          reviewsRatingLabel: 'تقييمك',
+          reviewsNameLabel: 'اسمك *',
+          reviewsNamePh: 'مثال: محمود حسن',
+          reviewsTextLabel: 'رأيك *',
+          reviewsTextPh: 'قولنا استلمت إيه ورأيك فيه...',
+          reviewsCharsLeft: '{n} حرف فاضل',
+          reviewsSubmit: 'انشر رأيي',
+          reviewsThanksTitle: 'تم، شكراً على رأيك!',
+          reviewsThanksDesc: 'رأيك بقى ظاهر على الموقع.',
+          reviewsDone: 'تمام',
+          reviewsErrorName: 'اكتب اسمك (حرفين على الأقل)',
+          reviewsErrorText: 'اكتب رأيك (5 حروف على الأقل)',
+          reviewsErrorWait: 'استنى شوية قبل ما تكتب رأي تاني',
+          reviewsErrorSubmit: 'مش قادر أنشر رأيك دلوقتي، جرّب تاني بعد شوية',
+          adminReviewsHeading: '5. آراء العملاء ({n})',
+          adminReviewsEmpty: 'لسه مفيش آراء من العملاء',
+          adminReviewDelete: 'حذف',
+          adminReviewDeleted: 'تم حذف الرأي',
+          adminReviewRequest: 'طلب رأي',
+          adminReviewRequestMsg: 'أهلاً {name}، يا رب طلبك ({code}) عجبك. لو حابب تكتب رأيك في Seif Studio، افتح اللينك ده واكتب كود طلبك {code}: {link}',
           modalOrderTitle: 'تأكيد طلبك من Seif Studio',
           modalOrderSubtitle: 'اكتب بياناتك لتسجيل الطلب مباشرة على الموقع وقاعدة البيانات',
           labelClientName: 'الاسم بالكامل *',
@@ -1473,6 +1710,51 @@
           nowLabel: 'Just now',
           footerTagline: 'All-Occasion Invitations, Project Websites & Programs',
           footerRevision: 'First revision free • Extra revisions 50 EGP',
+          reviewsKicker: 'Customer Reviews',
+          reviewsHeading: 'What customers say about Seif Studio',
+          reviewsSubtitle: 'Every review here comes from a customer who actually received their order. If you got yours, tap “Write a review” and post it in seconds.',
+          reviewsWriteBtn: 'Write a review',
+          reviewsWriteForOrder: 'Write a review',
+          reviewsEmptyTitle: 'No reviews yet',
+          reviewsEmptyDesc: 'The first customer who receives an order and writes a review will show up here.',
+          reviewsShowAll: 'Show all reviews',
+          reviewsShowLess: 'Show less',
+          reviewsCountOne: '1 review',
+          reviewsCountMany: '{n} reviews',
+          reviewsAverageSuffix: '/ 5',
+          reviewsPickTitle: 'Write a review for Seif Studio',
+          reviewsPickSubtitle: 'Pick the order you received.',
+          reviewsPickDesc: 'Tap the order you received and write your review.',
+          reviewsPickOrderLabel: 'Order',
+          reviewsNoOrderDesc: 'If you received your order, open the link Seif sent you on WhatsApp and you will find a place to write your review.',
+          reviewsChecking: 'One moment, checking your order...',
+          reviewsErrorNotDelivered: 'This order is not marked as delivered yet. If you received it, message Seif and he will fix it.',
+          reviewsErrorCheck: 'Could not verify the order right now. Please try again shortly.',
+          reviewsAlreadyTitle: 'You already wrote your review',
+          reviewsAlreadyDesc: 'Thanks! Your review is on the site.',
+          reviewsFormTitle: 'Write a review for Seif Studio',
+          reviewsFormSubtitle: 'Your review will show to everyone visiting the site.',
+          reviewsOrderPillLabel: 'Review for order:',
+          reviewsRatingLabel: 'Your rating',
+          reviewsNameLabel: 'Your name *',
+          reviewsNamePh: 'e.g. Mahmoud Hassan',
+          reviewsTextLabel: 'Your review *',
+          reviewsTextPh: 'Tell us what you ordered and what you thought...',
+          reviewsCharsLeft: '{n} characters left',
+          reviewsSubmit: 'Publish my review',
+          reviewsThanksTitle: 'Thanks for your review!',
+          reviewsThanksDesc: 'Your review is now live on the site.',
+          reviewsDone: 'Done',
+          reviewsErrorName: 'Please write your name (at least 2 characters)',
+          reviewsErrorText: 'Please write your review (at least 5 characters)',
+          reviewsErrorWait: 'Please wait a moment before posting another review',
+          reviewsErrorSubmit: 'Could not publish your review right now — please try again shortly',
+          adminReviewsHeading: '5. Customer reviews ({n})',
+          adminReviewsEmpty: 'No customer reviews yet',
+          adminReviewDelete: 'Delete',
+          adminReviewDeleted: 'Review deleted',
+          adminReviewRequest: 'Ask for a review',
+          adminReviewRequestMsg: 'Hi {name}, hope you liked your order ({code}). If you would like to review Seif Studio, open this link and enter your order code {code}: {link}',
           modalOrderTitle: 'Confirm Your Order — Seif Studio',
           modalOrderSubtitle: 'Enter your details to submit your order directly to the system',
           labelClientName: 'Full Name *',
@@ -2726,6 +3008,13 @@
                 >
                   ${ord.delivered ? 'إلغاء التسليم' : 'تم التسليم'}
                 </button>
+                ${ord.delivered ? `<button
+                  type="button"
+                  data-review-request="${escapeHtml(ord.id)}"
+                  class="review-request-btn cursor-pointer px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold"
+                >
+                  ${escapeHtml(t.adminReviewRequest)}
+                </button>` : ''}
                 <button
                   type="button"
                   data-delete-order="${escapeHtml(ord.id)}"
@@ -2759,6 +3048,21 @@
           });
         });
 
+        admListEl.querySelectorAll('.review-request-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (!isUserAuthorizedAdmin()) return;
+            const orderCode = btn.getAttribute('data-review-request') || '';
+            const target = state.orders.find((o) => o.id === orderCode);
+            const phone = SecurityModule.sanitizePhoneDigits(target ? buildClientWhatsAppPhone(target) : '');
+            const msg = t.adminReviewRequestMsg
+              .replace('{name}', target ? String(target.clientName || '') : '')
+              .replace('{code}', orderCode)
+              .replace('{link}', reviewLinkFor(orderCode));
+            const url = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+            window.open(url, '_blank', 'noopener');
+          });
+        });
+
         admListEl.querySelectorAll('.copy-phone-btn').forEach((btn) => {
           btn.addEventListener('click', async () => {
             const phone = btn.getAttribute('data-copy-phone') || '';
@@ -2785,6 +3089,16 @@
                   headers: { 'Content-Type': 'application/json' },
                   body: JSON.stringify({ delivered: newVal })
                 });
+                const orderCode = normalizeOrderCode(target.id);
+                if (orderCode) {
+                  await fetch(`${CONFIG.FIREBASE_DB_URL}/delivered/${encodeURIComponent(orderCode)}.json?auth=${encodeURIComponent(tk)}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newVal ? { delivered: true, ts: Date.now() } : null)
+                  });
+                  if (newVal) deliveredMap[orderCode] = true;
+                  else delete deliveredMap[orderCode];
+                }
               } catch (_) {}
             }
             showToast(newVal ? 'تم تعليم الطلب كمُسلَّم ✓' : 'اتشالت علامة التسليم');
@@ -3353,6 +3667,481 @@
         showToast(t.toastResetDone);
       });
 
+      // ===== آراء العملاء (Customer reviews) — 14 ديسمبر 2026 =====
+      const REVIEWS_HOME_LIMIT = 6;
+      const REVIEW_LAST_SUBMIT_KEY = 'seif_studio_review_last_ts';
+      const REVIEW_LINK_BASE = 'https://s79115194-dotcom.github.io/Seif-Studio-/';
+
+      function reviewLinkFor(code) {
+        return `${REVIEW_LINK_BASE}?review=${encodeURIComponent(code)}#customer-reviews`;
+      }
+      let reviewsCache = [];
+      let reviewsLoaded = false;
+      let reviewsExpanded = false;
+      let reviewDraftRating = 5;
+      let reviewDraftCode = '';
+      let deliveredMap = {};
+      let deliveredLoaded = false;
+      let deliveredFailed = false;
+
+      function reviewsStarsText(rating) {
+        const r = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)));
+        return '★'.repeat(r) + '☆'.repeat(5 - r);
+      }
+
+      const REVIEW_MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+      function formatReviewDate(ts) {
+        const n = Number(ts) || 0;
+        if (!n) return '';
+        try {
+          const d = new Date(n);
+          if (currentLang === 'en') {
+            return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+          }
+          return `${d.getDate()} ${REVIEW_MONTHS_AR[d.getMonth()]} ${d.getFullYear()}`;
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function normalizeOrderCode(raw) {
+        const cleaned = String(raw || '').toUpperCase().replace(/\s+/g, '').replace(/^SS-?/, 'SS-');
+        return /^SS-\d{4}$/.test(cleaned) ? cleaned : '';
+      }
+
+      function normalizeReview(key, raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const name = SecurityModule.cleanText(raw.name, 40);
+        const text = SecurityModule.cleanText(raw.text, 400);
+        if (!name || !text) return null;
+        const rawRating = Number(raw.rating);
+        const rating = rawRating >= 1 && rawRating <= 5 ? Math.round(rawRating) : 5;
+        return {
+          _key: String(key || ''),
+          name,
+          text,
+          rating,
+          orderCode: normalizeOrderCode(raw.orderCode),
+          createdTs: Number(raw.createdTs) || 0
+        };
+      }
+
+      function myLocalOrders() {
+        try {
+          const arr = JSON.parse(localStorage.getItem('seif_studio_my_orders_v1') || '[]');
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function deliverableLocalOrders() {
+        const out = [];
+        const seen = [];
+        myLocalOrders().forEach((o) => {
+          const code = normalizeOrderCode(o && o.code);
+          if (!code || seen.indexOf(code) !== -1) return;
+          seen.push(code);
+          if (isDeliveredCode(code) && !hasReviewedCode(code)) {
+            out.push({ code, label: SecurityModule.cleanText(o && o.pkg, 60) });
+          }
+        });
+        return out;
+      }
+
+      function hasReviewedCode(code) {
+        if (!code) return false;
+        return reviewsCache.some((r) => r.orderCode === code);
+      }
+
+      function isDeliveredCode(code) {
+        return !!(code && deliveredMap[code] === true);
+      }
+
+      async function fetchReviews() {
+        try {
+          const res = await fetch(`${CONFIG.FIREBASE_DB_URL}/reviews.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (res.ok) {
+            const data = await res.json();
+            const list = data && typeof data === 'object'
+              ? Object.keys(data).map((k) => normalizeReview(k, data[k])).filter(Boolean)
+              : [];
+            list.sort((a, b) => (b.createdTs || 0) - (a.createdTs || 0));
+            reviewsCache = list;
+          }
+        } catch (_) {}
+        reviewsLoaded = true;
+        renderReviews();
+        renderAdminReviews();
+        renderAccount(fbAuth ? fbAuth.currentUser : null);
+      }
+
+      async function fetchDeliveredFlags() {
+        try {
+          const res = await fetch(`${CONFIG.FIREBASE_DB_URL}/delivered.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) {
+            deliveredFailed = true;
+          } else {
+            const data = await res.json();
+            const map = {};
+            if (data && typeof data === 'object') {
+              Object.keys(data).forEach((k) => {
+                const rec = data[k];
+                if (rec && typeof rec === 'object' && rec.delivered === true) map[k] = true;
+              });
+            }
+            deliveredMap = map;
+            deliveredFailed = false;
+          }
+        } catch (_) {
+          deliveredFailed = true;
+        }
+        deliveredLoaded = true;
+        renderAccount(fbAuth ? fbAuth.currentUser : null);
+      }
+
+      function renderReviews() {
+        const kickerEl = document.getElementById('reviews-kicker');
+        if (!kickerEl) return;
+        kickerEl.textContent = t.reviewsKicker;
+        document.getElementById('reviews-heading').textContent = t.reviewsHeading;
+        document.getElementById('reviews-subtitle').textContent = t.reviewsSubtitle;
+        document.getElementById('reviews-write-btn').textContent = t.reviewsWriteBtn;
+        document.getElementById('reviews-empty-title').textContent = t.reviewsEmptyTitle;
+        document.getElementById('reviews-empty-desc').textContent = t.reviewsEmptyDesc;
+        document.getElementById('reviews-average-max').textContent = t.reviewsAverageSuffix;
+        document.getElementById('reviews-show-all-btn').textContent = reviewsExpanded ? t.reviewsShowLess : t.reviewsShowAll;
+
+        const listEl = document.getElementById('reviews-list');
+        const emptyEl = document.getElementById('reviews-empty');
+        const summaryEl = document.getElementById('reviews-summary');
+        const showAllBtn = document.getElementById('reviews-show-all-btn');
+        if (!listEl || !emptyEl || !summaryEl || !showAllBtn) return;
+
+        const total = reviewsCache.length;
+        if (!reviewsLoaded || total === 0) {
+          listEl.innerHTML = '';
+          summaryEl.classList.add('hidden');
+          summaryEl.classList.remove('flex');
+          showAllBtn.classList.add('hidden');
+          emptyEl.classList.toggle('hidden', !reviewsLoaded);
+          return;
+        }
+
+        emptyEl.classList.add('hidden');
+        const avg = reviewsCache.reduce((sum, r) => sum + r.rating, 0) / total;
+        document.getElementById('reviews-average').textContent = (Math.round(avg * 10) / 10).toFixed(1);
+        document.getElementById('reviews-average-stars').textContent = reviewsStarsText(avg);
+        document.getElementById('reviews-count-label').textContent = total === 1
+          ? t.reviewsCountOne
+          : t.reviewsCountMany.replace('{n}', String(total));
+        summaryEl.classList.remove('hidden');
+        summaryEl.classList.add('flex');
+
+        const visible = reviewsExpanded ? reviewsCache : reviewsCache.slice(0, REVIEWS_HOME_LIMIT);
+        listEl.innerHTML = visible.map((r) => `
+          <div class="rounded-2xl bg-[#f6f7f9] border border-slate-200 p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="review-stars text-sm">${escapeHtml(reviewsStarsText(r.rating))}</span>
+              <span class="text-[11px] font-bold text-[#526071]">${escapeHtml(formatReviewDate(r.createdTs))}</span>
+            </div>
+            <p class="review-card-text text-sm text-[#182230] leading-relaxed">${escapeHtml(r.text)}</p>
+            <div class="flex items-center gap-2 pt-0.5">
+              <span class="w-7 h-7 rounded-full bg-blue-50 border border-blue-200 text-[#2563eb] text-[11px] font-extrabold flex items-center justify-center shrink-0">${escapeHtml(r.name.charAt(0))}</span>
+              <span class="text-xs font-extrabold text-[#182230]">${escapeHtml(r.name)}</span>
+            </div>
+          </div>
+        `).join('');
+
+        showAllBtn.classList.toggle('hidden', total <= REVIEWS_HOME_LIMIT);
+      }
+
+      function renderAdminReviews() {
+        const listEl = document.getElementById('adm-reviews-list');
+        if (!listEl) return;
+        const heading = document.getElementById('adm-reviews-heading');
+        if (heading) heading.textContent = t.adminReviewsHeading.replace('{n}', String(reviewsCache.length));
+        if (!reviewsCache.length) {
+          listEl.innerHTML = `<div class="text-xs text-[#526071] bg-[#f6f7f9] rounded-xl p-3 border border-slate-200 text-center">${escapeHtml(t.adminReviewsEmpty)}</div>`;
+          return;
+        }
+        listEl.innerHTML = reviewsCache.map((r) => `
+          <div class="rounded-xl bg-[#f6f7f9] border border-slate-200 px-3.5 py-3 space-y-1.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="review-stars text-xs">${escapeHtml(reviewsStarsText(r.rating))}</span>
+                <span class="text-xs font-extrabold text-[#182230]">${escapeHtml(r.name)}</span>
+                ${r.orderCode ? `<span class="px-1.5 py-0.5 rounded bg-blue-50 border border-blue-200 text-[#2563eb] font-cinzel font-bold text-[10px] tracking-wide">${escapeHtml(r.orderCode)}</span>` : ''}
+                <span class="text-[11px] text-[#526071]">${escapeHtml(formatReviewDate(r.createdTs))}</span>
+              </div>
+              <button
+                type="button"
+                class="delete-review-btn cursor-pointer px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold transition-colors"
+                data-delete-review="${escapeHtml(r._key)}"
+              >
+                ${escapeHtml(t.adminReviewDelete)}
+              </button>
+            </div>
+            <p class="review-card-text text-xs text-[#182230] leading-relaxed">${escapeHtml(r.text)}</p>
+          </div>
+        `).join('');
+
+        listEl.querySelectorAll('.delete-review-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            if (!isUserAuthorizedAdmin()) return;
+            const key = btn.getAttribute('data-delete-review');
+            if (!key) return;
+            reviewsCache = reviewsCache.filter((r) => r._key !== key);
+            renderReviews();
+            renderAdminReviews();
+            try {
+              const tk = await getAdminToken();
+              await fetch(`${CONFIG.FIREBASE_DB_URL}/reviews/${encodeURIComponent(key)}.json?auth=${encodeURIComponent(tk)}`, { method: 'DELETE' });
+            } catch (_) {}
+            showToast(t.adminReviewDeleted);
+          });
+        });
+      }
+
+      const reviewModal = document.getElementById('review-modal');
+
+      function showReviewStep(step) {
+        document.getElementById('review-step-pick').classList.toggle('hidden', step !== 'pick');
+        document.getElementById('review-form').classList.toggle('hidden', step !== 'form');
+        document.getElementById('review-thanks').classList.toggle('hidden', step !== 'thanks');
+      }
+
+      function setReviewStars(value) {
+        reviewDraftRating = Math.max(1, Math.min(5, Number(value) || 5));
+        document.querySelectorAll('#review-stars-input .review-star-btn').forEach((b) => {
+          b.classList.toggle('active', Number(b.getAttribute('data-star')) <= reviewDraftRating);
+        });
+      }
+
+      function updateReviewCharsLeft() {
+        const input = document.getElementById('review-text-input');
+        const label = document.getElementById('review-chars-left');
+        if (!input || !label) return;
+        label.textContent = t.reviewsCharsLeft.replace('{n}', String(Math.max(0, 400 - input.value.length)));
+      }
+
+      function localizeReviewModal() {
+        document.getElementById('review-pick-desc').textContent = t.reviewsPickDesc;
+        document.getElementById('review-pick-close-btn').textContent = t.reviewsDone;
+        document.getElementById('review-order-pill-label').textContent = t.reviewsOrderPillLabel;
+        document.getElementById('review-rating-label').textContent = t.reviewsRatingLabel;
+        document.getElementById('review-name-label').textContent = t.reviewsNameLabel;
+        document.getElementById('review-name-input').placeholder = t.reviewsNamePh;
+        document.getElementById('review-text-label').textContent = t.reviewsTextLabel;
+        document.getElementById('review-text-input').placeholder = t.reviewsTextPh;
+        document.getElementById('review-submit-btn').textContent = t.reviewsSubmit;
+        document.getElementById('review-thanks-close-btn').textContent = t.reviewsDone;
+      }
+
+      function setReviewNote(msg, isError) {
+        const note = document.getElementById('review-pick-note');
+        if (!note) return;
+        if (!msg) {
+          note.textContent = '';
+          note.classList.add('hidden');
+          return;
+        }
+        note.textContent = msg;
+        note.classList.toggle('text-rose-600', !!isError);
+        note.classList.toggle('font-bold', !!isError);
+        note.classList.toggle('text-[#526071]', !isError);
+        note.classList.remove('hidden');
+      }
+
+      function renderPickList(items) {
+        const box = document.getElementById('review-pick-list');
+        if (!box) return;
+        box.innerHTML = items.map((it) => `
+          <button
+            type="button"
+            data-review-code="${escapeHtml(it.code)}"
+            class="review-pick-btn cursor-pointer w-full flex items-center justify-between gap-2 rounded-xl bg-[#f6f7f9] hover:bg-slate-100 border border-slate-200 px-3.5 py-3 transition-colors"
+          >
+            <span class="text-xs font-extrabold text-[#182230]">${escapeHtml(it.label || t.reviewsPickOrderLabel)}</span>
+            <span class="px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-[#2563eb] font-cinzel font-bold text-[11px] tracking-wide">${escapeHtml(it.code)}</span>
+          </button>
+        `).join('');
+        box.classList.toggle('hidden', items.length === 0);
+        box.querySelectorAll('.review-pick-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            startReviewForCode(btn.getAttribute('data-review-code') || '');
+          });
+        });
+      }
+
+      function startReviewForCode(rawCode) {
+        const code = normalizeOrderCode(rawCode);
+        if (!code) {
+          setReviewNote(t.reviewsNoOrderDesc, false);
+          return;
+        }
+        if (deliveredFailed) {
+          setReviewNote(t.reviewsErrorCheck, true);
+          return;
+        }
+        if (!isDeliveredCode(code)) {
+          setReviewNote(t.reviewsErrorNotDelivered, true);
+          return;
+        }
+        if (hasReviewedCode(code)) {
+          document.getElementById('review-thanks-title').textContent = t.reviewsAlreadyTitle;
+          document.getElementById('review-thanks-desc').textContent = t.reviewsAlreadyDesc;
+          showReviewStep('thanks');
+          return;
+        }
+        reviewDraftCode = code;
+        document.getElementById('review-order-pill').textContent = code;
+        document.getElementById('review-modal-title').textContent = t.reviewsFormTitle;
+        document.getElementById('review-modal-subtitle').textContent = t.reviewsFormSubtitle;
+        document.getElementById('review-thanks-title').textContent = t.reviewsThanksTitle;
+        document.getElementById('review-thanks-desc').textContent = t.reviewsThanksDesc;
+        showReviewStep('form');
+        setTimeout(() => {
+          const el = document.getElementById('review-name-input');
+          if (el) el.focus();
+        }, 60);
+      }
+
+      async function openReviewModal(presetCode) {
+        if (!reviewModal) return;
+        localizeReviewModal();
+        document.getElementById('review-modal-title').textContent = t.reviewsPickTitle;
+        document.getElementById('review-modal-subtitle').textContent = t.reviewsPickSubtitle;
+        document.getElementById('review-form-error').classList.add('hidden');
+        document.getElementById('review-name-input').value = '';
+        document.getElementById('review-text-input').value = '';
+        document.getElementById('review-pick-list').innerHTML = '';
+        document.getElementById('review-pick-list').classList.add('hidden');
+        document.getElementById('review-pick-desc').classList.add('hidden');
+        reviewDraftCode = '';
+        setReviewStars(5);
+        updateReviewCharsLeft();
+        showReviewStep('pick');
+        setReviewNote(t.reviewsChecking, false);
+        reviewModal.classList.remove('hidden');
+
+        if (!deliveredLoaded) await fetchDeliveredFlags();
+        if (!reviewsLoaded) await fetchReviews();
+
+        const code = normalizeOrderCode(presetCode);
+        if (code) {
+          setReviewNote('', false);
+          startReviewForCode(code);
+          return;
+        }
+        const candidates = deliverableLocalOrders();
+        if (candidates.length === 1) {
+          setReviewNote('', false);
+          startReviewForCode(candidates[0].code);
+          return;
+        }
+        if (candidates.length > 1) {
+          setReviewNote('', false);
+          document.getElementById('review-pick-desc').classList.remove('hidden');
+          renderPickList(candidates);
+          return;
+        }
+        setReviewNote(t.reviewsNoOrderDesc, false);
+      }
+
+      function closeReviewModal() {
+        if (!reviewModal) return;
+        reviewModal.classList.add('hidden');
+      }
+
+      function reviewCodeFromUrl() {
+        try {
+          const params = new URLSearchParams(window.location.search || '');
+          return normalizeOrderCode(params.get('review') || params.get('order') || '');
+        } catch (_) {
+          return '';
+        }
+      }
+
+      document.getElementById('reviews-write-btn').addEventListener('click', () => openReviewModal(''));
+      document.getElementById('close-review-modal-btn').addEventListener('click', closeReviewModal);
+      document.getElementById('review-thanks-close-btn').addEventListener('click', closeReviewModal);
+      document.getElementById('review-pick-close-btn').addEventListener('click', closeReviewModal);
+      reviewModal.addEventListener('click', (ev) => {
+        if (ev.target === reviewModal) closeReviewModal();
+      });
+      document.getElementById('reviews-show-all-btn').addEventListener('click', () => {
+        reviewsExpanded = !reviewsExpanded;
+        renderReviews();
+      });
+      document.getElementById('review-stars-input').addEventListener('click', (ev) => {
+        const btn = ev.target.closest('.review-star-btn');
+        if (!btn) return;
+        setReviewStars(btn.getAttribute('data-star'));
+      });
+      document.getElementById('review-text-input').addEventListener('input', updateReviewCharsLeft);
+
+      document.getElementById('review-form').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const errEl = document.getElementById('review-form-error');
+        const name = SecurityModule.cleanText(document.getElementById('review-name-input').value, 40);
+        const text = SecurityModule.cleanText(document.getElementById('review-text-input').value, 400);
+        errEl.classList.add('hidden');
+        if (!reviewDraftCode) {
+          errEl.textContent = t.reviewsErrorSubmit;
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (name.length < 2) {
+          errEl.textContent = t.reviewsErrorName;
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (text.length < 5) {
+          errEl.textContent = t.reviewsErrorText;
+          errEl.classList.remove('hidden');
+          return;
+        }
+        try {
+          const last = Number(localStorage.getItem(REVIEW_LAST_SUBMIT_KEY) || 0);
+          if (last && Date.now() - last < 60000) {
+            errEl.textContent = t.reviewsErrorWait;
+            errEl.classList.remove('hidden');
+            return;
+          }
+        } catch (_) {}
+
+        const submitBtn = document.getElementById('review-submit-btn');
+        submitBtn.disabled = true;
+        try {
+          const res = await fetch(`${CONFIG.FIREBASE_DB_URL}/reviews.json`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name,
+              text,
+              rating: reviewDraftRating,
+              orderCode: reviewDraftCode,
+              createdTs: Date.now()
+            })
+          });
+          if (!res.ok) throw new Error('review-write-failed');
+          try { localStorage.setItem(REVIEW_LAST_SUBMIT_KEY, String(Date.now())); } catch (_) {}
+          document.getElementById('review-name-input').value = '';
+          document.getElementById('review-text-input').value = '';
+          document.getElementById('review-thanks-title').textContent = t.reviewsThanksTitle;
+          document.getElementById('review-thanks-desc').textContent = t.reviewsThanksDesc;
+          showReviewStep('thanks');
+          fetchReviews();
+        } catch (_) {
+          errEl.textContent = t.reviewsErrorSubmit;
+          errEl.classList.remove('hidden');
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+
       function renderAll() {
         applyLocalizedChrome();
         renderStaticTexts();
@@ -3364,6 +4153,8 @@
         renderCart();
         updateCartBadge();
         renderAccount(fbAuth ? fbAuth.currentUser : null);
+        renderReviews();
+        renderAdminReviews();
       }
 
 
@@ -3577,8 +4368,12 @@
                   <span class="font-bold text-[#182230]">${escapeHtml(formatPriceAmount(ord.total, 0))} ${escapeHtml(t.currency)}</span>
                   <span class="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold">${escapeHtml(t.orderStatusRegistered)}</span>
                 </div>
+                ${isDeliveredCode(normalizeOrderCode(ord.code)) && !hasReviewedCode(normalizeOrderCode(ord.code)) ? `<button type="button" data-write-review="${escapeHtml(normalizeOrderCode(ord.code))}" class="write-review-from-order-btn cursor-pointer px-2.5 py-1 rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-bold">${escapeHtml(t.reviewsWriteForOrder)}</button>` : ''}
               </div>
             `).join('');
+            listEl.querySelectorAll('.write-review-from-order-btn').forEach((btn) => {
+              btn.addEventListener('click', () => openReviewModal(btn.getAttribute('data-write-review') || ''));
+            });
           }
         } else {
           signedIn.classList.add('hidden');
@@ -3619,6 +4414,17 @@
 
       renderAll();
       fetchStateFromFirebase();
+      fetchDeliveredFlags();
+      fetchReviews();
+
+      const urlReviewCode = reviewCodeFromUrl();
+      if (urlReviewCode) {
+        setTimeout(() => {
+          openReviewModal(urlReviewCode);
+          const reviewSection = document.getElementById('customer-reviews');
+          if (reviewSection) reviewSection.scrollIntoView({ block: 'start' });
+        }, 600);
+      }
     })();
   </script>
 <!--
