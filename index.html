@@ -312,6 +312,10 @@
           <span><span id="hero-app-label">عمل برنامج</span>: <span id="hero-app-price" class="text-[#2563eb]">1500</span> <span id="currency-hero-4">جنيه</span></span>
           <button type="button" data-offer-kind="app" class="limited-offer-btn cursor-pointer px-2 py-0.5 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold transition-colors">عرض لفترة محدودة</button>
         </span>
+        <span class="px-3.5 py-1.5 rounded-xl bg-[#f1f4f8] border border-slate-200 font-bold inline-flex items-center gap-1.5">
+          <span><span id="hero-logo-label">تصميم لوجو</span>: <span id="hero-logo-price" class="text-[#2563eb]">50</span> <span id="currency-hero-5">جنيه</span></span>
+          <button type="button" data-offer-kind="logo" class="limited-offer-btn cursor-pointer px-2 py-0.5 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold transition-colors">عرض لفترة محدودة</button>
+        </span>
       </div>
 
       <div class="flex items-center gap-2 text-xs font-bold text-[#526071] bg-[#f1f4f8] border border-slate-200 rounded-xl px-3.5 py-2.5">
@@ -775,6 +779,7 @@
               <option value="دعوة مناسبة أخرى" id="opt-other">دعوة مناسبة أخرى</option>
               <option value="ويب سايت مشاريع" id="opt-projects">ويب سايت مشاريع</option>
               <option value="عمل برنامج" id="opt-app">عمل برنامج</option>
+              <option value="تصميم لوجو" id="opt-logo">تصميم لوجو</option>
             </select>
           </div>
 
@@ -1116,6 +1121,10 @@
             <label class="block text-xs font-bold text-[#182230] mb-1">سعر عمل برنامج (جنيه)</label>
             <input type="number" id="adm-app-price" min="0" dir="ltr" class="w-full rounded-xl bg-[#f6f7f9] border border-slate-200 px-3 py-2 text-xs text-[#182230] focus:outline-none focus:border-[#2563eb]" />
           </div>
+          <div>
+            <label class="block text-xs font-bold text-[#182230] mb-1">سعر تصميم اللوجو (جنيه)</label>
+            <input type="number" id="adm-logo-price" min="0" dir="ltr" class="w-full rounded-xl bg-[#f6f7f9] border border-slate-200 px-3 py-2 text-xs text-[#182230] focus:outline-none focus:border-[#2563eb]" />
+          </div>
         </div>
       </div>
 
@@ -1253,6 +1262,18 @@
           <button type="button" data-cart-add="app" class="cursor-pointer px-4 py-2 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-extrabold transition-colors">ضيفها للعربة</button>
         </div>
       </div>
+
+      <div class="rounded-2xl soft-card p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-extrabold text-base text-[#182230]" id="off-logo-name">تصميم لوجو</h3>
+          <button type="button" data-offer-kind="logo" class="limited-offer-btn cursor-pointer px-2 py-0.5 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold transition-colors">عرض لفترة محدودة</button>
+        </div>
+        <p class="text-xs text-[#526071]" id="off-logo-desc">لوجو لشركتك أو براندك، جاهز للاستخدام</p>
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xl font-extrabold text-[#2563eb]"><span id="off-logo-price">50</span> <span id="currency-off-logo" class="text-xs font-bold text-[#526071]">جنيه</span></div>
+          <button type="button" data-cart-add="logo" class="cursor-pointer px-4 py-2 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-extrabold transition-colors">ضيفها للعربة</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1377,6 +1398,7 @@
           heroVipLabel: 'باقة VIP',
           heroProjectLabel: 'ويب سايت المشاريع',
           heroAppLabel: 'عمل برنامج',
+          heroLogoLabel: 'تصميم لوجو',
           currency: 'جنيه',
           sampleBadge: 'فرح',
           sampleBasmala: 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ',
@@ -1440,6 +1462,7 @@
           appBadge1: 'عمل برنامج',
           appBadge2: 'قسم مستقل للبرمجيات',
           defaultAppTitle: 'عمل برنامج خاص',
+          defaultLogoTitle: 'تصميم لوجو',
           appDesc: 'تنفيذ وبرمجة برنامج مخصص لفكرتك أو شغلك بشكل مستقل عن المواقع، بواجهة مرتبة وأداء سلس وتواصل مباشر على الواتساب.',
           appFeat1: '✓ برمجة مخصصة حسب فكرة واحتياج البرنامج',
           appFeat2: '✓ واجهة استخدام سهلة وواضحة',
@@ -1524,6 +1547,7 @@
           optOther: 'دعوة مناسبة أخرى',
           optProjects: 'ويب سايت مشاريع',
           optApp: 'عمل برنامج',
+          optLogo: 'تصميم لوجو',
           labelClientAddress: 'العنوان',
           phClientAddress: 'مثال: مدينة بدر أو القاهرة',
           labelEventDate: 'تاريخ المناسبة / الموعد',
@@ -1589,6 +1613,7 @@
           addToCart: 'ضيفها للعربة',
           offersBaseDesc: 'دعوة جاهزة لأي مناسبة وتقدر تزود عليها إضافات',
           offersVipDesc: 'كل الإضافات داخلة في الباقة من غير ما تختار حاجة',
+          offersLogoDesc: 'لوجو لشركتك أو براندك، جاهز للاستخدام',
           offerWebsiteDesc: 'موقع يعرض شغل مشروعك',
           offerAppDesc: 'برنامج مخصوص حسب طلبك',
           cartHeading: 'العربة',
@@ -1650,6 +1675,7 @@
           heroVipLabel: 'VIP Package',
           heroProjectLabel: 'Project Website',
           heroAppLabel: 'Custom Program',
+          heroLogoLabel: 'Logo Design',
           currency: 'EGP',
           sampleBadge: 'Wedding',
           sampleBasmala: 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ',
@@ -1713,6 +1739,7 @@
           appBadge1: 'Custom Program',
           appBadge2: 'Standalone Software Service',
           defaultAppTitle: 'Custom Program Build',
+          defaultLogoTitle: 'Logo Design',
           appDesc: 'Build a dedicated custom program tailored to your idea or workflow, separate from websites, with clean UI and direct WhatsApp follow-up.',
           appFeat1: '✓ Custom build tailored to your program idea',
           appFeat2: '✓ Clean and easy-to-use interface',
@@ -1797,6 +1824,7 @@
           optOther: 'Other Occasion Invitation',
           optProjects: 'Project Website',
           optApp: 'Custom Program',
+          optLogo: 'Logo Design',
           labelClientAddress: 'Address',
           phClientAddress: 'e.g. Badr City or Cairo',
           labelEventDate: 'Event Date / Schedule',
@@ -1862,6 +1890,7 @@
           addToCart: 'Add to cart',
           offersBaseDesc: 'A ready invitation for any occasion, with optional add-ons',
           offersVipDesc: 'All add-ons included, nothing else to pick',
+          offersLogoDesc: 'A logo for your company or brand, ready to use',
           offerWebsiteDesc: 'A website that shows your project work',
           offerAppDesc: 'A custom program built for your request',
           cartHeading: 'Cart',
@@ -1987,6 +2016,8 @@
           projectWebsitePrice: 1000,
           appServiceTitle: t.defaultAppTitle,
           appServicePrice: 1500,
+          logoDesignTitle: t.defaultLogoTitle,
+          logoDesignPrice: 50,
           showAddonsToClient: true,
           showLimitedOfferToClient: true,
           addons: [
@@ -2074,6 +2105,8 @@
           vipPrice: offerPriceOrCustom(parsed.vipPrice, 800, base.vipPrice),
           projectWebsitePrice: offerPriceOrCustom(parsed.projectWebsitePrice, 2000, base.projectWebsitePrice),
           appServicePrice: offerPriceOrCustom(parsed.appServicePrice, 3500, base.appServicePrice),
+          logoDesignTitle: pickCustomOrLocalized(parsed.logoDesignTitle, UI_COPY.ar.defaultLogoTitle, UI_COPY.en.defaultLogoTitle, base.logoDesignTitle, 120),
+          logoDesignPrice: SecurityModule.safeNonNegativeInt(parsed.logoDesignPrice, base.logoDesignPrice),
           showAddonsToClient: typeof parsed.showAddonsToClient === 'boolean' ? parsed.showAddonsToClient : true,
           showLimitedOfferToClient: typeof parsed.showLimitedOfferToClient === 'boolean' ? parsed.showLimitedOfferToClient : true,
           addons: mergedAddons,
@@ -2348,6 +2381,7 @@
         document.getElementById('offers-intro').textContent = t.offersIntro;
         document.getElementById('off-base-desc').textContent = t.offersBaseDesc;
         document.getElementById('off-vip-desc').textContent = t.offersVipDesc;
+        document.getElementById('off-logo-desc').textContent = t.offersLogoDesc;
         document.getElementById('off-project-desc').textContent = t.offerWebsiteDesc;
         document.getElementById('off-app-desc').textContent = t.offerAppDesc;
         document.getElementById('currency-off-base').textContent = t.currency;
@@ -2371,10 +2405,12 @@
         document.getElementById('hero-vip-label').textContent = t.heroVipLabel;
         document.getElementById('hero-project-label').textContent = t.heroProjectLabel;
         document.getElementById('hero-app-label').textContent = t.heroAppLabel;
+        document.getElementById('hero-logo-label').textContent = t.heroLogoLabel;
         document.getElementById('currency-hero-1').textContent = t.currency;
         document.getElementById('currency-hero-2').textContent = t.currency;
         document.getElementById('currency-hero-3').textContent = t.currency;
         document.getElementById('currency-hero-4').textContent = t.currency;
+        document.getElementById('currency-hero-5').textContent = t.currency;
 
 
         document.getElementById('showcase-kicker').textContent = t.showcaseKicker;
@@ -2473,6 +2509,8 @@
         document.getElementById('opt-projects').value = t.optProjects;
         document.getElementById('opt-app').textContent = t.optApp;
         document.getElementById('opt-app').value = t.optApp;
+        document.getElementById('opt-logo').textContent = t.optLogo;
+        document.getElementById('opt-logo').value = t.optLogo;
 
         document.getElementById('label-client-address').textContent = t.labelClientAddress;
         document.getElementById('order-client-address').placeholder = t.phClientAddress;
@@ -2523,6 +2561,9 @@
         document.getElementById('off-vip-price').textContent = formatPriceAmount(state.vipPrice, 200);
         document.getElementById('off-project-price').textContent = formatPriceAmount(state.projectWebsitePrice, 1000);
         document.getElementById('off-app-price').textContent = formatPriceAmount(state.appServicePrice, 1500);
+        document.getElementById('hero-logo-price').textContent = formatPriceAmount(state.logoDesignPrice, 50);
+        document.getElementById('off-logo-name').textContent = state.logoDesignTitle;
+        document.getElementById('off-logo-price').textContent = formatPriceAmount(state.logoDesignPrice, 50);
 
         document.getElementById('builder-subtitle').innerHTML =
           `${escapeHtml(t.builderSubtitlePrefix)}<strong id="base-pkg-name-inline" class="text-[#182230]">${escapeHtml(state.basePackageName)}</strong>${escapeHtml(t.builderSubtitleSuffix)}`;
@@ -3166,6 +3207,7 @@
         if (kind === 'vip') return state.vipPackageName;
         if (kind === 'project') return state.projectWebsiteTitle;
         if (kind === 'app') return state.appServiceTitle;
+        if (kind === 'logo') return state.logoDesignTitle;
         if (kind === 'current') return getCurrentBuilderCalculation().packageLabel;
         return state.basePackageName;
       }
@@ -3237,6 +3279,10 @@
           draftOrder.packageLabel = state.projectWebsiteTitle;
           draftOrder.addonsLabel = t.noAddons;
           draftOrder.totalPrice = SecurityModule.safeNonNegativeInt(state.projectWebsitePrice, 1000);
+        } else if (val === t.optLogo) {
+          draftOrder.packageLabel = state.logoDesignTitle;
+          draftOrder.addonsLabel = t.noAddons;
+          draftOrder.totalPrice = SecurityModule.safeNonNegativeInt(state.logoDesignPrice, 50);
         } else {
           const calc = getCurrentBuilderCalculation();
           draftOrder.packageLabel = calc.packageLabel;
@@ -3248,7 +3294,7 @@
 
       function openOrderModal(payload) {
         const calc = getCurrentBuilderCalculation();
-        const isSpecialService = payload.serviceType === t.optApp || payload.serviceType === t.optProjects;
+        const isSpecialService = payload.serviceType === t.optApp || payload.serviceType === t.optProjects || payload.serviceType === t.optLogo;
         draftOrder = {
           serviceType: payload.serviceType || t.optWedding,
           packageLabel: isSpecialService ? payload.packageLabel : calc.packageLabel,
@@ -3519,6 +3565,7 @@
         document.getElementById('adm-vip-price').value = state.vipPrice;
         document.getElementById('adm-project-price').value = state.projectWebsitePrice;
         document.getElementById('adm-app-price').value = state.appServicePrice;
+        document.getElementById('adm-logo-price').value = state.logoDesignPrice;
         updateAdminAddonsToggleButton();
         updateAdminLimitedOfferToggleButton();
         renderAdminShowcase();
@@ -3599,7 +3646,7 @@
         renderAll();
 
         if (orderServiceSelect) {
-          const serviceKeys = ['optWedding', 'optEngagement', 'optKatb', 'optBirthday', 'optBaby', 'optOther', 'optProjects', 'optApp'];
+          const serviceKeys = ['optWedding', 'optEngagement', 'optKatb', 'optBirthday', 'optBaby', 'optOther', 'optProjects', 'optApp', 'optLogo'];
           const matchedKey = serviceKeys.find((k) => UI_COPY.ar[k] === prevServiceType || UI_COPY.en[k] === prevServiceType);
           const nextVal = matchedKey ? t[matchedKey] : t.optWedding;
           orderServiceSelect.value = nextVal;
@@ -3636,6 +3683,7 @@
         state.vipPrice = SecurityModule.safeNonNegativeInt(document.getElementById('adm-vip-price').value, state.vipPrice);
         state.projectWebsitePrice = SecurityModule.safeNonNegativeInt(document.getElementById('adm-project-price').value, state.projectWebsitePrice);
         state.appServicePrice = SecurityModule.safeNonNegativeInt(document.getElementById('adm-app-price').value, state.appServicePrice);
+        state.logoDesignPrice = SecurityModule.safeNonNegativeInt(document.getElementById('adm-logo-price').value, state.logoDesignPrice);
 
         saveLocalState();
         renderAll();
@@ -4351,7 +4399,10 @@
         ['مثال: 20 ديسمبر 2026', 'e.g. 20 December 2026'],
         ['الأسماء، نوع المناسبة أو البرنامج، المكان، أو أي تفاصيل إضافية...', 'Names, the occasion or program, the place, or any extra details...'],
         ['الرقم السري', 'Password'],
-        ['قولنا استلمت إيه ورأيك فيه...', 'Tell us what you received and what you think of it...']
+        ['قولنا استلمت إيه ورأيك فيه...', 'Tell us what you received and what you think of it...'],
+        ['تصميم لوجو', 'Logo Design'],
+        ['لوجو لشركتك أو براندك، جاهز للاستخدام', 'A logo for your company or brand, ready to use'],
+        ['سعر تصميم اللوجو (جنيه)', 'Logo design price (EGP)']
       ];
 
       // Arabic strings that come with a value appended (toasts such as "number copied: 010...").
@@ -4584,7 +4635,8 @@
         base: () => ({ kind: 'base', label: state.basePackageName, price: SecurityModule.safeNonNegativeInt(state.basePrice, 150), serviceType: t.optWedding }),
         vip: () => ({ kind: 'vip', label: state.vipPackageName, price: SecurityModule.safeNonNegativeInt(state.vipPrice, 200), serviceType: t.optWedding }),
         project: () => ({ kind: 'project', label: state.projectWebsiteTitle, price: SecurityModule.safeNonNegativeInt(state.projectWebsitePrice, 1000), serviceType: t.optProjects }),
-        app: () => ({ kind: 'app', label: state.appServiceTitle, price: SecurityModule.safeNonNegativeInt(state.appServicePrice, 1500), serviceType: t.optApp })
+        app: () => ({ kind: 'app', label: state.appServiceTitle, price: SecurityModule.safeNonNegativeInt(state.appServicePrice, 1500), serviceType: t.optApp }),
+        logo: () => ({ kind: 'logo', label: state.logoDesignTitle, price: SecurityModule.safeNonNegativeInt(state.logoDesignPrice, 50), serviceType: t.optLogo })
       };
 
       function addToCart(kind) {
@@ -4667,6 +4719,7 @@
         const singleKind = kinds.length === 1 ? kinds[0] : '';
         const serviceType = singleKind === 'project' ? t.optProjects
           : singleKind === 'app' ? t.optApp
+          : singleKind === 'logo' ? t.optLogo
           : t.optWedding;
         openOrderModal({
           serviceType,
