@@ -1154,6 +1154,10 @@
         <h4 id="adm-reviews-heading" class="text-sm font-extrabold text-[#2563eb]">5. آراء العملاء</h4>
         <p class="text-[11px] text-[#526071] leading-relaxed">أي رأي هنا ظاهر لكل زوار الموقع. لو فيه رأي مش مناسب دوس حذف.</p>
         <div id="adm-reviews-list" class="space-y-2"></div>
+        <div id="adm-delivered-codes-wrap" class="hidden space-y-1.5 pt-1">
+          <div id="adm-delivered-codes-label" class="text-[11px] font-bold text-[#526071]">أكواد متعلمة «تم التسليم»:</div>
+          <div id="adm-delivered-codes" class="flex flex-wrap gap-1.5"></div>
+        </div>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4">
@@ -1497,6 +1501,12 @@
           adminReviewsEmpty: 'لسه مفيش آراء من العملاء',
           adminReviewDelete: 'حذف',
           adminReviewDeleted: 'تم حذف الرأي',
+          adminReviewDeleteFailed: 'مقدرتش أمسح الرأي. جرّب تاني.',
+          adminDeliverFailed: 'مقدرتش أحفظ حالة التسليم. جرّب تاني.',
+          adminDeliveredCodesLabel: 'أكواد متعلمة «تم التسليم»:',
+          adminDeliveredCodeClear: 'مسح',
+          adminDeliveredCodeCleared: 'اتمسح الكود',
+          adminDeliveredCodeFailed: 'مقدرتش أمسح الكود. جرّب تاني.',
           adminReviewRequest: 'طلب رأي',
           adminReviewRequestMsg: 'أهلاً {name}، يا رب طلبك ({code}) عجبك. لو حابب تكتب رأيك في Seif Studio، افتح اللينك ده واكتب كود طلبك {code}: {link}',
           modalOrderTitle: 'تأكيد طلبك من Seif Studio',
@@ -1764,6 +1774,12 @@
           adminReviewsEmpty: 'No customer reviews yet',
           adminReviewDelete: 'Delete',
           adminReviewDeleted: 'Review deleted',
+          adminReviewDeleteFailed: 'Could not delete the review. Try again.',
+          adminDeliverFailed: 'Could not save the delivery status. Try again.',
+          adminDeliveredCodesLabel: 'Codes marked delivered:',
+          adminDeliveredCodeClear: 'Clear',
+          adminDeliveredCodeCleared: 'Code cleared',
+          adminDeliveredCodeFailed: 'Could not clear the code. Try again.',
           adminReviewRequest: 'Ask for a review',
           adminReviewRequestMsg: 'Hi {name}, hope you liked your order ({code}). If you would like to review Seif Studio, open this link and enter your order code {code}: {link}',
           modalOrderTitle: 'Confirm Your Order — Seif Studio',
@@ -3091,29 +3107,39 @@
             const target = state.orders.find((o) => o.id === orderId);
             if (!target) return;
             const newVal = !target.delivered;
-            target.delivered = newVal;
-            renderAdminOrders();
-            if (target._key) {
-              try {
-                const tk = await getAdminToken();
-                await fetch(`${CONFIG.FIREBASE_DB_URL}/orders/${encodeURIComponent(target._key)}.json?auth=${encodeURIComponent(tk)}`, {
+            btn.disabled = true;
+            try {
+              const tk = await getAdminToken();
+              if (!tk) throw new Error('no-admin-token');
+              if (target._key) {
+                const res1 = await fetch(`${CONFIG.FIREBASE_DB_URL}/orders/${encodeURIComponent(target._key)}.json?auth=${encodeURIComponent(tk)}`, {
                   method: 'PATCH',
                   headers: { 'Content-Type': 'application/json' },
                   body: JSON.stringify({ delivered: newVal })
                 });
-                const orderCode = normalizeOrderCode(target.id);
-                if (orderCode) {
-                  await fetch(`${CONFIG.FIREBASE_DB_URL}/delivered/${encodeURIComponent(orderCode)}.json?auth=${encodeURIComponent(tk)}`, {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(newVal ? { delivered: true, ts: Date.now() } : null)
-                  });
-                  if (newVal) deliveredMap[orderCode] = true;
-                  else delete deliveredMap[orderCode];
-                }
-              } catch (_) {}
+                if (!res1.ok) throw new Error('order-flag-' + res1.status);
+              }
+              const orderCode = normalizeOrderCode(target.id);
+              if (orderCode) {
+                const res2 = await fetch(`${CONFIG.FIREBASE_DB_URL}/delivered/${encodeURIComponent(orderCode)}.json?auth=${encodeURIComponent(tk)}`, {
+                  method: 'PUT',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(newVal ? { delivered: true, ts: Date.now() } : null)
+                });
+                if (!res2.ok) throw new Error('delivered-flag-' + res2.status);
+                if (newVal) deliveredMap[orderCode] = true;
+                else delete deliveredMap[orderCode];
+              }
+              target.delivered = newVal;
+              renderAdminOrders();
+              renderAdminReviews();
+              showToast(newVal ? 'تم تعليم الطلب كمُسلَّم ✓' : 'اتشالت علامة التسليم');
+            } catch (_) {
+              btn.disabled = false;
+              renderAdminOrders();
+              renderAdminReviews();
+              showToast(t.adminDeliverFailed);
             }
-            showToast(newVal ? 'تم تعليم الطلب كمُسلَّم ✓' : 'اتشالت علامة التسليم');
           });
         });
 
@@ -3869,9 +3895,55 @@
         showAllBtn.classList.toggle('hidden', total <= REVIEWS_HOME_LIMIT);
       }
 
+      function renderAdminDeliveredCodes() {
+        const wrap = document.getElementById('adm-delivered-codes-wrap');
+        const box = document.getElementById('adm-delivered-codes');
+        const label = document.getElementById('adm-delivered-codes-label');
+        if (!wrap || !box) return;
+        if (label) label.textContent = t.adminDeliveredCodesLabel;
+        const codes = Object.keys(deliveredMap).filter((c) => deliveredMap[c] === true).sort();
+        box.innerHTML = codes.map((code) => `
+          <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-white border border-slate-200">
+            <span class="font-cinzel font-bold text-[11px] text-[#182230] tracking-wide">${escapeHtml(code)}</span>
+            <button
+              type="button"
+              class="clear-delivered-btn cursor-pointer text-rose-600 hover:text-rose-700 font-extrabold text-xs leading-none"
+              data-clear-delivered="${escapeHtml(code)}"
+              title="${escapeHtml(t.adminDeliveredCodeClear)}"
+            >×</button>
+          </span>
+        `).join('');
+        wrap.classList.toggle('hidden', codes.length === 0);
+        box.querySelectorAll('.clear-delivered-btn').forEach((b) => {
+          b.addEventListener('click', async () => {
+            if (!isUserAuthorizedAdmin()) return;
+            const code = b.getAttribute('data-clear-delivered');
+            if (!code) return;
+            b.disabled = true;
+            try {
+              const tk = await getAdminToken();
+              if (!tk) throw new Error('no-admin-token');
+              const res = await fetch(`${CONFIG.FIREBASE_DB_URL}/delivered/${encodeURIComponent(code)}.json?auth=${encodeURIComponent(tk)}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: 'null'
+              });
+              if (!res.ok) throw new Error('clear-delivered-' + res.status);
+              delete deliveredMap[code];
+              renderAdminReviews();
+              showToast(t.adminDeliveredCodeCleared);
+            } catch (_) {
+              b.disabled = false;
+              showToast(t.adminDeliveredCodeFailed);
+            }
+          });
+        });
+      }
+
       function renderAdminReviews() {
         const listEl = document.getElementById('adm-reviews-list');
         if (!listEl) return;
+        renderAdminDeliveredCodes();
         const heading = document.getElementById('adm-reviews-heading');
         if (heading) heading.textContent = t.adminReviewsHeading.replace('{n}', String(reviewsCache.length));
         if (!reviewsCache.length) {
@@ -3904,14 +3976,22 @@
             if (!isUserAuthorizedAdmin()) return;
             const key = btn.getAttribute('data-delete-review');
             if (!key) return;
-            reviewsCache = reviewsCache.filter((r) => r._key !== key);
-            renderReviews();
-            renderAdminReviews();
+            btn.disabled = true;
+            btn.textContent = '...';
             try {
               const tk = await getAdminToken();
-              await fetch(`${CONFIG.FIREBASE_DB_URL}/reviews/${encodeURIComponent(key)}.json?auth=${encodeURIComponent(tk)}`, { method: 'DELETE' });
-            } catch (_) {}
-            showToast(t.adminReviewDeleted);
+              if (!tk) throw new Error('no-admin-token');
+              const res = await fetch(`${CONFIG.FIREBASE_DB_URL}/reviews/${encodeURIComponent(key)}.json?auth=${encodeURIComponent(tk)}`, { method: 'DELETE' });
+              if (!res.ok) throw new Error('delete-review-' + res.status);
+              reviewsCache = reviewsCache.filter((r) => r._key !== key);
+              renderReviews();
+              renderAdminReviews();
+              showToast(t.adminReviewDeleted);
+            } catch (_) {
+              btn.disabled = false;
+              btn.textContent = t.adminReviewDelete;
+              showToast(t.adminReviewDeleteFailed);
+            }
           });
         });
       }
