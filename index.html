@@ -2499,6 +2499,8 @@
         document.getElementById('admin-auth-error').textContent = t.adminAuthError;
         document.getElementById('admin-login-submit').textContent = t.adminLoginBtn;
         document.getElementById('admin-auth-cancel').textContent = t.cancelBtn;
+
+        localizePageText();
       }
 
       function renderStaticTexts() {
@@ -4028,6 +4030,8 @@
         document.getElementById('review-text-label').textContent = t.reviewsTextLabel;
         document.getElementById('review-text-input').placeholder = t.reviewsTextPh;
         document.getElementById('review-submit-btn').textContent = t.reviewsSubmit;
+        document.getElementById('review-thanks-title').textContent = t.reviewsThanksTitle;
+        document.getElementById('review-thanks-desc').textContent = t.reviewsThanksDesc;
         document.getElementById('review-thanks-close-btn').textContent = t.reviewsDone;
       }
 
@@ -4233,6 +4237,264 @@
           submitBtn.disabled = false;
         }
       });
+
+      // ===== English mode: text that lives in the markup or in stored data =====
+      const LANG_PAIRS = [
+        ['عني', 'About me'],
+        ['أهلاً بيك', 'Welcome'],
+        ['جنيه', 'EGP'],
+        ['الباقة الأساسية', 'Base Package'],
+        ['باقة VIP', 'VIP Package'],
+        ['ويب سايت المشاريع المتكامل', 'Complete Project Website'],
+        ['عمل برنامج خاص', 'Custom Program Build'],
+        ['ويب سايت المشاريع', 'Project Website'],
+        ['عمل برنامج', 'Custom Program'],
+        ['بدون إضافات (الباقة الأساسية فقط)', 'No add-ons (Base Package only)'],
+        ['بدون إضافات', 'No add-ons'],
+        ['عداد الوقت', 'Countdown'],
+        ['رسائل التهاني', 'Congratulation messages'],
+        ['الأغنية', 'Song'],
+        ['تأكيد الحضور', 'RSVP'],
+        ['دعوة فرح', 'Wedding invitation'],
+        ['دعوة خطوبة', 'Engagement invitation'],
+        ['دعوة كتب كتاب', 'Katb Kitab invitation'],
+        ['دعوة عيد ميلاد', 'Birthday invitation'],
+        ['دعوة سبوع طفل', 'Baby shower invitation'],
+        ['دعوة مناسبة أخرى', 'Other occasion invitation'],
+        ['فرح', 'Wedding'],
+        ['خطوبة', 'Engagement'],
+        ['كتب كتاب', 'Katb Kitab'],
+        ['عيد ميلاد', 'Birthday'],
+        ['سبوع طفل', 'Baby shower'],
+        ['مناسبات تانية', 'Other occasions'],
+        ['السعر ده عرض لفترة محدودة', 'This price is a limited-time offer'],
+        ['السعر الظاهر متاح لفترة محدودة وقد يتغير بعد انتهاء العرض.', 'The price shown is available for a limited time and may change after the offer ends.'],
+        ['مساعد Seif Studio', 'Seif Studio Assistant'],
+        ['مساعد ذكي • بيرد من معلومات الموقع', 'Smart assistant • answers from the site'],
+        ['الأسعار كام؟', 'How much are the prices?'],
+        ['التسليم بياخد قد إيه؟', 'How long does delivery take?'],
+        ['عايز أطلب دعوة', 'I want to order an invitation'],
+        ['ده مساعد ذكي مش سيف نفسه. أي حاجة مش متأكد منها بيتحوّل عليها لسيف.', 'This is a smart assistant, not Seif himself. Anything it is unsure about is passed to Seif.'],
+        ['كمّل مع سيف على واتساب', 'Continue with Seif on WhatsApp'],
+        ['اسألني', 'Ask me'],
+        ['اكتب سؤالك هنا…', 'Type your question here…'],
+        ['اكتب رسالتك', 'Type your message'],
+        ['ابعت', 'Send'],
+        ['اقفل الشات', 'Close chat'],
+        ['شات مساعد Seif Studio', 'Seif Studio assistant chat'],
+        ['افتح الشات مع مساعد Seif Studio', 'Open the Seif Studio assistant chat'],
+        ['التنقل الرئيسي', 'Main navigation'],
+        ['التنقل السفلي', 'Bottom navigation'],
+        ['تبديل اللغة', 'Switch language'],
+        ['أقسام الدعوات', 'Invitation categories'],
+        ['لوحة تحكم Seif Studio', 'Seif Studio dashboard'],
+        ['تعديل النصوص والأسعار ورقم الواتساب وإدارة الطلبات (مربوطة بـ Firebase)', 'Edit texts, prices and the WhatsApp number, and manage orders (linked to Firebase)'],
+        ['أسئلة محتاجة رد', 'Questions to answer'],
+        ['مسح كل الطلبات', 'Clear all orders'],
+        ['إغلاق ✕', 'Close ✕'],
+        ['1. نصوص الموقع ورقم الواتساب', '1. Site texts and WhatsApp number'],
+        ['اسم البراند', 'Brand name'],
+        ['رقم الواتساب المستقبل للطلبات', 'WhatsApp number for orders'],
+        ['العنوان الرئيسي', 'Main heading'],
+        ['الوصف الرئيسي', 'Main description'],
+        ['نص سياسة التعديلات', 'Revision policy text'],
+        ['2. أسعار الباقات والإضافات والمواقع والبرامج', '2. Package, add-on, website and program prices'],
+        ['اسم الباقة الأساسية', 'Base package name'],
+        ['سعر الباقة الأساسية (جنيه)', 'Base package price (EGP)'],
+        ['سعر باقة VIP (جنيه)', 'VIP package price (EGP)'],
+        ['سعر ويب سايت المشاريع (جنيه)', 'Project website price (EGP)'],
+        ['سعر عمل برنامج (جنيه)', 'Program build price (EGP)'],
+        ['3. إضافة وإدارة نماذج الدعوات', '3. Add and manage invitation models'],
+        ['+ إضافة النموذج', '+ Add model'],
+        ['4. إدارة الطلبات المسجلة (للأدمن فقط)', '4. Manage registered orders (admin only)'],
+        ['غير مصرح بعرض الطلبات.', 'You are not allowed to view orders.'],
+        ['أي رأي هنا ظاهر لكل زوار الموقع. لو فيه رأي مش مناسب دوس حذف.', 'Every review here is visible to all visitors. If one is not appropriate, tap delete.'],
+        ['رجوع للوضع الافتراضي', 'Back to defaults'],
+        ['حفظ التعديلات', 'Save changes'],
+        ['كمّل للوحة التحكم', 'Continue to the dashboard'],
+        ['أسئلة العملاء اللي مساعد الموقع مردش عليها — اكتب الرد هنا ويوصلك على الإيميل', 'Customer questions the site assistant could not answer — write the reply here and it reaches you by email'],
+        ['اسم النموذج (مثال: كلاسيك هادي)', 'Model name (e.g. Classic Calm)'],
+        ['الأسماء (مثال: عمر & ندى أو بيبي زين)', 'Names (e.g. Omar & Nada or Baby Zein)'],
+        ['أهلاً 👋 أنا مساعد Seif Studio. اسألني عن الخدمات أو الأسعار أو مدة التسليم.', 'Hi 👋 I am the Seif Studio assistant. Ask me about the services, prices or delivery time.'],
+        ['معلش، مش قادر أرد', 'Sorry, I could not reply'],
+        ['معلش، مقدرتش أوصل للمساعد دلوقتي. جرّب تاني بعد شوية 🙏', 'Sorry, I could not reach the assistant right now. Try again in a moment 🙏'],
+        ['حذف', 'Delete'],
+        ['نسخ الرقم', 'Copy number'],
+        ['واتساب', 'WhatsApp'],
+        ['تم التسليم ✓', 'Delivered ✓'],
+        ['تم التسليم', 'Mark delivered'],
+        ['إلغاء التسليم', 'Undo delivered'],
+        ['زرار واتساب يفتح:', 'WhatsApp button opens:'],
+        ['واتساب عادي', 'Regular WhatsApp'],
+        ['واتساب بيزنس', 'WhatsApp Business'],
+        ['مفيش رقم للنسخ', 'No number to copy'],
+        ['تم تعليم الطلب كمُسلَّم ✓', 'Order marked as delivered ✓'],
+        ['اتشالت علامة التسليم', 'Delivery mark removed'],
+        ['تم: الزرار هيفتح واتساب بيزنس', 'Done: the button opens WhatsApp Business'],
+        ['تم: الزرار هيفتح واتساب العادي', 'Done: the button opens regular WhatsApp'],
+        ['واتساب بيزنس مفتحش. جرب "نسخ الرقم" أو اختار واتساب عادي', 'WhatsApp Business did not open. Try "Copy number" or choose regular WhatsApp'],
+        ['لا توجد طلبات حالياً.', 'No orders yet.'],
+        ['لا توجد نماذج حالياً.', 'No models yet.'],
+        ['بنجيب الأسئلة...', 'Loading questions...'],
+        ['مش قادر أقرأ الأسئلة من قاعدة البيانات دلوقتي', 'Could not read the questions from the database right now'],
+        ['الأسئلة اللي بتوصل بتبعتلك على الإيميل برضه، ولو الرد مش ظاهر هنا افتح الإيميل.', 'Questions that arrive are also emailed to you; if the reply is not shown here, open your email.'],
+        ['مفيش أسئلة محتاجة رد', 'No questions to answer'],
+        ['كل الأسئلة اللي وصلت اتجاوبت عليها ✓', 'Every question received has been answered ✓'],
+        ['المحادثة', 'Conversation'],
+        ['اكتب الرد هنا...', 'Write the reply here...'],
+        ['حفظ الرد', 'Save reply'],
+        ['اكتب الرد الأول', 'Write the reply first'],
+        ['تم حفظ الرد ✓', 'Reply saved ✓'],
+        ['مثال: محمود حسن', 'e.g. Mahmoud Hassan'],
+        ['مثال: 010xxxxxxxx', 'e.g. 010xxxxxxxx'],
+        ['مثال: مدينة بدر أو القاهرة', 'e.g. Badr City or Cairo'],
+        ['مثال: 20 ديسمبر 2026', 'e.g. 20 December 2026'],
+        ['الأسماء، نوع المناسبة أو البرنامج، المكان، أو أي تفاصيل إضافية...', 'Names, the occasion or program, the place, or any extra details...'],
+        ['الرقم السري', 'Password'],
+        ['قولنا استلمت إيه ورأيك فيه...', 'Tell us what you received and what you think of it...']
+      ];
+
+      // Arabic strings that come with a value appended (toasts such as "number copied: 010...").
+      const LANG_PREFIXES = [
+        ['تم نسخ الرقم: ', 'Number copied: '],
+        ['مقدرتش أنسخ، الرقم: ', 'Could not copy. The number is: '],
+        ['سيف: ', 'Seif: ']
+      ];
+
+      // Remember every original string we replace, so switching back to Arabic
+      // restores it exactly, including text a customer typed themselves.
+      const LANG_ORIG_TEXT = new WeakMap();
+      const LANG_ORIG_ATTR = new WeakMap();
+
+      function rememberText(node, raw) {
+        if (!LANG_ORIG_TEXT.has(node)) LANG_ORIG_TEXT.set(node, raw);
+      }
+
+      function rememberAttr(el, attr, val) {
+        let m = LANG_ORIG_ATTR.get(el);
+        if (!m) { m = Object.create(null); LANG_ORIG_ATTR.set(el, m); }
+        if (!(attr in m)) m[attr] = val;
+      }
+
+      function buildLangDict(toEnglish) {
+        const dict = Object.create(null);
+        LANG_PAIRS.forEach((pair) => {
+          const key = toEnglish ? pair[0] : pair[1];
+          const val = toEnglish ? pair[1] : pair[0];
+          if (key && val && key !== val && !dict[key]) dict[key] = val;
+        });
+        return dict;
+      }
+
+      function applyLangPairs(root, toEnglish) {
+        if (!root) return;
+        const dict = buildLangDict(toEnglish);
+        const prefixes = LANG_PREFIXES.map((p) => (toEnglish ? [p[0], p[1]] : [p[1], p[0]]));
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+          acceptNode(node) {
+            const parent = node.parentElement;
+            if (!parent) return NodeFilter.FILTER_REJECT;
+            const tag = parent.tagName;
+            if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'TEXTAREA') return NodeFilter.FILTER_REJECT;
+            return NodeFilter.FILTER_ACCEPT;
+          }
+        });
+        let node;
+        while ((node = walker.nextNode())) {
+          const raw = node.nodeValue;
+          if (!raw) continue;
+          const key = raw.trim();
+          if (!key) continue;
+          if (dict[key]) {
+            rememberText(node, raw);
+            node.nodeValue = raw.replace(key, dict[key]);
+            continue;
+          }
+          const money = toEnglish ? key.match(/^([\d,]+)\s*جنيه$/) : key.match(/^([\d,]+)\s*EGP$/);
+          if (money) {
+            rememberText(node, raw);
+            node.nodeValue = raw.replace(key, money[1] + (toEnglish ? ' EGP' : ' جنيه'));
+            continue;
+          }
+          const pre = prefixes.find((p) => p[0] && key.indexOf(p[0]) === 0 && key.length > p[0].length);
+          if (pre) {
+            rememberText(node, raw);
+            node.nodeValue = raw.replace(key, pre[1] + key.slice(pre[0].length));
+            continue;
+          }
+          if (key.indexOf(' + ') !== -1) {
+            let hit = false;
+            const mapped = key.split(' + ').map((part) => {
+              const k = part.trim();
+              if (dict[k]) { hit = true; return dict[k]; }
+              return k;
+            });
+            if (hit) {
+              rememberText(node, raw);
+              node.nodeValue = raw.replace(key, mapped.join(' + '));
+            }
+          }
+        }
+        root.querySelectorAll('[placeholder],[aria-label],[title]').forEach((el) => {
+          ['placeholder', 'aria-label', 'title'].forEach((attr) => {
+            const val = el.getAttribute(attr);
+            if (!val) return;
+            const key = val.trim();
+            if (dict[key]) { rememberAttr(el, attr, val); el.setAttribute(attr, dict[key]); return; }
+            const pre = prefixes.find((p) => p[0] && key.indexOf(p[0]) === 0 && key.length > p[0].length);
+            if (pre) { rememberAttr(el, attr, val); el.setAttribute(attr, pre[1] + key.slice(pre[0].length)); }
+          });
+        });
+      }
+
+      function restoreLangPairs(root) {
+        if (!root) return;
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+          acceptNode(node) {
+            const parent = node.parentElement;
+            if (!parent) return NodeFilter.FILTER_REJECT;
+            const tag = parent.tagName;
+            if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'TEXTAREA') return NodeFilter.FILTER_REJECT;
+            return NodeFilter.FILTER_ACCEPT;
+          }
+        });
+        let node;
+        while ((node = walker.nextNode())) {
+          if (!LANG_ORIG_TEXT.has(node)) continue;
+          node.nodeValue = LANG_ORIG_TEXT.get(node);
+          LANG_ORIG_TEXT.delete(node);
+        }
+        root.querySelectorAll('[placeholder],[aria-label],[title]').forEach((el) => {
+          const m = LANG_ORIG_ATTR.get(el);
+          if (!m) return;
+          Object.keys(m).forEach((attr) => el.setAttribute(attr, m[attr]));
+          LANG_ORIG_ATTR.delete(el);
+        });
+      }
+
+      function localizePageText() {
+        if (currentLang === 'en') applyLangPairs(document.body, true);
+        else restoreLangPairs(document.body);
+      }
+
+      let langObserver = null;
+      let langPassTimer = null;
+
+      function startLangObserver() {
+        if (langObserver || typeof MutationObserver === 'undefined') return;
+        const options = { childList: true, subtree: true, characterData: true };
+        langObserver = new MutationObserver(() => {
+          if (currentLang !== 'en') return;
+          clearTimeout(langPassTimer);
+          langPassTimer = setTimeout(() => {
+            if (!langObserver) return;
+            langObserver.disconnect();
+            applyLangPairs(document.body, true);
+            langObserver.observe(document.body, options);
+          }, 60);
+        });
+        langObserver.observe(document.body, options);
+      }
 
       function renderAll() {
         applyLocalizedChrome();
@@ -4508,6 +4770,7 @@
       fetchStateFromFirebase();
       fetchDeliveredFlags();
       fetchReviews();
+      startLangObserver();
 
       const urlReviewCode = reviewCodeFromUrl();
       if (urlReviewCode) {
