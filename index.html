@@ -1293,6 +1293,7 @@
           myOrdersTitle: 'طلباتي',
           noOrdersYet: 'لسه مفيش طلبات مسجلة من الجهاز ده',
           orderStatusRegistered: 'تم التسجيل ✓',
+          orderStatusDelivered: 'تم التسليم ✓',
           logoutBtn: 'تسجيل الخروج',
           accountLoginFailed: 'تعذر تسجيل الدخول بجوجل دلوقتي. جرب تاني كمان شوية.',
           addonLabels: {
@@ -1570,6 +1571,7 @@
           myOrdersTitle: 'My Orders',
           noOrdersYet: 'No orders saved from this device yet',
           orderStatusRegistered: 'Registered ✓',
+          orderStatusDelivered: 'Delivered ✓',
           logoutBtn: 'Sign out',
           accountLoginFailed: 'Google sign-in is not available right now. Please try again shortly.',
           addonLabels: {
@@ -2868,7 +2870,8 @@
 
       function normalizeOrderCode(raw) {
         const cleaned = String(raw || '').toUpperCase().replace(/\s+/g, '').replace(/^SS-?/, 'SS-');
-        return /^SS-\d{4}$/.test(cleaned) ? cleaned : '';
+        // real codes are SS- plus 6 chars from makeOrderCode(); the old 4-digit rule rejected every one of them
+        return /^SS-[A-Z0-9]{4,8}$/.test(cleaned) ? cleaned : '';
       }
 
       function normalizeReview(key, raw) {
@@ -3804,7 +3807,10 @@
           if (myOrders.length === 0) {
             listEl.innerHTML = `<div class="text-xs text-[#526071] bg-white rounded-xl p-4 border border-slate-200 text-center">${escapeHtml(t.noOrdersYet)}</div>`;
           } else {
-            listEl.innerHTML = myOrders.map((ord) => `
+            listEl.innerHTML = myOrders.map((ord) => {
+              const ordCode = normalizeOrderCode(ord.code);
+              const ordDelivered = isDeliveredCode(ordCode);
+              return `
               <div class="rounded-xl bg-white px-3.5 py-3 border border-slate-200 text-xs flex items-center justify-between gap-2 flex-wrap">
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-[#2563eb] font-cinzel font-bold text-[11px] tracking-wide">${escapeHtml(ord.code)}</span>
@@ -3812,11 +3818,12 @@
                 </div>
                 <div class="flex items-center gap-2">
                   <span class="font-bold text-[#182230]">${escapeHtml(formatPriceAmount(ord.total, 0))} ${escapeHtml(t.currency)}</span>
-                  <span class="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold">${escapeHtml(t.orderStatusRegistered)}</span>
+                  <span class="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold">${escapeHtml(ordDelivered ? t.orderStatusDelivered : t.orderStatusRegistered)}</span>
                 </div>
                 ${isDeliveredCode(normalizeOrderCode(ord.code)) && !hasReviewedCode(normalizeOrderCode(ord.code)) ? `<button type="button" data-write-review="${escapeHtml(normalizeOrderCode(ord.code))}" class="write-review-from-order-btn cursor-pointer px-2.5 py-1 rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-bold">${escapeHtml(t.reviewsWriteForOrder)}</button>` : ''}
               </div>
-            `).join('');
+            `;
+            }).join('');
             listEl.querySelectorAll('.write-review-from-order-btn').forEach((btn) => {
               btn.addEventListener('click', () => openReviewModal(btn.getAttribute('data-write-review') || ''));
             });
