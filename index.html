@@ -293,6 +293,10 @@
           <span class="text-2xl">📱</span>
           <span class="text-xs sm:text-sm font-extrabold text-[#182230]" id="svc-apps-label">عمل برنامج</span>
         </button>
+        <button type="button" id="svc-logo-btn" class="service-nav-card cursor-pointer rounded-2xl bg-[#f6f7f9] hover:bg-blue-50 border border-slate-200 hover:border-blue-300 p-4 flex flex-col items-center gap-2 transition-colors">
+          <span class="text-2xl">🎨</span>
+          <span class="text-xs sm:text-sm font-extrabold text-[#182230]" id="svc-logo-label">تصميم لوجو</span>
+        </button>
       </div>
 
       <div id="hero-price-strip" class="flex flex-wrap items-center gap-2.5 text-xs text-[#182230]"></div>
@@ -1990,6 +1994,7 @@
         document.getElementById('svc-builder-label').textContent = t.navBuilder;
         document.getElementById('svc-projects-label').textContent = t.navProjects;
         document.getElementById('svc-apps-label').textContent = t.navApps;
+        document.getElementById('svc-logo-label').textContent = t.optLogo;
         document.getElementById('delivery-line-text').textContent = t.deliveryLine;
         document.getElementById('bn-home-label').textContent = t.navHome;
         document.getElementById('bn-sections-label').textContent = t.navSections;
@@ -3740,6 +3745,14 @@
               renderCart();
             }
           });
+        });
+      }
+
+      const svcLogoBtn = document.getElementById('svc-logo-btn');
+      if (svcLogoBtn) {
+        svcLogoBtn.addEventListener('click', () => {
+          addToCart('logo');
+          showScreen('cart');
         });
       }
 
