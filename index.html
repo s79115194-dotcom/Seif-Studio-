@@ -2635,6 +2635,21 @@
         box.append(msg, retry);
       }
 
+      function makeOrderCode() {
+        // 6 random chars from an unambiguous alphabet: ~1e9 combinations, no two orders can share a code
+        // by accident the way "last 4 digits of the clock" did (that repeated every 10 seconds).
+        const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        const buf = new Uint8Array(6);
+        if (window.crypto && window.crypto.getRandomValues) {
+          window.crypto.getRandomValues(buf);
+        } else {
+          for (let i = 0; i < 6; i++) buf[i] = Math.floor(Math.random() * 256);
+        }
+        let out = '';
+        for (let i = 0; i < 6; i++) out += alphabet[buf[i] % alphabet.length];
+        return 'SS-' + out;
+      }
+
       orderForm.addEventListener('submit', async (e) => {
         e.preventDefault();
 
@@ -2650,7 +2665,7 @@
           return;
         }
 
-        const orderCode = 'SS-' + Date.now().toString().slice(-4);
+        const orderCode = makeOrderCode();
         const safeTotal = SecurityModule.safeNonNegativeInt(draftOrder.totalPrice, state.basePrice);
         const newOrder = {
           id: orderCode,
