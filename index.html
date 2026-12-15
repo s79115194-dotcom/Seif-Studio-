@@ -295,28 +295,7 @@
         </button>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2.5 text-xs text-[#182230]">
-        <span class="px-3.5 py-1.5 rounded-xl bg-[#f1f4f8] border border-slate-200 font-bold inline-flex items-center gap-1.5">
-          <span><span id="hero-base-label">الباقة الأساسية</span>: <span id="hero-base-price" class="text-[#2563eb]">150</span> <span id="currency-hero-1">جنيه</span></span>
-          <button type="button" data-offer-kind="base" class="limited-offer-btn cursor-pointer px-2 py-0.5 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold transition-colors">عرض لفترة محدودة</button>
-        </span>
-        <span class="px-3.5 py-1.5 rounded-xl bg-[#f1f4f8] border border-slate-200 font-bold inline-flex items-center gap-1.5">
-          <span><span id="hero-vip-label">باقة VIP</span>: <span id="hero-vip-price" class="text-[#2563eb]">200</span> <span id="currency-hero-2">جنيه</span></span>
-          <button type="button" data-offer-kind="vip" class="limited-offer-btn cursor-pointer px-2 py-0.5 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold transition-colors">عرض لفترة محدودة</button>
-        </span>
-        <span class="px-3.5 py-1.5 rounded-xl bg-[#f1f4f8] border border-slate-200 font-bold inline-flex items-center gap-1.5">
-          <span><span id="hero-project-label">ويب سايت المشاريع</span>: <span id="hero-project-price" class="text-[#2563eb]">1000</span> <span id="currency-hero-3">جنيه</span></span>
-          <button type="button" data-offer-kind="project" class="limited-offer-btn cursor-pointer px-2 py-0.5 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold transition-colors">عرض لفترة محدودة</button>
-        </span>
-        <span class="px-3.5 py-1.5 rounded-xl bg-[#f1f4f8] border border-slate-200 font-bold inline-flex items-center gap-1.5">
-          <span><span id="hero-app-label">عمل برنامج</span>: <span id="hero-app-price" class="text-[#2563eb]">1500</span> <span id="currency-hero-4">جنيه</span></span>
-          <button type="button" data-offer-kind="app" class="limited-offer-btn cursor-pointer px-2 py-0.5 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold transition-colors">عرض لفترة محدودة</button>
-        </span>
-        <span class="px-3.5 py-1.5 rounded-xl bg-[#f1f4f8] border border-slate-200 font-bold inline-flex items-center gap-1.5">
-          <span><span id="hero-logo-label">تصميم لوجو</span>: <span id="hero-logo-price" class="text-[#2563eb]">50</span> <span id="currency-hero-5">جنيه</span></span>
-          <button type="button" data-offer-kind="logo" class="limited-offer-btn cursor-pointer px-2 py-0.5 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold transition-colors">عرض لفترة محدودة</button>
-        </span>
-      </div>
+      <div id="hero-price-strip" class="flex flex-wrap items-center gap-2.5 text-xs text-[#182230]"></div>
 
       <div class="flex items-center gap-2 text-xs font-bold text-[#526071] bg-[#f1f4f8] border border-slate-200 rounded-xl px-3.5 py-2.5">
         <span>🚚</span>
@@ -1774,6 +1753,13 @@
             { id: 'song', name: t.addonLabels.song.name, desc: t.addonLabels.song.desc, price: 50 },
             { id: 'rsvp', name: t.addonLabels.rsvp.name, desc: t.addonLabels.rsvp.desc, price: 50 }
           ],
+          services: [
+            { id: 'base', title: t.defaultBaseName, price: 150 },
+            { id: 'vip', title: t.defaultVipName, price: 200 },
+            { id: 'project', title: t.defaultProjectTitle, price: 1000 },
+            { id: 'app', title: t.defaultAppTitle, price: 1500 },
+            { id: 'logo', title: t.defaultLogoTitle, price: 50 }
+          ],
           showcaseItems: [],
           orders: []
         };
@@ -1800,17 +1786,17 @@
         if (!parsed || typeof parsed !== 'object') return base;
 
         const rawAddons = Array.isArray(parsed.addons) ? parsed.addons : [];
-        const mergedAddons = CONFIG.ALLOWED_ADDON_IDS.map((id, idx) => {
-          const matchedSourceId = id === 'greetings' ? (rawAddons.some((a) => a && a.id === 'greetings') ? 'greetings' : 'photos') : id;
-          const found = rawAddons.find((a) => a && a.id === matchedSourceId);
-          const fallback = base.addons[idx];
-          return {
-            id,
-            name: fallback.name,
-            desc: fallback.desc,
-            price: SecurityModule.safeNonNegativeInt(found && found.price, fallback.price)
-          };
-        });
+        const mergedAddons = rawAddons.length
+          ? rawAddons.slice(0, 12).map((a, idx) => {
+              const fallback = base.addons[idx] || { id: 'addon-' + idx, name: 'إضافة', desc: '', price: 50 };
+              return {
+                id: SecurityModule.cleanText(a && a.id, 40) || ('addon-' + idx),
+                name: SecurityModule.cleanText(a && a.name, 60) || fallback.name,
+                desc: SecurityModule.cleanText(a && a.desc, 140) || fallback.desc,
+                price: SecurityModule.safeNonNegativeInt(a && a.price, fallback.price)
+              };
+            })
+          : base.addons.map((a) => ({ id: a.id, name: a.name, desc: a.desc, price: a.price }));
 
         const mergedShowcase = Array.isArray(parsed.showcaseItems)
           ? parsed.showcaseItems.filter((item) => item && String(item.id || '').startsWith('custom-')).map((item) => {
@@ -1835,6 +1821,31 @@
               ? Object.values(parsed.orders).reverse()
               : []);
 
+        const legacyTitle = {
+          base: pickCustomOrLocalized(parsed.basePackageName, UI_COPY.ar.defaultBaseName, UI_COPY.en.defaultBaseName, base.basePackageName, 80),
+          vip: pickCustomOrLocalized(parsed.vipPackageName, UI_COPY.ar.defaultVipName, UI_COPY.en.defaultVipName, base.vipPackageName, 80),
+          project: pickCustomOrLocalized(parsed.projectWebsiteTitle, UI_COPY.ar.defaultProjectTitle, UI_COPY.en.defaultProjectTitle, base.projectWebsiteTitle, 80),
+          app: pickCustomOrLocalized(parsed.appServiceTitle, UI_COPY.ar.defaultAppTitle, UI_COPY.en.defaultAppTitle, base.appServiceTitle, 80),
+          logo: pickCustomOrLocalized(parsed.logoDesignTitle, UI_COPY.ar.defaultLogoTitle, UI_COPY.en.defaultLogoTitle, base.logoDesignTitle, 80)
+        };
+        const legacyPrice = {
+          base: offerPriceOrCustom(parsed.basePrice, 500, base.basePrice),
+          vip: offerPriceOrCustom(parsed.vipPrice, 800, base.vipPrice),
+          project: offerPriceOrCustom(parsed.projectWebsitePrice, 2000, base.projectWebsitePrice),
+          app: offerPriceOrCustom(parsed.appServicePrice, 3500, base.appServicePrice),
+          logo: SecurityModule.safeNonNegativeInt(parsed.logoDesignPrice, base.logoDesignPrice)
+        };
+        const rawServices = Array.isArray(parsed.services) && parsed.services.length
+          ? parsed.services
+          : ['base', 'vip', 'project', 'app', 'logo'].map((id) => ({ id, title: legacyTitle[id], price: legacyPrice[id] }));
+        const mergedServices = rawServices.slice(0, 12).map((item, idx) => ({
+          id: SecurityModule.cleanText(item && item.id, 40) || ('service-' + idx),
+          title: SecurityModule.cleanText(item && item.title, 80) || ('خدمة ' + (idx + 1)),
+          price: SecurityModule.safeNonNegativeInt(item && item.price, 0)
+        }));
+        const svcById = {};
+        mergedServices.forEach((item) => { svcById[item.id] = item; });
+
         return {
           ...base,
           ...parsed,
@@ -1845,18 +1856,19 @@
           heroSubtitle: pickCustomOrLocalized(parsed.heroSubtitle, UI_COPY.ar.defaultHeroSubtitle, UI_COPY.en.defaultHeroSubtitle, base.heroSubtitle, 500),
           revisionRule: pickCustomOrLocalized(parsed.revisionRule, UI_COPY.ar.defaultRevision, UI_COPY.en.defaultRevision, base.revisionRule, 180),
           whatsappNumber: SecurityModule.cleanText(parsed.whatsappNumber, 25) || base.whatsappNumber,
-          basePackageName: pickCustomOrLocalized(parsed.basePackageName, UI_COPY.ar.defaultBaseName, UI_COPY.en.defaultBaseName, base.basePackageName, 80),
-          vipPackageName: pickCustomOrLocalized(parsed.vipPackageName, UI_COPY.ar.defaultVipName, UI_COPY.en.defaultVipName, base.vipPackageName, 80),
+          basePackageName: svcById.base ? svcById.base.title : legacyTitle.base,
+          vipPackageName: svcById.vip ? svcById.vip.title : legacyTitle.vip,
           projectWebsiteTitle: pickCustomOrLocalized(parsed.projectWebsiteTitle, UI_COPY.ar.defaultProjectTitle, UI_COPY.en.defaultProjectTitle, base.projectWebsiteTitle, 120),
           appServiceTitle: pickCustomOrLocalized(parsed.appServiceTitle, UI_COPY.ar.defaultAppTitle, UI_COPY.en.defaultAppTitle, base.appServiceTitle, 120),
-          basePrice: offerPriceOrCustom(parsed.basePrice, 500, base.basePrice),
-          vipPrice: offerPriceOrCustom(parsed.vipPrice, 800, base.vipPrice),
-          projectWebsitePrice: offerPriceOrCustom(parsed.projectWebsitePrice, 2000, base.projectWebsitePrice),
-          appServicePrice: offerPriceOrCustom(parsed.appServicePrice, 3500, base.appServicePrice),
+          basePrice: svcById.base ? svcById.base.price : legacyPrice.base,
+          vipPrice: svcById.vip ? svcById.vip.price : legacyPrice.vip,
+          projectWebsitePrice: svcById.project ? svcById.project.price : legacyPrice.project,
+          appServicePrice: svcById.app ? svcById.app.price : legacyPrice.app,
           logoDesignTitle: pickCustomOrLocalized(parsed.logoDesignTitle, UI_COPY.ar.defaultLogoTitle, UI_COPY.en.defaultLogoTitle, base.logoDesignTitle, 120),
-          logoDesignPrice: SecurityModule.safeNonNegativeInt(parsed.logoDesignPrice, base.logoDesignPrice),
+          logoDesignPrice: svcById.logo ? svcById.logo.price : legacyPrice.logo,
           showAddonsToClient: typeof parsed.showAddonsToClient === 'boolean' ? parsed.showAddonsToClient : true,
           showLimitedOfferToClient: typeof parsed.showLimitedOfferToClient === 'boolean' ? parsed.showLimitedOfferToClient : true,
+          services: mergedServices,
           addons: mergedAddons,
           showcaseItems: mergedShowcase,
           orders: mergedOrders
@@ -1904,7 +1916,7 @@
           if (remoteData && typeof remoteData === 'object') {
             state = normalizeState(remoteData);
             selectedAddonIds = state.showAddonsToClient
-              ? selectedAddonIds.filter((id) => CONFIG.ALLOWED_ADDON_IDS.includes(id))
+              ? selectedAddonIds.filter((id) => (state.addons || []).some((a) => a && a.id === id))
               : [];
             saveLocalState();
             renderAll();
@@ -2210,6 +2222,36 @@
         localizePageText();
       }
 
+      function renderServiceStrip() {
+        const strip = document.getElementById('hero-price-strip');
+        if (!strip) return;
+        const services = Array.isArray(state.services) ? state.services : [];
+        strip.innerHTML = services.map((item) => {
+          const offerBtn = ['base', 'vip', 'project', 'app', 'logo'].indexOf(item.id) > -1
+            ? `<button type="button" data-offer-kind="${escapeHtml(item.id)}" class="limited-offer-btn cursor-pointer px-2 py-0.5 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold transition-colors">${escapeHtml(t.limitedOfferBtn)}</button>`
+            : '';
+          return `<span class="px-3.5 py-1.5 rounded-xl bg-[#f1f4f8] border border-slate-200 font-bold inline-flex items-center gap-1.5">
+            <span>${escapeHtml(item.title)}: <span class="text-[#2563eb]">${formatPriceAmount(item.price, 0)}</span> ${escapeHtml(t.currency)}</span>${offerBtn}</span>`;
+        }).join('');
+        strip.querySelectorAll('.limited-offer-btn').forEach((btn) => {
+          btn.addEventListener('click', () => openOfferModal(btn.getAttribute('data-offer-kind') || ''));
+        });
+        applyLimitedOfferVisibility();
+      }
+
+      function renderServiceOptions() {
+        const sel = document.getElementById('order-service-type');
+        if (!sel) return;
+        const current = sel.value;
+        const inv = [t.optWedding, t.optEngagement, t.optKatb, t.optBirthday, t.optBaby, t.optOther];
+        const services = Array.isArray(state.services) ? state.services : [];
+        const titles = services.map((item) => item.title).filter((title) => inv.indexOf(title) === -1);
+        const all = inv.concat(titles);
+        sel.innerHTML = all.map((val) =>
+          `<option value="${escapeHtml(val)}">${escapeHtml(val)}</option>`).join('');
+        if (all.indexOf(current) > -1) sel.value = current;
+      }
+
       function renderStaticTexts() {
         document.getElementById('brand-name-display').textContent = state.brandName;
         document.getElementById('brand-tagline-display').textContent = state.brandTagline;
@@ -2218,10 +2260,8 @@
         document.getElementById('hero-subtitle-text').textContent = state.heroSubtitle;
         document.getElementById('revision-rule-text').textContent = state.revisionRule;
 
-        document.getElementById('hero-base-price').textContent = formatPriceAmount(state.basePrice, 150);
-        document.getElementById('hero-vip-price').textContent = formatPriceAmount(state.vipPrice, 200);
-        document.getElementById('hero-project-price').textContent = formatPriceAmount(state.projectWebsitePrice, 1000);
-        document.getElementById('hero-app-price').textContent = formatPriceAmount(state.appServicePrice, 1500);
+        renderServiceStrip();
+        renderServiceOptions();
         document.getElementById('off-base-name').textContent = state.basePackageName;
         document.getElementById('off-vip-name').textContent = state.vipPackageName;
         document.getElementById('off-project-name').textContent = state.projectWebsiteTitle;
@@ -2230,7 +2270,6 @@
         document.getElementById('off-vip-price').textContent = formatPriceAmount(state.vipPrice, 200);
         document.getElementById('off-project-price').textContent = formatPriceAmount(state.projectWebsitePrice, 1000);
         document.getElementById('off-app-price').textContent = formatPriceAmount(state.appServicePrice, 1500);
-        document.getElementById('hero-logo-price').textContent = formatPriceAmount(state.logoDesignPrice, 50);
         document.getElementById('off-logo-name').textContent = state.logoDesignTitle;
         document.getElementById('off-logo-price').textContent = formatPriceAmount(state.logoDesignPrice, 50);
 
@@ -2537,6 +2576,17 @@
 
       function applyServiceSelectionToDraft(val) {
         draftOrder.serviceType = val;
+        const invOpts = [t.optWedding, t.optEngagement, t.optKatb, t.optBirthday, t.optBaby, t.optOther];
+        const svcMatch = invOpts.indexOf(val) === -1
+          ? (Array.isArray(state.services) ? state.services : []).find((item) => item.title === val)
+          : null;
+        if (svcMatch) {
+          draftOrder.packageLabel = svcMatch.title;
+          draftOrder.addonsLabel = t.noAddons;
+          draftOrder.totalPrice = SecurityModule.safeNonNegativeInt(svcMatch.price, 0);
+          refreshModalOrderSummary();
+          return;
+        }
         if (val === t.optApp) {
           draftOrder.packageLabel = state.appServiceTitle;
           draftOrder.addonsLabel = t.noAddons;
