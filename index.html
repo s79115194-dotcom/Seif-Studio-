@@ -2090,24 +2090,20 @@
         document.getElementById('order-client-phone').placeholder = t.phClientPhone;
         document.getElementById('label-service-type').textContent = t.labelServiceType;
 
-        document.getElementById('opt-wedding').textContent = t.optWedding;
-        document.getElementById('opt-wedding').value = t.optWedding;
-        document.getElementById('opt-engagement').textContent = t.optEngagement;
-        document.getElementById('opt-engagement').value = t.optEngagement;
-        document.getElementById('opt-katb').textContent = t.optKatb;
-        document.getElementById('opt-katb').value = t.optKatb;
-        document.getElementById('opt-birthday').textContent = t.optBirthday;
-        document.getElementById('opt-birthday').value = t.optBirthday;
-        document.getElementById('opt-baby').textContent = t.optBaby;
-        document.getElementById('opt-baby').value = t.optBaby;
-        document.getElementById('opt-other').textContent = t.optOther;
-        document.getElementById('opt-other').value = t.optOther;
-        document.getElementById('opt-projects').textContent = t.optProjects;
-        document.getElementById('opt-projects').value = t.optProjects;
-        document.getElementById('opt-app').textContent = t.optApp;
-        document.getElementById('opt-app').value = t.optApp;
-        document.getElementById('opt-logo').textContent = t.optLogo;
-        document.getElementById('opt-logo').value = t.optLogo;
+        // الخدمات بقت بتتبني من الداتابيز (renderServiceOptions)، فخيارات الفورم القديمة
+        // بتتشال من الصفحة بعد أول رسم — بنعدّلها بس لو لسه موجودة.
+        [
+          ['opt-wedding', t.optWedding], ['opt-engagement', t.optEngagement],
+          ['opt-katb', t.optKatb], ['opt-birthday', t.optBirthday],
+          ['opt-baby', t.optBaby], ['opt-other', t.optOther],
+          ['opt-projects', t.optProjects], ['opt-app', t.optApp],
+          ['opt-logo', t.optLogo]
+        ].forEach(([id, label]) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.textContent = label;
+          el.value = label;
+        });
 
         document.getElementById('label-event-date').textContent = t.labelEventDate;
         document.getElementById('order-event-date').placeholder = t.phEventDate;
@@ -2824,13 +2820,10 @@
         if (!offerModal.classList.contains('hidden')) {
           document.getElementById('offer-modal-badge').textContent = t.limitedOfferBtn;
           document.getElementById('offer-modal-title').textContent = t.offerModalTitle;
-          document.getElementById('offer-modal-close').textContent = t.offerModalClose;
+          const omc = document.getElementById('offer-modal-close');
+          if (omc) omc.textContent = t.offerModalClose;
         }
 
-        if (!adminPanel.classList.contains('hidden') && isUserAuthorizedAdmin()) {
-          fillAdminInputs();
-          renderAdminOrders();
-        }
       });
 
       // ===== آراء العملاء (Customer reviews) — 14 ديسمبر 2026 =====
