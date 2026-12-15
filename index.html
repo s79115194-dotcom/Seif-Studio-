@@ -961,253 +961,6 @@
     </div>
   </div>
 
-  <div id="admin-auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="w-full max-w-sm bg-white rounded-3xl border border-slate-200 shadow-2xl p-6 text-center space-y-4">
-      <div>
-        <h3 id="admin-auth-title" class="text-lg font-extrabold text-[#182230]">دخول الأدمن</h3>
-        <p id="admin-auth-subtitle" class="text-xs text-[#526071] mt-1">سجّل الدخول بحساب جوجل لفتح لوحة التحكم</p>
-      </div>
-
-      <form id="admin-auth-form" class="space-y-3">
-        <input
-          type="password"
-          id="admin-passcode-input"
-          placeholder="الرقم السري"
-          dir="ltr"
-          autocomplete="off"
-          class="hidden w-full text-center tracking-[0.2em] rounded-xl bg-[#f6f7f9] border border-slate-200 px-4 py-2.5 text-sm text-[#182230] focus:outline-none focus:border-[#2563eb]"
-        />
-        <p id="admin-auth-error" class="hidden text-xs font-bold text-rose-600">الرقم السري غلط، جرب تاني.</p>
-
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          <button
-            type="submit"
-            id="admin-login-submit"
-            class="cursor-pointer py-2.5 px-4 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-extrabold transition-colors"
-          >
-            دخول
-          </button>
-          <button
-            type="button"
-            id="admin-auth-cancel"
-            class="cursor-pointer py-2.5 px-4 rounded-xl bg-[#f1f4f8] hover:bg-slate-200 text-[#182230] border border-slate-200 text-xs font-bold transition-colors"
-          >
-            إلغاء
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div id="admin-panel" class="modal-backdrop admin-fullscreen hidden" role="dialog" aria-modal="true">
-    <div class="w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-white rounded-3xl border border-slate-200 shadow-2xl p-5 sm:p-7 space-y-6 my-auto text-right">
-      <div class="rounded-2xl bg-gradient-to-l from-[#2563eb] to-[#1d4ed8] px-4 py-3.5 sticky top-0 z-10 shadow-lg space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="text-base sm:text-xl font-extrabold text-white">لوحة تحكم Seif Studio</h3>
-          <div class="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              id="adm-open-questions-btn"
-              class="cursor-pointer px-3 py-1.5 rounded-full bg-white text-[#1d4ed8] hover:bg-blue-50 border border-white/40 text-xs font-extrabold transition-colors shrink-0"
-            >
-              أسئلة محتاجة رد
-            </button>
-            <button
-              type="button"
-              id="adm-clear-orders-btn"
-              class="cursor-pointer px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/40 text-xs font-bold transition-colors shrink-0"
-            >
-              مسح كل الطلبات
-            </button>
-          </div>
-        </div>
-        <div class="flex items-end justify-between gap-2">
-          <p class="text-[11px] text-blue-100 leading-relaxed">تعديل النصوص والأسعار ورقم الواتساب وإدارة الطلبات (مربوطة بـ Firebase)</p>
-          <button
-            type="button"
-            id="close-admin-panel-btn"
-            class="cursor-pointer px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/40 text-xs font-bold transition-colors shrink-0"
-          >
-            إغلاق ✕
-          </button>
-        </div>
-      </div>
-
-      <div class="space-y-3">
-        <h4 class="text-sm font-extrabold text-[#2563eb]">1. نصوص الموقع ورقم الواتساب</h4>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-[#182230] mb-1">اسم البراند</label>
-            <input type="text" id="adm-brand-name" class="w-full rounded-xl bg-[#f6f7f9] border border-slate-200 px-3 py-2 text-xs text-[#182230] focus:outline-none focus:border-[#2563eb]" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-[#182230] mb-1">رقم الواتساب المستقبل للطلبات</label>
-            <input type="text" id="adm-whatsapp-number" dir="ltr" placeholder="2010xxxxxxxx" class="w-full rounded-xl bg-[#f6f7f9] border border-slate-200 px-3 py-2 text-xs text-[#182230] text-right focus:outline-none focus:border-[#2563eb]" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-[#182230] mb-1">العنوان الرئيسي</label>
-          <input type="text" id="adm-hero-title" class="w-full rounded-xl bg-[#f6f7f9] border border-slate-200 px-3 py-2 text-xs text-[#182230] focus:outline-none focus:border-[#2563eb]" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-[#182230] mb-1">الوصف الرئيسي</label>
-          <textarea id="adm-hero-subtitle" rows="2" class="w-full rounded-xl bg-[#f6f7f9] border border-slate-200 px-3 py-2 text-xs text-[#182230] resize-none focus:outline-none focus:border-[#2563eb]"></textarea>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-[#182230] mb-1">نص سياسة التعديلات</label>
-          <input type="text" id="adm-revision-rule" class="w-full rounded-xl bg-[#f6f7f9] border border-slate-200 px-3 py-2 text-xs text-[#182230] focus:outline-none focus:border-[#2563eb]" />
-        </div>
-      </div>
-
-      <div class="space-y-3 border-t border-slate-200 pt-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h4 class="text-sm font-extrabold text-[#2563eb]">2. أسعار الباقات والإضافات والمواقع والبرامج</h4>
-          <div class="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              id="adm-toggle-addons-btn"
-              class="cursor-pointer px-3.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#2563eb] border border-blue-200 text-xs font-extrabold transition-colors"
-            >
-              الإضافات ظاهرة للعميل (اضغط لإخفائها)
-            </button>
-            <button
-              type="button"
-              id="adm-toggle-offers-btn"
-              class="cursor-pointer px-3.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#2563eb] border border-blue-200 text-xs font-extrabold transition-colors"
-            >
-              عرض لفترة محدودة ظاهر للعميل (اضغط لإخفائه)
-            </button>
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-[#182230] mb-1">اسم الباقة الأساسية</label>
-            <input type="text" id="adm-base-name" class="w-full rounded-xl bg-[#f6f7f9] border border-slate-200 px-3 py-2 text-xs text-[#182230] focus:outline-none focus:border-[#2563eb]" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-[#182230] mb-1">سعر الباقة الأساسية (جنيه)</label>
-            <input type="number" id="adm-base-price" min="0" dir="ltr" class="w-full rounded-xl bg-[#f6f7f9] border border-slate-200 px-3 py-2 text-xs text-[#182230] focus:outline-none focus:border-[#2563eb]" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-[#182230] mb-1">عداد الوقت</label>
-            <input type="number" id="adm-addon-countdown" min="0" dir="ltr" class="w-full rounded-xl bg-[#f6f7f9] border border-slate-200 px-3 py-2 text-xs text-[#182230] focus:outline-none focus:border-[#2563eb]" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-[#182230] mb-1">رسائل التهاني</label>
-            <input type="number" id="adm-addon-greetings" min="0" dir="ltr" class="w-full rounded-xl bg-[#f6f7f9] border border-slate-200 px-3 py-2 text-xs text-[#182230] focus:outline-none focus:border-[#2563eb]" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-[#182230] mb-1">الأغنية</label>
-            <input type="number" id="adm-addon-song" min="0" dir="ltr" class="w-full rounded-xl bg-[#f6f7f9] border border-slate-200 px-3 py-2 text-xs text-[#182230] focus:outline-none focus:border-[#2563eb]" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-[#182230] mb-1">سعر باقة VIP (جنيه)</label>
-            <input type="number" id="adm-vip-price" min="0" dir="ltr" class="w-full rounded-xl bg-[#f6f7f9] border border-slate-200 px-3 py-2 text-xs text-[#182230] focus:outline-none focus:border-[#2563eb]" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-[#182230] mb-1">سعر ويب سايت المشاريع (جنيه)</label>
-            <input type="number" id="adm-project-price" min="0" dir="ltr" class="w-full rounded-xl bg-[#f6f7f9] border border-slate-200 px-3 py-2 text-xs text-[#182230] focus:outline-none focus:border-[#2563eb]" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-[#182230] mb-1">سعر عمل برنامج (جنيه)</label>
-            <input type="number" id="adm-app-price" min="0" dir="ltr" class="w-full rounded-xl bg-[#f6f7f9] border border-slate-200 px-3 py-2 text-xs text-[#182230] focus:outline-none focus:border-[#2563eb]" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-[#182230] mb-1">سعر تصميم اللوجو (جنيه)</label>
-            <input type="number" id="adm-logo-price" min="0" dir="ltr" class="w-full rounded-xl bg-[#f6f7f9] border border-slate-200 px-3 py-2 text-xs text-[#182230] focus:outline-none focus:border-[#2563eb]" />
-          </div>
-        </div>
-      </div>
-
-      <div class="space-y-3 border-t border-slate-200 pt-4">
-        <h4 class="text-sm font-extrabold text-[#2563eb]">3. إضافة وإدارة نماذج الدعوات</h4>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <select id="adm-new-item-category" class="rounded-xl bg-[#f6f7f9] border border-slate-200 px-3 py-2 text-xs text-[#182230] focus:outline-none focus:border-[#2563eb]">
-            <option value="wedding">فرح</option>
-            <option value="engagement">خطوبة</option>
-            <option value="katb-kitab">كتب كتاب</option>
-            <option value="birthday">عيد ميلاد</option>
-            <option value="baby-shower">سبوع طفل</option>
-            <option value="other-events">مناسبات تانية</option>
-          </select>
-          <input type="text" id="adm-new-item-title" placeholder="اسم النموذج (مثال: كلاسيك هادي)" class="rounded-xl bg-[#f6f7f9] border border-slate-200 px-3 py-2 text-xs text-[#182230] focus:outline-none focus:border-[#2563eb]" />
-          <input type="text" id="adm-new-item-couple" placeholder="الأسماء (مثال: عمر &amp; ندى أو بيبي زين)" class="rounded-xl bg-[#f6f7f9] border border-slate-200 px-3 py-2 text-xs text-[#182230] focus:outline-none focus:border-[#2563eb]" />
-        </div>
-        <button
-          type="button"
-          id="adm-add-showcase-btn"
-          class="cursor-pointer px-4 py-2 rounded-xl bg-[#f1f4f8] hover:bg-slate-200 text-[#182230] border border-slate-200 text-xs font-extrabold transition-colors"
-        >
-          + إضافة النموذج
-        </button>
-        <div id="adm-showcase-list" class="space-y-2 pt-1"></div>
-      </div>
-
-      <div class="space-y-3 border-t border-slate-200 pt-4">
-        <div class="flex items-center justify-between">
-          <h4 id="adm-orders-heading" class="text-sm font-extrabold text-[#2563eb]">4. إدارة الطلبات المسجلة (للأدمن فقط)</h4>
-        </div>
-        <div id="adm-orders-list" class="space-y-2"></div>
-      </div>
-
-      <div class="space-y-3 border-t border-slate-200 pt-4">
-        <h4 id="adm-reviews-heading" class="text-sm font-extrabold text-[#2563eb]">5. آراء العملاء</h4>
-        <p class="text-[11px] text-[#526071] leading-relaxed">أي رأي هنا ظاهر لكل زوار الموقع. لو فيه رأي مش مناسب دوس حذف.</p>
-        <div id="adm-reviews-list" class="space-y-2"></div>
-        <div id="adm-delivered-codes-wrap" class="hidden space-y-1.5 pt-1">
-          <div id="adm-delivered-codes-label" class="text-[11px] font-bold text-[#526071]">أكواد متعلمة «تم التسليم»:</div>
-          <div id="adm-delivered-codes" class="flex flex-wrap gap-1.5"></div>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4">
-        <button
-          type="button"
-          id="adm-reset-defaults-btn"
-          class="cursor-pointer px-4 py-2.5 rounded-xl bg-[#f1f4f8] hover:bg-slate-200 text-[#182230] border border-slate-200 text-xs font-bold transition-colors"
-        >
-          رجوع للوضع الافتراضي
-        </button>
-
-        <button
-          type="button"
-          id="adm-save-btn"
-          class="cursor-pointer px-5 py-2.5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-extrabold transition-colors"
-        >
-          حفظ التعديلات
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <div id="admin-questions-screen" class="modal-backdrop admin-fullscreen hidden" role="dialog" aria-modal="true">
-    <div class="w-full max-w-3xl max-h-[92vh] overflow-y-auto bg-white rounded-3xl border border-slate-200 shadow-2xl p-5 sm:p-7 space-y-4 my-auto text-right">
-      <div class="rounded-2xl bg-gradient-to-l from-[#2563eb] to-[#1d4ed8] px-4 py-3.5 sticky top-0 z-10 shadow-lg space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="text-base sm:text-xl font-extrabold text-white">أسئلة محتاجة رد</h3>
-          <button
-            type="button"
-            id="adm-questions-continue-btn"
-            class="cursor-pointer px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/40 text-xs font-bold transition-colors shrink-0"
-          >
-            كمّل للوحة التحكم
-          </button>
-        </div>
-        <p class="text-[11px] text-blue-100 leading-relaxed">أسئلة العملاء اللي مساعد الموقع مردش عليها — اكتب الرد هنا ويوصلك على الإيميل</p>
-      </div>
-      <div id="adm-questions-list" class="space-y-2"></div>
-    </div>
-  </div>
-
   <div id="screen-offers" class="app-screen hidden max-w-6xl mx-auto w-full px-4 sm:px-6 pt-8 pb-8 space-y-5">
     <div class="space-y-1">
       <h2 class="text-2xl sm:text-3xl font-extrabold text-[#182230]" id="offers-heading">العروض</h2>
@@ -1967,12 +1720,7 @@
         }
       } catch (_) { fbAuth = null; }
 
-      async function getAdminToken() {
-        try {
-          if (!fbAuth || !fbAuth.currentUser) return '';
-          return await fbAuth.currentUser.getIdToken();
-        } catch (_) { return ''; }
-      }
+      async function getAdminToken() { return ''; }
 
       function loadSavedLang() {
         try {
@@ -2139,68 +1887,13 @@
         return copy;
       }
 
-      async function syncStateToFirebase() {
-        try {
-          if (!isUserAuthorizedAdmin()) return;
-          const token = await getAdminToken();
-          if (!token) return;
-          const endpoint = `${CONFIG.FIREBASE_DB_URL}/studioPublic.json?auth=${encodeURIComponent(token)}`;
-          await fetch(endpoint, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(publicPart(state))
-          });
-        } catch (_) {}
-      }
+      async function syncStateToFirebase() { /* admin removed */ }
 
-      async function fetchOrdersAsAdmin() {
-        try {
-          if (!isUserAuthorizedAdmin()) return;
-          const token = await getAdminToken();
-          if (!token) return;
-          const res = await fetch(`${CONFIG.FIREBASE_DB_URL}/orders.json?auth=${encodeURIComponent(token)}`, { cache: 'no-store' });
-          if (!res.ok) return;
-          const data = await res.json();
-          const list = data && typeof data === 'object'
-            ? Object.keys(data).map((k) => ({ ...data[k], _key: k }))
-            : [];
-          list.sort((a, b) => (Number(b.createdTs) || 0) - (Number(a.createdTs) || 0));
-          state.orders = list;
-          renderAdminOrders();
-        } catch (_) {}
-      }
+      async function fetchOrdersAsAdmin() { /* admin removed */ }
 
-      async function migrateOldDataIfNeeded(token) {
-        try {
-          const base = CONFIG.FIREBASE_DB_URL;
-          const pubRes = await fetch(`${base}/studioPublic.json?auth=${encodeURIComponent(token)}`, { cache: 'no-store' });
-          if (!pubRes.ok) return;
-          if ((await pubRes.json()) !== null) return;
-          const oldRes = await fetch(`${base}/studioState.json?auth=${encodeURIComponent(token)}`, { cache: 'no-store' });
-          if (!oldRes.ok) return;
-          const old = await oldRes.json();
-          if (!old || typeof old !== 'object') return;
-          const normalized = normalizeState(old);
-          await fetch(`${base}/studioPublic.json?auth=${encodeURIComponent(token)}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(publicPart(normalized))
-          });
-          for (const ord of normalized.orders) {
-            await fetch(`${base}/orders.json?auth=${encodeURIComponent(token)}`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ ...ord, createdTs: Number(ord.createdTs) || 0 })
-            });
-          }
-        } catch (_) {}
-      }
+      async function migrateOldDataIfNeeded(token) { /* admin removed */ }
 
-      function hasActiveFormEdit() {
-        const active = document.activeElement;
-        if (!active) return false;
-        return !!(active.closest('#admin-panel') || active.closest('#client-order-form'));
-      }
+      function hasActiveFormEdit() { /* admin removed */ }
 
       async function fetchStateFromFirebase() {
         try {
@@ -2209,10 +1902,7 @@
           if (!res.ok) return;
           const remoteData = await res.json();
           if (remoteData && typeof remoteData === 'object') {
-            const keepOrders = isUserAuthorizedAdmin() ? state.orders : [];
-            const adminPanelOpen = !adminPanel.classList.contains('hidden');
             state = normalizeState(remoteData);
-            state.orders = keepOrders;
             selectedAddonIds = state.showAddonsToClient
               ? selectedAddonIds.filter((id) => CONFIG.ALLOWED_ADDON_IDS.includes(id))
               : [];
@@ -2220,10 +1910,6 @@
             renderAll();
             if (!orderModal.classList.contains('hidden') && orderServiceSelect) {
               applyServiceSelectionToDraft(orderServiceSelect.value);
-            }
-            if (adminPanelOpen && isUserAuthorizedAdmin() && !hasActiveFormEdit()) {
-              fillAdminInputs();
-              renderAdminOrders();
             }
           }
         } catch (_) {}
@@ -2263,10 +1949,7 @@
         return div.innerHTML;
       }
 
-      function isUserAuthorizedAdmin() {
-        const u = fbAuth && fbAuth.currentUser;
-        return !!(u && u.emailVerified && u.email && u.email.toLowerCase() === CONFIG.ADMIN_EMAIL.toLowerCase());
-      }
+      function isUserAuthorizedAdmin() { return false; }
 
       function buildOrderWhatsAppMessage(ord) {
         const orderCode = ord.id || 'SS-0000';
@@ -2339,17 +2022,9 @@
         return targetPhone ? `https://wa.me/${targetPhone}?text=${msg}` : `https://wa.me/?text=${msg}`;
       }
 
-      function updateAdminAddonsToggleButton() {
-        const btn = document.getElementById('adm-toggle-addons-btn');
-        if (!btn) return;
-        btn.textContent = state.showAddonsToClient ? t.addonsShownBtn : t.addonsHiddenBtn;
-      }
+      function updateAdminAddonsToggleButton() { /* admin removed */ }
 
-      function updateAdminLimitedOfferToggleButton() {
-        const btn = document.getElementById('adm-toggle-offers-btn');
-        if (!btn) return;
-        btn.textContent = state.showLimitedOfferToClient ? t.offersShownBtn : t.offersHiddenBtn;
-      }
+      function updateAdminLimitedOfferToggleButton() { /* admin removed */ }
 
       function applyLimitedOfferVisibility() {
         const hideOffers = !state.showLimitedOfferToClient;
@@ -2531,12 +2206,6 @@
         document.getElementById('order-success-desc').textContent = t.successDesc;
         document.getElementById('order-done-btn').textContent = t.doneBtn;
 
-        document.getElementById('admin-auth-title').textContent = t.adminAuthTitle;
-        document.getElementById('admin-auth-subtitle').textContent = t.adminAuthSubtitle;
-        document.getElementById('admin-passcode-input').placeholder = t.phPasscode;
-        document.getElementById('admin-auth-error').textContent = t.adminAuthError;
-        document.getElementById('admin-login-submit').textContent = t.adminLoginBtn;
-        document.getElementById('admin-auth-cancel').textContent = t.cancelBtn;
 
         localizePageText();
       }
@@ -2803,55 +2472,11 @@
         }
       }
 
-      function renderAdminShowcase() {
-        const listEl = document.getElementById('adm-showcase-list');
-        if (!listEl) return;
-
-        if (!isUserAuthorizedAdmin()) {
-          listEl.innerHTML = '';
-          return;
-        }
-
-        if (!Array.isArray(state.showcaseItems) || state.showcaseItems.length === 0) {
-          listEl.innerHTML = '<div class="text-xs text-[#526071] bg-[#f6f7f9] rounded-xl p-3 border border-slate-200">لا توجد نماذج حالياً.</div>';
-          return;
-        }
-
-        listEl.innerHTML = state.showcaseItems.map((item) => {
-          const localizedCat = t.catLabels[item.category] || item.categoryLabel;
-          return `
-            <div class="rounded-xl bg-[#f6f7f9] px-3.5 py-2.5 border border-slate-200 text-xs flex items-center justify-between gap-2">
-              <div class="truncate">
-                <span class="font-extrabold text-[#182230]">${escapeHtml(item.title)}</span>
-                <span class="text-[#526071]"> — ${escapeHtml(item.couple)} (${escapeHtml(localizedCat)})</span>
-              </div>
-              <button
-                type="button"
-                data-delete-showcase="${escapeHtml(item.id)}"
-                class="delete-showcase-btn cursor-pointer px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 font-bold shrink-0"
-              >
-                حذف
-              </button>
-            </div>
-          `;
-        }).join('');
-
-        listEl.querySelectorAll('.delete-showcase-btn').forEach((btn) => {
-          btn.addEventListener('click', async () => {
-            if (!isUserAuthorizedAdmin()) return;
-            const itemId = btn.getAttribute('data-delete-showcase');
-            state.showcaseItems = state.showcaseItems.filter((x) => x.id !== itemId);
-            saveLocalState();
-            renderShowcase();
-            renderAdminShowcase();
-            await syncStateToFirebase();
-            showToast(t.toastItemDeleted);
-          });
-        });
-      }
+      function renderAdminShowcase() { /* admin removed */ }
+      function renderAdminOrders() { /* admin removed */ }
+      function fillAdminInputs() { /* admin removed */ }
 
       // ====================== أسئلة محتاجة رد ======================
-      let adminQuestions = [];
       const QUESTION_MARKER = 'سؤال محتاج رد';
 
       function questionSnippet(text, max) {
@@ -2859,343 +2484,15 @@
         return s.length > max ? `${s.slice(0, max)}…` : s;
       }
 
-      async function fetchQuestionsAsAdmin() {
-        try {
-          if (!isUserAuthorizedAdmin()) return false;
-          const token = await getAdminToken();
-          if (!token) return false;
-          const res = await fetch(`${CONFIG.FIREBASE_DB_URL}/orders.json?auth=${encodeURIComponent(token)}`, { cache: 'no-store' });
-          if (!res.ok) return false;
-          const data = await res.json();
-          const list = data && typeof data === 'object'
-            ? Object.keys(data).map((k) => ({ ...data[k], _key: k }))
-            : [];
-          adminQuestions = list
-            .filter((o) => o.serviceType === QUESTION_MARKER)
-            .map((o) => ({
-              _key: o._key,
-              question: o.notes || '',
-              transcript: o.address || '',
-              askedAt: Number(o.createdTs) || 0,
-              askedAtText: o.createdAt || '',
-              answer: o.answer || '',
-              answeredAt: o.answeredAt || 0
-            }))
-            .sort((a, b) => b.askedAt - a.askedAt);
-          return true;
-        } catch (_) { return false; }
-      }
+      async function fetchQuestionsAsAdmin() { /* admin removed */ }
 
-      function continueToAdminPanel() {
-        const screen = document.getElementById('admin-questions-screen');
-        if (screen) screen.classList.add('hidden');
-        adminPanel.classList.remove('hidden');
-        showToast(t.toastAdminOpened);
-      }
+      function continueToAdminPanel() { /* admin removed */ }
 
-      function renderAdminQuestions(readOk) {
-        const listEl = document.getElementById('adm-questions-list');
-        if (!listEl) return;
+      function renderAdminQuestions(readOk) { /* admin removed */ }
 
-        if (!readOk) {
-          listEl.innerHTML = `
-            <div class="rounded-2xl soft-card p-4 text-xs space-y-3">
-              <div class="font-extrabold text-[#182230]">مش قادر أقرأ الأسئلة من قاعدة البيانات دلوقتي</div>
-              <div class="text-[#526071]">الأسئلة اللي بتوصل بتبعتلك على الإيميل برضه، ولو الرد مش ظاهر هنا افتح الإيميل.</div>
-              <button type="button" id="adm-questions-empty-continue" class="cursor-pointer px-4 py-2 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-extrabold transition-colors">كمّل للوحة التحكم</button>
-            </div>`;
-        } else {
-          const open = adminQuestions.filter((q) => !q.answeredAt);
-          if (open.length === 0) {
-            listEl.innerHTML = `
-              <div class="rounded-2xl soft-card p-5 text-center text-xs space-y-3">
-                <div class="text-sm font-extrabold text-[#182230]">مفيش أسئلة محتاجة رد</div>
-                <div class="text-[#526071]">كل الأسئلة اللي وصلت اتجاوبت عليها ✓</div>
-                <button type="button" id="adm-questions-empty-continue" class="cursor-pointer px-4 py-2 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-extrabold transition-colors">كمّل للوحة التحكم</button>
-              </div>`;
-          } else {
-            listEl.innerHTML = open.map((q) => `
-                <div class="rounded-2xl soft-card p-4 text-xs space-y-2.5" data-question-card="${escapeHtml(q._key)}">
-                  <div class="font-extrabold text-sm text-[#182230] whitespace-pre-line">${escapeHtml(q.question)}</div>
-                  <div class="text-[#526071]">🕒 ${escapeHtml(q.askedAtText || '')}</div>
-                  <details class="rounded-xl bg-[#f6f7f9] border border-slate-200 px-3 py-2">
-                    <summary class="cursor-pointer font-bold text-[#182230]">المحادثة</summary>
-                    <div class="mt-2 text-[#526071] whitespace-pre-wrap leading-relaxed">${escapeHtml(q.transcript || '')}</div>
-                  </details>
-                  <textarea data-question-answer="${escapeHtml(q._key)}" rows="3" placeholder="اكتب الرد هنا..." class="w-full rounded-xl bg-[#f6f7f9] border border-slate-200 px-3 py-2 text-xs text-[#182230] resize-none focus:outline-none focus:border-[#2563eb]"></textarea>
-                  <button type="button" data-question-save="${escapeHtml(q._key)}" class="cursor-pointer px-3.5 py-1.5 rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-extrabold transition-colors">حفظ الرد</button>
-                </div>`).join('');
-          }
-        }
+      async function saveQuestionAnswer(key, answerText) { /* admin removed */ }
 
-        const emptyContinue = document.getElementById('adm-questions-empty-continue');
-        if (emptyContinue) emptyContinue.addEventListener('click', continueToAdminPanel);
-
-        listEl.querySelectorAll('[data-question-save]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const key = btn.getAttribute('data-question-save');
-            const box = listEl.querySelector(`[data-question-answer="${key}"]`);
-            saveQuestionAnswer(key, box ? box.value : '');
-          });
-        });
-      }
-
-      async function saveQuestionAnswer(key, answerText) {
-        if (!isUserAuthorizedAdmin()) return;
-        const item = adminQuestions.find((q) => q._key === key);
-        const answer = String(answerText || '').trim();
-        if (!answer) { showToast('اكتب الرد الأول'); return; }
-        if (!item) return;
-
-        const answeredAt = Date.now();
-        const answeredAtText = new Date(answeredAt).toLocaleString('en-GB', {
-          timeZone: 'Africa/Cairo',
-          dateStyle: 'short',
-          timeStyle: 'short'
-        });
-
-        item.answer = answer;
-        item.answeredAt = answeredAt;
-        renderAdminQuestions(true);
-        showToast('تم حفظ الرد ✓');
-
-        try {
-          const tk = await getAdminToken();
-          await fetch(`${CONFIG.FIREBASE_DB_URL}/orders/${encodeURIComponent(key)}.json?auth=${encodeURIComponent(tk)}`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ answer, answeredAt, answeredAtText })
-          });
-        } catch (_) {}
-
-        try {
-          const tk2 = await getAdminToken();
-          await fetch(`${CONFIG.FIREBASE_DB_URL}/studioPublic/qa/${encodeURIComponent(key)}.json?auth=${encodeURIComponent(tk2)}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ answer, answeredAt, answeredAtText })
-          });
-        } catch (_) {}
-
-        try {
-          const replyForm = new URLSearchParams();
-          replyForm.set('access_key', '3fa23500-7de5-458e-9207-7db918821755');
-          replyForm.set('subject', `رد جاهز: ${questionSnippet(item.question, 40)}`);
-          replyForm.set('from_name', 'Seif Studio');
-          replyForm.set('السؤال', item.question || '');
-          replyForm.set('الرد', answer);
-          replyForm.set('وقت الرد', answeredAtText);
-          fetch('https://api.web3forms.com/submit', { method: 'POST', body: replyForm }).catch(() => {});
-        } catch (_) {}
-      }
-
-      async function openAdminQuestionsScreen() {
-        const screen = document.getElementById('admin-questions-screen');
-        if (!screen) return;
-        const listEl = document.getElementById('adm-questions-list');
-        if (listEl) {
-          listEl.innerHTML = '<div class="text-xs text-[#526071] bg-[#f6f7f9] rounded-xl p-3 border border-slate-200\">بنجيب الأسئلة...</div>';
-        }
-        adminPanel.classList.add('hidden');
-        screen.classList.remove('hidden');
-        const ok = await fetchQuestionsAsAdmin();
-        renderAdminQuestions(ok);
-      }
-
-      const admOpenQuestionsBtn = document.getElementById('adm-open-questions-btn');
-      if (admOpenQuestionsBtn) {
-        admOpenQuestionsBtn.addEventListener('click', () => { openAdminQuestionsScreen(); });
-      }
-      const admQuestionsContinueBtn = document.getElementById('adm-questions-continue-btn');
-      if (admQuestionsContinueBtn) {
-        admQuestionsContinueBtn.addEventListener('click', continueToAdminPanel);
-      }
-
-      function renderAdminOrders() {
-        const admListEl = document.getElementById('adm-orders-list');
-        if (!admListEl) return;
-
-        if (!isUserAuthorizedAdmin()) {
-          admListEl.innerHTML = '<div class="text-xs text-[#526071] bg-[#f6f7f9] rounded-xl p-3 border border-slate-200">غير مصرح بعرض الطلبات.</div>';
-          return;
-        }
-
-        const visibleOrders = state.orders.filter((o) => o.serviceType !== QUESTION_MARKER);
-
-        if (visibleOrders.length === 0) {
-          admListEl.innerHTML = '<div class="text-xs text-[#526071] bg-[#f6f7f9] rounded-xl p-3 border border-slate-200">لا توجد طلبات حالياً.</div>';
-          return;
-        }
-
-        const waPref = getWaAppPref();
-        const waBtn = (v, label) => `<button type="button" data-wa-pref="${v}" class="wa-pref-btn cursor-pointer px-3 py-1 rounded-md font-bold transition-colors ${waPref === v ? 'bg-emerald-600 text-white shadow-sm' : 'text-[#526071] hover:text-[#182230]'}">${label}</button>`;
-        const waPrefBar = `<div class="rounded-2xl soft-card p-3 text-xs flex items-center justify-between gap-2 flex-wrap"><span class="font-bold text-[#182230]">زرار واتساب يفتح:</span><div class="flex items-center gap-1 rounded-lg bg-slate-100 p-1">${waBtn('regular', 'واتساب عادي')}${waBtn('business', 'واتساب بيزنس')}</div></div>`;
-        admListEl.innerHTML = waPrefBar + visibleOrders.map((ord) => {
-          const waHref = buildClientWhatsAppUrl(ord);
-          return `
-            <div class="rounded-2xl soft-card p-4 text-xs space-y-2">
-              <div class="space-y-0.5">
-                <div class="flex items-center flex-wrap gap-1.5">
-                  <span class="px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-[#2563eb] font-cinzel font-bold text-[11px] tracking-wide">${escapeHtml(ord.id || 'SS-0000')}</span>
-                  ${ord.delivered ? '<span class="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-[11px]">تم التسليم ✓</span>' : ''}
-                  <span class="font-extrabold text-[#182230]">${escapeHtml(ord.clientName)}</span>
-                  <span class="text-[#526071]"> (${escapeHtml(ord.phone)}) • ${escapeHtml(ord.serviceType)}</span>
-                </div>
-                <div class="text-[#526071]">
-                  <strong class="text-[#182230]">${escapeHtml(t.orderPkgCaption)}</strong> ${escapeHtml(ord.packageLabel)} — <strong class="text-[#182230]">${escapeHtml(t.orderAddonsCaption)}</strong> ${escapeHtml(ord.addonsLabel)}
-                </div>
-                ${ord.address ? `<div class="text-[#526071]"><strong class="text-[#182230]">${escapeHtml(t.orderAddressCaption)}</strong> ${escapeHtml(ord.address)}</div>` : ''}
-                ${ord.eventDate ? `<div class="text-[#526071]"><strong class="text-[#182230]">${escapeHtml(t.orderDateCaption)}</strong> ${escapeHtml(ord.eventDate)}</div>` : ''}
-                ${ord.notes ? `<div class="text-[#526071]"><strong class="text-[#182230]">${escapeHtml(t.orderNotesCaption)}</strong> ${escapeHtml(ord.notes)}</div>` : ''}
-              </div>
-              <div class="border-t border-slate-100"></div>
-              <div class="flex items-center justify-between gap-2 flex-wrap">
-                <span class="font-extrabold text-sm text-[#2563eb]">${escapeHtml(formatPriceAmount(ord.totalPrice, state.basePrice))} ${escapeHtml(t.currency)}</span>
-                <div class="flex items-center gap-2 flex-wrap">
-                <a
-                  href="${escapeHtml(isMobileDevice() ? buildClientWhatsAppAppUrl(ord) : waHref)}"
-                  ${isMobileDevice() ? '' : 'target="_blank" rel="noopener noreferrer"'}
-                  data-wa-open="1"
-                  data-wa-biz="${escapeHtml(buildClientWhatsAppBusinessIntentUrl(ord))}"
-                  class="wa-order-link px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
-                >
-                  واتساب
-                </a>
-                <button
-                  type="button"
-                  data-copy-phone="${escapeHtml(buildClientWhatsAppPhone(ord))}"
-                  class="copy-phone-btn cursor-pointer px-2.5 py-1 rounded-lg bg-white hover:bg-slate-50 text-[#182230] border border-slate-200 font-bold"
-                >
-                  نسخ الرقم
-                </button>
-                <button
-                  type="button"
-                  data-deliver-order="${escapeHtml(ord.id)}"
-                  class="deliver-order-btn cursor-pointer px-2.5 py-1 rounded-lg font-bold ${ord.delivered ? 'bg-white hover:bg-slate-50 text-[#526071] border border-slate-200' : 'bg-blue-50 hover:bg-blue-100 text-[#2563eb] border border-blue-200'}"
-                >
-                  ${ord.delivered ? 'إلغاء التسليم' : 'تم التسليم'}
-                </button>
-                ${ord.delivered ? `<button
-                  type="button"
-                  data-review-request="${escapeHtml(ord.id)}"
-                  class="review-request-btn cursor-pointer px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold"
-                >
-                  ${escapeHtml(t.adminReviewRequest)}
-                </button>` : ''}
-                <button
-                  type="button"
-                  data-delete-order="${escapeHtml(ord.id)}"
-                  class="delete-order-btn cursor-pointer px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 font-bold"
-                >
-                  حذف
-                </button>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('');
-
-        admListEl.querySelectorAll('.wa-pref-btn').forEach((b) => {
-          b.addEventListener('click', () => {
-            setWaAppPref(b.getAttribute('data-wa-pref'));
-            renderAdminOrders();
-            showToast(getWaAppPref() === 'business' ? 'تم: الزرار هيفتح واتساب بيزنس' : 'تم: الزرار هيفتح واتساب العادي');
-          });
-        });
-
-        admListEl.querySelectorAll('.wa-order-link').forEach((a) => {
-          a.addEventListener('click', (ev) => {
-            if (!/Android/i.test(navigator.userAgent || '')) return;
-            if (getWaAppPref() !== 'business') return;
-            ev.preventDefault();
-            window.location.href = a.getAttribute('data-wa-biz');
-            setTimeout(() => {
-              if (!document.hidden) showToast('واتساب بيزنس مفتحش. جرب "نسخ الرقم" أو اختار واتساب عادي');
-            }, 2500);
-          });
-        });
-
-        admListEl.querySelectorAll('.review-request-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            if (!isUserAuthorizedAdmin()) return;
-            const orderCode = btn.getAttribute('data-review-request') || '';
-            const target = state.orders.find((o) => o.id === orderCode);
-            const phone = SecurityModule.sanitizePhoneDigits(target ? buildClientWhatsAppPhone(target) : '');
-            const msg = t.adminReviewRequestMsg
-              .replace('{name}', target ? String(target.clientName || '') : '')
-              .replace('{code}', orderCode)
-              .replace('{link}', reviewLinkFor(orderCode));
-            const url = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-            window.open(url, '_blank', 'noopener');
-          });
-        });
-
-        admListEl.querySelectorAll('.copy-phone-btn').forEach((btn) => {
-          btn.addEventListener('click', async () => {
-            const phone = btn.getAttribute('data-copy-phone') || '';
-            if (!phone) { showToast('مفيش رقم للنسخ'); return; }
-            const ok = await copyTextSafe(phone);
-            showToast(ok ? 'تم نسخ الرقم: ' + phone : 'مقدرتش أنسخ، الرقم: ' + phone);
-          });
-        });
-
-        admListEl.querySelectorAll('.deliver-order-btn').forEach((btn) => {
-          btn.addEventListener('click', async () => {
-            if (!isUserAuthorizedAdmin()) return;
-            const orderId = btn.getAttribute('data-deliver-order');
-            const target = state.orders.find((o) => o.id === orderId);
-            if (!target) return;
-            const newVal = !target.delivered;
-            btn.disabled = true;
-            try {
-              const tk = await getAdminToken();
-              if (!tk) throw new Error('no-admin-token');
-              if (target._key) {
-                const res1 = await fetch(`${CONFIG.FIREBASE_DB_URL}/orders/${encodeURIComponent(target._key)}.json?auth=${encodeURIComponent(tk)}`, {
-                  method: 'PATCH',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ delivered: newVal })
-                });
-                if (!res1.ok) throw new Error('order-flag-' + res1.status);
-              }
-              const orderCode = normalizeOrderCode(target.id);
-              if (orderCode) {
-                const res2 = await fetch(`${CONFIG.FIREBASE_DB_URL}/delivered/${encodeURIComponent(orderCode)}.json?auth=${encodeURIComponent(tk)}`, {
-                  method: 'PUT',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify(newVal ? { delivered: true, ts: Date.now() } : null)
-                });
-                if (!res2.ok) throw new Error('delivered-flag-' + res2.status);
-                if (newVal) deliveredMap[orderCode] = true;
-                else delete deliveredMap[orderCode];
-              }
-              target.delivered = newVal;
-              renderAdminOrders();
-              renderAdminReviews();
-              showToast(newVal ? 'تم تعليم الطلب كمُسلَّم ✓' : 'اتشالت علامة التسليم');
-            } catch (_) {
-              btn.disabled = false;
-              renderAdminOrders();
-              renderAdminReviews();
-              showToast(t.adminDeliverFailed);
-            }
-          });
-        });
-
-        admListEl.querySelectorAll('.delete-order-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            if (!isUserAuthorizedAdmin()) return;
-            const orderId = btn.getAttribute('data-delete-order');
-            const target = state.orders.find((o) => o.id === orderId);
-            state.orders = state.orders.filter((o) => o.id !== orderId);
-            renderAdminOrders();
-            if (target && target._key) {
-              getAdminToken().then((tk) => fetch(`${CONFIG.FIREBASE_DB_URL}/orders/${encodeURIComponent(target._key)}.json?auth=${encodeURIComponent(tk)}`, { method: 'DELETE' })).catch(() => {});
-            }
-            showToast(t.toastOrderDeleted);
-          });
-        });
-      }
+      async function openAdminQuestionsScreen() { /* admin removed */ }
 
       const offerModal = document.getElementById('limited-offer-modal');
       function resolveOfferTargetLabel(kind) {
@@ -3224,33 +2521,6 @@
 
       document.getElementById('close-offer-modal-btn').addEventListener('click', () => {
         offerModal.classList.add('hidden');
-      });
-
-      document.getElementById('adm-toggle-addons-btn').addEventListener('click', async () => {
-        if (!isUserAuthorizedAdmin()) return;
-        state.showAddonsToClient = !state.showAddonsToClient;
-        if (!state.showAddonsToClient) {
-          selectedAddonIds = [];
-          isVipMode = false;
-        }
-        updateAdminAddonsToggleButton();
-        saveLocalState();
-        renderBuilder();
-        if (!orderModal.classList.contains('hidden') && orderServiceSelect) {
-          applyServiceSelectionToDraft(orderServiceSelect.value);
-        }
-        await syncStateToFirebase();
-        showToast(state.showAddonsToClient ? t.toastAddonsShown : t.toastAddonsHidden);
-      });
-
-      document.getElementById('adm-toggle-offers-btn').addEventListener('click', async () => {
-        if (!isUserAuthorizedAdmin()) return;
-        state.showLimitedOfferToClient = !state.showLimitedOfferToClient;
-        updateAdminLimitedOfferToggleButton();
-        saveLocalState();
-        applyLimitedOfferVisibility();
-        await syncStateToFirebase();
-        showToast(state.showLimitedOfferToClient ? t.toastOffersShown : t.toastOffersHidden);
       });
 
       const orderModal = document.getElementById('order-modal');
@@ -3469,145 +2739,7 @@
         });
       });
 
-      const adminAuthModal = document.getElementById('admin-auth-modal');
-      const adminAuthForm = document.getElementById('admin-auth-form');
-      const adminPasscodeInput = document.getElementById('admin-passcode-input');
-      const adminAuthError = document.getElementById('admin-auth-error');
-      const adminPanel = document.getElementById('admin-panel');
-      const brandTriggerLink = document.getElementById('brand-trigger-link');
-
-      async function openAdminAuthPrompt() {
-        await fetchStateFromFirebase();
-        adminAuthError.classList.add('hidden');
-        adminPasscodeInput.value = '';
-        adminAuthModal.classList.remove('hidden');
-      }
-
-      if (brandTriggerLink) {
-        let longPressTimer = null;
-        let skipNextClick = false;
-        let quickTapCount = 0;
-        let quickTapTimer = null;
-
-        const triggerAdminAccess = () => {
-          clearTimeout(longPressTimer);
-          clearTimeout(quickTapTimer);
-          quickTapCount = 0;
-          openAdminAuthPrompt();
-        };
-
-        const startLongPress = () => {
-          skipNextClick = false;
-          clearTimeout(longPressTimer);
-          longPressTimer = setTimeout(() => {
-            skipNextClick = true;
-            triggerAdminAccess();
-          }, 650);
-        };
-
-        const cancelLongPress = () => {
-          clearTimeout(longPressTimer);
-        };
-
-        brandTriggerLink.addEventListener('touchstart', startLongPress, { passive: true });
-        brandTriggerLink.addEventListener('touchend', cancelLongPress);
-        brandTriggerLink.addEventListener('touchcancel', cancelLongPress);
-        brandTriggerLink.addEventListener('mousedown', startLongPress);
-        brandTriggerLink.addEventListener('mouseup', cancelLongPress);
-        brandTriggerLink.addEventListener('mouseleave', cancelLongPress);
-
-        brandTriggerLink.addEventListener('click', (e) => {
-          if (skipNextClick) {
-            e.preventDefault();
-            skipNextClick = false;
-            return;
-          }
-
-          quickTapCount += 1;
-          clearTimeout(quickTapTimer);
-          if (quickTapCount >= 3) {
-            triggerAdminAccess();
-          } else {
-            quickTapTimer = setTimeout(() => {
-              quickTapCount = 0;
-            }, 900);
-          }
-        });
-
-        brandTriggerLink.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            triggerAdminAccess();
-          }
-        });
-      }
-
-      function fillAdminInputs() {
-        document.getElementById('adm-brand-name').value = state.brandName;
-        document.getElementById('adm-whatsapp-number').value = state.whatsappNumber;
-        document.getElementById('adm-hero-title').value = state.heroTitle;
-        document.getElementById('adm-hero-subtitle').value = state.heroSubtitle;
-        document.getElementById('adm-revision-rule').value = state.revisionRule;
-
-        document.getElementById('adm-base-name').value = state.basePackageName;
-        document.getElementById('adm-base-price').value = state.basePrice;
-        document.getElementById('adm-addon-countdown').value = state.addons[0]?.price ?? 50;
-        document.getElementById('adm-addon-greetings').value = state.addons[1]?.price ?? 50;
-        document.getElementById('adm-addon-song').value = state.addons[2]?.price ?? 50;
-        document.getElementById('adm-vip-price').value = state.vipPrice;
-        document.getElementById('adm-project-price').value = state.projectWebsitePrice;
-        document.getElementById('adm-app-price').value = state.appServicePrice;
-        document.getElementById('adm-logo-price').value = state.logoDesignPrice;
-        updateAdminAddonsToggleButton();
-        updateAdminLimitedOfferToggleButton();
-        renderAdminShowcase();
-      }
-
-      document.getElementById('admin-auth-cancel').addEventListener('click', () => {
-        adminAuthModal.classList.add('hidden');
-      });
-
-      adminAuthForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        adminAuthError.classList.add('hidden');
-        if (!fbAuth) {
-          adminAuthError.textContent = t.adminAuthError;
-          adminAuthError.classList.remove('hidden');
-          return;
-        }
-        try {
-          if (!isUserAuthorizedAdmin()) {
-            await fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
-          }
-        } catch (_) {
-          adminAuthError.textContent = t.adminAuthError;
-          adminAuthError.classList.remove('hidden');
-          return;
-        }
-        if (!isUserAuthorizedAdmin()) {
-          try { await fbAuth.signOut(); } catch (_) {}
-          adminAuthError.textContent = t.adminLockedError;
-          adminAuthError.classList.remove('hidden');
-          showToast(t.toastAdminLocked);
-          return;
-        }
-        const token = await getAdminToken();
-        await migrateOldDataIfNeeded(token);
-        await fetchStateFromFirebase();
-        await fetchOrdersAsAdmin();
-
-        adminAuthModal.classList.add('hidden');
-        fillAdminInputs();
-        renderAdminOrders();
-        adminPanel.classList.add('hidden');
-        await openAdminQuestionsScreen();
-      });
-
-      document.getElementById('close-admin-panel-btn').addEventListener('click', () => {
-        adminPanel.classList.add('hidden');
-      });
-
-      [offerModal, orderModal, adminAuthModal].forEach((modalEl) => {
+      [offerModal, orderModal].forEach((modalEl) => {
         modalEl.addEventListener('click', (e) => {
           if (e.target === modalEl) {
             modalEl.classList.add('hidden');
@@ -3621,8 +2753,6 @@
           offerModal.classList.add('hidden');
         } else if (!orderModal.classList.contains('hidden')) {
           closeOrderModal();
-        } else if (!adminAuthModal.classList.contains('hidden')) {
-          adminAuthModal.classList.add('hidden');
         }
       });
 
@@ -3655,96 +2785,6 @@
           fillAdminInputs();
           renderAdminOrders();
         }
-      });
-
-      document.getElementById('adm-save-btn').addEventListener('click', async () => {
-        if (!isUserAuthorizedAdmin()) return;
-        state.brandName = SecurityModule.cleanText(document.getElementById('adm-brand-name').value, 80) || DEFAULT_STATE.brandName;
-        state.whatsappNumber = SecurityModule.cleanText(document.getElementById('adm-whatsapp-number').value, 25);
-        state.heroTitle = SecurityModule.cleanText(document.getElementById('adm-hero-title').value, 240) || DEFAULT_STATE.heroTitle;
-        state.heroSubtitle = SecurityModule.cleanText(document.getElementById('adm-hero-subtitle').value, 500) || DEFAULT_STATE.heroSubtitle;
-        state.revisionRule = SecurityModule.cleanText(document.getElementById('adm-revision-rule').value, 180) || DEFAULT_STATE.revisionRule;
-
-        state.basePackageName = SecurityModule.cleanText(document.getElementById('adm-base-name').value, 80) || DEFAULT_STATE.basePackageName;
-        state.basePrice = SecurityModule.safeNonNegativeInt(document.getElementById('adm-base-price').value, state.basePrice);
-
-        if (state.addons[0]) state.addons[0].price = SecurityModule.safeNonNegativeInt(document.getElementById('adm-addon-countdown').value, state.addons[0].price);
-        if (state.addons[1]) state.addons[1].price = SecurityModule.safeNonNegativeInt(document.getElementById('adm-addon-greetings').value, state.addons[1].price);
-        if (state.addons[2]) state.addons[2].price = SecurityModule.safeNonNegativeInt(document.getElementById('adm-addon-song').value, state.addons[2].price);
-
-        state.vipPrice = SecurityModule.safeNonNegativeInt(document.getElementById('adm-vip-price').value, state.vipPrice);
-        state.projectWebsitePrice = SecurityModule.safeNonNegativeInt(document.getElementById('adm-project-price').value, state.projectWebsitePrice);
-        state.appServicePrice = SecurityModule.safeNonNegativeInt(document.getElementById('adm-app-price').value, state.appServicePrice);
-        state.logoDesignPrice = SecurityModule.safeNonNegativeInt(document.getElementById('adm-logo-price').value, state.logoDesignPrice);
-
-        saveLocalState();
-        renderAll();
-        if (!orderModal.classList.contains('hidden') && orderServiceSelect) {
-          applyServiceSelectionToDraft(orderServiceSelect.value);
-        }
-        await syncStateToFirebase();
-        adminPanel.classList.add('hidden');
-        showToast(t.toastSaved);
-      });
-
-      document.getElementById('adm-add-showcase-btn').addEventListener('click', async () => {
-        if (!isUserAuthorizedAdmin()) return;
-        const rawCat = document.getElementById('adm-new-item-category').value;
-        const cat = CONFIG.ALLOWED_CATEGORIES.includes(rawCat) ? rawCat : 'other-events';
-        const title = SecurityModule.cleanText(document.getElementById('adm-new-item-title').value, 100);
-        const couple = SecurityModule.cleanText(document.getElementById('adm-new-item-couple').value, 120);
-
-        if (!title || !couple) {
-          showToast(t.toastFillItem);
-          return;
-        }
-
-        state.showcaseItems.unshift({
-          id: 'custom-' + Date.now(),
-          category: cat,
-          categoryLabel: t.catLabels[cat] || t.catLabels['other-events'],
-          title,
-          couple,
-          date: currentLang === 'en' ? 'Date on request' : 'موعد حسب الطلب',
-          venue: currentLang === 'en' ? 'Venue on request' : 'مكان حسب الطلب'
-        });
-
-        saveLocalState();
-        renderShowcase();
-        renderAdminShowcase();
-        await syncStateToFirebase();
-        document.getElementById('adm-new-item-title').value = '';
-        document.getElementById('adm-new-item-couple').value = '';
-        showToast(t.toastItemAdded);
-      });
-
-      document.getElementById('adm-clear-orders-btn').addEventListener('click', async () => {
-        if (!isUserAuthorizedAdmin()) return;
-        state.orders = [];
-        renderAdminOrders();
-        try {
-          const tk = await getAdminToken();
-          await fetch(`${CONFIG.FIREBASE_DB_URL}/orders.json?auth=${encodeURIComponent(tk)}`, { method: 'DELETE' });
-        } catch (_) {}
-        showToast(t.toastOrdersCleared);
-      });
-
-      document.getElementById('adm-reset-defaults-btn').addEventListener('click', async () => {
-        if (!isUserAuthorizedAdmin()) return;
-        const preservedOrders = state.orders;
-        state = buildDefaultState();
-        state.orders = preservedOrders;
-        state.showAddonsToClient = true;
-        selectedAddonIds = [];
-        isVipMode = false;
-        saveLocalState();
-        fillAdminInputs();
-        renderAll();
-        if (!orderModal.classList.contains('hidden') && orderServiceSelect) {
-          applyServiceSelectionToDraft(orderServiceSelect.value);
-        }
-        await syncStateToFirebase();
-        showToast(t.toastResetDone);
       });
 
       // ===== آراء العملاء (Customer reviews) — 14 ديسمبر 2026 =====
@@ -3982,61 +3022,7 @@
         });
       }
 
-      function renderAdminReviews() {
-        const listEl = document.getElementById('adm-reviews-list');
-        if (!listEl) return;
-        renderAdminDeliveredCodes();
-        const heading = document.getElementById('adm-reviews-heading');
-        if (heading) heading.textContent = t.adminReviewsHeading.replace('{n}', String(reviewsCache.length));
-        if (!reviewsCache.length) {
-          listEl.innerHTML = `<div class="text-xs text-[#526071] bg-[#f6f7f9] rounded-xl p-3 border border-slate-200 text-center">${escapeHtml(t.adminReviewsEmpty)}</div>`;
-          return;
-        }
-        listEl.innerHTML = reviewsCache.map((r) => `
-          <div class="rounded-xl bg-[#f6f7f9] border border-slate-200 px-3.5 py-3 space-y-1.5">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="review-stars text-xs">${escapeHtml(reviewsStarsText(r.rating))}</span>
-                <span class="text-xs font-extrabold text-[#182230]">${escapeHtml(r.name)}</span>
-                ${r.orderCode ? `<span class="px-1.5 py-0.5 rounded bg-blue-50 border border-blue-200 text-[#2563eb] font-cinzel font-bold text-[10px] tracking-wide">${escapeHtml(r.orderCode)}</span>` : ''}
-                <span class="text-[11px] text-[#526071]">${escapeHtml(formatReviewDate(r.createdTs))}</span>
-              </div>
-              <button
-                type="button"
-                class="delete-review-btn cursor-pointer px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold transition-colors"
-                data-delete-review="${escapeHtml(r._key)}"
-              >
-                ${escapeHtml(t.adminReviewDelete)}
-              </button>
-            </div>
-            <p class="review-card-text text-xs text-[#182230] leading-relaxed">${escapeHtml(r.text)}</p>
-          </div>
-        `).join('');
-
-        listEl.querySelectorAll('.delete-review-btn').forEach((btn) => {
-          btn.addEventListener('click', async () => {
-            if (!isUserAuthorizedAdmin()) return;
-            const key = btn.getAttribute('data-delete-review');
-            if (!key) return;
-            btn.disabled = true;
-            btn.textContent = '...';
-            try {
-              const tk = await getAdminToken();
-              if (!tk) throw new Error('no-admin-token');
-              const res = await fetch(`${CONFIG.FIREBASE_DB_URL}/reviews/${encodeURIComponent(key)}.json?auth=${encodeURIComponent(tk)}`, { method: 'DELETE' });
-              if (!res.ok) throw new Error('delete-review-' + res.status);
-              reviewsCache = reviewsCache.filter((r) => r._key !== key);
-              renderReviews();
-              renderAdminReviews();
-              showToast(t.adminReviewDeleted);
-            } catch (_) {
-              btn.disabled = false;
-              btn.textContent = t.adminReviewDelete;
-              showToast(t.adminReviewDeleteFailed);
-            }
-          });
-        });
-      }
+      function renderAdminReviews() { /* admin removed */ }
 
       const reviewModal = document.getElementById('review-modal');
 
