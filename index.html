@@ -4536,8 +4536,17 @@
 <script>
 (function () {
   try {
-    var DB = String(window.FIREBASE_DB_URL || '').replace(/\/+$/, '');
-    if (!DB) return;
+    var DB = (function () {
+      var u = '';
+      try { u = window.FIREBASE_DB_URL || ''; } catch (_) {}
+      if (!u) {
+        var m = String(document.documentElement.innerHTML || '')
+          .match(/https:\/\/[a-z0-9-]+-default-rtdb\.firebaseio\.com/i);
+        if (m) u = m[0];
+      }
+      if (!u) u = 'https://seif-studio-5de07-default-rtdb.firebaseio.com';
+      return String(u).replace(/\/+$/, '');
+    })();
     var KEY = 'ss_psid', sid = '';
     try { sid = sessionStorage.getItem(KEY) || ''; } catch (_) {}
     if (!sid) {
