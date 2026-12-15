@@ -4531,5 +4531,91 @@
 })();
 </script>
 
+
+<!-- زوار الموقع: عدّاد مجهول تمامًا، من غير أي بيانات شخصية -->
+<script>
+(function () {
+  try {
+    var DB = String(window.FIREBASE_DB_URL || '').replace(/\/+$/, '');
+    if (!DB) return;
+    var KEY = 'ss_psid', sid = '';
+    try { sid = sessionStorage.getItem(KEY) || ''; } catch (_) {}
+    if (!sid) {
+      var rnd = '';
+      try {
+        var a = new Uint8Array(8);
+        window.crypto.getRandomValues(a);
+        for (var i = 0; i < a.length; i++) rnd += ('0' + a[i].toString(16)).slice(-2);
+      } catch (_) { rnd = String(Math.random()).slice(2, 12); }
+      sid = 's' + Date.now().toString(36) + rnd;
+      try { sessionStorage.setItem(KEY, sid); } catch (_) {}
+    }
+    var firstSeen = Date.now(), started = false, busy = false, timer = null;
+
+    function pageName() {
+      var h = String(location.hash || '#home').split('?')[0].slice(0, 40);
+      return h || '#home';
+    }
+    function isMobile() {
+      return /Mobi|Android|iPhone|iPad|iPod|Windows Phone/i.test(navigator.userAgent);
+    }
+    function sessionBody() {
+      return JSON.stringify({
+        page: pageName(),
+        device: isMobile() ? 'mobile' : 'desktop',
+        firstSeen: firstSeen,
+        lastSeen: Date.now()
+      });
+    }
+    function dayKey() {
+      var d = new Date(Date.now() + 2 * 3600 * 1000);
+      return d.getUTCFullYear() + '-' +
+        ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' +
+        ('0' + d.getUTCDate()).slice(-2);
+    }
+    function beat() {
+      try {
+        fetch(DB + '/presence/sessions/' + sid + '.json', {
+          method: 'PUT', body: sessionBody(), keepalive: true
+        }).catch(function () {});
+      } catch (_) {}
+    }
+    function start() {
+      if (started || busy) return;
+      busy = true;
+      try {
+        fetch(DB + '/presence/visits/' + dayKey() + '/' + sid + '.json', {
+          method: 'PUT', body: JSON.stringify({ t: Date.now() }), keepalive: true
+        }).then(function (r) {
+          busy = false;
+          if (!r || !r.ok) return;
+          started = true;
+          beat();
+          timer = setInterval(beat, 25000);
+        }).catch(function () { busy = false; });
+      } catch (_) { busy = false; }
+    }
+    function stop() {
+      busy = false;
+      if (timer) { clearInterval(timer); timer = null; }
+      if (!started) return;
+      started = false;
+      try {
+        fetch(DB + '/presence/sessions/' + sid + '.json', {
+          method: 'DELETE', keepalive: true
+        }).catch(function () {});
+      } catch (_) {}
+    }
+    window.addEventListener('pagehide', stop);
+    window.addEventListener('beforeunload', stop);
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') stop(); else start();
+    });
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start);
+  } catch (_) {}
+})();
+
+</script>
 </body>
 </html>
