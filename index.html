@@ -762,16 +762,6 @@
             </select>
           </div>
 
-          <div>
-            <label for="order-client-address" id="label-client-address" class="block text-xs font-bold text-[#182230] mb-1">العنوان</label>
-            <input
-              type="text"
-              id="order-client-address"
-              maxlength="180"
-              placeholder="مثال: مدينة بدر أو القاهرة"
-              class="w-full rounded-xl bg-[#f6f7f9] border border-slate-200 px-3.5 py-2.5 text-sm text-[#182230] focus:outline-none focus:border-[#2563eb]"
-            />
-          </div>
         </div>
 
         <div>
@@ -1910,7 +1900,6 @@
           `${t.waRegardingOrder} (${orderCode}):`,
           `• ${t.waItem}: ${ord.packageLabel} (${ord.serviceType})`,
           `• ${t.waAddons}: ${ord.addonsLabel}`,
-          `• ${t.waAddress}: ${ord.address || (currentLang === 'en' ? 'Not specified' : 'غير محدد')}`,
           `• ${t.waTotal}: ${formatPriceAmount(ord.totalPrice, state.basePrice)} ${t.currency}`
         ];
         if (ord.eventDate) lines.push(`• ${t.waDate}: ${ord.eventDate}`);
@@ -2120,8 +2109,6 @@
         document.getElementById('opt-logo').textContent = t.optLogo;
         document.getElementById('opt-logo').value = t.optLogo;
 
-        document.getElementById('label-client-address').textContent = t.labelClientAddress;
-        document.getElementById('order-client-address').placeholder = t.phClientAddress;
         document.getElementById('label-event-date').textContent = t.labelEventDate;
         document.getElementById('order-event-date').placeholder = t.phEventDate;
         document.getElementById('label-order-notes').textContent = t.labelOrderNotes;
@@ -2655,7 +2642,6 @@
         const clientName = SecurityModule.cleanText(document.getElementById('order-client-name').value, 120);
         const phone = SecurityModule.cleanText(document.getElementById('order-client-phone').value, 25);
         const serviceType = orderServiceSelect ? orderServiceSelect.value : draftOrder.serviceType;
-        const address = SecurityModule.cleanText(document.getElementById('order-client-address').value, 180);
         const eventDate = SecurityModule.cleanText(document.getElementById('order-event-date').value, 100);
         const notes = SecurityModule.cleanText(orderNotesInput ? orderNotesInput.value : '', 600);
 
@@ -2671,7 +2657,6 @@
           clientName,
           phone,
           serviceType,
-          address,
           eventDate,
           packageLabel: draftOrder.packageLabel,
           addonsLabel: draftOrder.addonsLabel,
@@ -2731,7 +2716,6 @@
           notifyForm.set('الإضافات', draftOrder.addonsLabel);
           notifyForm.set('الإجمالي', `${safeTotal} ${t.currency}`);
           notifyForm.set('تاريخ المناسبة', eventDate);
-          notifyForm.set('العنوان', address);
           notifyForm.set('ملاحظات', notes);
           notifyForm.set('وقت الطلب', notifyTime);
           fetch('https://api.web3forms.com/submit', { method: 'POST', body: notifyForm }).catch(() => {});
@@ -2747,7 +2731,6 @@
           [t.sumType, serviceType],
           [t.sumPkg, draftOrder.packageLabel],
           [t.sumAddons, draftOrder.addonsLabel],
-          [t.sumAddress, address],
           [t.sumTotal, `${safeTotal} ${t.currency}`],
           [t.sumDate, eventDate],
           [t.sumNotes, notes]
@@ -4204,7 +4187,8 @@
   var CHAT_INSTRUCTIONS = [
     'إنت مساعد Seif Studio للعملاء. رد بالمصري وباختصار.',
     'ممنوع تذكر الموقع كمكان يدخله العميل (ممنوع "ادخل على موقعنا" أو "روح للموقع" أو "انت جوه الموقع").',
-    'خطوات الطلب (ابعتهم زي ما هم لما حد يسأل إزاي يطلب): "دوس «اطلب دلوقتي» أو «أضف للعربة»، بعدين «العربة» و«إتمام الطلب»، اكتب بياناتك وملاحظاتك، وبعدين «تأكيد وتسجيل الطلب»، وهنتواصل معاك على نفس الرقم."',
+    'خطوات الطلب (ابعتهم زي ما هم لما حد يسأل إزاي يطلب): "دوس «اطلب دلوقتي» أو «أضف للعربة»، بعدين «العربة» و«إتمام الطلب»، اكتب اسمك ورقم تليفونك وملاحظاتك، وبعدين «تأكيد وتسجيل الطلب»، وهنتواصل معاك على نفس الرقم."',
+    'ممنوع تذكر العنوان في خطوات الطلب — الفورم مبقى فيه خانة عنوان خلاص.',
     'لو طلب منك تطلب بداله قول إنك مش هتقدر، وابعتله نفس خطوات الطلب.',
     'الأسعار: الأساسية 150 (دعوة + ألبوم صور)، VIP 200 (عدّاد + تهنئة + أغنية + تأكيد حضور)، ويب سايت 1000، برنامج 1500. عرض لفترة محدودة، التسليم خلال 24 ساعة، أول تعديل ببلاش وبعده 50.',
     'ممنوع أي كلام عن الدفع (فيزا، فودافون كاش، تحويل): قول إن سيف هيكلمه ويظبط معاه.',
