@@ -2610,6 +2610,31 @@
       document.getElementById('cancel-order-modal-btn').addEventListener('click', closeOrderModal);
       document.getElementById('order-done-btn').addEventListener('click', closeOrderModal);
 
+      function showOrderSubmitError() {
+        let box = document.getElementById('order-submit-error');
+        if (!box) {
+          box = document.createElement('div');
+          box.id = 'order-submit-error';
+          box.className = 'rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] sm:text-xs font-bold px-3 py-2.5 text-right leading-relaxed';
+          const submitBtn = document.getElementById('submit-order-btn');
+          if (submitBtn && submitBtn.parentNode) submitBtn.parentNode.insertBefore(box, submitBtn);
+          else orderForm.appendChild(box);
+        }
+        box.innerHTML = '';
+        const msg = document.createElement('span');
+        msg.textContent = 'مقدرناش نسجّل طلبك. اتأكد من النت وجرب تاني — بياناتك لسه زي ما هي. ';
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'underline font-extrabold';
+        retry.textContent = 'جرب تاني';
+        retry.addEventListener('click', () => {
+          box.remove();
+          if (orderForm.requestSubmit) orderForm.requestSubmit();
+          else orderForm.dispatchEvent(new Event('submit', { cancelable: true }));
+        });
+        box.append(msg, retry);
+      }
+
       orderForm.addEventListener('submit', async (e) => {
         e.preventDefault();
 
@@ -2641,13 +2666,37 @@
           createdAt: t.nowLabel
         };
 
+        const submitBtn = document.getElementById('submit-order-btn');
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'بنسجّل طلبك...';
+        }
+
+        let orderSaved = false;
         try {
-          await fetch(`${CONFIG.FIREBASE_DB_URL}/orders.json`, {
+          const saveRes = await fetch(`${CONFIG.FIREBASE_DB_URL}/orders.json`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ ...newOrder, createdTs: Date.now() })
           });
-        } catch (_) {}
+          orderSaved = !!(saveRes && saveRes.ok);
+        } catch (_) {
+          orderSaved = false;
+        }
+
+        if (!orderSaved) {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = t.submitOrderBtn;
+          }
+          showOrderSubmitError();
+          return;
+        }
+
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = t.submitOrderBtn;
+        }
 
         try {
           const notifyName = clientName.length > 24 ? `${clientName.slice(0, 23)}…` : clientName;
