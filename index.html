@@ -4509,7 +4509,7 @@
 </script>
 
 
-<!-- زوار الموقع: عدّاد مجهول تمامًا، من غير أي بيانات شخصية -->
+<!-- زوار الموقع: عدّاد مجهول تمامًا، من غير أي بيانات شخصية — زائر واحد لكل متصفح مهما فتح تابات -->
 <script>
 (function () {
   try {
@@ -4524,19 +4524,35 @@
       if (!u) u = 'https://seif-studio-5de07-default-rtdb.firebaseio.com';
       return String(u).replace(/\/+$/, '');
     })();
-    var KEY = 'ss_psid', sid = '';
-    try { sid = sessionStorage.getItem(KEY) || ''; } catch (_) {}
-    if (!sid) {
-      var rnd = '';
+
+    var VID_KEY = 'ss_vid';          // معرّف الزائر — ثابت في المتصفح ده
+    var VID_FIRST = 'ss_vid_first';  // أول مرة شفنا فيها الزائر
+    var TABS_KEY = 'ss_vid_tabs';    // التابات المفتوحة دلوقتي لنفس الزائر
+    var HEARTBEAT_MS = 25000;
+    var TAB_TTL_MS = 45000;          // تاب مفتوح = بيتكلم كل 25 ثانية
+    var DAY_MS = 86400000;
+
+    function lsGet(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
+    function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+
+    function rnd() {
+      var s = '';
       try {
         var a = new Uint8Array(8);
         window.crypto.getRandomValues(a);
-        for (var i = 0; i < a.length; i++) rnd += ('0' + a[i].toString(16)).slice(-2);
-      } catch (_) { rnd = String(Math.random()).slice(2, 12); }
-      sid = 's' + Date.now().toString(36) + rnd;
-      try { sessionStorage.setItem(KEY, sid); } catch (_) {}
+        for (var i = 0; i < a.length; i++) s += ('0' + a[i].toString(16)).slice(-2);
+      } catch (_) { s = String(Math.random()).slice(2, 12); }
+      return s;
     }
-    var firstSeen = Date.now(), started = false, busy = false, timer = null;
+
+    var vid = lsGet(VID_KEY) || '';
+    if (!vid || !/^v[a-z0-9]{8,40}$/.test(vid)) {
+      vid = 'v' + Date.now().toString(36) + rnd();
+      lsSet(VID_KEY, vid);
+      lsSet(VID_FIRST, String(Date.now()));
+    }
+    var tabId = 't' + Date.now().toString(36) + rnd();
+    var started = false, busy = false, timer = null;
 
     function pageName() {
       var h = String(location.hash || '#home').split('?')[0].slice(0, 40);
@@ -4545,23 +4561,53 @@
     function isMobile() {
       return /Mobi|Android|iPhone|iPad|iPod|Windows Phone/i.test(navigator.userAgent);
     }
-    function sessionBody() {
-      return JSON.stringify({
-        page: pageName(),
-        device: isMobile() ? 'mobile' : 'desktop',
-        firstSeen: firstSeen,
-        lastSeen: Date.now()
-      });
-    }
     function dayKey() {
       var d = new Date(Date.now() + 2 * 3600 * 1000);
       return d.getUTCFullYear() + '-' +
         ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' +
         ('0' + d.getUTCDate()).slice(-2);
     }
+    // القواعد بترفض firstSeen أقدم من 24 ساعة، فبنقصّه لو الزائر قديم
+    function firstSeen() {
+      var now = Date.now();
+      var f = parseInt(lsGet(VID_FIRST) || '0', 10);
+      if (!f || isNaN(f)) { f = now; lsSet(VID_FIRST, String(now)); }
+      return Math.max(f, now - DAY_MS + 60000);
+    }
+
+    function tabs() {
+      try { return JSON.parse(lsGet(TABS_KEY) || '{}') || {}; } catch (_) { return {}; }
+    }
+    function touchTab() {
+      var now = Date.now(), o = tabs(), k;
+      for (k in o) { if (!(now - o[k] < TAB_TTL_MS)) delete o[k]; }
+      o[tabId] = now;
+      lsSet(TABS_KEY, JSON.stringify(o));
+    }
+    function dropTab() {
+      var o = tabs();
+      delete o[tabId];
+      lsSet(TABS_KEY, JSON.stringify(o));
+      return o;
+    }
+    function othersAlive(o) {
+      var now = Date.now(), k;
+      for (k in o) { if (k !== tabId && now - o[k] < TAB_TTL_MS) return true; }
+      return false;
+    }
+
+    function sessionBody() {
+      return JSON.stringify({
+        page: pageName(),
+        device: isMobile() ? 'mobile' : 'desktop',
+        firstSeen: firstSeen(),
+        lastSeen: Date.now()
+      });
+    }
     function beat() {
+      touchTab();
       try {
-        fetch(DB + '/presence/sessions/' + sid + '.json', {
+        fetch(DB + '/presence/sessions/' + vid + '.json', {
           method: 'PUT', body: sessionBody(), keepalive: true
         }).catch(function () {});
       } catch (_) {}
@@ -4569,15 +4615,16 @@
     function start() {
       if (started || busy) return;
       busy = true;
+      touchTab();
       try {
-        fetch(DB + '/presence/visits/' + dayKey() + '/' + sid + '.json', {
+        fetch(DB + '/presence/visits/' + dayKey() + '/' + vid + '.json', {
           method: 'PUT', body: JSON.stringify({ t: Date.now() }), keepalive: true
         }).then(function (r) {
           busy = false;
           if (!r || !r.ok) return;
           started = true;
           beat();
-          timer = setInterval(beat, 25000);
+          timer = setInterval(beat, HEARTBEAT_MS);
         }).catch(function () { busy = false; });
       } catch (_) { busy = false; }
     }
@@ -4586,12 +4633,15 @@
       if (timer) { clearInterval(timer); timer = null; }
       if (!started) return;
       started = false;
+      var left = dropTab();
+      if (othersAlive(left)) return;   // لسه فيه تاب مفتوح لنفس الزائر — نسيب الجلسة
       try {
-        fetch(DB + '/presence/sessions/' + sid + '.json', {
+        fetch(DB + '/presence/sessions/' + vid + '.json', {
           method: 'DELETE', keepalive: true
         }).catch(function () {});
       } catch (_) {}
     }
+
     window.addEventListener('pagehide', stop);
     window.addEventListener('beforeunload', stop);
     document.addEventListener('visibilitychange', function () {
@@ -4601,7 +4651,6 @@
     else window.addEventListener('load', start);
   } catch (_) {}
 })();
-
 </script>
 </body>
 </html>
