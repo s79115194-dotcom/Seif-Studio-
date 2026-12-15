@@ -955,6 +955,7 @@
       </div>
       <button type="button" id="cart-checkout-btn" class="cursor-pointer w-full py-3.5 px-5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-sm font-extrabold transition-colors">إتمام الطلب</button>
       <button type="button" id="cart-clear-btn" class="cursor-pointer w-full py-2.5 px-4 rounded-xl bg-[#f1f4f8] hover:bg-slate-200 text-[#182230] border border-slate-200 text-xs font-bold transition-colors">تفريغ العربة</button>
+      <button type="button" id="cart-change-hint" class="cursor-pointer w-full text-center text-xs font-bold text-[#2563eb] py-1">عايز باقة تانية؟ شوف العروض</button>
     </div>
   </div>
 
@@ -2748,6 +2749,7 @@
           cartItems = [];
           saveCart();
           updateCartBadge();
+          renderCart();
           cartCheckoutPending = false;
         }
       });
@@ -3677,6 +3679,11 @@
       }
 
       function addItemToCart(item) {
+        const same = cartItems.some((i) => i && i.kind === item.kind && i.label === item.label);
+        if (same) {
+          if (!appScreens.cart.classList.contains('hidden')) renderCart();
+          return;
+        }
         cartItems.push(item);
         saveCart();
         updateCartBadge();
@@ -3731,6 +3738,11 @@
             }
           });
         });
+      }
+
+      const cartChangeHint = document.getElementById('cart-change-hint');
+      if (cartChangeHint) {
+        cartChangeHint.addEventListener('click', () => showScreen('offers'));
       }
 
       document.getElementById('cart-clear-btn').addEventListener('click', () => {
