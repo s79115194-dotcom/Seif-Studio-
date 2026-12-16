@@ -526,6 +526,10 @@
             <div id="proj-feat-3" class="rounded-xl bg-[#f6f7f9] border border-slate-200 p-3 font-medium">✓ نموذج طلب وتواصل مباشر للواتساب</div>
             <div id="proj-feat-4" class="rounded-xl bg-[#f6f7f9] border border-slate-200 p-3 font-medium">✓ أول تعديل ببلاش وأي تعديل بعده بـ 50 جنيه</div>
           </div>
+          <div class="rounded-xl bg-blue-50 border border-blue-200 px-3.5 py-3 space-y-1">
+            <p id="project-trial-title" class="text-xs sm:text-sm font-extrabold text-[#2563eb]">🎁 عرض التجربة المجانية</p>
+            <p id="project-trial-text" class="text-xs sm:text-sm text-[#182230] leading-relaxed">الموقع بفلوس، بس عندك ٧ أيام تجربة مجانية. مش بتدفع أي حاجة غير لما المدة تخلص. عجبك؟ تكمل. مش عاجبك؟ توقفه.</p>
+          </div>
         </div>
 
         <div class="lg:col-span-5">
@@ -581,6 +585,10 @@
             <div id="app-feat-2" class="rounded-xl bg-[#f6f7f9] border border-slate-200 p-3 font-medium">✓ واجهة استخدام سهلة وواضحة</div>
             <div id="app-feat-3" class="rounded-xl bg-[#f6f7f9] border border-slate-200 p-3 font-medium">✓ تسليم ومتابعة مباشرة عبر الواتساب</div>
             <div id="app-feat-4" class="rounded-xl bg-[#f6f7f9] border border-slate-200 p-3 font-medium">✓ أول تعديل ببلاش وأي تعديل بعده بـ 50 جنيه</div>
+          </div>
+          <div class="rounded-xl bg-blue-50 border border-blue-200 px-3.5 py-3 space-y-1">
+            <p id="app-trial-title" class="text-xs sm:text-sm font-extrabold text-[#2563eb]">🎁 عرض التجربة المجانية</p>
+            <p id="app-trial-text" class="text-xs sm:text-sm text-[#182230] leading-relaxed">البرنامج بفلوس، بس عندك ٧ أيام تجربة مجانية. مش بتدفع أي حاجة غير لما المدة تخلص. عجبك؟ تكمل. مش عاجبك؟ توقفه.</p>
           </div>
         </div>
 
@@ -1125,6 +1133,8 @@
           projFeat4: '✓ أول تعديل ببلاش وأي تعديل بعده بـ 50 جنيه',
           projectPriceLabel: 'سعر الباقة الواحدة',
           projectSingleNote: 'باقة واحدة لويب سايت المشاريع',
+          projectTrialTitle: '🎁 عرض التجربة المجانية',
+          projectTrialText: 'الموقع بفلوس، بس عندك ٧ أيام تجربة مجانية. مش بتدفع أي حاجة غير لما المدة تخلص. عجبك؟ تكمل. مش عاجبك؟ توقفه.',
           orderProjectBtn: 'اطلب ويب سايت المشاريع',
           appBadge1: 'عمل برنامج',
           appBadge2: 'قسم مستقل للبرمجيات',
@@ -1137,6 +1147,8 @@
           appFeat4: '✓ أول تعديل ببلاش وأي تعديل بعده بـ 50 جنيه',
           appPriceLabel: 'سعر عمل البرنامج',
           appSingleNote: 'باقة مستقلة لعمل برنامج',
+          appTrialTitle: '🎁 عرض التجربة المجانية',
+          appTrialText: 'البرنامج بفلوس، بس عندك ٧ أيام تجربة مجانية. مش بتدفع أي حاجة غير لما المدة تخلص. عجبك؟ تكمل. مش عاجبك؟ توقفه.',
           orderAppBtn: 'اطلب عمل برنامج',
           orderPkgCaption: 'الباقة:',
           orderAddonsCaption: 'الإضافات:',
@@ -1403,6 +1415,8 @@
           projFeat4: '✓ First revision free, extra revisions 50 EGP',
           projectPriceLabel: 'Single Package Price',
           projectSingleNote: 'One complete package for project websites',
+          projectTrialTitle: '🎁 Free trial offer',
+          projectTrialText: 'The website is paid, but you get 7 days to try it free. You pay nothing until the period ends. Like it? Keep it. Not for you? Stop it.',
           orderProjectBtn: 'Order Project Website',
           appBadge1: 'Custom Program',
           appBadge2: 'Standalone Software Service',
@@ -1415,6 +1429,8 @@
           appFeat4: '✓ First revision free, extra revisions 50 EGP',
           appPriceLabel: 'Program Build Price',
           appSingleNote: 'Standalone package for building a program',
+          appTrialTitle: '🎁 Free trial offer',
+          appTrialText: 'The program is paid, but you get 7 days to try it free. You pay nothing until the period ends. Like it? Keep it. Not for you? Stop it.',
           orderAppBtn: 'Order Custom Program',
           orderPkgCaption: 'Package:',
           orderAddonsCaption: 'Add-ons:',
@@ -2064,6 +2080,8 @@
         document.getElementById('project-price-label').textContent = t.projectPriceLabel;
         document.getElementById('currency-project').textContent = t.currency;
         document.getElementById('project-single-note').textContent = t.projectSingleNote;
+        document.getElementById('project-trial-title').textContent = t.projectTrialTitle;
+        document.getElementById('project-trial-text').textContent = t.projectTrialText;
         document.getElementById('order-project-website-btn').textContent = t.orderProjectBtn;
 
         document.getElementById('app-badge-1').textContent = t.appBadge1;
@@ -2076,6 +2094,8 @@
         document.getElementById('app-price-label').textContent = t.appPriceLabel;
         document.getElementById('currency-app').textContent = t.currency;
         document.getElementById('app-single-note').textContent = t.appSingleNote;
+        document.getElementById('app-trial-title').textContent = t.appTrialTitle;
+        document.getElementById('app-trial-text').textContent = t.appTrialText;
         document.getElementById('order-app-btn').textContent = t.orderAppBtn;
 
         document.querySelectorAll('.limited-offer-btn').forEach((btn) => {
