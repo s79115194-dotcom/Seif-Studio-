@@ -94,6 +94,10 @@ export class Rig {
       wrap.scale.set(0.95, 1.02, 1.02); add(head, wrap, h * 0.038, 0, 0);
       const knot = new THREE.Mesh(new THREE.BoxGeometry(h * 0.05, h * 0.03, h * 0.02), this.mat.linen);
       add(head, knot, h * 0.03, -h * 0.075, -h * 0.03);
+      const brow = new THREE.Mesh(new THREE.TorusGeometry(h * 0.068, h * 0.009, 6, 18), this.mat.leather);
+      brow.rotation.x = Math.PI / 2 + 0.18; add(head, brow, h * 0.052, 0, h * 0.004);
+      const chin = new THREE.Mesh(new THREE.BoxGeometry(h * 0.085, h * 0.028, h * 0.03), this.mat.leather);
+      add(head, chin, -h * 0.012, 0, h * 0.045);
     }
     if (s.hair) {
       const hair = new THREE.Mesh(new THREE.SphereGeometry(h * 0.076, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), this.mat.hair);
