@@ -136,6 +136,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;heigh
 @keyframes spin{to{transform:rotate(360deg)}}
 .fatal{position:absolute;inset:0;background:#0a0505;color:#e8c0a0;padding:24px;font:13px/1.6 ui-monospace,monospace;
   z-index:30;overflow:auto;white-space:pre-wrap;direction:ltr;text-align:left}
+/* when the on-screen stick and buttons are up, lift the HUD clear of them */
+body.touch-on .vitals{bottom:150px;width:min(46vw,300px)}
+body.touch-on .boss{bottom:104px;width:min(88vw,700px)}
+body.touch-on .hint{bottom:170px}
+body.touch-on .subtitle{bottom:26vh}
 @media (max-width:520px){
   .vitals{width:52vw;inset-inline-start:14px;bottom:14px}
   .boss{width:88vw;bottom:44px}

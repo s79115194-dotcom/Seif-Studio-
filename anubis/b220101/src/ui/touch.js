@@ -22,6 +22,7 @@ export class TouchControls {
   setVisible(on) {
     this.active = on;
     this.el.classList.toggle('hidden', !on);
+    document.body.classList.toggle('touch-on', on);
   }
   bind() {
     const start = (e) => {
