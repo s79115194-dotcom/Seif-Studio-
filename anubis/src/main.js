@@ -46,7 +46,11 @@ function fatal(msg) {
   console.error(msg);
 }
 
+let stage = 'start';
+const mark = (s) => { stage = s; if (window.__G) window.__G.stage = s; };
+
 async function boot() {
+  mark('assets');
   const tex = await loadAll({
     hieroglyph: 'assets/tex-hieroglyph.jpg',
     granite: 'assets/tex-granite.png',
@@ -57,10 +61,14 @@ async function boot() {
   if (!tex.granite) tex.granite = proceduralStone('granite');
   if (!tex.sandstone) tex.sandstone = proceduralStone('sandstone');
   if (!tex.mural) tex.mural = proceduralMural();
+  mark('chamber');
   chamber = new Chamber(view.scene, tex, view, seed);
+  mark('hero');
   hero = new Hero(view.scene, view);
+  mark('boss');
   boss = new Boss(view.scene, view);
   camera = new CameraRig(view, hero);
+  mark('vfx');
   vfx = new VFX(view.scene, view, chamber);
 
   if (view.q.reflect > 0) {
@@ -72,7 +80,7 @@ async function boot() {
     view.resize();
   }
 
-  const hooks = { on: () => {} };
+  mark('combat');
   combat = new Combat({
     hero, boss, vfx, camera, chamber, audio, hud, view,
     on: (name, data) => onCombatEvent(name, data),
@@ -81,15 +89,17 @@ async function boot() {
   hero.onEvent = (name, data) => onHeroEvent(name, data);
   boss.onEvent = (name, data) => onBossEvent(name, data);
 
+  mark('ui');
   audio.setVolumes(settings.music, settings.sfx);
   applyQuality(settings.quality, true);
   setupUI();
+  mark('ready');
   hud.show(false);
   document.getElementById('loading').classList.add('gone');
 
   if (filmMode) startFilm();
   else toTitle();
-
+  mark('running');
   loop.start();
 }
 
@@ -553,6 +563,13 @@ function drawDebug() {
 
 // ---------------------------------------------------------------- go
 const loop = new Loop({ update, frame });
+window.__G = {
+  get stage() { return stage; },
+  view, i18n, hud, input, audio, get hero() { return hero; }, get boss() { return boss; },
+  get chamber() { return chamber; }, get camera() { return camera; }, get combat() { return combat; },
+  get mode() { return mode; }, get fps() { return fps; }, get loop() { return loop; },
+  startGame, startFilm, toTitle, setPaused,
+};
 boot().catch(fatal);
 window.addEventListener('error', (e) => { if (e.error) fatal(e.error); });
 window.addEventListener('unhandledrejection', (e) => fatal(e.reason));
