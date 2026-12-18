@@ -198,6 +198,7 @@ function startGame() {
   lockOn = false; hintShown = false;
   mode = 'cutscene';
   cutscene = new IntroCutscene('intro', { camera, hud, audio, chamber, hero, boss, vfx, post: view.post, view, i18n });
+  if (params.has('nointro')) cutscene.tl.t = 39.4;   // dev: jump straight into the fight
   cutscene.onDone = () => {
     cutscene.cleanup(); cutscene = null;
     mode = 'fight';
