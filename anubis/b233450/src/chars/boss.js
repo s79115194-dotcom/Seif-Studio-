@@ -61,8 +61,10 @@ export class Boss {
     const cap = new THREE.Mesh(new THREE.SphereGeometry(h * 0.082, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), gold);
     cap.scale.set(0.95, 1.05, 1.0); cap.position.y = h * 0.038; mask.add(cap);
     // jackal snout
-    const snout = new THREE.Mesh(new THREE.BoxGeometry(h * 0.052, h * 0.045, h * 0.17), gold);
-    snout.position.set(0, h * 0.008, h * 0.088); mask.add(snout);
+    const snout = new THREE.Mesh(new THREE.CylinderGeometry(h * 0.022, h * 0.036, h * 0.20, 8), gold);
+    snout.rotation.x = Math.PI / 2; snout.position.set(0, h * 0.006, h * 0.10); mask.add(snout);
+    const jaw = new THREE.Mesh(new THREE.BoxGeometry(h * 0.044, h * 0.016, h * 0.15), gold);
+    jaw.position.set(0, -h * 0.016, h * 0.09); mask.add(jaw);
     const nose = new THREE.Mesh(new THREE.BoxGeometry(h * 0.036, h * 0.024, h * 0.032), dark);
     nose.position.set(0, h * 0.008, h * 0.172); mask.add(nose);
     // tall jackal ears
@@ -105,8 +107,8 @@ export class Boss {
     collar.rotation.x = Math.PI / 2; collar.position.y = h * 0.125; rig.get('chest').add(collar);
     // shoulder pauldrons
     for (const side of ['L', 'R']) {
-      const pa = new THREE.Mesh(new THREE.SphereGeometry(h * 0.055, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.6), gold);
-      pa.position.set(0, h * 0.02, 0); pa.scale.set(1, 0.9, 1.1);
+      const pa = new THREE.Mesh(new THREE.SphereGeometry(h * 0.042, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), gold);
+      pa.position.set(0, h * 0.012, 0); pa.scale.set(1, 0.75, 1.05);
       rig.get('shoulder' + side).add(pa);
     }
     // wrapped forearms and shins
@@ -125,12 +127,12 @@ export class Boss {
     };
     for (const side of ['L', 'R']) {
       const ua = rig.get('upperArm' + side), fa = rig.get('foreArm' + side), th = rig.get('thigh' + side), sn = rig.get('shin' + side);
-      for (let i = 0; i < 5; i++) band(ua, -h * (0.03 + i * 0.042), h * (0.042 - i * 0.002), h * 0.030, i % 2 ? wrapA : wrapB);
-      for (let i = 0; i < 5; i++) band(fa, -h * (0.02 + i * 0.036), h * (0.034 - i * 0.002), h * 0.026, i % 2 ? wrapB : wrapA);
-      for (let i = 0; i < 6; i++) band(th, -h * (0.03 + i * 0.038), h * (0.055 - i * 0.002), h * 0.028, i % 2 ? wrapA : wrapB);
-      for (let i = 0; i < 6; i++) band(sn, -h * (0.03 + i * 0.038), h * (0.046 - i * 0.002), h * 0.028, i % 2 ? wrapB : wrapA);
+      for (let i = 0; i < 9; i++) { const m = band(ua, -h * (0.015 + i * 0.023), h * (0.040 - i * 0.0012), h * 0.017, i % 2 ? wrapA : wrapB); m.rotation.z = (i % 3 - 1) * 0.05; }
+      for (let i = 0; i < 9; i++) { const m = band(fa, -h * (0.01 + i * 0.021), h * (0.031 - i * 0.001), h * 0.016, i % 2 ? wrapB : wrapA); m.rotation.z = (i % 3 - 1) * 0.06; }
+      for (let i = 0; i < 11; i++) { const m = band(th, -h * (0.015 + i * 0.023), h * (0.052 - i * 0.0012), h * 0.017, i % 2 ? wrapA : wrapB); m.rotation.z = (i % 3 - 1) * 0.04; }
+      for (let i = 0; i < 11; i++) { const m = band(sn, -h * (0.015 + i * 0.023), h * (0.043 - i * 0.001), h * 0.016, i % 2 ? wrapB : wrapA); m.rotation.z = (i % 3 - 1) * 0.04; }
     }
-    for (let i = 0; i < 5; i++) band(rig.get('chest'), h * (0.02 + i * 0.028), h * (0.112 - i * 0.004), h * 0.022, i % 2 ? wrapB : wrapA);
+    for (let i = 0; i < 9; i++) { const m = band(rig.get('chest'), h * (0.005 + i * 0.018), h * (0.104 - i * 0.0026), h * 0.013, i % 2 ? wrapB : wrapA); m.rotation.z = (i % 3 - 1) * 0.03; }
     // kilt
     const kilt = new THREE.Mesh(new THREE.CylinderGeometry(h * 0.1, h * 0.13, h * 0.2, 14, 1, true), linen);
     kilt.position.y = -h * 0.07; rig.get('hips').add(kilt);
