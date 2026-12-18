@@ -8,12 +8,12 @@ export class VFX {
     this.scene = scene; this.view = view; this.chamber = chamber;
     this.rng = new Rng(99);
     const q = view.q.particles;
-    this.sparks = new ParticleSystem({ capacity: Math.round(900 * q) + 200, texture: sparkSprite(), size: 0.09, blending: THREE.AdditiveBlending });
+    this.sparkP = new ParticleSystem({ capacity: Math.round(900 * q) + 200, texture: sparkSprite(), size: 0.09, blending: THREE.AdditiveBlending });
     this.emberP = new ParticleSystem({ capacity: Math.round(700 * q) + 150, texture: glowSprite(), size: 0.12, blending: THREE.AdditiveBlending });
     this.sand = new ParticleSystem({ capacity: Math.round(1400 * q) + 300, texture: softDot(32), size: 0.09, color: 0xc9a86a, blending: THREE.NormalBlending, opacity: 0.9 });
     this.dust = new ParticleSystem({ capacity: Math.round(500 * q) + 100, texture: softDot(48), size: 0.5, color: 0x8a7350, blending: THREE.NormalBlending, opacity: 0.25 });
     this.scarabP = new ParticleSystem({ capacity: 220, texture: scarabSprite(), size: 0.22, color: 0xffffff, blending: THREE.NormalBlending });
-    for (const p of [this.sparks, this.emberP, this.sand, this.dust, this.scarabP]) scene.add(p.points);
+    for (const p of [this.sparkP, this.emberP, this.sand, this.dust, this.scarabP]) scene.add(p.points);
     this.rings = [];
     this.trails = [];
     this.timers = [];
@@ -26,7 +26,7 @@ export class VFX {
       const d = dir ? dir.clone() : new THREE.Vector3(0, 1, 0);
       const v = d.clone().multiplyScalar(this.rng.range(2, 9))
         .add(new THREE.Vector3(this.rng.range(-3, 3), this.rng.range(0.5, 5), this.rng.range(-3, 3)));
-      this.sparks.spawn({
+      this.sparkP.spawn({
         x: pos.x, y: pos.y, z: pos.z, vx: v.x, vy: v.y, vz: v.z,
         life: this.rng.range(0.22, 0.6), size: this.rng.range(0.05, 0.14),
         color, gravity: 9, drag: 1.4, rng: this.rng,
@@ -224,7 +224,7 @@ export class VFX {
   }
 
   update(dt) {
-    this.sparks.update(dt); this.emberP.update(dt); this.sand.update(dt); this.dust.update(dt); this.scarabP.update(dt);
+    this.sparkP.update(dt); this.emberP.update(dt); this.sand.update(dt); this.dust.update(dt); this.scarabP.update(dt);
     this.updateTrails(dt); this.updateRings(dt); this.updateScarabs(dt);
   }
 }

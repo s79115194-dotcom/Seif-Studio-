@@ -286,9 +286,10 @@ function update(dt, t) {
     }
     case 'cutscene': {
       chamber.update(dt, t);
-      if (cutscene) {
-        cutscene.update(dt);
-        hero.update(dt, t, cutscene.walkInput, 0);
+      const cs = cutscene;
+      if (cs) {
+        cs.update(dt);
+        hero.update(dt, t, cs.walkInput, 0);
         boss.update(dt, t, hero);
       }
       camera.update(dt, null, null);
@@ -328,7 +329,7 @@ function update(dt, t) {
       hero.update(dt, t, input, camera.yaw);
       boss.update(dt, t, hero);
       camera.update(dt, null, null);
-      if (cutscene) cutscene.update(dt);
+      if (cutscene) { const cs = cutscene; cs.update(dt); }
       break;
     }
     case 'film': {
