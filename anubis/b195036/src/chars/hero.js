@@ -94,7 +94,7 @@ export class Hero {
     rig.get('handL').add(torch);
     this.torch = torch; this.flame = flame; this.glow = glow;
     const q = this.view.q;
-    const light = new THREE.PointLight(0xffa855, 26, 17, 1.8);
+    const light = new THREE.PointLight(0xffa855, 9, 11, 1.9);
     light.position.y = 0.62;
     if (q.shadows > 0) {
       light.castShadow = true;
@@ -495,7 +495,7 @@ export class Hero {
     const fl = 0.85 + 0.15 * Math.sin(t * 17) + 0.08 * Math.sin(t * 41);
     this.flame.scale.set(0.42 * fl, 0.62 * (0.9 + 0.2 * fl), 1);
     this.glow.material.opacity = 0.5 * fl;
-    this.torchLight.intensity = 24 * fl;
+    this.torchLight.intensity = 8.5 * fl;
 
     // scarf
     const wind = new THREE.Vector3(Math.sin(t * 0.6) * 0.6, 0, Math.cos(t * 0.5) * 0.6).multiplyScalar(1.2);

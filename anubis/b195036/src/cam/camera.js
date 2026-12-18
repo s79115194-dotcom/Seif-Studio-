@@ -12,7 +12,7 @@ export class CameraRig {
     this.pitch = 0.18;
     this.dist = 6.4;
     this.targetDist = 6.4;
-    this.height = 1.55;
+    this.height = 1.75;
     this.trauma = 0;
     this.cine = null;         // {pos, look, fov, damp}
     this.lerpSpeed = 6;
@@ -54,7 +54,7 @@ export class CameraRig {
       const want = Math.atan2(dx, dz) + Math.PI;
       this.yaw += angleDelta(this.yaw, want) * Math.min(1, dt * 5);
       this.pitch = damp(this.pitch, 0.12, 3, dt);
-      this.targetDist = 7.0;
+      this.targetDist = 8.6;
     } else {
       this.targetDist = 6.2;
     }
