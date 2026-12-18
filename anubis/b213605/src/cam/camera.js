@@ -22,6 +22,9 @@ export class CameraRig {
     this.lockOn = null;
     this.offset = new THREE.Vector3();
     this.enabled = true;
+    this.colliders = [];      // {x,z,r} from the chamber, set by main
+    this.occluders = [];      // moving bodies the camera should not sit inside
+    this.pull = 1;            // 0..1 smoothed occlusion factor
   }
   shake(amount) { this.trauma = Math.min(1.4, this.trauma + amount); }
   setCine(pos, look, fov = 46, snap = false) {
@@ -71,6 +74,29 @@ export class CameraRig {
     // keep the camera inside the chamber
     want.x = clamp(want.x, -15.4, 15.4);
     want.z = clamp(want.z, -21, 21);
+    // --- keep the camera out of columns, statues and the boss ---
+    const desired = want.clone().sub(focus);
+    const len = Math.hypot(desired.x, desired.z);
+    if (len > 0.001) {
+      const dx = desired.x / len, dz = desired.z / len;
+      let allowed = len;
+      const test = (cx, cz, r) => {
+        const rx = cx - focus.x, rz = cz - focus.z;
+        const proj = rx * dx + rz * dz;
+        if (proj < 0.4 || proj > len + r) return;
+        const perp = Math.abs(rx * dz - rz * dx);
+        if (perp >= r) return;
+        const back = Math.sqrt(r * r - perp * perp);
+        const enter = proj - back;
+        if (enter > 0.4 && enter < allowed) allowed = Math.max(1.1, enter - 0.12);
+      };
+      for (const c of this.colliders) test(c.x, c.z, c.r + 0.3);
+      for (const o of this.occluders) test(o.x, o.z, o.r);
+      const k = allowed / len;
+      this.pull = damp(this.pull, k < 1 ? k : 1, k < this.pull ? 22 : 3.5, dt);
+      want.copy(focus).addScaledVector(desired, Math.min(1, this.pull));
+      if (allowed < len) want.y = Math.max(focus.y - 0.4, Math.min(want.y, focus.y + 2.2));
+    }
     this._pos.lerp(want, 1 - Math.exp(-9 * dt));
     this._look.lerp(focus, 1 - Math.exp(-14 * dt));
     this.cam.position.copy(this._pos);

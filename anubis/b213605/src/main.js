@@ -68,6 +68,7 @@ async function boot() {
   mark('boss');
   boss = new Boss(view.scene, view);
   camera = new CameraRig(view, hero);
+  camera.colliders = chamber.colliders;
   mark('vfx');
   vfx = new VFX(view.scene, view, chamber);
 
@@ -305,6 +306,7 @@ function update(dt, t) {
       boss.update(dt, t, hero);
       combat.update(dt, t);
       vfx.ambient(dt, chamber);
+      camera.occluders = boss.dead ? [] : [{ x: boss.root.position.x, z: boss.root.position.z, r: 1.25 }];
       camera.update(dt, input, target ? target.clone().setY(1.8) : null);
       if (lockOn && target) hud.setLockScreen(target.clone().setY(2.6), view.camera);
       // footsteps

@@ -27,7 +27,7 @@ export class View {
     this.scene = new THREE.Scene();
     this.scene.fog = new THREE.FogExp2(0x0a0706, 0.021);
     this.scene.environment = buildEnvironment(this.renderer);
-    this.scene.environmentIntensity = 0.35;
+    this.scene.environmentIntensity = 0.55;
     this.camera = new THREE.PerspectiveCamera(52, 1, 0.1, 220);
     this.camera.position.set(0, 4, 12);
     this.post = new Post(this.renderer, quality);
