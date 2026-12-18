@@ -237,17 +237,22 @@ export class Chamber {
     hole.rotation.x = Math.PI / 2; hole.position.y = H + 0.02; oculus.add(hole);
     this.shaftMat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-      uniforms: { uTime: { value: 0 }, uOpacity: { value: 0.42 }, uColor: { value: new THREE.Color(0xffdda8) } },
-      vertexShader: 'varying vec2 vUv; varying vec3 vP; void main(){ vUv=uv; vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+      uniforms: { uTime: { value: 0 }, uOpacity: { value: 0.5 }, uColor: { value: new THREE.Color(0xffdda8) } },
+      vertexShader: `varying vec3 vN; varying vec3 vView; varying float vY;
+        void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position,1.0);
+          vView = normalize(-mv.xyz); vY = uv.y; gl_Position = projectionMatrix * mv; }`,
       fragmentShader: `
-        uniform float uTime, uOpacity; uniform vec3 uColor; varying vec2 vUv; varying vec3 vP;
+        uniform float uTime, uOpacity; uniform vec3 uColor;
+        varying vec3 vN; varying vec3 vView; varying float vY;
         float hash(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
         void main(){
-          float edge = smoothstep(0.0,0.45,vUv.x)*smoothstep(1.0,0.55,vUv.x);
-          float fall = smoothstep(1.0,0.1,vUv.y);
-          float flick = 0.88 + 0.12*sin(uTime*0.7 + vP.y*0.6);
-          float dust = 0.8 + 0.2*hash(floor(vUv*vec2(20.0,48.0)) + floor(uTime*1.5));
-          gl_FragColor = vec4(uColor, edge*fall*uOpacity*flick*dust);
+          // soft edge: brightest when looking through the middle of the cone
+          float rim = pow(abs(dot(normalize(vN), normalize(vView))), 1.6);
+          float fall = smoothstep(0.0, 0.35, vY) * smoothstep(1.0, 0.55, vY);
+          float flick = 0.9 + 0.1 * sin(uTime * 0.8 + vY * 9.0);
+          float dust = 0.82 + 0.18 * hash(floor(vY * 60.0) + floor(uTime * 1.5));
+          float a = rim * fall * uOpacity * flick * dust;
+          gl_FragColor = vec4(uColor, a);
         }`,
     });
     const shaft = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 5.4, H, 24, 1, true), this.shaftMat);
