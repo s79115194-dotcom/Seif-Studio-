@@ -456,6 +456,7 @@ function startFilm() {
   hud.show(false); hud.showBoss(false);
   document.getElementById('film-hud').classList.remove('hidden');
   hud.letterbox(true);
+  hud.fadeTo(0, 700);
   mode = 'film';
   filmBotState = { rng: new Rng(seed * 7 + 3), t: 0, nextAction: 0, blockUntil: 0 };
   camera.clearCine();
