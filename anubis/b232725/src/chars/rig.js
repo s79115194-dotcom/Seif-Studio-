@@ -56,7 +56,7 @@ export class Rig {
       parent.add(mesh); this.meshes.push(mesh); return mesh;
     };
 
-    const hipY = h * 0.53;
+    const hipY = h * 0.52;
     const hips = J('hips', null, 0, hipY, 0);
     // pelvis
     const pelvis = new THREE.Mesh(new THREE.CapsuleGeometry(h * 0.085 * s.bulk, h * 0.06, 4, 10), this.mat.leather);
@@ -65,11 +65,11 @@ export class Rig {
     const spine = J('spine', hips, 0, h * 0.045, 0);
     const chest = J('chest', spine, 0, h * 0.11, 0);
     // torso: tapered box-ish capsule
-    const torso = capsule(h * 0.30, h * 0.105 * s.bulk, h * 0.085 * s.bulk, this.mat.skin);
+    const torso = capsule(h * 0.29, h * 0.090 * s.bulk, h * 0.070 * s.bulk, this.mat.skin);
     torso.scale.z = 0.78;
     add(chest, torso, h * 0.02, 0, 0);
     if (!s.bare) {
-      const vest = capsule(h * 0.26, h * 0.112 * s.bulk, h * 0.10 * s.bulk, this.mat.linen);
+      const vest = capsule(h * 0.25, h * 0.096 * s.bulk, h * 0.082 * s.bulk, this.mat.linen);
       vest.scale.z = 0.86; add(chest, vest, h * 0.025, 0, 0);
       const strap = new THREE.Mesh(new THREE.BoxGeometry(h * 0.035, h * 0.32, h * 0.14), this.mat.leather);
       strap.rotation.z = 0.36; add(chest, strap, h * 0.03, h * 0.03, h * 0.02);
@@ -80,9 +80,9 @@ export class Rig {
     add(neck, capsule(h * 0.07, h * 0.032, h * 0.034, this.mat.skin), h * 0.02);
     const head = J('head', neck, 0, h * 0.075, 0);
     // skull
-    const skull = new THREE.Mesh(new THREE.SphereGeometry(h * 0.072, 16, 14), this.mat.skin);
+    const skull = new THREE.Mesh(new THREE.SphereGeometry(h * 0.065, 16, 14), this.mat.skin);
     skull.scale.set(0.92, 1.06, 1.0); add(head, skull, h * 0.035);
-    const jaw = new THREE.Mesh(new THREE.BoxGeometry(h * 0.075, h * 0.045, h * 0.085), this.mat.skin);
+    const jaw = new THREE.Mesh(new THREE.BoxGeometry(h * 0.068, h * 0.042, h * 0.078), this.mat.skin);
     add(head, jaw, h * 0.008, 0, h * 0.004);
     for (const sx of [-1, 1]) {
       const eye = new THREE.Mesh(new THREE.SphereGeometry(h * 0.011, 8, 8), this.mat.eye);
@@ -105,10 +105,10 @@ export class Rig {
       const sh = J('shoulder' + side, chest, sx * h * 0.105 * s.bulk, h * 0.105, 0);
       add(sh, new THREE.Mesh(new THREE.SphereGeometry(h * 0.045 * s.bulk, 10, 8), this.mat.skin), 0);
       const ua = J('upperArm' + side, sh, 0, 0, 0);
-      add(ua, capsule(h * 0.22, h * 0.038, h * 0.032, s.bare ? this.mat.skin : this.mat.skin), -h * 0.11);
+      add(ua, capsule(h * 0.22, h * 0.033, h * 0.028, this.mat.skin), -h * 0.11);
       if (!s.bare) add(ua, capsule(h * 0.14, h * 0.042, h * 0.038, this.mat.linen), -h * 0.09);
       const fa = J('foreArm' + side, ua, 0, -h * 0.22, 0);
-      add(fa, capsule(h * 0.20, h * 0.032, h * 0.026, this.mat.skin), -h * 0.10);
+      add(fa, capsule(h * 0.20, h * 0.028, h * 0.023, this.mat.skin), -h * 0.10);
       if (!s.bare) add(fa, capsule(h * 0.07, h * 0.034, h * 0.032, this.mat.leather), -h * 0.16);
       const hand = J('hand' + side, fa, 0, -h * 0.20, 0);
       // relaxed hand, fingers gently curled: one block plus a thumb nub
@@ -123,10 +123,10 @@ export class Rig {
     const leg = (side) => {
       const sx = side === 'L' ? -1 : 1;
       const th = J('thigh' + side, hips, sx * h * 0.055, -h * 0.02, 0);
-      add(th, capsule(h * 0.26, h * 0.055, h * 0.045, this.mat.skin), -h * 0.13);
+      add(th, capsule(h * 0.26, h * 0.048, h * 0.040, this.mat.skin), -h * 0.13);
       if (!s.bare) add(th, capsule(h * 0.13, h * 0.06, h * 0.05, this.mat.linen), -h * 0.10);
       const sh2 = J('shin' + side, th, 0, -h * 0.26, 0);
-      add(sh2, capsule(h * 0.26, h * 0.045, h * 0.032, this.mat.skin), -h * 0.13);
+      add(sh2, capsule(h * 0.26, h * 0.040, h * 0.028, this.mat.skin), -h * 0.13);
       if (!s.bare) add(sh2, capsule(h * 0.10, h * 0.048, h * 0.044, this.mat.leather), -h * 0.20);
       const ft = J('foot' + side, sh2, 0, -h * 0.26, 0);
       const boot = new THREE.Mesh(new THREE.BoxGeometry(h * 0.062, h * 0.05, h * 0.15), this.mat.leather);

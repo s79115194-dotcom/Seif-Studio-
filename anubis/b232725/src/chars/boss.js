@@ -12,18 +12,21 @@ export class Boss {
     scene.add(this.root);
 
     this.rig = new Rig({
-      height: 3.0, bulk: 1.32, skin: 0x6a5740, linen: 0xb9a884, leather: 0x3a2a1c,
-      gold: 0xd4ac5e, steel: 0xb9c0c4, eye: 0x1a0f08, hair: 0x120c08, headWrap: false, bare: true,
+      height: 3.0, bulk: 1.34, skin: 0x9a8158, linen: 0xd8c9a4, leather: 0x4a3524,
+      gold: 0xe0b862, steel: 0xc6ced4, eye: 0x1a0f08, hair: 0x120c08, headWrap: false, bare: true,
     });
     this.root.add(this.rig.root);
     // a soft key light that travels with him so he always reads against the tomb
-    this.keyLight = new THREE.PointLight(0xffc07a, 26, 13, 1.7);
+    this.keyLight = new THREE.PointLight(0xffc07a, 34, 14, 1.7);
     this.keyLight.position.set(0, 2.8, 3.2);
     this.root.add(this.keyLight);
+    this.rimLight = new THREE.PointLight(0x86c8ff, 18, 12, 1.8);
+    this.rimLight.position.set(-0.8, 3.6, -2.2);
+    this.root.add(this.rimLight);
     this.rig.mat.linen.emissive = new THREE.Color(0x241a0e);
-    this.rig.mat.linen.emissiveIntensity = 0.95;
+    this.rig.mat.linen.emissiveIntensity = 0.35;
     this.rig.mat.gold.emissive = new THREE.Color(0x2a1c08);
-    this.rig.mat.gold.emissiveIntensity = 0.85;
+    this.rig.mat.gold.emissiveIntensity = 0.45;
     this.rig.j.hips.position.y *= 0.98;
     this.buildMask();
     this.buildArmour();
@@ -58,14 +61,14 @@ export class Boss {
     const cap = new THREE.Mesh(new THREE.SphereGeometry(h * 0.082, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), gold);
     cap.scale.set(0.95, 1.05, 1.0); cap.position.y = h * 0.038; mask.add(cap);
     // jackal snout
-    const snout = new THREE.Mesh(new THREE.BoxGeometry(h * 0.05, h * 0.042, h * 0.13), gold);
-    snout.position.set(0, h * 0.012, h * 0.075); mask.add(snout);
-    const nose = new THREE.Mesh(new THREE.BoxGeometry(h * 0.032, h * 0.022, h * 0.03), dark);
-    nose.position.set(0, h * 0.012, h * 0.14); mask.add(nose);
+    const snout = new THREE.Mesh(new THREE.BoxGeometry(h * 0.052, h * 0.045, h * 0.17), gold);
+    snout.position.set(0, h * 0.008, h * 0.088); mask.add(snout);
+    const nose = new THREE.Mesh(new THREE.BoxGeometry(h * 0.036, h * 0.024, h * 0.032), dark);
+    nose.position.set(0, h * 0.008, h * 0.172); mask.add(nose);
     // tall jackal ears
     for (const s of [-1, 1]) {
-      const ear = new THREE.Mesh(new THREE.ConeGeometry(h * 0.022, h * 0.115, 5), gold);
-      ear.position.set(s * h * 0.032, h * 0.108, -h * 0.008);
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(h * 0.026, h * 0.15, 5), gold);
+      ear.position.set(s * h * 0.034, h * 0.122, -h * 0.008);
       ear.rotation.z = s * 0.13; mask.add(ear);
       const inner = new THREE.Mesh(new THREE.ConeGeometry(h * 0.012, h * 0.08, 5), dark);
       inner.position.set(s * h * 0.033, h * 0.105, h * 0.004); inner.rotation.z = s * 0.13; mask.add(inner);
@@ -113,6 +116,21 @@ export class Boss {
       const sh = new THREE.Mesh(new THREE.CylinderGeometry(h * 0.05, h * 0.042, h * 0.17, 10), linen);
       sh.position.y = -h * 0.12; rig.get('shin' + side).add(sh);
     }
+    // bandage wrapping: alternating rings down the limbs and around the torso
+    const wrapA = new THREE.MeshStandardMaterial({ color: 0xd9cbaa, roughness: 0.95 });
+    const wrapB = new THREE.MeshStandardMaterial({ color: 0xb5a582, roughness: 0.95 });
+    const band = (parent, y, r, h2, mat) => {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.02, h2, 12, 1, true), mat);
+      m.position.y = y; m.castShadow = true; parent.add(m); return m;
+    };
+    for (const side of ['L', 'R']) {
+      const ua = rig.get('upperArm' + side), fa = rig.get('foreArm' + side), th = rig.get('thigh' + side), sn = rig.get('shin' + side);
+      for (let i = 0; i < 5; i++) band(ua, -h * (0.03 + i * 0.042), h * (0.042 - i * 0.002), h * 0.030, i % 2 ? wrapA : wrapB);
+      for (let i = 0; i < 5; i++) band(fa, -h * (0.02 + i * 0.036), h * (0.034 - i * 0.002), h * 0.026, i % 2 ? wrapB : wrapA);
+      for (let i = 0; i < 6; i++) band(th, -h * (0.03 + i * 0.038), h * (0.055 - i * 0.002), h * 0.028, i % 2 ? wrapA : wrapB);
+      for (let i = 0; i < 6; i++) band(sn, -h * (0.03 + i * 0.038), h * (0.046 - i * 0.002), h * 0.028, i % 2 ? wrapB : wrapA);
+    }
+    for (let i = 0; i < 5; i++) band(rig.get('chest'), h * (0.02 + i * 0.028), h * (0.112 - i * 0.004), h * 0.022, i % 2 ? wrapB : wrapA);
     // kilt
     const kilt = new THREE.Mesh(new THREE.CylinderGeometry(h * 0.1, h * 0.13, h * 0.2, 14, 1, true), linen);
     kilt.position.y = -h * 0.07; rig.get('hips').add(kilt);

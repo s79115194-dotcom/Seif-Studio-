@@ -15,8 +15,8 @@ export class Hero {
     scene.add(this.root);
 
     this.rig = new Rig({
-      height: 1.84, bulk: 1.0, skin: 0xb07a52, linen: 0xd9cdb2, leather: 0x4a3323,
-      gold: 0xc9a25c, steel: 0xc3cad0, eye: 0x241608, hair: 0x2a1e16, headWrap: true, bare: false,
+      height: 1.84, bulk: 1.0, skin: 0xbb8557, linen: 0xe4d9c0, leather: 0x4a3323,
+      gold: 0xc9a25c, steel: 0xc3cad0, eye: 0x241608, hair: null, headWrap: true, bare: false,
     });
     this.root.add(this.rig.root);
 
