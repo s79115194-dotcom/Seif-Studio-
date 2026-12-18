@@ -47,7 +47,7 @@ function fatal(msg) {
 }
 
 let stage = 'start';
-const mark = (s) => { stage = s; if (window.__G) window.__G.stage = s; };
+const mark = (s) => { stage = s; };
 
 async function boot() {
   mark('assets');
