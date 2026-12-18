@@ -103,7 +103,7 @@ export class Rig {
     const arm = (side) => {
       const sx = side === 'L' ? -1 : 1;
       const sh = J('shoulder' + side, chest, sx * h * 0.105 * s.bulk, h * 0.105, 0);
-      add(sh, new THREE.SphereGeometry(h * 0.045 * s.bulk, 10, 8), 0);
+      add(sh, new THREE.Mesh(new THREE.SphereGeometry(h * 0.045 * s.bulk, 10, 8), this.mat.skin), 0);
       const ua = J('upperArm' + side, sh, 0, 0, 0);
       add(ua, capsule(h * 0.22, h * 0.038, h * 0.032, s.bare ? this.mat.skin : this.mat.skin), -h * 0.11);
       if (!s.bare) add(ua, capsule(h * 0.14, h * 0.042, h * 0.038, this.mat.linen), -h * 0.09);
