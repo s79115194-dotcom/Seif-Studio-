@@ -88,6 +88,7 @@ export class Boss {
       const flap = new THREE.Mesh(new THREE.BoxGeometry(h * 0.028, h * 0.10, h * 0.055), gold);
       flap.position.set(s * h * 0.078, h * 0.005, h * 0.005); mask.add(flap);
     }
+    mask.scale.setScalar(1.16);
     mask.traverse((o) => { if (o.isMesh) o.castShadow = true; });
     rig.get('head').add(mask);
     this.mask = mask;
@@ -149,15 +150,15 @@ export class Boss {
     const gold = new THREE.MeshStandardMaterial({ color: 0xd0a95c, roughness: 0.26, metalness: 0.95, envMapIntensity: 1.4 });
     const steel = new THREE.MeshStandardMaterial({ color: 0xc8d0d6, roughness: 0.14, metalness: 1.0, envMapIntensity: 1.9 });
     const w = new THREE.Group();
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, h * 0.62, 10), gold);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, h * 0.62, 10), gold);
     shaft.position.y = h * 0.12; w.add(shaft);
     // forked was-sceptre base
     const fork = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.05, 0.16, 8), gold);
     fork.position.y = -h * 0.2; w.add(fork);
     // bladed head: long angled blade
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.055, h * 0.30, 0.012), steel);
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.075, h * 0.34, 0.016), steel);
     blade.position.set(0.02, h * 0.55, 0); blade.rotation.z = -0.22; w.add(blade);
-    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.036, 0.2, 4), steel);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.26, 4), steel);
     tip.position.set(0.075, h * 0.72, 0); tip.rotation.z = -0.22; w.add(tip);
     const headBlock = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.09, 0.05), gold);
     headBlock.position.set(0, h * 0.41, 0); w.add(headBlock);
