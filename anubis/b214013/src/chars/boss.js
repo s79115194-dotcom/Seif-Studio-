@@ -452,7 +452,7 @@ export class Boss {
         });
       }
       if (a.t >= a.total) { this.attack = null; this.state = 'idle'; this.stateT = 0; this.cooldown = this.phase === 2 ? 0.85 : 1.35; }
-    } else if (dist > 4.4) {
+    } else if (dist > 5.0) {
       // approach
       const f = new THREE.Vector3(Math.sin(this.facing), 0, Math.cos(this.facing));
       this.facing += angleDelta(this.facing, wantFacing) * Math.min(1, dt * 2.6);
@@ -463,6 +463,8 @@ export class Boss {
     } else {
       this.facing += angleDelta(this.facing, wantFacing) * Math.min(1, dt * 3.4);
       this.cooldown -= dt;
+      // keep a weapon's distance instead of standing on top of the player
+      if (dist < 3.4) this.root.position.addScaledVector(toHero.clone().normalize(), -this.speed * 0.55 * dt);
       pose = this.poseIdle(t);
       if (this.cooldown <= 0 && !hero.dead) this.startMove(this.pickMove(dist));
     }

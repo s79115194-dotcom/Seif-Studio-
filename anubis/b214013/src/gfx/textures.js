@@ -131,10 +131,10 @@ export function buildEnvironment(renderer) {
 export function proceduralStone(kind = 'sandstone', size = 512) {
   const c = canvas(size), g = c.getContext('2d');
   if (kind === 'granite') {
-    g.fillStyle = '#1b1b1e'; g.fillRect(0, 0, size, size);
+    g.fillStyle = '#3a3a3f'; g.fillRect(0, 0, size, size);
     for (let i = 0; i < 9000; i++) {
       const v = Math.random();
-      g.fillStyle = v > 0.85 ? 'rgba(190,180,150,0.5)' : v > 0.6 ? 'rgba(90,90,95,0.6)' : 'rgba(40,40,45,0.7)';
+      g.fillStyle = v > 0.85 ? 'rgba(205,195,165,0.55)' : v > 0.6 ? 'rgba(120,120,128,0.5)' : 'rgba(70,70,78,0.6)';
       const s = Math.random() * 2.2 + 0.4;
       g.fillRect(Math.random() * size, Math.random() * size, s, s);
     }

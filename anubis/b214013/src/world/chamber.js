@@ -22,7 +22,7 @@ export class Chamber {
     // ---------- floor ----------
     const ft = T.granite || T.sandstone;
     if (ft) { ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(8, 11); }
-    this.floorMat = std(ft, { roughness: 0.24, metalness: 0.55, color: 0x9a9a9e, envMapIntensity: 1.0 });
+    this.floorMat = std(ft, { roughness: 0.28, metalness: 0.45, color: 0xc8c8cc, envMapIntensity: 1.2 });
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(this.W, this.D), this.floorMat);
     floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; G.add(floor);
 
@@ -266,7 +266,7 @@ export class Chamber {
     G.add(spot); G.add(spot.target);
     this.lights.oculus = spot;
     this.lights.hemi = new THREE.HemisphereLight(0x33241a, 0x0a0806, 0.7); G.add(this.lights.hemi);
-    this.lights.ambient = new THREE.AmbientLight(0x2b2018, 0.42); G.add(this.lights.ambient);
+    this.lights.ambient = new THREE.AmbientLight(0x352a20, 0.55); G.add(this.lights.ambient);
 
     // dust motes drifting in the shaft
     this.dustCount = q.dust;
