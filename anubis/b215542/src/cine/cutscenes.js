@@ -55,6 +55,7 @@ export class IntroCutscene extends Cutscene {
     hero.root.position.set(0, 0, 17.5); hero.facing = Math.PI; hero.root.rotation.y = Math.PI;
     boss.dormant = true;
     chamber.igniteAll(false);
+    chamber.igniteBrazier(4, true); chamber.igniteBrazier(5, true);
     post.params.phase = 0;
 
     T.at(0.1, () => { hud.fadeTo(0, 2600); audio.startMusic(1); });
