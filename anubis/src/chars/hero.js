@@ -34,7 +34,6 @@ export class Hero {
     this.comboIndex = 0; this.comboWindow = 0;
     this.attackDone = false;
     this.hitFlinch = 0;
-    this.torchLight = null;
     this.rollDir = new THREE.Vector3();
     this.dodgePerfect = false;
     this.dead = false;

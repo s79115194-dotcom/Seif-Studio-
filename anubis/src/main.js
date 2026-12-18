@@ -155,6 +155,8 @@ function toTitle() {
   hero.root.position.set(0, 0, 12); hero.facing = Math.PI;
   boss.dormant = true; boss.hp = boss.maxHp;
   chamber.igniteAll(false);
+  chamber.igniteBrazier(0, true); chamber.igniteBrazier(1, true);
+  chamber.lights.ambient.intensity = 1.1; chamber.lights.hemi.intensity = 0.8;
   // one torch flickering, slow camera drift
   camera.cine = null;
   camera.yaw = Math.PI; camera.pitch = 0.2;
@@ -571,5 +573,5 @@ window.__G = {
   startGame, startFilm, toTitle, setPaused,
 };
 boot().catch(fatal);
-window.addEventListener('error', (e) => { if (e.error) fatal(e.error); });
-window.addEventListener('unhandledrejection', (e) => fatal(e.reason));
+window.addEventListener('error', (e) => { console.error(e.error || e.message); });
+window.addEventListener('unhandledrejection', (e) => console.error(e.reason));
