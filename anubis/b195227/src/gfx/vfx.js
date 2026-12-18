@@ -35,7 +35,7 @@ export class VFX {
   }
   embers(pos, n = 12, spread = 0.6) {
     for (let i = 0; i < n; i++) {
-      this.embers.spawn({
+      this.emberP.spawn({
         x: pos.x + this.rng.range(-spread, spread), y: pos.y + this.rng.range(-0.2, 0.4), z: pos.z + this.rng.range(-spread, spread),
         vx: this.rng.range(-0.6, 0.6), vy: this.rng.range(0.5, 2.2), vz: this.rng.range(-0.6, 0.6),
         life: this.rng.range(0.8, 2.2), size: this.rng.range(0.04, 0.1),
