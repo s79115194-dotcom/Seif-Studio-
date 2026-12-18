@@ -9,11 +9,11 @@ export class VFX {
     this.rng = new Rng(99);
     const q = view.q.particles;
     this.sparks = new ParticleSystem({ capacity: Math.round(900 * q) + 200, texture: sparkSprite(), size: 0.09, blending: THREE.AdditiveBlending });
-    this.embers = new ParticleSystem({ capacity: Math.round(700 * q) + 150, texture: glowSprite(), size: 0.12, blending: THREE.AdditiveBlending });
+    this.emberP = new ParticleSystem({ capacity: Math.round(700 * q) + 150, texture: glowSprite(), size: 0.12, blending: THREE.AdditiveBlending });
     this.sand = new ParticleSystem({ capacity: Math.round(1400 * q) + 300, texture: softDot(32), size: 0.09, color: 0xc9a86a, blending: THREE.NormalBlending, opacity: 0.9 });
     this.dust = new ParticleSystem({ capacity: Math.round(500 * q) + 100, texture: softDot(48), size: 0.5, color: 0x8a7350, blending: THREE.NormalBlending, opacity: 0.25 });
     this.scarabP = new ParticleSystem({ capacity: 220, texture: scarabSprite(), size: 0.22, color: 0xffffff, blending: THREE.NormalBlending });
-    for (const p of [this.sparks, this.embers, this.sand, this.dust, this.scarabP]) scene.add(p.points);
+    for (const p of [this.sparks, this.emberP, this.sand, this.dust, this.scarabP]) scene.add(p.points);
     this.rings = [];
     this.trails = [];
     this.timers = [];
@@ -224,7 +224,7 @@ export class VFX {
   }
 
   update(dt) {
-    this.sparks.update(dt); this.embers.update(dt); this.sand.update(dt); this.dust.update(dt); this.scarabP.update(dt);
+    this.sparks.update(dt); this.emberP.update(dt); this.sand.update(dt); this.dust.update(dt); this.scarabP.update(dt);
     this.updateTrails(dt); this.updateRings(dt); this.updateScarabs(dt);
   }
 }
