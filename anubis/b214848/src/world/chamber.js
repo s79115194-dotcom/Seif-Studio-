@@ -237,7 +237,7 @@ export class Chamber {
     hole.rotation.x = Math.PI / 2; hole.position.y = H + 0.02; oculus.add(hole);
     this.shaftMat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-      uniforms: { uTime: { value: 0 }, uOpacity: { value: 0.5 }, uColor: { value: new THREE.Color(0xffdda8) } },
+      uniforms: { uTime: { value: 0 }, uOpacity: { value: 0.85 }, uColor: { value: new THREE.Color(0xffdda8) } },
       vertexShader: `varying vec3 vN; varying vec3 vView; varying float vY;
         void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position,1.0);
           vView = normalize(-mv.xyz); vY = uv.y; gl_Position = projectionMatrix * mv; }`,
@@ -323,7 +323,7 @@ export class Chamber {
     }
     this.shaftMat.uniforms.uTime.value = t;
     this.ripple = Math.max(0, this.ripple - dt * 1.6);
-    if (this.shaftMat) this.shaftMat.uniforms.uOpacity.value = lerp(this.shaftMat.uniforms.uOpacity.value, this.phase > 0.5 ? 0.12 : 0.42, dt * 0.8);
+    if (this.shaftMat) this.shaftMat.uniforms.uOpacity.value = lerp(this.shaftMat.uniforms.uOpacity.value, this.phase > 0.5 ? 0.18 : 0.8, dt * 0.8);
     // dust drift
     const pos = this.dustGeo.attributes.position;
     for (let i = 0; i < this.dustCount; i++) {

@@ -16,6 +16,14 @@ export class Boss {
       gold: 0xd4ac5e, steel: 0xb9c0c4, eye: 0x1a0f08, hair: 0x120c08, headWrap: false, bare: true,
     });
     this.root.add(this.rig.root);
+    // a soft key light that travels with him so he always reads against the tomb
+    this.keyLight = new THREE.PointLight(0xffb066, 9, 9, 2.0);
+    this.keyLight.position.set(0, 3.4, 1.4);
+    this.root.add(this.keyLight);
+    this.rig.mat.linen.emissive = new THREE.Color(0x241a0e);
+    this.rig.mat.linen.emissiveIntensity = 0.55;
+    this.rig.mat.gold.emissive = new THREE.Color(0x2a1c08);
+    this.rig.mat.gold.emissiveIntensity = 0.5;
     this.rig.j.hips.position.y *= 0.98;
     this.buildMask();
     this.buildArmour();
@@ -413,6 +421,7 @@ export class Boss {
     this.eyeGlow = damp(this.eyeGlow, this.phase === 2 ? 1 : 0.25, 3, dt);
     this.eyeMat.emissiveIntensity = 0.25 + this.eyeGlow * 4.5;
     this.eyeMat.emissive.setHex(this.phase === 2 ? 0x40fff0 : 0xffa030);
+    if (this.keyLight) { this.keyLight.intensity = this.phase === 2 ? 6 : 9; this.keyLight.color.setHex(this.phase === 2 ? 0x6ff0e0 : 0xffb066); }
 
     let pose;
     if (this.state === 'attack' && this.attack) {
