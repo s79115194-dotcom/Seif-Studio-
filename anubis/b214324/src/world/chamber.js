@@ -223,7 +223,7 @@ export class Chamber {
       flame.scale.set(1.6, 2.2, 1); flame.position.set(x, 2.55, z); G.add(flame);
       const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffa04a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
       glow.scale.set(5.5, 5.5, 1); glow.position.set(x, 2.5, z); G.add(glow);
-      const light = new THREE.PointLight(0xff9a44, 0, 16, 1.9); light.position.set(x, 2.8, z); G.add(light);
+      const light = new THREE.PointLight(0xff9440, 0, 10, 2.0); light.position.set(x, 2.8, z); G.add(light);
       this.braziers.push({ x, z, flame, glow, light, lit: 0, target: 0, seed: this.rng.next() * 10 });
       this.colliders.push({ x, z, r: 0.55 });
     }
@@ -255,7 +255,7 @@ export class Chamber {
     oculus.position.set(0, 0, -6); G.add(oculus);
     this.shaft = shaft;
 
-    const spot = new THREE.SpotLight(0xffd9a0, 85, 44, 0.40, 0.62, 1.1);
+    const spot = new THREE.SpotLight(0xffe0b0, 110, 46, 0.42, 0.55, 1.0);
     spot.position.set(0, H + 2, -6); spot.target.position.set(0, 0, -6);
     if (q.shadows > 0) {
       spot.castShadow = true;
@@ -265,8 +265,8 @@ export class Chamber {
     }
     G.add(spot); G.add(spot.target);
     this.lights.oculus = spot;
-    this.lights.hemi = new THREE.HemisphereLight(0x33241a, 0x0a0806, 0.7); G.add(this.lights.hemi);
-    this.lights.ambient = new THREE.AmbientLight(0x352a20, 0.55); G.add(this.lights.ambient);
+    this.lights.hemi = new THREE.HemisphereLight(0x2b3a48, 0x120e0a, 0.85); G.add(this.lights.hemi);
+    this.lights.ambient = new THREE.AmbientLight(0x2a2118, 0.40); G.add(this.lights.ambient);
 
     // dust motes drifting in the shaft
     this.dustCount = q.dust;
@@ -314,7 +314,7 @@ export class Chamber {
       b.glow.material.opacity = b.lit * 0.4 * flick;
       const s = 1 + 0.09 * Math.sin(t * 13 + b.seed);
       b.flame.scale.set(1.6 * s, 2.2 * (0.9 + 0.2 * flick), 1);
-      b.light.intensity = b.lit * 9.5 * flick;
+      b.light.intensity = b.lit * 6.0 * flick;
     }
     this.shaftMat.uniforms.uTime.value = t;
     this.ripple = Math.max(0, this.ripple - dt * 1.6);

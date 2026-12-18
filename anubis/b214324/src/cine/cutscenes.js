@@ -59,31 +59,29 @@ export class IntroCutscene extends Cutscene {
 
     T.at(0.1, () => { hud.fadeTo(0, 2600); audio.startMusic(1); });
     T.at(0.2, () => { hero.state = 'idle'; });
-    T.cam(0.2, [0, 1.55, 20.5], [0, 1.5, 10], 44, 1.2);
-    T.cam(6.0, [3.2, 2.2, 15.5], [0, 1.7, 8], 46, 2.0);
+    T.cam(0.2, [0, 5.4, 22.0], [0, 2.6, -8], 46, 1.1);
+    T.cam(7.0, [2.6, 2.6, 15.0], [0, 2.0, -6], 48, 1.8);
     T.at(2.0, () => { this.walkInput.move.y = 1; });
     T.at(9.0, () => { this.walkInput.move.y = 0; });
     T.at(9.2, () => hud.subtitle(i18n.t('sub_1'), 4.5));
-    // braziers ignite one after another down the hall
     const order = [0, 1, 2, 3, 4, 5];
     order.forEach((idx, i) => {
       T.at(10 + i * 1.15, () => { chamber.igniteBrazier(idx, true); audio.ignite(); vfx.embers(new THREE.Vector3(chamber.braziers[idx].x, 2.7, chamber.braziers[idx].z), 20, 0.5); });
       T.at(10 + i * 1.15, () => camera.shake(0.12));
     });
-    T.cam(11.0, [-6.5, 3.2, 8], [-2, 3.4, -14], 48, 1.6);
-    T.cam(17.0, [-2.5, 1.2, -8], [0, 2.6, -16.5], 42, 1.4);
-    // the lid grinds open
+    T.cam(11.0, [-8.0, 4.2, 12.0], [0, 3.0, -12], 50, 1.5);
+    T.cam(17.5, [-3.0, 3.2, -3.0], [0, 2.8, -16.5], 44, 1.3);
     T.at(18.5, () => { audio.grind(2.6); });
     T.at(18.5, () => { this.sarcT = 0; });
     T.at(21.5, () => { vfx.dustPuff(new THREE.Vector3(0, 2.4, -16.5), 40, 1.6, 0x9a8258); camera.shake(0.3); });
     T.at(22.0, () => { boss.beginRise(); audio.roar(); });
-    T.cam(21.0, [0, 2.0, -9], [0, 3.2, -16.5], 40, 1.2);
-    T.cam(27.0, [3.6, 1.4, -11.5], [0, 3.4, -16.5], 46, 1.0);
+    T.cam(21.0, [0, 3.6, -6.5], [0, 3.2, -16.5], 42, 1.1);
+    T.cam(27.0, [5.5, 3.0, -9.0], [0, 3.6, -16.5], 46, 1.0);
     T.at(27.5, () => hud.subtitle(i18n.t('sub_2'), 5));
     this.showCard(i18n.t('bossName'), 'THE SEAL KEEPER', 29.5, 3.4);
     T.at(33.0, () => { audio.slam(true); camera.shake(0.9); chamber.pulse(2); vfx.ring(new THREE.Vector3(0, 0.05, -15), { color: 0xffb060, maxR: 14, dur: 1.6 }); vfx.dustPuff(new THREE.Vector3(0, 0.3, -15), 60, 2.6); });
-    T.cam(32.0, [0, 0.9, -11], [0, 2.6, -16], 50, 1.6);
-    T.cam(37.0, [1.4, 2.4, 4], [0, 2.0, -12], 52, 1.6);
+    T.cam(32.0, [0, 1.4, -8.0], [0, 2.8, -16], 50, 1.5);
+    T.cam(37.0, [1.6, 3.4, 6.0], [0, 2.2, -12], 52, 1.5);
     T.at(38.0, () => { hud.letterbox(false); });
     T.at(39.0, () => hud.show(true));
     T.end(39.5);
