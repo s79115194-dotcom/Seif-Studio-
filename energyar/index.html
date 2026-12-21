@@ -143,10 +143,11 @@
       ";S.browser_fallback_url=" + fb + ";end";
   }
 
-  var tried = false;
+  function markTried() { try { sessionStorage.setItem("arIntentTried", "1"); } catch (e) {} }
+  function wasTried() { try { return sessionStorage.getItem("arIntentTried") === "1"; } catch (e) { return false; } }
   function openApp() {
     if (!code) { show(); return; }
-    tried = true;
+    markTried();
     try { location.href = intentFor(code); } catch (e) {}
   }
   document.getElementById("openBtn").addEventListener("click", openApp);
@@ -165,10 +166,9 @@
     panel.classList.remove("hide");
   }
 
-  document.addEventListener("visibilitychange", function () { if (document.hidden) tried = true; });
-
-  if (code) {
-    setTimeout(openApp, 150);
+  if (code && !wasTried()) {
+    markTried();
+    setTimeout(function () { try { location.href = intentFor(code); } catch (e) {} }, 150);
     setTimeout(show, 2000);
   } else {
     show();
