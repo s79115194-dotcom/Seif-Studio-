@@ -1527,7 +1527,7 @@ function wire(){
   bg.style.backgroundImage = `url(${IMG.bg_counters})`;
   document.body.prepend(bg);
   const hero = $('#start-hero');
-  if(hero) hero.innerHTML = `<img src="${IMG.bg_counter2}" alt="">`;
+  if(hero && !hero.querySelector('img')) hero.insertAdjacentHTML('afterbegin', `<img src="${IMG.bg_counter2}" alt="">`);
   wire();
   syncStart();
   // test hook
