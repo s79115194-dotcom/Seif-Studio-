@@ -78,7 +78,7 @@
   </div>
 
   <div id="panel" class="hide">
-    <div class="codebox">
+    <div class="codebox" id="codeBox">
       <span class="lbl">كود الغرفة</span>
       <div class="code" id="code">—</div>
       <p class="hint" id="hint">اضغط على الكود تنسخه</p>
@@ -93,7 +93,7 @@
       <ol>
         <li>لو اللعبة مش متثبتة عندك: اضغط <b>حمّل اللعبة</b> و افتح الملف و اسمح بالتثبيت.</li>
         <li>ارجع للصفحة دي و اضغط <b>افتح اللعبة</b> — هتدخل الغرفة بالكود على طول.</li>
-        <li>لو فتحت اللعبة لوحدها، اكتب الكود <b id="codeInline">—</b> في خانة «الانضمام لغرفة».</li>
+        <li id="step3">لو فتحت اللعبة لوحدها، اكتب الكود <b id="codeInline">—</b> في خانة «الانضمام لغرفة».</li>
       </ol>
     </div>
     <p class="foot">الغرفة بتفتح لما صاحبها يكون فاتح اللعبة.</p>
@@ -130,6 +130,8 @@
     codeEl.textContent = code;
     inline.textContent = code;
   } else {
+    var cb = document.getElementById("codeBox"); if (cb) cb.classList.add("hide");
+    var st = document.getElementById("step3"); if (st) st.classList.add("hide");
     codeEl.textContent = "—";
     inline.textContent = "—";
     hint.textContent = "اللينك مش فيه كود — اطلب من صاحب الغرفة يبعتلك لينك بكود";
