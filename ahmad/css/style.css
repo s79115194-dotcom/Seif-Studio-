@@ -277,7 +277,7 @@ html[data-theme="light"] .portrait-glow{ opacity:.5; }
 
 @media (max-width:860px){
   .hero{ padding:88px 0 26px; }
-  :root{ --h1:clamp(30px,8.6vw,70px); --pw:clamp(140px,40vw,230px); }
+  :root{ --h1:clamp(32px,9.4vw,74px); --pw:clamp(150px,44vw,240px); }
   .hero-name{ padding:0 12px; }
   .word-a{ margin-right:-2.4vw; }
   .name-col{ margin-left:-2.4vw; gap:10px; }
@@ -604,7 +604,8 @@ textarea:focus{ border-color:var(--accent); }
 .name-word.in .ch{ transform:none; }
 
 @media (prefers-reduced-motion:reduce){
-  *{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; }
+  *{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; transition-delay:0ms !important; }
   [data-reveal],[data-reveal-words]{ opacity:1; transform:none; }
   .name-word .ch{ transform:none; }
+  .hero-role{ opacity:1; transform:none; }
 }
