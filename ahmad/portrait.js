@@ -166,6 +166,7 @@
  $('#skipintro').onclick=hide;
  document.addEventListener('keydown',e=>{if(started&&e.key==='Escape')hide()});
  window.addEventListener('scroll',()=>{if(started&&scrollY>8)hide()},{passive:true});
- $('#bot').onclick=$('#replay').onclick=()=>{scrollTo({top:0,behavior:'instant'});begin()};
- if(reduced.matches||location.hash||scrollY>5)hide();else begin();
+ function startSequence(){ if(window.__earthIntro) window.__earthIntro(begin); else begin(); }
+ $('#bot').onclick=$('#replay').onclick=()=>{scrollTo({top:0,behavior:'instant'});startSequence()};
+ if(reduced.matches||location.hash||scrollY>5)hide();else startSequence();
 })();
