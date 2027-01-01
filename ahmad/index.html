@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ahmad Hasan — Cybersecurity Specialist</title>
+<meta name="description" content="Ahmad Hasan — cybersecurity specialist and ethical hacker. Penetration testing, web exploitation, malware analysis and network defence.">
+<meta name="theme-color" content="#0d0718">
+<meta property="og:title" content="Ahmad Hasan — Cybersecurity Specialist">
+<meta property="og:description" content="I break into systems the way an attacker would, then help you close the way in.">
+<meta property="og:image" content="assets/ahmad.webp">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237c3aed'/%3E%3Ctext x='32' y='44' font-family='Poppins,Arial' font-size='30' font-weight='700' fill='%23fff' text-anchor='middle'%3EAH%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ================= INTRO ================= -->
+<div class="intro" id="intro" aria-hidden="true">
+  <canvas class="intro-canvas" id="globeCanvas"></canvas>
+  <div class="intro-grid" id="introGrid" aria-hidden="true"></div>
+  <div class="intro-tag" id="introTag"><span>AH</span></div>
+  <button class="intro-skip" id="skipIntro" type="button">Skip intro</button>
+</div>
+
+<div class="progress"><i id="progressBar"></i></div>
+<div class="cursor" id="cursor"><span class="cursor-dot"></span><span class="cursor-ring"></span></div>
+
+<!-- ================= NAV ================= -->
+<header class="nav" id="nav" data-nav="on-dark">
+  <div class="nav-inner">
+    <a class="brand" href="#top" data-scroll>
+      <span class="brand-mark"><span>AH</span></span>
+      <span class="brand-name">Ahmad Hasan</span>
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#about" data-scroll>About</a>
+      <a href="#skills" data-scroll>Skills</a>
+      <a href="#work" data-scroll>Work</a>
+      <a href="#studio" data-scroll>Studio</a>
+    </nav>
+    <div class="nav-right">
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch theme">
+        <svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13.2A8.5 8.5 0 0 1 10.8 3a8.5 8.5 0 1 0 10.2 10.2Z" fill="currentColor"/></svg>
+        <svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></g></svg>
+      </button>
+      <a class="btn btn-solid btn-nav" href="#contact" data-scroll>Start a project</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ================= HERO ================= -->
+  <section class="hero" id="hero" data-nav="on-dark">
+    <div class="hero-bg" aria-hidden="true">
+      <div class="hero-glow g1"></div>
+      <div class="hero-glow g2"></div>
+      <svg class="contours" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+        <g fill="none" stroke="currentColor" stroke-width="1">
+          <path d="M-100 640c220-120 340 40 520-20s300-190 520-120 420 30 620-60"/>
+          <path d="M-100 700c230-130 350 30 540-30s300-190 520-120 430 30 630-70"/>
+          <path d="M-100 760c240-140 360 20 560-40s300-190 520-120 440 30 640-80"/>
+          <path d="M-100 580c210-110 330 50 500-10s300-190 520-120 410 30 610-50"/>
+          <path d="M-100 520c200-100 320 60 480 0s300-190 520-120 400 30 600-40"/>
+          <path d="M-100 460c190-90 310 70 460 10s300-190 520-120 390 30 590-30"/>
+          <path d="M-100 400c180-80 300 80 440 20s300-190 520-120 380 30 580-20"/>
+          <path d="M-100 200c260-60 460 90 660 30s380-120 580-40"/>
+          <path d="M-100 140c270-50 470 100 670 40s380-120 580-40"/>
+          <path d="M-100 80c280-40 480 110 680 50s380-120 580-40"/>
+        </g>
+      </svg>
+      <div class="hero-noise"></div>
+    </div>
+
+    <div class="hero-stage">
+      <h1 class="hero-name">
+        <span class="name-word word-a" data-split>Ahmad</span>
+        <span class="portrait-wrap">
+          <span class="portrait-glow" aria-hidden="true"></span>
+          <img class="portrait" id="portrait" src="assets/ahmad.webp" alt="Portrait of Ahmad Hasan in a black suit" width="900" height="1236">
+          <span class="scanline" aria-hidden="true"></span>
+        </span>
+        <span class="name-col col-b">
+          <span class="name-word word-b" data-split>Hasan</span>
+          <span class="hero-role">Cybersecurity specialist &amp; ethical hacker</span>
+        </span>
+      </h1>
+    </div>
+
+    <div class="hero-foot">
+      <p class="hero-lede">I break into systems the way an attacker would, then help you close the way in.</p>
+      <div class="hero-actions">
+        <a class="btn btn-solid" href="#work" data-scroll>See my work</a>
+        <button class="btn btn-ghost" type="button" data-reel>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5v13l11-6.5-11-6.5Z" fill="currentColor"/></svg>
+          Watch showreel
+        </button>
+      </div>
+    </div>
+
+    <div class="hero-scroll" aria-hidden="true"><span></span></div>
+  </section>
+
+  <!-- ================= ABOUT ================= -->
+  <section class="about" id="about" data-nav="on-dark">
+    <div class="about-inner">
+      <p class="eyebrow" data-reveal>About</p>
+      <h2 class="about-title" data-reveal-words>I'm Ahmad, a cybersecurity specialist and ethical hacker. <span class="dim">I find the door someone forgot to lock.</span></h2>
+
+      <div class="about-meta" data-reveal>
+        <div class="meta-item"><span class="meta-label">Focus</span><span class="meta-value">Offensive security</span></div>
+        <div class="meta-item"><span class="meta-label">Stack</span><span class="meta-value">Linux &amp; Python</span></div>
+        <div class="meta-item"><span class="meta-label">Based</span><span class="meta-value">Egypt · works online</span></div>
+        <div class="about-btns">
+          <a class="btn btn-solid" href="#contact" data-scroll>Get in touch</a>
+          <button class="btn btn-ghost" type="button" id="replayIntro">Replay intro</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tools" data-reveal>
+      <p class="tools-label">What I work with</p>
+      <div class="tools-rows">
+        <div class="tools-track">
+          <span class="chip">Kali Linux</span><span class="chip">Nmap</span><span class="chip">Burp Suite</span><span class="chip">Wireshark</span><span class="chip">Metasploit</span><span class="chip">Ghidra</span><span class="chip">Python</span><span class="chip">Docker</span><span class="chip">Hashcat</span><span class="chip">pfSense</span>
+          <span class="chip" aria-hidden="true">Kali Linux</span><span class="chip" aria-hidden="true">Nmap</span><span class="chip" aria-hidden="true">Burp Suite</span><span class="chip" aria-hidden="true">Wireshark</span><span class="chip" aria-hidden="true">Metasploit</span><span class="chip" aria-hidden="true">Ghidra</span><span class="chip" aria-hidden="true">Python</span><span class="chip" aria-hidden="true">Docker</span><span class="chip" aria-hidden="true">Hashcat</span><span class="chip" aria-hidden="true">pfSense</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SKILLS ================= -->
+  <section class="skills" id="skills" data-nav="on-dark">
+    <div class="skills-inner">
+      <div class="skills-list">
+        <article class="skill is-active" data-skill="0" data-reveal>
+          <h3>Penetration testing</h3>
+          <p>Map the target, find the way in, and prove it without breaking a thing.</p>
+          <div class="tags"><span>Recon</span><span>Nmap</span><span>Exploitation</span><span>Reporting</span></div>
+          <button class="skill-link" type="button" data-reel>Play NetSweep <span>↗</span></button>
+        </article>
+        <article class="skill" data-skill="1" data-reveal>
+          <h3>Web exploitation</h3>
+          <p>The bug usually lives in the input somebody trusted.</p>
+          <div class="tags"><span>OWASP Top 10</span><span>SQLi</span><span>XSS</span><span>API testing</span></div>
+          <button class="skill-link" type="button" data-reel>Play Shadow Gate <span>↗</span></button>
+        </article>
+        <article class="skill" data-skill="2" data-reveal>
+          <h3>Malware analysis</h3>
+          <p>Pull a sample apart until it tells you what it wants.</p>
+          <div class="tags"><span>Ghidra</span><span>YARA</span><span>Sandbox</span><span>Strings</span></div>
+          <button class="skill-link" type="button" data-reel>Play Sandbox <span>↗</span></button>
+        </article>
+        <article class="skill" data-skill="3" data-reveal>
+          <h3>Network defence</h3>
+          <p>Watch the traffic, spot the odd packet, close the gap.</p>
+          <div class="tags"><span>Wireshark</span><span>Firewalls</span><span>VPN</span><span>Hardening</span></div>
+          <button class="skill-link" type="button" data-reel>Play Home SOC <span>↗</span></button>
+        </article>
+      </div>
+
+      <div class="skills-visual" aria-hidden="true">
+        <div class="deck" id="deck">
+          <div class="deck-card c4">
+            <div class="dc-head"><span>packet capture</span><span class="dots">···</span></div>
+            <div class="wave">
+              <svg viewBox="0 0 320 90" preserveAspectRatio="none"><path d="M0 45h30l8-26 8 52 8-40 8 14h34l10-30 10 60 10-40 8 10h40l12-34 10 62 10-44 8 16h34l10-28 10 56 10-36 8 8h30" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            </div>
+            <div class="dc-rows"><i></i><i></i><i></i></div>
+          </div>
+          <div class="deck-card c3">
+            <div class="dc-head"><span>network map</span><span class="dots">···</span></div>
+            <svg class="netmap" viewBox="0 0 320 190">
+              <g stroke="currentColor" stroke-width="1.2" opacity=".5">
+                <path d="M160 95 60 50M160 95 262 44M160 95 70 150M160 95 250 148M160 95 160 30"/>
+              </g>
+              <g fill="currentColor"><circle cx="160" cy="95" r="7"/><circle cx="60" cy="50" r="4"/><circle cx="262" cy="44" r="4"/><circle cx="70" cy="150" r="4"/><circle cx="250" cy="148" r="4"/><circle cx="160" cy="30" r="4"/></g>
+            </svg>
+          </div>
+          <div class="deck-card c2">
+            <div class="dc-head"><span>terminal</span><span class="dots">● ● ●</span></div>
+            <pre class="dc-term"><span class="p">root@lab</span>:<span class="b">~</span># nmap -sV 10.0.0.0/24
+<span class="ok">22/tcp  open  ssh</span>
+<span class="ok">80/tcp  open  http</span>
+<span class="warn">443/tcp filtered</span>
+<span class="p">root@lab</span>:<span class="b">~</span># <span class="cur">_</span></pre>
+          </div>
+          <div class="deck-card c1">
+            <div class="reel-top">AHMAD HASAN</div>
+            <div class="reel-title">SECURITY<br>REEL</div>
+            <div class="reel-year">2027</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= WORK ================= -->
+  <section class="work" id="work" data-nav="on-dark">
+    <div class="work-head">
+      <h2 class="work-big" id="workBig">WORK</h2>
+      <div class="work-head-side">
+        <p>Six things I built, broke or fixed. Every one has a story in the report.</p>
+        <button class="btn btn-ghost" type="button" data-reel>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5v13l11-6.5-11-6.5Z" fill="currentColor"/></svg>
+          Watch the reel
+        </button>
+      </div>
+    </div>
+
+    <div class="cards">
+      <article class="card card-ice" data-card>
+        <div class="card-head"><h3>Shadow Gate</h3><span class="card-cat">Web security</span></div>
+        <p class="card-copy">A school portal that handed over its admin panel in nine minutes. Found it, wrote it up, fixed it, tested it again.</p>
+        <div class="card-foot"><span class="card-meta">Web app pentest · 2026</span><button class="btn btn-dark" type="button" data-reel><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5v13l11-6.5-11-6.5Z" fill="currentColor"/></svg>Watch film</button></div>
+        <div class="mock mock-login" aria-hidden="true">
+          <div class="mock-bar"><i></i><i></i><i></i><span>portal.school.edu/login</span></div>
+          <div class="mock-body">
+            <div class="field"><span>admin</span></div>
+            <div class="field"><span>••••••••••</span></div>
+            <div class="mock-btn">Sign in</div>
+            <div class="toast">200 OK · admin panel unlocked</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card card-sand" data-card>
+        <div class="card-head"><h3>NetSweep</h3><span class="card-cat">Network recon</span></div>
+        <p class="card-copy">Mapping a network from the outside in, one open port at a time, without tripping a single alarm.</p>
+        <div class="card-foot"><span class="card-meta">Recon · 2026</span><button class="btn btn-dark" type="button" data-reel><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5v13l11-6.5-11-6.5Z" fill="currentColor"/></svg>Watch film</button></div>
+        <div class="mock mock-map" aria-hidden="true">
+          <svg viewBox="0 0 360 240">
+            <g stroke="currentColor" stroke-width="1" opacity=".35"><path d="M180 120 70 60M180 120 300 52M180 120 66 190M180 120 292 186M180 120 180 34M180 120 118 210"/></g>
+            <g class="nodes" fill="currentColor"><circle cx="180" cy="120" r="9"/><circle cx="70" cy="60" r="5"/><circle cx="300" cy="52" r="5"/><circle cx="66" cy="190" r="5"/><circle cx="292" cy="186" r="5"/><circle cx="180" cy="34" r="5"/><circle cx="118" cy="210" r="5"/></g>
+          </svg>
+          <span class="port p1">:22</span><span class="port p2">:80</span><span class="port p3">:443</span><span class="port p4">:3306</span>
+        </div>
+      </article>
+
+      <article class="card card-ink" data-card>
+        <div class="card-head"><h3>PhishGuard</h3><span class="card-cat">Awareness</span></div>
+        <p class="card-copy">A fake login page built to teach two hundred students what a real one looks like.</p>
+        <div class="card-foot"><span class="card-meta">Workshop · 2026</span><button class="btn btn-light" type="button" data-reel><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5v13l11-6.5-11-6.5Z" fill="currentColor"/></svg>Watch film</button></div>
+        <div class="mock mock-mail" aria-hidden="true">
+          <div class="mail-row"><span class="avatar"></span><div><b>IT Support</b><small>Your account will be closed in 24h</small></div></div>
+          <div class="mail-link">Verify now →</div>
+          <div class="stamp">PHISH</div>
+        </div>
+      </article>
+
+      <article class="card card-peri" data-card>
+        <div class="card-head"><h3>Vaultline</h3><span class="card-cat">Research</span></div>
+        <p class="card-copy">Three thousand leaked passwords, sorted by how fast they fall. "Password123!" still wins.</p>
+        <div class="card-foot"><span class="card-meta">Password audit · 2026</span><button class="btn btn-dark" type="button" data-reel><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5v13l11-6.5-11-6.5Z" fill="currentColor"/></svg>Watch film</button></div>
+        <div class="mock mock-chart" aria-hidden="true">
+          <div class="bars"><i style="--h:88%"></i><i style="--h:64%"></i><i style="--h:47%"></i><i style="--h:33%"></i><i style="--h:21%"></i><i style="--h:12%"></i></div>
+          <div class="chart-lbl">time to crack</div>
+        </div>
+      </article>
+
+      <article class="card card-mint" data-card>
+        <div class="card-head"><h3>CipherKids</h3><span class="card-cat">Community</span></div>
+        <p class="card-copy">Teaching the kids on my street to spot a scam message before it costs them.</p>
+        <div class="card-foot"><span class="card-meta">Workshop · 2026</span><button class="btn btn-dark" type="button" data-reel><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5v13l11-6.5-11-6.5Z" fill="currentColor"/></svg>Watch film</button></div>
+        <div class="mock mock-chat" aria-hidden="true">
+          <div class="bub them">مبروك! كسبت ٥٠٠٠ جنيه، ابعت الكود</div>
+          <div class="bub me">Blocked. Scam.</div>
+          <div class="flag">⚠ reported</div>
+        </div>
+      </article>
+
+      <article class="card card-lilac" data-card>
+        <div class="card-head"><h3>Home SOC</h3><span class="card-cat">Blue team</span></div>
+        <p class="card-copy">A Raspberry Pi, three sensors and a dashboard that pings me when something moves.</p>
+        <div class="card-foot"><span class="card-meta">Home lab · 2026</span><button class="btn btn-dark" type="button" data-reel><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5v13l11-6.5-11-6.5Z" fill="currentColor"/></svg>Watch film</button></div>
+        <div class="mock mock-soc" aria-hidden="true">
+          <div class="soc-top"><i class="live"></i>live feed</div>
+          <div class="soc-line"><b>18:04</b> ssh failed · 41.2.x.x</div>
+          <div class="soc-line"><b>18:06</b> port scan · blocked</div>
+          <div class="soc-line hot"><b>18:11</b> unknown device joined</div>
+          <div class="soc-spark"><svg viewBox="0 0 200 40" preserveAspectRatio="none"><path d="M0 32 20 28 40 30 60 18 80 24 100 8 120 20 140 14 160 22 180 6 200 12" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================= STUDIO ================= -->
+  <section class="studio" id="studio" data-nav="on-light">
+    <div class="studio-inner">
+      <p class="eyebrow dark" data-reveal>Studio</p>
+      <h2 class="studio-title" data-reveal>Two small things to play with. One shows what a packet looks like when it stops hiding.</h2>
+
+      <div class="studio-grid">
+        <article class="studio-card" data-reveal>
+          <h3>Packet compare</h3>
+          <p>Slide across the frame to compare.</p>
+          <div class="compare" id="compare">
+            <div class="cmp-pane cmp-before">
+              <span class="cmp-tag">Ciphertext</span>
+              <pre>8f 3a c1 09 7d e2 55 b0
+1c 4f 92 aa 03 6e d7 41
+b8 2d 60 ff 14 9a c3 7b
+5e 01 88 ad 3c f0 26 e9
+77 4b d2 13 9c 5f a0 38
+e6 2a 71 4d b9 06 cf 35</pre>
+            </div>
+            <div class="cmp-pane cmp-after">
+              <span class="cmp-tag">Plaintext</span>
+              <pre>GET /admin HTTP/1.1
+Host: portal.school.edu
+Cookie: session=...; role=admin
+User-Agent: curl/8.4
+Accept: */*
+
+HTTP/1.1 200 OK</pre>
+            </div>
+            <div class="cmp-handle" id="cmpHandle"><span>⇄</span></div>
+          </div>
+        </article>
+
+        <article class="studio-card" data-reveal>
+          <h3>Threat radar</h3>
+          <p>Drag to spin the radar. Choose a finish.</p>
+          <div class="radar-wrap">
+            <div class="radar" id="radar">
+              <div class="radar-sweep"></div>
+              <div class="radar-rings"><i></i><i></i><i></i><i></i></div>
+              <span class="blip" style="--x:34%;--y:38%"></span>
+              <span class="blip" style="--x:66%;--y:62%"></span>
+              <span class="blip" style="--x:52%;--y:26%"></span>
+              <span class="blip" style="--x:24%;--y:70%"></span>
+            </div>
+          </div>
+          <div class="swatches" id="swatches">
+            <button class="sw is-active" data-finish="violet" style="--c:#8b5cf6" aria-label="Violet"></button>
+            <button class="sw" data-finish="amber" style="--c:#f59e0b" aria-label="Amber"></button>
+            <button class="sw" data-finish="mint" style="--c:#34d399" aria-label="Mint"></button>
+            <button class="sw" data-finish="cyan" style="--c:#22d3ee" aria-label="Cyan"></button>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONTACT ================= -->
+  <section class="contact" id="contact" data-nav="on-dark">
+    <div class="contact-inner">
+      <h2 class="contact-title" data-reveal>Start a project</h2>
+
+      <div class="contact-grid">
+        <form class="cform" id="cform" novalidate>
+          <p class="cform-line">
+            Hi Ahmad, I'm <input class="inline-input" id="fName" name="name" type="text" placeholder="your name" autocomplete="name" size="10"> .
+            I need
+            <select class="inline-select" id="fService" name="service">
+              <option>penetration testing</option>
+              <option>a website security review</option>
+              <option>a network assessment</option>
+              <option>malware analysis</option>
+              <option>a security workshop</option>
+            </select>
+          </p>
+          <p class="cform-line">
+            <select class="inline-select" id="fWhen" name="when">
+              <option>Delivery is flexible</option>
+              <option>This week</option>
+              <option>This month</option>
+              <option>No rush</option>
+            </select>
+          </p>
+
+          <label class="flabel" for="fDetails">Project details (optional)</label>
+          <textarea id="fDetails" name="details" rows="4" placeholder="What are we looking at?"></textarea>
+
+          <div class="cform-actions">
+            <a class="btn btn-solid" id="sendWa" href="#" target="_blank" rel="noopener">Send on WhatsApp</a>
+            <a class="btn btn-ghost" id="sendMail" href="#">Send by email</a>
+          </div>
+          <p class="cform-note">Your message opens as a draft. You choose when to send it.</p>
+        </form>
+
+        <div class="contact-side">
+          <a class="side-row" href="mailto:ahmad@example.com"><span>ahmad@example.com</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 20h10a2 2 0 0 0 2-2V8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>
+          <a class="side-row" href="tel:+200000000000"><span>+20 100 000 0000</span></a>
+          <a class="side-row" href="#top" data-scroll><span>Back to top</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer" data-nav="on-dark">
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>Ahmad Hasan</span><span>Ahmad Hasan</span><span>Ahmad Hasan</span><span>Ahmad Hasan</span>
+    </div>
+  </div>
+  <div class="footer-row">
+    <span>© 2027 Ahmad Hasan</span>
+    <span>Cybersecurity specialist &amp; ethical hacker</span>
+    <a href="#top" data-scroll>Back to top ↑</a>
+  </div>
+</footer>
+
+<!-- ================= PLAYER ================= -->
+<div class="player" id="player" aria-hidden="true">
+  <div class="player-box">
+    <button class="player-close" id="playerClose" type="button" aria-label="Close">✕</button>
+    <video id="reel" controls playsinline preload="none" poster="assets/showreel-poster.jpg">
+      <source src="assets/showreel.mp4" type="video/mp4">
+    </video>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
