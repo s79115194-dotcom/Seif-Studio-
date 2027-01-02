@@ -123,7 +123,7 @@
  const needs=$('#need'),dates=$('#when'),wa=$('#wa'),contact=wa.href;
  function draft(){
    const who=$('#client').value.trim(),note=$('.notes textarea').value.trim();
-   const greeting=lang==='ar'?'أهلًا أحمد'+(who?'، أنا '+who:'')+'.':'Hi Ahmad'+(who?', I’m '+who:'')+'.';
+   const greeting=lang==='ar'?'أهلًا أحمد'+(who?'، أنا '+who:'')+'.':'Hi Ahmed'+(who?', I’m '+who:'')+'.';
    const msg=encodeURIComponent([greeting,(lang==='ar'?'محتاج ':'I need ')+needs.value+'.',(lang==='ar'?'موعد التسليم المطلوب ':'Delivery ')+dates.value+'.',note].filter(Boolean).join('\n'));
    wa.href=contact+'?text='+msg;
    $('#send').href=$('#email').href+'?subject='+encodeURIComponent(needs.value)+'&body='+msg;
