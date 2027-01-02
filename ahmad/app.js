@@ -1,19 +1,19 @@
 const $ = s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
 const ar={prev:'العمل السابق',next:'العمل التالي',freeze:'إيقاف الحركة التلقائية أو تشغيلها'},en={
  skip:'Skip to projects',home:'Home',work:'Work',services:'Services',about:'About',talk:'Get in touch',
- hello:'Hi, I’m',name:'Ahmad Hasan',role:'Cybersecurity Specialist & Ethical Hacker',
+ hello:'Hi, I’m',name:'AHMED Hassan',role:'Cybersecurity Specialist & Ethical Hacker',
  summary:'I find the way in before an attacker does, and close it behind me.',
  reel:'Play showreel',browse:'Explore work',selected:'Selected work',samples:'Concepts',
  film:'Perimeter sweep',sport:'Incident drill',pulse:'Threat identity',
  edit:'Penetration testing',editInfo:'I test web apps, networks and devices the way an attacker would, then write the report that says what to fix first.',
  motion:'Threat hunting',motionInfo:'I read logs, alerts and traffic to find what got past the tools, then trace how far it went.',
  ads:'Security awareness',adsInfo:'I turn the attacks I find into simulations and training your team actually remembers.',
- bio:'I’m Ahmad Hasan, a cybersecurity specialist and ethical hacker. I look for the one way in that nobody has closed yet, prove it without doing damage, then help you shut it.',
+ bio:'I’m Ahmed Hassan, a cybersecurity specialist and ethical hacker. I look for the one way in that nobody has closed yet, prove it without doing damage, then help you shut it.',
  discuss:'Tell me about your project',project:'Have a project?',wa:'Chat on WhatsApp',back:'Back to top'
 };
 Object.assign(ar,{menu:'القائمة',seek:'اختيار توقيت العرض التجريبي',mute:'كتم الصوت',open:'فتح العرض',copy:'نسخ البريد الإلكتروني',close:'إغلاق',expand:'ملء الشاشة',play:'تشغيل',pause:'إيقاف مؤقت',demo:'عرض تجريبي',copied:'تم نسخ البريد الإلكتروني',manual:'حدّد البريد الإلكتروني لنسخه',visual:'كسوف شمسي ثم إعلان رياضي وتصميم متحرك بنفسجي'});
 Object.assign(en,{menu:'Menu',seek:'Seek through demo',mute:'Mute audio',open:'Open preview',copy:'Copy email address',close:'Close',expand:'Fullscreen',play:'Play',pause:'Pause',demo:'Concept reel',copied:'Email address copied',manual:'Select the address to copy it',visual:'A solar eclipse, a running campaign and a purple motion graphic'});
-Object.assign(en,{by:'Ahmad Hasan',job1:'Cybersecurity Specialist',job2:'& Ethical Hacker',scroll:'Scroll down',movement:'Motion',freeze:'Pause or resume ambient motion',prev:'Previous project',next:'Next project',behind:'Behind the report',try:'Drag the playhead or switch off a layer to see what changes.',music:'Hardening',musicInfo:'I close the gap, lock down the accounts and permissions behind it, and check the fix still holds a month later.',reset:'Restore layers',bioName:'I’m Ahmad Hasan.',bio:'I start with the way in that nobody closed. Then I prove it without breaking anything, write it down so it can be fixed, and check the fix still holds.',project:'Have a project?',talk:'Let’s talk',editInfo:'I test web apps, networks and cloud accounts the way an attacker would, from recon to the final report.',motionInfo:'I read logs, alerts and traffic to find what got past the tools, then trace it back to the account it came from.'});
+Object.assign(en,{by:'AHMED Hassan',job1:'Cybersecurity Specialist',job2:'& Ethical Hacker',scroll:'Scroll down',movement:'Motion',freeze:'Pause or resume ambient motion',prev:'Previous project',next:'Next project',behind:'Behind the report',try:'Drag the playhead or switch off a layer to see what changes.',music:'Hardening',musicInfo:'I close the gap, lock down the accounts and permissions behind it, and check the fix still holds a month later.',reset:'Restore layers',bioName:'I’m Ahmed Hassan.',bio:'I start with the way in that nobody closed. Then I prove it without breaking anything, write it down so it can be fixed, and check the fix still holds.',project:'Have a project?',talk:'Let’s talk',editInfo:'I test web apps, networks and cloud accounts the way an attacker would, from recon to the final report.',motionInfo:'I read logs, alerts and traffic to find what got past the tools, then trace it back to the account it came from.'});
 Object.assign(en,{color:'Before & after grading',drag:'Slide to compare the same shot with and without the grade.',before:'Before',after:'After',scroll:'Enter the studio'});
 en.hint='Play a clip or keep scrolling';ar.freeze='إيقاف أو استئناف الحركة';ar.unmute='تشغيل الصوت';en.unmute='Unmute';ar.color='مقارنة اللقطة قبل وبعد التلوين';
 for(const node of all('[data-t]'))ar[node.dataset.t]=node.textContent;
@@ -33,7 +33,7 @@ document.addEventListener('keydown',e=>{
 function translate(){
  document.documentElement.lang=lang;
  document.documentElement.dir=lang==='ar'?'rtl':'ltr';
- document.title=lang==='ar'?'أحمد حسن | أمن سيبراني واختبار اختراق':'Ahmad Hasan | Cybersecurity Specialist & Ethical Hacker';
+ document.title=lang==='ar'?'أحمد حسن | أمن سيبراني واختبار اختراق':'AHMED Hassan | Cybersecurity Specialist & Ethical Hacker';
  for(const node of all('[data-t]'))node.textContent=tr[node.dataset.t];
  for(const node of all('[data-a]'))node.setAttribute('aria-label',tr[node.dataset.a]);
 
