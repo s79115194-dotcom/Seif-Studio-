@@ -6,7 +6,9 @@ const portfolio = {
   {title:'Breach Report',file:'clean-sunset',category:'Incident write-up',time:'00:22',text:'From the first alert to the final report: how they got in, what they touched, what it cost.',tag:'Incident response'},
   {title:'Red Team',file:'air-car',category:'Full-scope test',time:'01:23',text:'Two weeks inside the network, from one exposed login to the admin panel.',tag:'Offensive security',vertical:true,stills:['air-car-1','air-car-2']},
   {title:'Zero Trust',file:'clean-blue',category:'Architecture review',time:'00:19',text:'Every request authenticated, every path logged, nothing trusted just because it is inside.',tag:'Hardening'},
-  {title:'Dark Web Watch',file:'hikaya',category:'Threat monitoring',time:'00:32',text:'Leaked credentials and stolen sessions tracked back to the account they belong to.',tag:'Threat intel',vertical:true,stills:['hikaya-1','hikaya-2']}
+  {title:'Dark Web Watch',file:'hikaya',category:'Threat monitoring',time:'00:32',text:'Leaked credentials and stolen sessions tracked back to the account they belong to.',tag:'Threat intel',vertical:true,stills:['hikaya-1','hikaya-2']},
+  {title:'Cloud Posture',file:'clean-blue',category:'Cloud security review',time:'00:24',text:'A public bucket, an over-privileged role and a key that never expired: one cloud account opened up in a morning.',tag:'Cloud security'},
+  {title:'Threat Hunt',file:'maps',category:'Detection engineering',time:'00:18',text:'A quiet beacon that fired twice a day, found by hand, then turned into a rule that catches it the first time.',tag:'Threat hunting',vertical:true,stills:['hikaya-2','clean-blue']}
  ]
 };
 const filmURL=(name,ext='webp')=>{
