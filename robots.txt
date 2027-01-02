@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://s79115194-dotcom.github.io/Seif-Studio-/sitemap.xml
