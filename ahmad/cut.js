@@ -131,7 +131,7 @@
  $('.brief').addEventListener('input',draft);
  function options(){
    const arabic=lang==='ar';
-   for(const [field,names] of [[needs,arabic?['اختبار اختراق','مراجعة أمنية','تدريب توعية','استجابة حادث','تأمين موقع']:['a penetration test','a security audit','awareness training','incident response','website hardening']],[dates,arabic?['مرن','خلال أسبوع','خلال أسبوعين','خلال شهر']:['is flexible','within one week','in two weeks','in a month']]]){
+   for(const [field,names] of [[needs,arabic?['اختبار اختراق','اختبار فريق أحمر','مراجعة أمنية','مراجعة أمن السحابة','مراقبة وتتبّع التهديدات','استجابة حادث','تدريب توعية','تأمين موقع','الاستعداد للامتثال']:['a penetration test','a red team engagement','a security audit','a cloud security review','threat monitoring','incident response','awareness training','website hardening','compliance readiness']],[dates,arabic?['مرن','خلال ٤٨ ساعة','خلال أسبوع','خلال أسبوعين','خلال شهر']:['is flexible','within 48 hours','within one week','in two weeks','in a month']]]){
      const index=field.selectedIndex;field.replaceChildren(...names.map(s=>new Option(s,s)));field.selectedIndex=Math.max(0,index);
    }
    draft();preferences();fit();
