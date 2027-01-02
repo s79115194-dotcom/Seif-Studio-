@@ -119,9 +119,9 @@ const film = (() => {
     let p=ease(t/.35);
     c.save();c.translate(800,450);c.scale(1+(.5-.5*p),1+(.5-.5*p));
     c.beginPath();c.rect(-700,-90,1400,180);c.clip();
-    c.font='850 106px Alexandria, sans-serif';c.letterSpacing='-3px';const left=c.measureText('AHMAD').width,right=c.measureText('HASAN').width;
-    word(c,'AHMAD',-(right+42)/2,164*(1-p),106,white,850,-3);
-    word(c,'HASAN',(left+42)/2,-164*(1-p),106,'#67dfff',850,-3);c.restore();
+    c.font='850 106px Alexandria, sans-serif';c.letterSpacing='-3px';const left=c.measureText('AHMED').width,right=c.measureText('HASSAN').width;
+    word(c,'AHMED',-(right+42)/2,164*(1-p),106,white,850,-3);
+    word(c,'HASSAN',(left+42)/2,-164*(1-p),106,'#67dfff',850,-3);c.restore();
   }
   function draw(canvas,time,show=true){
     titles=show;
